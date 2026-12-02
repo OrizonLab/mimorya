@@ -60,14 +60,14 @@ fn anchors(text: &str) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
     let mut fenced = false;
     for line in text.lines() {
-        if line.starts_with("```") {
+        if line.starts_with("```") || line.starts_with("~~~") {
             fenced = !fenced;
         }
         // A heading is one to six `#` and a space, outside a fenced block.
+        let hashes = line.chars().take_while(|c| *c == '#').count();
         let Some(heading) = line
-            .strip_prefix('#')
-            .map(|rest| rest.trim_start_matches('#'))
-            .filter(|rest| !fenced && rest.starts_with(' '))
+            .get(hashes..)
+            .filter(|rest| !fenced && (1..=6).contains(&hashes) && rest.starts_with(' '))
         else {
             continue;
         };

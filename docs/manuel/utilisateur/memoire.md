@@ -56,13 +56,14 @@ contenu et « Mis à jour le … · utilisé … fois ». Les natures possibles 
     elle n'est visible et utilisée qu'une fois validée par une personne qui peut écrire
     dans cet espace.
 - Deux cas transforment une mémorisation personnelle en proposition que vous validez :
-  une demande lancée par un [déclencheur](declencheurs.md), et, là où l'entreprise a réglé
-  le service de décision, un contenu jugé sensible (santé, données bancaires, données
-  personnelles sensibles).
+  une demande lancée par un [déclencheur](declencheurs.md), et, là où l'entreprise a rendu
+  actif cet usage du service de décision, un contenu jugé sensible (santé, données
+  bancaires, données personnelles sensibles) ou que le service n'a pas pu lire.
 - L'assistant a pour consigne de ne jamais mémoriser de mot de passe, de secret ni de
-  donnée personnelle sensible, mais la plateforme ne le vérifie pas, sauf là où le service
-  de décision est réglé : il met alors en proposition à valider un contenu jugé sensible
-  (santé, données bancaires, données personnelles sensibles), pas un mot de passe. Relisez
+  donnée personnelle sensible, mais la plateforme ne le vérifie pas, sauf là où
+  l'entreprise a rendu actif cet usage du service de décision : il met alors en proposition
+  à valider un contenu jugé sensible (santé, données bancaires, données personnelles
+  sensibles) ou qu'il n'a pas pu lire, pas un mot de passe. Relisez
   « Ma mémoire » et supprimez ce qui ne doit pas y être.
 
 ## Ajouter une préférence à votre mémoire
@@ -111,8 +112,8 @@ fois sa réponse donnée, et peut en tirer une leçon générale :
 - proposée dans votre mémoire personnelle, de nature « Leçon » : vous seul la voyez et la
   validez dans « Propositions à valider » ;
 - une leçon déjà gardée, proposée ou rejetée n'est pas reproposée sous le même titre ;
-- là où l'entreprise a réglé le service de décision, une leçon jugée sensible n'est pas
-  même proposée ;
+- là où l'entreprise a rendu actif cet usage du service de décision, une leçon jugée
+  sensible n'est pas même proposée ;
 - le coût de la relecture est compté dans la demande (voir [Opérations](operations.md)).
 
 ## Bon à savoir

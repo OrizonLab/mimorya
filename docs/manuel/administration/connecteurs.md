@@ -103,7 +103,9 @@ une autorisation OAuth ». Ajoutez-le alors sans jeton, puis déclarez OAuth.
 Un outil sans règle demande une validation humaine (risque « Modification ») et la seule
 permission d'utiliser les connecteurs. Les risques « Lecture » et « Brouillon » s'exécutent
 sans validation, selon le niveau d'autonomie de l'entreprise (voir
-[Circuit de validation](circuit-validation.md)). Une description remplacée est ce que lit le
+[Circuit de validation](circuit-validation.md)) ; seuls l'envoi d'un e-mail et la création
+d'un rendez-vous (Microsoft 365, Google Workspace, messagerie de l'entreprise) gardent
+toujours leur validation, quel que soit le risque qu'une règle leur donne. Une description remplacée est ce que lit le
 modèle pour choisir l'outil, toujours précédée du nom du serveur : elle ne change ni son
 risque ni ses permissions. La description d'une opération d'API REST se change dans sa
 déclaration, pas ici.
@@ -196,7 +198,8 @@ fait, jamais lesquelles.
 - Chaque personne qui détient `connector:use` autorise le serveur pour elle-même dans « Mon
   compte », section « Serveurs que vous autorisez » (voir
   [Mon compte](../utilisateur/mon-compte.md)). Tant que le serveur est désactivé, personne ne
-  l'autorise pour soi : « Ce serveur est désactivé ».
+  l'autorise pour soi : « Mon compte » ne le propose plus, ou le montre sans bouton
+  « Autoriser », et l'API refuse (« Ce serveur est désactivé »).
 - Chaque demande utilise l'autorisation de la personne qu'elle sert, jamais celle d'une autre
   ni celle de l'entreprise. Sans elle, le serveur est indisponible pour cette demande, et la
   conversation invite la personne à l'autoriser.

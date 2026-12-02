@@ -36,10 +36,13 @@ ce que l'administrateur fait dans la plateforme et chez chaque service.
   compte.
 - **Les validations.** Une personne reliée valide ou refuse, dans le service, ses propres
   actions sans effet hors de l'entreprise et réversibles, leurs paramètres exacts sous les
-  yeux. Les autres se valident dans l'application : un e-mail envoyé au nom de quelqu'un ou une
-  action irréversible s'y valide tant que son risque reste « Impact externe » ou
-  « Irréversible ». Une règle d'outil qui abaisse ce risque la rend validable depuis le
-  service ; la validation, elle, reste exigée.
+  yeux. Les autres se valident dans l'application : une action à « Impact externe » ou
+  « Irréversible » s'y valide tant que son risque reste tel. Attention, abaisser ce risque
+  par une règle d'outil ne déplace pas seulement la validation : à « Lecture » ou
+  « Brouillon », l'outil s'exécute sans validation ; à « Modification », la validation reste
+  exigée au niveau d'autonomie par défaut. Seuls l'envoi d'un e-mail et la création d'un
+  rendez-vous au nom de la personne gardent toujours leur validation, quel que soit le
+  risque qu'une règle leur donne.
 - **Les responsables.** Un responsable relié, ou la personne qui le remplace, y est prévenu des
   demandes qui attendent sa validation, et les valide de même.
 

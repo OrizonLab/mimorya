@@ -31,7 +31,7 @@ lit que ce que la personne servie peut lire, et n'écrit rien sans validation.
   elle, la carte dit « Lecture seule : ni envoi d’e-mails ni création de rendez-vous ». Avec
   elle : « Envoi d’e-mails et création de rendez-vous permis, chacun validé ».
 - **Chaque envoi est validé.** Un e-mail ou un rendez-vous n'est jamais envoyé sans
-  validation, quel que soit le niveau d'autonomie de l'entreprise. Aucune règle d'outil ne
+  validation, dès que le niveau d'autonomie de l'entreprise le laisse s'exécuter. Aucune règle d'outil ne
   retire cette validation ; une règle peut seulement désactiver l'outil, changer son risque ou
   les permissions qu'il exige. La personne qui valide voit les destinataires d'abord, puis
   l'objet et le texte, et l'envoi part exactement tel que validé.

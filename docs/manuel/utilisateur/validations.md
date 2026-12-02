@@ -43,14 +43,14 @@ Le niveau appliqué à une demande se lit dans son détail, dans « Opérations 
 La raison de la demande s'affiche sous la carte, par exemple :
 
 - « Action modifiant des données », « Action à impact externe », « Action irréversible » ;
-- « Cet outil exige une validation humaine » : l'outil exige toujours une validation, quel
-  que soit le niveau d'autonomie, et personne ne peut lever cette exigence. C'est le cas
+- « Cet outil exige une validation humaine » : l'outil exige une validation dès que le
+  niveau d'autonomie le laisse s'exécuter, et personne ne peut lever cette exigence. C'est le cas
   pour envoyer un e-mail ou créer un rendez-vous en votre nom (Microsoft 365, Google
   Workspace, messagerie de l'entreprise) et pour proposer une compétence aux
   administrateurs (« Proposer aux administrateurs des compétences la nouvelle compétence
   « … » ») : vous lisez son texte exact avant qu'il parte ;
 - « Validation demandée par le service de décision : … » ou « … · Signalé par le service
-  de décision : … » : là où l'entreprise l'a réglé, le service de décision a relevé un
+  de décision : … » : là où l'entreprise a rendu cet usage actif, le service de décision a relevé un
   signal (destinataire externe, montant élevé, données personnelles, action
   irréversible) ;
 - « Validation demandée : le run a lu un contenu externe qui contient, ou peut contenir,

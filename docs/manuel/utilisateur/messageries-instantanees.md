@@ -299,8 +299,8 @@ Les conversations déjà tenues restent dans l'application.
 **Puis-je relier deux comptes Slack ?** Non : une nouvelle liaison remplace la précédente,
 pour chaque messagerie.
 
-**L'assistant peut-il envoyer un e-mail validé depuis Slack ?** Non : un envoi hors de
-l'entreprise se valide toujours dans l'application.
+**L'assistant peut-il envoyer un e-mail validé depuis Slack ?** Non, tant que l'outil
+d'envoi garde son risque « Impact externe » : il se valide alors dans l'application.
 
 **Je ne reçois pas de lien dans Teams.** Écrivez au bot dans votre conversation
 personnelle avec lui, pas dans un canal ni dans une conversation de groupe.
