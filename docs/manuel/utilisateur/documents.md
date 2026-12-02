@@ -168,8 +168,9 @@ rendu », « Rapport », « Courrier », « Fiche technique », « Autre » (jam
 
 ## Bon à savoir
 
-- Le quota de documents de l'entreprise est réglé par l'exploitant de la plateforme (1 Go
-  par entreprise si rien d'autre n'est réglé ; voir [l'installation](../../INSTALLATION.md)).
+- Le quota de documents de l'entreprise est réglé par l'exploitant de la plateforme
+  (1 Go par entreprise si rien d'autre n'est réglé ; voir
+  [l'installation](../../INSTALLATION.md)).
 - Déposer deux fois le même fichier crée deux documents : la plateforme ne signale pas les
   doublons.
 - Le dépôt, le téléchargement, le remplacement et la suppression sont tracés dans le

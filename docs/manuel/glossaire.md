@@ -56,8 +56,9 @@ Les mots du manuel, dans le sens qu'ils ont dans la plateforme. Classés par suj
 
 - **Unité** : un nœud de l'organigramme (direction, service, équipe). Chaque personne a une
   unité principale.
-- **Responsable** : la personne qui dirige une unité. Elle peut valider les actions des
-  membres de son unité.
+- **Responsable** : la personne qui dirige une unité. Avec la permission
+  `approval:decide`, elle valide les actions des membres de son unité, pour les niveaux de
+  risque que l'administration lui confie (« Circuit de validation »).
 - **Rôle** : un ensemble de permissions attribué à une personne, pour toute l'entreprise,
   pour une unité (avec ou sans ses sous-unités) ou pour ses seules ressources.
 - **Permission** : un droit précis, nommé dans le code (`document:read`,

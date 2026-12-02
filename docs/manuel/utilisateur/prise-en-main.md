@@ -168,8 +168,9 @@ chiffres renouvelés toutes les 30 secondes).
    photo, saisissez à la main la clé affichée dans « Clé du second facteur ».
 3. Saisissez le code à six chiffres que l'application affiche dans « Code à six
    chiffres », puis cliquez sur « Activer ».
-4. La page « Vos codes de secours » affiche dix codes. Notez-les ou imprimez-les et
-   gardez-les en lieu sûr : ils ne seront plus affichés.
+4. La section « Vos codes de secours » affiche dix codes. Chacun permet une connexion si
+   vous n'avez plus votre application. Notez-les ou imprimez-les et gardez-les en lieu
+   sûr : ils ne seront plus affichés.
 5. Cliquez sur « J’ai noté mes codes, continuer ».
 
 Votre session s'ouvre. Un code refusé à l'activation affiche « Code incorrect : vérifiez
@@ -198,8 +199,8 @@ serveur envoie des e-mails (relais d'envoi réglé par l'exploitant de la platef
 6. Cliquez sur « Enregistrer et me connecter ».
 
 Toutes vos autres sessions sont fermées et celle-ci s'ouvre ; si votre second facteur est
-actif, son code vous est d'abord demandé. « Retour à la connexion » ramène à la page de
-connexion sans rien demander.
+actif, son code vous est d'abord demandé. Sur la page « Mot de passe oublié », « Retour à
+la connexion » ramène à la page de connexion sans rien demander.
 
 Messages possibles :
 
@@ -244,21 +245,21 @@ celui de votre entreprise, puis ces entrées :
 
 ## Vos droits
 
-- Vos droits viennent des rôles que l'administration vous attribue, chacun sur un
-  périmètre (une unité de l'organigramme et ses sous-unités, ou toute l'entreprise), et
-  des politiques d'accès de l'entreprise. La plateforme fournit trois rôles de base, que
-  l'entreprise complète par les siens :
+Vos droits viennent des rôles que l'administration vous attribue, chacun sur un
+périmètre (toute l'entreprise, une unité de l'organigramme avec ou sans ses sous-unités,
+ou vos seules ressources), et des politiques d'accès de l'entreprise. La plateforme fournit trois rôles de base, que
+l'entreprise complète par les siens. Leur description, telle que l'administration
+l'affiche :
 
-  | Rôle                               | Description (telle que l'administration l'affiche)                                                              |
-  | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-  | « Collaborateur »                  | « Accès de base : converser avec l’agent, consulter l’organisation, la mémoire et les documents. »              |
-  | « Gestionnaire des connaissances » | « Alimente et valide la mémoire partagée et les documents de son périmètre. »                                   |
-  | « Administrateur technique »       | « Gère l’espace entreprise (comptes, rôles, connecteurs, compétences). Ne donne pas accès aux données métier. » |
+| Rôle                               | Description                                                                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| « Collaborateur »                  | « Accès de base : converser avec l’agent, consulter l’organisation, la mémoire et les documents. »              |
+| « Gestionnaire des connaissances » | « Alimente et valide la mémoire partagée et les documents de son périmètre. »                                   |
+| « Administrateur technique »       | « Gère l’espace entreprise (comptes, rôles, connecteurs, compétences). Ne donne pas accès aux données métier. » |
 
-  Le rôle « Administrateur technique » ne contient pas la permission de converser avec
-  l'assistant (`agent:use`) : un administrateur qui n'a que lui ne peut pas envoyer de
-  demande.
-
+- Le rôle « Administrateur technique » ne contient pas la permission de converser avec
+  l'assistant (`agent:use`) : un administrateur qui n'a que ce rôle ne peut pas envoyer
+  de demande.
 - Votre « Niveau d’habilitation aux données » (Public, Interne, Confidentiel ou
   Restreint ; Interne par défaut), réglé par l'administration, borne les documents et la
   mémoire que vous lisez.
