@@ -1,0 +1,255 @@
+# Conversations
+
+L'écran « Conversations » est celui où vous confiez une demande à l'assistant : une
+question, une analyse, une synthèse, une tâche. Vous suivez en direct ce qu'il fait,
+validez les actions sensibles qu'il propose et lisez sa réponse avec ses sources. C'est
+l'écran qui s'ouvre après la connexion.
+
+## Qui y a accès
+
+- L'entrée « Conversations » du menu est visible de tous.
+- Envoyer une demande exige la permission `agent:use` (« Converser avec l'agent »),
+  comprise dans le rôle « Collaborateur ». Sans elle, l'envoi est refusé avec « Permission
+  requise : agent:use ».
+- Votre entreprise doit disposer d'un modèle d'IA. Sinon, l'accueil affiche « Aucun modèle
+  d’IA n’est disponible pour votre entreprise : les conversations sont désactivées. Un
+  administrateur le configure dans « Administration > Modèle d’IA ». » et la saisie est
+  bloquée.
+- Une conversation n'est ouverte que par la personne qui l'a créée : ni un collègue, ni
+  votre responsable, ni un administrateur ne la lisent dans l'application.
+
+## Démarrer une conversation
+
+1. Cliquez sur « Conversations » dans le menu, ou sur « Nouvelle » en haut de la liste des
+   conversations.
+2. L'accueil vous salue (« Bonjour … ») et rappelle : « Confiez-moi une analyse, une
+   synthèse ou une tâche. J’agis avec vos droits et je vous demande votre accord avant
+   toute action sensible. »
+3. Écrivez votre demande dans le champ du bas (« Écrivez votre demande… »), ou cliquez sur
+   l'une des suggestions : elle remplit le champ sans l'envoyer, et vous pouvez la
+   modifier.
+4. Appuyez sur Entrée, ou cliquez sur le bouton « Envoyer » (la flèche). Maj+Entrée ajoute
+   un retour à la ligne sans envoyer.
+
+La conversation est créée et rejoint la liste. Son titre reprend les 80 premiers
+caractères de votre premier message ; il ne se modifie pas depuis l'écran.
+
+## Poursuivre une conversation
+
+1. Choisissez la conversation dans la liste « Conversations », à gauche (sur un petit
+   écran, derrière le bouton « Conversations » en haut de la page).
+2. Écrivez la suite et envoyez-la comme le premier message.
+
+L'assistant relit la conversation avant de répondre : ses derniers messages mot pour mot
+(vingt au plus), et, dans une longue conversation, le résumé des plus anciens (voir
+« Résumé des anciens messages »).
+
+- La liste montre vos 100 conversations les plus récemment actives, la plus récente en
+  haut.
+- Une conversation affiche ses 200 derniers messages.
+- Une conversation traite une demande à la fois : tant que la précédente est en cours ou
+  attend une validation, le champ affiche « Traitement en cours… » et reste bloqué. Pour
+  autre chose en attendant, ouvrez une nouvelle conversation.
+- Un message fait au plus 8 000 caractères.
+
+## Suivre une demande en direct
+
+Dès l'envoi, un cadre montre où en est la demande. Son titre dit l'état :
+
+| Titre                                                    | Ce qu'il signifie                                       |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| « En file : votre demande sera traitée dans un instant » | La demande attend qu'un processus du serveur la prenne. |
+| « Je travaille sur votre demande… »                      | L'assistant travaille.                                  |
+| « En attente de votre validation »                       | Une action attend une décision (voir plus bas).         |
+
+Sous le titre, chaque outil appelé par l'assistant forme une étape : son nom (par exemple
+« Recherche dans la mémoire », « Recherche dans les documents ») et le résumé de son
+résultat. Une icône dit si l'étape est en cours, terminée ou en erreur. Peuvent s'y
+ajouter :
+
+- « Refusé : … » : la plateforme a refusé l'appel, avec la raison (permission manquante,
+  niveau d'autonomie…). L'assistant en tient compte et adapte son plan ;
+- « Soumis à votre validation » : l'action attend une décision ;
+- « Interrompue par un arrêt du service » et « Le service a redémarré : la demande a
+  repris à sa dernière étape enregistrée. » : le serveur a redémarré pendant la demande,
+  qui a repris d'elle-même ;
+- « Contrôle qualité : correction en cours (… point(s)). » : la réponse a été relue et
+  l'assistant la corrige.
+
+Ce que l'assistant dit entre deux étapes s'affiche en italique, et le début de sa réponse
+s'écrit au fur et à mesure.
+
+Si le suivi en direct se coupe, la page affiche « Le suivi en direct de la demande est
+interrompu. » : cliquez sur « Réessayer ». La demande, elle, continue sur le serveur.
+
+Il n'existe pas de bouton pour interrompre une demande en cours depuis la conversation.
+Elle s'arrête d'elle-même à ses limites (voir « Bon à savoir »).
+
+## Valider une action depuis la conversation
+
+Quand l'assistant veut faire une action qui modifie des données, sort de l'entreprise ou
+ne peut être défaite, une carte « Validation requise » apparaît sous la demande, avec le
+risque de l'action, son résumé et « Paramètres exacts qui seront exécutés ».
+
+1. Lisez l'action et ses paramètres.
+2. Ajoutez au besoin un « Commentaire (facultatif) ».
+3. Cliquez sur « Valider » ou « Refuser ».
+
+L'action validée est exécutée avec exactement les paramètres montrés, puis la demande
+reprend. Refusée, elle n'est pas exécutée et l'assistant poursuit sans elle. Si votre
+entreprise fait valider certaines actions par un responsable, la carte dit qui doit
+décider et vous propose seulement « Retirer la demande ». Tout le détail est sur la page
+[Validations](validations.md).
+
+## Lire une réponse : sources et vérification
+
+La réponse s'affiche mise en forme (titres, listes, tableaux). Dessous :
+
+- un badge dit ce que la plateforme a vérifié :
+  - « Vérifié (sources) » : les contrôles automatiques ont réussi ; en particulier, chaque
+    identifiant d'enregistrement cité figure dans ce que les outils ont rapporté ;
+  - « Vérifié (contrôle qualité) » : un modèle a en plus relu la réponse au regard de
+    critères (ceux d'une compétence suivie, d'une mission…) et l'a jugée conforme ;
+  - « Points non vérifiés » : des manquements restent après correction. La réponse se
+    termine alors par « Points non vérifiés par le contrôle qualité : » et leur liste :
+    ils ne sont jamais cachés ;
+- « … source(s) consultée(s) » : cliquez pour voir les sources. Chacune porte sa nature
+  (« Mémoire », « Document », « Livrable », « E-mail », « Rendez-vous », « Intervention »
+  dans l'entreprise de démonstration) et son nom. Un clic sur un document télécharge son
+  fichier.
+
+Une demande qui n'aboutit pas répond « Je n’ai pas pu terminer cette demande : » suivi de
+la raison, dans un cadre rouge.
+
+## Connecteurs indisponibles
+
+Si un connecteur auquel vous avez accès ne démarre pas, la demande se fait sans lui et le
+cadre de suivi le dit : « Le connecteur « … » est indisponible : la réponse peut être
+incomplète. » L'assistant le sait aussi, et signale ce qui manque plutôt que de conclure
+que l'information n'existe pas.
+
+Certains serveurs s'utilisent avec l'autorisation de chaque personne. Tant que vous ne
+l'avez pas donnée, le cadre dit « Le connecteur « … » s’utilise avec votre propre
+autorisation, que vous n’avez pas donnée : la réponse peut être incomplète. » Le lien
+« L’autoriser dans « Mon compte » » mène à l'endroit où la donner (voir
+[Mon compte](mon-compte.md)).
+
+## Résumé des anciens messages
+
+Dans une longue conversation, l'assistant ne relit plus les premiers messages mot pour
+mot, mais à travers un résumé que la plateforme tient à jour.
+
+- Quand les messages que le résumé ne couvre pas dépassent 16, ou 60 000 caractères, les
+  plus anciens sont repliés dans le résumé, en arrière-plan, à la fin d'une demande. Les
+  derniers échanges (six messages au plus) restent toujours lus mot pour mot.
+- Une note apparaît après le dernier message résumé, par exemple « Les 24 messages
+  ci-dessus sont résumés pour l’assistant : il ne les relit plus mot pour mot, mais à
+  travers ce résumé, établi par la plateforme. » Si ces messages ne sont plus affichés,
+  elle apparaît en tête : « Les … premiers messages de cette conversation sont
+  résumés… ».
+- « Voir le résumé » affiche le texte du résumé, tel que l'assistant le lit.
+- Un résumé en retard le dit : « Les … messages suivants ne sont pas encore résumés, et
+  l’assistant ne les relit pas : ils le seront après ses prochaines réponses. »
+
+Vos messages ne sont ni modifiés ni supprimés : seul ce que l'assistant relit change.
+
+## Conversations tenues dans une messagerie
+
+Si votre entreprise a relié Slack, Telegram ou Teams et que vous y avez relié votre
+compte, une conversation commencée là-bas apparaît aussi ici :
+
+- dans la liste, un badge « Slack », « Telegram » ou « Teams » la signale ;
+- vos messages écrits là-bas portent « Écrit dans Slack » (ou Telegram, Teams) ;
+- une note en tête rappelle que vos messages écrits dans la messagerie y reçoivent leur
+  réponse, et que « Ce que vous écrivez ici reçoit sa réponse ici seulement. »
+
+Voir [Messageries instantanées](messageries-instantanees.md).
+
+## Conversations ouvertes par la plateforme
+
+D'autres conversations s'ouvrent sans que vous écriviez :
+
+- une [tâche planifiée](taches-planifiees.md) ouvre une conversation à chaque occurrence ;
+- un [déclencheur](declencheurs.md) en ouvre une quand un autre système lui envoie des
+  données : la demande porte « Envoyé par un déclencheur », et « Données reçues » montre
+  ce que le système a envoyé ;
+- une [mission](missions.md) se déroule dans sa conversation : votre demande porte
+  « Mission confiée », et chaque étape qui s'arrête sur son budget laisse un « Point
+  d’étape ».
+
+Elles figurent dans la liste comme les autres. Une action qu'elles proposent attend sa
+validation dans leur conversation, comme dans « Validations ».
+
+## Bon à savoir
+
+- **Limites d'une demande** : une demande s'arrête d'elle-même au-delà de 16 étapes,
+  10 minutes, 3 USD de coût ou d'un volume de texte lu et écrit par le modèle. Elle répond
+  alors, par exemple, « Je n’ai pas pu terminer cette demande : Arrêt : nombre maximal
+  d’étapes atteint (16) ». Découpez la demande, ou confiez-en une longue à une
+  [mission](missions.md).
+- **Droits relus à chaque étape** : une demande s'arrête si votre compte est désactivé
+  (« Arrêt : le compte de l’utilisateur n’est plus actif »), s'il perd le droit de converser
+  (« Arrêt : l’utilisateur n’a plus le droit d’utiliser l’assistant ») ou si l'entreprise
+  est suspendue (« Arrêt : l’entreprise est suspendue »).
+- **Mémoire** : à chaque demande, l'assistant reçoit les éléments de mémoire les plus
+  utiles, et peut retenir ce que vous lui demandez de retenir (voir
+  [Mémoire](memoire.md)).
+- **Documents** : l'assistant cherche dans les documents de l'entreprise quand la demande
+  le justifie, dans vos droits (voir [Documents](documents.md)).
+- **Messages de refus fréquents** :
+  - « Une demande est déjà en cours dans cette conversation : attendez sa fin ou sa
+    validation. » ;
+  - « Votre entreprise est suspendue : l’agent n’agit plus pour elle. » ;
+  - « Le modèle choisi par votre entreprise ne peut pas être utilisé : un administrateur
+    doit revoir sa configuration (Administration › Modèle d’IA). » ;
+  - « Le plafond mensuel de consommation du modèle de votre entreprise est atteint :
+    contactez votre administrateur. », ou « Le crédit de consommation du modèle de votre
+    entreprise est épuisé : contactez votre administrateur. » : la fourniture du modèle
+    est réglée par l'exploitant de la plateforme ;
+  - « Conversation introuvable » : l'adresse ne correspond à aucune de vos conversations.
+- **Conservation** : une conversation restée sans activité pendant la durée de
+  conservation de votre entreprise (24 mois si elle n'en a pas réglé d'autre) est
+  supprimée entière, avec ses demandes et leurs étapes. L'écran ne propose ni de
+  supprimer ni d'archiver une conversation.
+- **Suivi détaillé** : chaque demande se retrouve, étape par étape, avec son coût, dans
+  [Opérations](operations.md).
+
+## Exemples
+
+Les suggestions de l'accueil, dans une entreprise réelle :
+
+- « Aide-moi à rédiger un e-mail clair pour annoncer un changement d’organisation à mon
+  équipe. »
+- « Prépare l’ordre du jour d’une réunion d’une heure pour lancer un nouveau projet, avec
+  les décisions à prendre. »
+- « Retiens que je préfère des synthèses courtes, sous forme de tableau. » (l'assistant
+  l'enregistre dans votre mémoire)
+
+Dans l'entreprise de démonstration (données fictives) :
+
+- « Analyse les comptes rendus des interventions de cette semaine, identifie les
+  interventions non terminées, prépare une synthèse et propose un planning de suivi pour
+  mon équipe. »
+- « Quelles interventions sont encore en cours et pourquoi ? »
+
+## Voir aussi
+
+- [Validations](validations.md) : décider des actions de l'assistant.
+- [Opérations](operations.md) : le détail de chaque demande.
+- [Mémoire](memoire.md) : ce que l'assistant retient.
+- [Documents](documents.md) : les documents qu'il consulte.
+- [Missions](missions.md) : les demandes longues en plusieurs étapes.
+- [Mon compte](mon-compte.md) : autoriser un serveur pour soi, comptes reliés.
+- [Modèle d'IA (administration)](../administration/modele-ia.md) : modèle des
+  conversations, modèle de contrôle, leçons.
+
+## Références
+
+- ADR-035 (droits relus à chaque étape), ADR-046 (suivi en direct interrompu), ADR-048
+  (connecteurs indisponibles), ADR-053 (reprise après un arrêt du service), ADR-085 (file
+  d'attente des demandes), ADR-089 (missions), ADR-092 (manquements gardés), ADR-097
+  (sources de type document), ADR-106 (critères de qualité), ADR-108 (modèle de
+  contrôle), ADR-109 (déclencheurs), ADR-128 (conversation tenue dans Slack), ADR-145,
+  ADR-146 et ADR-149 (résumé des longues conversations), ADR-174 (autorisation par
+  personne), ADR-186 (conservation des conversations), ADR-195 (durées de rétention),
+  ADR-208 (fourniture du modèle), ADR-227 (accueil et saisie sans modèle).

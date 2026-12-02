@@ -106,3 +106,5 @@ l'agent).
 - [ ] Toute décision structurante a une ADR dans `docs/DECISIONS.md`.
 - [ ] La documentation modifiée correspond au code.
 - [ ] Les fonctionnalités de démonstration sont signalées comme telles.
+- [ ] Un écran ou un onglet nouveau ou changé a sa page du manuel (`docs/manuel/`) à jour,
+      relue contre le code (ADR-228).
