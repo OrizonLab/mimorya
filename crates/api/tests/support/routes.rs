@@ -86,6 +86,8 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("PUT", "/admin/llm/verification"),
     ("DELETE", "/admin/llm/verification"),
     ("POST", "/admin/llm/verification/test"),
+    ("GET", "/admin/llm/presets"),
+    ("PUT", "/admin/llm/preset"),
     ("GET", "/admin/embedding"),
     ("PUT", "/admin/embedding"),
     ("DELETE", "/admin/embedding"),
