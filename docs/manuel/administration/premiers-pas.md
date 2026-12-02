@@ -39,8 +39,9 @@ autres onglets ; « Revenir à l’administration simple » les masque de nouvea
 est gardé pour votre compte, d'une connexion à l'autre et d'un appareil à l'autre ; il
 figure dans l'export de vos données.
 
-- **Qui ne voit aucun onglet de la vue simple** (un délégué à la protection des données qui
-  n'a que « Registre des traitements », par exemple) voit directement les siens, sans bouton.
+- **Qui n'administre rien de la vue simple** voit directement tous ses onglets, sans bouton :
+  un délégué à la protection des données qui n'a que « Registre des traitements », par
+  exemple, avec « Organisation » et « Utilisateurs », que tout collaborateur lit.
 - **Ce qui ne doit pas attendre dans un onglet avancé** est signalé en vue simple, sous le
   titre, par une alerte qui y mène (« Ouvrir « … » ») :
   - « Politiques d’accès » : des autorisations proposées par un autre administrateur

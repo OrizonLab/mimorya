@@ -17499,8 +17499,11 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     `account.interface_configured`), figure dans l'export des données de la personne
     (`interface`) et part avec son compte (clé vers `users`, `ON DELETE CASCADE`) ; sans
     ligne, la vue simple ;
-  - **qui ne voit aucun onglet de la vue simple** (un délégué à la protection des données)
-    voit directement les siens, sans bouton à presser ;
+  - **qui n'administre rien de la vue simple** voit directement tous ses onglets, sans
+    bouton : « Organisation » et « Utilisateurs », que tout collaborateur lit par son rôle
+    de base (`org:read`, `user:read`), ne comptent pas pour ce choix. Un délégué à la
+    protection des données, un auditeur ou qui ne règle que la conservation voit donc ses
+    onglets sans avoir à passer en vue avancée ;
   - **la vue simple signale ce qui ne doit pas attendre dans un onglet avancé** que la
     personne peut ouvrir, par une alerte qui y mène : une autorisation proposée par un
     autre administrateur, qui expire si personne ne la décide (ADR-168) ; une durée de
