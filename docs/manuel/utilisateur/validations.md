@@ -33,7 +33,11 @@ Chaque outil a un risque, affiché sur la carte. Au niveau d'autonomie par défa
 | « Brouillon »      | L'outil s'exécute sans validation.       |
 | « Modification »   | L'action attend une validation.          |
 | « Impact externe » | L'action attend une validation.          |
-| « Irréversible »   | L'action attend toujours une validation. |
+| « Irréversible »   | L'action attend une validation.          |
+
+Le niveau appliqué à une demande se lit dans son détail, dans « Opérations »
+(« Autonomie ») ; les autres niveaux sont décrits dans
+[Circuit de validation](../administration/circuit-validation.md).
 
 La raison de la demande s'affiche sous la carte, par exemple :
 
