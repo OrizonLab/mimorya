@@ -17267,7 +17267,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - **il ne prend pas de retard sans que la CI le dise** : un test exige une page pour
     chaque écran du menu (`nav.ts`) et chaque onglet d'administration
     (`admin-sections.ts`), titrée de son libellé et listée au sommaire, chaque page
-    listée, et chaque lien entre ses pages mène à un fichier.
+    listée, et chaque lien entre ses pages mène à un fichier, et au titre qu'il nomme
+    (l'ancre que GitHub lui donne).
 - **Conséquences** :
   - un écran ou un onglet ajouté s'accompagne de sa page, ou la CI échoue ; un libellé
     renommé, de même pour les titres ;
@@ -17275,4 +17276,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     PR qui change un écran relit sa page ;
   - le manuel pourra être donné à l'assistant de la plateforme, pour qu'il réponde aux
     questions sur son propre fonctionnement : à décider à part ;
+  - en écrivant le manuel contre le code, ses rédacteurs ont relevé des textes de
+    l'interface inexacts ou incomplets (en-tête des déclencheurs, effacement dans « Mes
+    données », mot « run » montré, groupes de permissions sans libellé, espace
+    « Expérience de l'agent »…) : le manuel décrit ce que fait le code, et ces textes
+    sont repris à part ;
   - tests : `crates/api/tests/manual.rs`.

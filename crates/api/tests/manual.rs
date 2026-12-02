@@ -1,7 +1,8 @@
 //! The manual never falls behind the interface (ADR-228): every screen of
 //! the menu and every tab of the administration has its page, titled with
 //! the label the interface shows and listed in the manual's contents; every
-//! page is listed there; every link between its pages leads to one.
+//! page is listed there; every link between its pages leads to one, and to
+//! the heading it names.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -45,6 +46,39 @@ fn listed_page(contents: &str, part: &str, label: &str) -> Option<String> {
     link.captures(contents).map(|found| found[1].to_string())
 }
 
+/// The anchors GitHub gives the headings of a page: each in lower case, its
+/// letters, digits, hyphens and underscores kept, each space a hyphen, the
+/// rest dropped; a heading met again takes `-1`, `-2`…
+fn anchors(text: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut fenced = false;
+    for line in text.lines() {
+        if line.starts_with("```") {
+            fenced = !fenced;
+        }
+        let Some(heading) = line.strip_prefix('#').filter(|_| !fenced) else {
+            continue;
+        };
+        let slug: String = heading
+            .trim_start_matches('#')
+            .trim()
+            .chars()
+            .flat_map(|c| match c {
+                ' ' => vec!['-'],
+                c if c.is_alphanumeric() || c == '-' || c == '_' => c.to_lowercase().collect(),
+                _ => vec![],
+            })
+            .collect();
+        let mut anchor = slug.clone();
+        let mut again = 0;
+        while !found.insert(anchor.clone()) {
+            again += 1;
+            anchor = format!("{slug}-{again}");
+        }
+    }
+    found
+}
+
 fn title(part: &str, page: &str) -> String {
     let text = read(&root().join("docs/manuel").join(part).join(page));
     text.lines()
@@ -83,8 +117,9 @@ fn every_page_is_listed_and_every_link_leads_to_a_page() {
             );
         }
     }
-    // Relative links to Markdown files, an anchor after them allowed.
-    let link = Regex::new(r"\]\(([^)#:\s]+\.md)(?:#[^)]*)?\)").unwrap();
+    // Relative links to a Markdown file, to a heading of it, or to a
+    // heading of the page itself.
+    let link = Regex::new(r"\]\(([^)#:\s]*?\.md)?(?:#([^)\s]+))?\)").unwrap();
     let mut files = vec![manual.join("README.md"), manual.join("glossaire.md")];
     for part in ["utilisateur", "administration"] {
         files.extend(
@@ -94,17 +129,30 @@ fn every_page_is_listed_and_every_link_leads_to_a_page() {
         );
     }
     let mut followed = 0;
-    for file in files {
-        let text = read(&file);
+    for file in &files {
+        let text = read(file);
         let folder = file.parent().unwrap();
         for found in link.captures_iter(&text) {
+            let target = match found.get(1) {
+                Some(path) => folder.join(path.as_str()),
+                None if found.get(2).is_some() => file.clone(),
+                None => continue,
+            };
             followed += 1;
             assert!(
-                folder.join(&found[1]).is_file(),
+                target.is_file(),
                 "{}: {} leads to no file",
                 file.display(),
-                &found[1]
+                &found[0]
             );
+            if let Some(heading) = found.get(2) {
+                assert!(
+                    anchors(&read(&target)).contains(heading.as_str()),
+                    "{}: {} leads to no heading",
+                    file.display(),
+                    &found[0]
+                );
+            }
         }
     }
     assert!(followed > 50, "the links were read");
