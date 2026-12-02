@@ -1,0 +1,209 @@
+'use client';
+
+import { useState } from 'react';
+import { Badge, Button, Card, ErrorNote, Field, Input, Loaded, Radio } from '@/components/ui';
+import {
+  api,
+  useAction,
+  useApiData,
+  type ModelPresetChoice,
+  type ModelPresetView,
+  type ModelPresetsView,
+} from '@/lib/api';
+
+const PRESETS = '/admin/llm/presets';
+const CUSTOM = 'custom';
+
+/** The model's level as a person chooses it (ADR-230): three presets, or
+ * « Personnalisé », which opens the advanced settings. */
+export function PresetSection({
+  onApplied,
+  onCustom,
+}: {
+  onApplied: () => void;
+  onCustom: () => void;
+}) {
+  const state = useApiData<ModelPresetsView>(PRESETS);
+  return (
+    <Loaded state={state}>
+      {(data) => (
+        <PresetForm
+          // Read again, the choice starts over from what is set.
+          key={data.current}
+          data={data}
+          onApplied={() => {
+            state.reload();
+            onApplied();
+          }}
+          onCustom={onCustom}
+        />
+      )}
+    </Loaded>
+  );
+}
+
+function PresetForm({
+  data,
+  onApplied,
+  onCustom,
+}: {
+  data: ModelPresetsView;
+  onApplied: () => void;
+  onCustom: () => void;
+}) {
+  const initial = data.current === 'unset' ? data.suggested : data.current;
+  const [chosen, setChosen] = useState(initial);
+  const [apiKey, setApiKey] = useState('');
+  const action = useAction();
+  const preset = data.presets.find((p) => p.key === chosen);
+  const needsKey = preset !== undefined && !preset.onSupply;
+  const changed = chosen !== data.current;
+
+  async function apply() {
+    if (!preset) return;
+    const replaceCustom = data.current === CUSTOM;
+    if (
+      replaceCustom &&
+      !window.confirm(
+        `Revenir à « ${preset.label} » ? Vos réglages avancés du modèle (modèle des conversations, modèle de contrôle et escalade) seront remplacés.`,
+      )
+    )
+      return;
+    const done = await action.run(() =>
+      api.put('/admin/llm/preset', {
+        preset: preset.key,
+        apiKey: apiKey.trim() === '' ? null : apiKey.trim(),
+        replaceCustom,
+      } satisfies ModelPresetChoice),
+    );
+    if (done) {
+      setApiKey('');
+      onApplied();
+    }
+  }
+
+  return (
+    <Card className="flex flex-col gap-4 p-4">
+      <div>
+        <h2 id="model-level" className="font-medium">
+          Niveau du modèle d’IA
+        </h2>
+        <p className="text-sm text-muted">
+          Choisissez un niveau : la plateforme règle pour vous le modèle et ce qui reprend une
+          réponse refusée par le contrôle.
+        </p>
+      </div>
+      <div role="radiogroup" aria-labelledby="model-level" className="grid gap-2 sm:grid-cols-2">
+        {data.presets.map((option) => (
+          <PresetOption
+            key={option.key}
+            option={option}
+            current={data.current === option.key}
+            checked={chosen === option.key}
+            onChoose={() => setChosen(option.key)}
+          />
+        ))}
+        <label className="flex cursor-pointer gap-3 rounded-lg border border-line p-3 has-[:checked]:border-accent">
+          <Radio
+            name="model-preset"
+            checked={chosen === CUSTOM}
+            onChange={() => {
+              setChosen(CUSTOM);
+              onCustom();
+            }}
+          />
+          <span className="flex flex-col gap-1 text-sm">
+            <span className="flex flex-wrap items-center gap-2 font-medium">
+              Personnalisé
+              {data.current === CUSTOM && <Badge tone="accent">Actuel</Badge>}
+            </span>
+            <span className="text-muted">
+              Vos propres réglages, dans « Réglages avancés » ci-dessous.
+            </span>
+          </span>
+        </label>
+      </div>
+      {preset && changed && (
+        <div className="flex flex-col gap-3">
+          {needsKey && (
+            <>
+              {data.supplied && (
+                <p className="text-sm text-muted">
+                  Ce niveau demande votre propre clé d’Anthropic : vos demandes ne passeront plus
+                  par le modèle que vous fournit l’exploitant.
+                </p>
+              )}
+              {data.secretsAvailable ? (
+                <Field
+                  label={
+                    data.keyStored
+                      ? 'Clé d’API d’Anthropic (laisser vide pour conserver la clé enregistrée)'
+                      : 'Clé d’API d’Anthropic'
+                  }
+                >
+                  <Input
+                    type="password"
+                    autoComplete="off"
+                    maxLength={500}
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                  />
+                </Field>
+              ) : (
+                <p className="text-sm text-muted">
+                  Ce serveur ne conserve pas de clé : ce niveau ne peut pas être choisi ici.
+                </p>
+              )}
+            </>
+          )}
+          {action.error && <ErrorNote message={action.error} />}
+          <Button
+            className="w-fit"
+            loading={action.pending}
+            disabled={needsKey && !data.secretsAvailable}
+            onClick={() => void apply()}
+          >
+            Appliquer « {preset.label} »
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function PresetOption({
+  option,
+  current,
+  checked,
+  onChoose,
+}: {
+  option: ModelPresetView;
+  current: boolean;
+  checked: boolean;
+  onChoose: () => void;
+}) {
+  const budget =
+    option.escalationBudgetMicros === null
+      ? null
+      : Math.round(option.escalationBudgetMicros / 1_000_000);
+  return (
+    <label className="flex cursor-pointer gap-3 rounded-lg border border-line p-3 has-[:checked]:border-accent">
+      <Radio name="model-preset" checked={checked} onChange={onChoose} />
+      <span className="flex flex-col gap-1 text-sm">
+        <span className="flex flex-wrap items-center gap-2 font-medium">
+          {option.label}
+          <span aria-label={`Coût : ${option.cost} sur 3`} className="text-muted">
+            {'€'.repeat(option.cost)}
+          </span>
+          {current && <Badge tone="accent">Actuel</Badge>}
+        </span>
+        <span>
+          {option.modelName}
+          {option.escalationModelName &&
+            `, repris par ${option.escalationModelName} (${budget} USD par mois au plus)`}
+        </span>
+        <span className="text-muted">{option.summary}</span>
+      </span>
+    </label>
+  );
+}

@@ -2266,6 +2266,82 @@ maxBudgetMicros: number,
 maxPerRunCeiling: number, };
 
 /**
+ * Body of `PUT /admin/llm/preset`.
+ */
+export type ModelPresetChoice = {
+/**
+ * `economy`, `balanced` or `quality`.
+ */
+preset: string,
+/**
+ * The company's own Anthropic key, when none is kept or to replace it;
+ * never returned.
+ */
+apiKey: string | null,
+/**
+ * Required while the company's settings are custom: they are replaced.
+ */
+replaceCustom: boolean, };
+
+/**
+ * One preset, as the screen shows it.
+ */
+export type ModelPresetView = { key: string, label: string,
+/**
+ * What it does, in one sentence.
+ */
+summary: string,
+/**
+ * The model of the company's runs, and its name.
+ */
+model: string, modelName: string,
+/**
+ * The model an answer the review refuses goes to, if any, and its name.
+ */
+escalationModel: string | null, escalationModelName: string | null,
+/**
+ * The escalation's monthly budget, in micro-dollars.
+ */
+escalationBudgetMicros: number | null, escalationPerRun: number | null,
+/**
+ * From 1 (€) to 3 (€€€), beside the others.
+ */
+cost: number,
+/**
+ * Whether it applies on the model the operator supplies, its key
+ * unused; otherwise it needs the company's own Anthropic key.
+ */
+onSupply: boolean, };
+
+/**
+ * `GET /admin/llm/presets`.
+ */
+export type ModelPresetsView = {
+/**
+ * The preset the company's settings match exactly: `economy`,
+ * `balanced` or `quality`; `custom` for any other setting; `unset`
+ * while its runs have no model.
+ */
+current: string,
+/**
+ * The preset a company without a model starts with.
+ */
+suggested: string, presets: Array<ModelPresetView>,
+/**
+ * Whether an Anthropic key of the company's own is kept for its
+ * conversations: a preset applied with its own key needs none typed.
+ */
+keyStored: boolean,
+/**
+ * Whether the secret store can keep a key (the operator's master key).
+ */
+secretsAvailable: boolean,
+/**
+ * Whether the operator supplies the company with its model (ADR-208).
+ */
+supplied: boolean, };
+
+/**
  * `GET /admin/model-supply`.
  */
 export type ModelSupplyView = { formula: SupplyFormulaView,

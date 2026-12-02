@@ -8,18 +8,19 @@
 use std::sync::Arc;
 
 use mimorya_agent::llm::{
-    LlmMessage, LlmProvider, LlmRequest, ModelRole, PriceTable, api_key_problem, check_tenant_llm,
-    requires_api_key,
+    LlmMessage, LlmProvider, LlmRequest, ModelRole, PriceTable, TenantLlmChoice, api_key_problem,
+    check_tenant_llm, requires_api_key,
 };
 use mimorya_core::DomainError;
 use mimorya_core::model_supply::SupplyFormula;
-use mimorya_db::Database;
 use mimorya_db::repositories::audit::append_audit;
 use mimorya_db::repositories::llm_settings::{
-    ModelPurpose, NewLlmSettings, delete_llm_settings, get_llm_settings, put_llm_settings,
+    LlmSettingsRow, ModelPurpose, NewLlmSettings, delete_llm_settings, get_llm_settings,
+    put_llm_settings,
 };
 use mimorya_db::repositories::model_supply::model_supply;
 use mimorya_db::repositories::usage::{NewUsage, append_usage};
+use mimorya_db::{Database, TenantTx};
 use serde_json::json;
 
 use super::{audit_entry, begin_change};
@@ -68,45 +69,18 @@ pub async fn configure_llm(
         // Says why a key cannot be kept, before anything is written.
         llm.secrets().require()?;
     }
-    let secret = api_key_secret(purpose);
     let tenant_id = access.subject.tenant_id;
     let mut tx = begin_change(db, access, PERMISSION).await?;
-    let previous = get_llm_settings(&mut tx, purpose).await?;
-    let same_endpoint = previous
-        .as_ref()
-        .is_some_and(|p| p.provider == choice.provider && p.base_url == choice.base_url);
-    let key_replaced = match &input.api_key {
-        Some(key) => {
-            llm.secrets().put(&mut tx, tenant_id, secret, key).await?;
-            true
-        }
-        None if same_endpoint => false,
-        None => {
-            // A key never follows the company to another endpoint.
-            llm.secrets().delete(&mut tx, secret).await?;
-            false
-        }
-    };
-    if requires_api_key(&choice.provider) && !llm.secrets().exists(&mut tx, secret).await? {
-        return Err(DomainError::validation(format!(
-            "Saisissez la clé d’API de « {} » : une clé ne passe jamais d’un fournisseur \
-             ou d’une adresse à l’autre",
-            choice.provider
-        ))
-        .into());
-    }
-    put_llm_settings(
+    let written = write_llm_choice(
         &mut tx,
-        NewLlmSettings {
-            tenant_id,
-            purpose,
-            provider: &choice.provider,
-            model: &choice.model,
-            base_url: choice.base_url.as_deref(),
-            updated_by_user_id: access.subject.user_id,
-        },
+        llm,
+        access,
+        purpose,
+        &choice,
+        input.api_key.as_deref(),
     )
     .await?;
+    let (previous, key_replaced) = (written.previous, written.key_replaced);
     append_audit(
         &mut tx,
         audit_entry(access, &action(purpose, "configured"), "tenant", tenant_id).metadata(json!({
@@ -124,6 +98,81 @@ pub async fn configure_llm(
     Ok(())
 }
 
+/// What writing a provider replaced.
+pub(super) struct WrittenChoice {
+    pub previous: Option<LlmSettingsRow>,
+    pub key_replaced: bool,
+}
+
+/// Writes `choice` as the company's provider for `purpose`, in `tx` (under
+/// the administration lock): `api_key` sealed if given, the stored key kept
+/// for the same endpoint only, and refused without a key it requires. Its
+/// key's syntax and the secret store are checked by the caller, before the
+/// lock.
+pub(super) async fn write_llm_choice(
+    tx: &mut TenantTx,
+    llm: &LlmService,
+    access: &AccessContext,
+    purpose: ModelPurpose,
+    choice: &TenantLlmChoice,
+    api_key: Option<&str>,
+) -> anyhow::Result<WrittenChoice> {
+    let secret = api_key_secret(purpose);
+    let tenant_id = access.subject.tenant_id;
+    let previous = get_llm_settings(tx, purpose).await?;
+    let same_endpoint = previous
+        .as_ref()
+        .is_some_and(|p| p.provider == choice.provider && p.base_url == choice.base_url);
+    let key_replaced = match api_key {
+        Some(key) => {
+            llm.secrets().put(tx, tenant_id, secret, key).await?;
+            true
+        }
+        None if same_endpoint => false,
+        None => {
+            // A key never follows the company to another endpoint.
+            llm.secrets().delete(tx, secret).await?;
+            false
+        }
+    };
+    if requires_api_key(&choice.provider) && !llm.secrets().exists(tx, secret).await? {
+        return Err(DomainError::validation(format!(
+            "Saisissez la clé d’API de « {} » : une clé ne passe jamais d’un fournisseur \
+             ou d’une adresse à l’autre",
+            choice.provider
+        ))
+        .into());
+    }
+    put_llm_settings(
+        tx,
+        NewLlmSettings {
+            tenant_id,
+            purpose,
+            provider: &choice.provider,
+            model: &choice.model,
+            base_url: choice.base_url.as_deref(),
+            updated_by_user_id: access.subject.user_id,
+        },
+    )
+    .await?;
+    Ok(WrittenChoice {
+        previous,
+        key_replaced,
+    })
+}
+
+/// Removes the company's provider for `purpose` and its key, in `tx`:
+/// whether either was there.
+pub(super) async fn remove_llm_choice(
+    tx: &mut TenantTx,
+    llm: &LlmService,
+    purpose: ModelPurpose,
+) -> anyhow::Result<bool> {
+    let removed = delete_llm_settings(tx, purpose).await?;
+    let key_removed = llm.secrets().delete(tx, api_key_secret(purpose)).await?;
+    Ok(removed || key_removed)
+}
+
 /// Back to the platform's provider for the conversations, to the
 /// conversations' for reviews; the stored key is deleted.
 pub async fn reset_llm(
@@ -135,12 +184,7 @@ pub async fn reset_llm(
     access.require_tenant_wide(PERMISSION)?;
     let tenant_id = access.subject.tenant_id;
     let mut tx = begin_change(db, access, PERMISSION).await?;
-    let removed = delete_llm_settings(&mut tx, purpose).await?;
-    let key_removed = llm
-        .secrets()
-        .delete(&mut tx, api_key_secret(purpose))
-        .await?;
-    if !removed && !key_removed {
+    if !remove_llm_choice(&mut tx, llm, purpose).await? {
         // The platform's model only serves a company the operator supplies
         // (ADR-208).
         let supplied = model_supply(&mut tx, tenant_id)

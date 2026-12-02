@@ -36,6 +36,14 @@ pub(super) async fn company_supply(tx: &mut TenantTx, tenant_id: Uuid) -> anyhow
     })
 }
 
+/// Whether the operator supplies the company with its model (ADR-208).
+pub async fn supplied(tx: &mut TenantTx, tenant_id: Uuid) -> anyhow::Result<bool> {
+    Ok(company_supply(tx, tenant_id)
+        .await?
+        .formula
+        .on_operator_key())
+}
+
 impl Models {
     /// Whether the company's runs go to the operator's key.
     pub fn runs_on_operator_key(&self) -> bool {

@@ -182,6 +182,7 @@ pub fn typescript() -> String {
     declarations.add::<admin::MissionSettingsView>();
     declarations.add::<admin::EvaluationSettingsView>();
     declarations.add::<admin::ModelEscalationView>();
+    declarations.add::<admin::ModelPresetsView>();
     declarations.add::<admin::ModelSupplyView>();
     declarations.add::<admin::DecisionSettingsView>();
     declarations.add::<admin::DecisionTestResult>();
@@ -288,6 +289,7 @@ macro_rules! request_bodies {
             admin::MissionSettingsUpdate,
             admin::EvaluationSettingsUpdate,
             admin::ModelEscalationUpdate,
+            admin::ModelPresetChoice,
             admin::DecisionSettingsUpdate,
             admin::RetentionUpdate,
             admin::SecondFactorPolicyUpdate,

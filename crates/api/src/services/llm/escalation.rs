@@ -119,7 +119,7 @@ impl LlmService {
 
     /// The platform's model as an escalation is chosen beside it: its
     /// provider, without its endpoint, which the operator alone knows.
-    fn platform_choice(&self) -> Option<TenantLlmChoice> {
+    pub(crate) fn platform_choice(&self) -> Option<TenantLlmChoice> {
         let (config, provider) = (self.platform_config.as_ref()?, self.platform.as_ref()?);
         Some(TenantLlmChoice {
             provider: config.kind.clone(),

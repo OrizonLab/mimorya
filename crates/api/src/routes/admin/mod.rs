@@ -24,6 +24,7 @@ mod llm;
 mod memory_settings;
 mod mission_settings;
 mod model_escalation;
+mod model_presets;
 mod model_supply;
 mod organization;
 mod policies;
@@ -153,6 +154,8 @@ pub fn routes(state: &AppState) -> Router<AppState> {
                 .delete(decisions::reset),
         )
         .route("/admin/decisions/test", post(decisions::test))
+        .route("/admin/llm/presets", get(model_presets::show))
+        .route("/admin/llm/preset", put(model_presets::apply))
         .route(
             "/admin/model-escalation",
             get(model_escalation::show)

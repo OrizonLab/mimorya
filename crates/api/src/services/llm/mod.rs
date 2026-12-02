@@ -32,7 +32,7 @@ pub use escalation::{
 };
 pub use limits::{SupplyGuard, supply_stopped, trace_held_back};
 pub use load::api_key_secret;
-pub use supply::Supply;
+pub use supply::{Supply, supplied};
 
 /// Builds a provider from a configuration (tests substitute a scripted one).
 pub type ProviderFactory =
