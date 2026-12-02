@@ -64,8 +64,10 @@ pub struct ModelPresetChoice {
     /// `economy`, `balanced` or `quality`.
     pub preset: String,
     /// The company's own Anthropic key, when none is kept or to replace it;
-    /// never returned.
+    /// never returned, and refused for a preset on the operator's model.
     pub api_key: Option<String>,
-    /// The administrator accepted what the preset's `confirmation` said.
-    pub confirmed: bool,
+    /// The preset's `confirmation`, as the administrator accepted it: it
+    /// must be the question asked now, or nothing is applied.
+    #[validate(length(max = 1000))]
+    pub confirmed: Option<String>,
 }

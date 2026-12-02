@@ -35,6 +35,7 @@ export function PresetSection({
             state.reload();
             onApplied();
           }}
+          onRefused={state.reload}
           onCustom={onCustom}
         />
       )}
@@ -45,10 +46,13 @@ export function PresetSection({
 function PresetForm({
   data,
   onApplied,
+  onRefused,
   onCustom,
 }: {
   data: ModelPresetsView;
   onApplied: () => void;
+  /** Refused, what is set may have changed: the question is read again. */
+  onRefused: () => void;
   onCustom: () => void;
 }) {
   const initial = data.current === 'unset' ? data.suggested : data.current;
@@ -61,19 +65,22 @@ function PresetForm({
 
   async function apply() {
     if (!preset) return;
-    // What it would replace or remove, said by the server: asked first.
-    const confirmed = preset.confirmation !== null;
+    // What it would replace or remove, said by the server: asked first,
+    // and sent back as accepted.
     if (preset.confirmation !== null && !window.confirm(preset.confirmation)) return;
     const done = await action.run(() =>
       api.put('/admin/llm/preset', {
         preset: preset.key,
-        apiKey: apiKey.trim() === '' ? null : apiKey.trim(),
-        confirmed,
+        // Only a level that takes the company's own key is sent one.
+        apiKey: needsKey && apiKey.trim() !== '' ? apiKey.trim() : null,
+        confirmed: preset.confirmation,
       } satisfies ModelPresetChoice),
     );
     if (done) {
       setApiKey('');
       onApplied();
+    } else {
+      onRefused();
     }
   }
 

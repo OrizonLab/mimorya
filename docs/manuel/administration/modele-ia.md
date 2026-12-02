@@ -110,7 +110,12 @@ Bon à savoir sur les niveaux :
   conversations), et « La clé enregistrée de votre entreprise sera effacée : vos demandes
   passeront par le modèle que vous fournit l’exploitant. » (voir plus bas). Sans votre
   accord, l'API refuse : « Ce préréglage remplacerait des réglages ou une clé enregistrés :
-  confirmez-le pour l’appliquer. »
+  confirmez-le pour l’appliquer. » Si ce qu'il remplacerait a changé entre votre lecture et
+  votre accord (un autre administrateur a changé un réglage), rien n'est appliqué : « Ce que
+  ce préréglage remplacerait a changé depuis votre lecture : relisez la question et
+  confirmez de nouveau. » L'écran relit alors la question. Quand c'est le fournisseur de
+  l'entreprise, sans clé, qui serait retiré, la question dit « Le fournisseur de votre
+  entreprise sera retiré : … ».
 - **Une nouvelle entreprise**, sans modèle encore, se voit proposer « Économique ».
 - **Votre clé** : un préréglage s'applique avec la clé d'Anthropic de votre entreprise. Une
   clé déjà enregistrée pour Anthropic sert de nouveau ; sinon, saisissez-la.
@@ -120,7 +125,9 @@ Bon à savoir sur les niveaux :
   clé, elle est alors effacée, après confirmation. Un autre préréglage demande votre propre
   clé ; quand vos demandes passent aujourd'hui par l'exploitant, l'écran prévient : « Ce
   niveau demande votre propre clé d’Anthropic : vos demandes ne passeront plus par le modèle
-  que vous fournit l’exploitant. »
+  que vous fournit l’exploitant. » Le niveau qui s'applique sur la fourniture ne prend pas de clé :
+  l'API refuse celle qu'on lui enverrait (« Ce niveau s’applique sur le modèle que vous
+  fournit l’exploitant : aucune clé n’est à saisir. »).
 - **Chaque application** est inscrite au journal d'audit (« model_preset.applied »), avec le
   niveau d'avant et si la clé de l'entreprise a été remplacée ou effacée, jamais la clé.
 - **« Personnalisé »** ne change rien de lui-même : il déplie « Réglages avancés », où chaque

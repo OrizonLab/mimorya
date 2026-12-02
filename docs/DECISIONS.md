@@ -17442,8 +17442,11 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     remplacerait des réglages ou une clé enregistrés : confirmez-le pour l’appliquer. ») :
     des réglages personnalisés, un modèle de contrôle ou une escalade restés sans modèle des
     conversations, et la clé de l'entreprise quand le préréglage la ramène au modèle de
-    l'exploitant. Le serveur écrit la question de chaque préréglage (`confirmation`) et la
-    relit sous le verrou avant d'appliquer : l'écran ne fait que la poser ;
+    l'exploitant. Le serveur écrit la question de chaque préréglage (`confirmation`) ;
+    l'écran la pose et la renvoie telle qu'acceptée (`confirmed`), et le serveur, qui la relit
+    sous le verrou, n'applique rien si elle a changé depuis (409). Un préréglage sur la
+    fourniture refuse une clé (400) : une clé saisie pour un autre niveau ne peut pas
+    l'appliquer ailleurs que là où la question l'a dit ;
   - **les autres fournisseurs n'ont que « Personnalisé »** : rien ne dit sans deviner quel
     modèle d'OpenAI, de Gemini ou d'un serveur local vaut Haiku, Sonnet ou Opus ;
   - **les préréglages respectent la formule de fourniture** (ADR-208, ADR-209) : quand

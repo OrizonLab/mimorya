@@ -35,6 +35,10 @@ const PERMISSION: &str = "settings:manage";
 const UNKNOWN: &str = "Préréglage inconnu : « economy », « balanced » ou « quality »";
 pub const CONFIRMATION_NEEDED: &str = "Ce préréglage remplacerait des réglages ou une clé \
      enregistrés : confirmez-le pour l’appliquer.";
+pub const CONFIRMATION_CHANGED: &str = "Ce que ce préréglage remplacerait a changé depuis votre \
+     lecture : relisez la question et confirmez de nouveau.";
+pub const NO_KEY_ON_SUPPLY: &str = "Ce niveau s’applique sur le modèle que vous fournit \
+     l’exploitant : aucune clé n’est à saisir.";
 
 /// What the presets are read from.
 struct Settings {
@@ -43,6 +47,8 @@ struct Settings {
     escalation: Option<EscalationChoice>,
     /// A provider of the company's own for its conversations, whatever it is.
     own_provider: bool,
+    /// A key of that provider's, kept.
+    own_key: bool,
     /// An Anthropic key of the company's own, kept for its conversations.
     key_stored: bool,
     supplied: bool,
@@ -64,17 +70,19 @@ impl Settings {
         let anthropic = own
             .as_ref()
             .is_some_and(|own| own.provider == PRESET_PROVIDER && own.base_url.is_none());
-        let key_stored = anthropic
+        let own_key = own.is_some()
             && llm
                 .secrets()
                 .exists(tx, api_key_secret(ModelPurpose::Conversations))
                 .await?;
+        let key_stored = anthropic && own_key;
         let supplied = supplied(tx, tenant_id).await?;
         Ok(Self {
             runs,
             review_apart,
             escalation,
             own_provider: own.is_some(),
+            own_key,
             key_stored,
             supplied,
         })
@@ -110,10 +118,16 @@ impl Settings {
             );
         }
         if supply && self.own_provider {
-            said.push(
-                "La clé enregistrée de votre entreprise sera effacée : vos demandes passeront par \
-                 le modèle que vous fournit l’exploitant.",
-            );
+            said.push(match self.own_key {
+                true => {
+                    "La clé enregistrée de votre entreprise sera effacée : vos demandes passeront \
+                     par le modèle que vous fournit l’exploitant."
+                }
+                false => {
+                    "Le fournisseur de votre entreprise sera retiré : vos demandes passeront par le \
+                     modèle que vous fournit l’exploitant."
+                }
+            });
         }
         (!said.is_empty()).then(|| format!("Passer à « {} » ? {}", preset.label(), said.join(" ")))
     }
@@ -212,9 +226,21 @@ pub async fn apply_model_preset(
     if settings.current() == Ok(preset) && api_key.is_none() {
         return Ok(());
     }
-    let supply = on_supply(llm, &settings, preset) && api_key.is_none();
-    if settings.confirmation(preset, supply).is_some() && !choice.confirmed {
-        return Err(DomainError::conflict(CONFIRMATION_NEEDED).into());
+    // A preset on the operator's model takes no key: one typed elsewhere
+    // never takes it off the supply the question spoke of.
+    let supply = on_supply(llm, &settings, preset);
+    if supply && api_key.is_some() {
+        return Err(DomainError::validation(NO_KEY_ON_SUPPLY).into());
+    }
+    // The question accepted must be the one asked now, read under the lock.
+    match (
+        settings.confirmation(preset, supply),
+        choice.confirmed.as_deref(),
+    ) {
+        (None, _) => {}
+        (Some(asked), Some(accepted)) if asked == accepted => {}
+        (Some(_), Some(_)) => return Err(DomainError::conflict(CONFIRMATION_CHANGED).into()),
+        (Some(_), None) => return Err(DomainError::conflict(CONFIRMATION_NEEDED).into()),
     }
     let previous = settings.current_name();
     let own_provider_removed = supply && settings.own_provider;

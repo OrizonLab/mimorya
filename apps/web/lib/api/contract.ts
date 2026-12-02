@@ -2275,13 +2275,14 @@ export type ModelPresetChoice = {
 preset: string,
 /**
  * The company's own Anthropic key, when none is kept or to replace it;
- * never returned.
+ * never returned, and refused for a preset on the operator's model.
  */
 apiKey: string | null,
 /**
- * The administrator accepted what the preset's `confirmation` said.
+ * The preset's `confirmation`, as the administrator accepted it: it
+ * must be the question asked now, or nothing is applied.
  */
-confirmed: boolean, };
+confirmed: string | null, };
 
 /**
  * One preset, as the screen shows it.
