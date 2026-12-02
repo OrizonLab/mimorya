@@ -27,7 +27,7 @@ export function TokenNotice({
       heading={`Jeton de « ${title} »`}
       secret={issued.token}
       label="Jeton, à envoyer dans l’en-tête « Authorization: Bearer »"
-      warning="Notez-le maintenant : il ne sera plus affiché. Qui le détient peut confier des demandes à l’agent en votre nom ; renouvelez-le s’il a pu être divulgué."
+      warning="Notez-le maintenant : il ne sera plus affiché. Qui le détient peut confier des demandes à l’assistant en votre nom ; renouvelez-le s’il a pu être divulgué."
       example={{ summary: 'Exemple d’envoi', text: example }}
       onClose={onClose}
     >

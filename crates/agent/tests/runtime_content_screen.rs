@@ -66,8 +66,8 @@ async fn a_suspect_content_is_marked_and_the_next_action_waits_for_a_person() {
     let (_, request) = &h.ports.approval_requests()[0];
     assert_eq!(
         request.reason,
-        "Validation demandée : le run a lu un contenu externe qui contient, ou peut contenir, \
-         des instructions destinées à l’IA"
+        "Validation demandée : cette demande a lu un contenu externe qui contient, ou peut \
+         contenir, des instructions destinées à l’IA"
     );
     // The person reads the result marked.
     let record = (h.ports.tool_records().into_iter())
@@ -95,7 +95,7 @@ async fn an_unread_content_holds_the_run_suspect_without_the_notice() {
     let (_, request) = &h.ports.approval_requests()[0];
     assert_eq!(
         request.reason,
-        "Action modifiant des données · Contenu externe suspect lu par ce run"
+        "Action modifiant des données · Contenu externe suspect lu pendant cette demande"
     );
 }
 

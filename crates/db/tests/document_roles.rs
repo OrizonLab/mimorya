@@ -100,7 +100,9 @@ async fn the_platform_s_roles_already_there_gain_the_documents() {
                     "memory:read".into(),
                     "document:read".into()
                 ],
-                template("member").description.to_string(),
+                // As 0039 wrote it, before 0102 said « l’assistant » (ADR-229).
+                "Accès de base : converser avec l’agent, consulter l’organisation, la mémoire et les documents."
+                    .to_string(),
             ),
             (
                 "technician".to_string(),

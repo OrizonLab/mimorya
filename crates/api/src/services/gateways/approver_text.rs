@@ -72,7 +72,7 @@ pub fn approver_words(notice: &ApproverNotice, written: &Written) -> String {
         format!("{count} actions")
     };
     let (who, link) = (&written.requested_for, &written.link);
-    let mut text = format!("{who} : l’agent attend votre validation pour {actions}");
+    let mut text = format!("{who} : l’assistant attend votre validation pour {actions}");
     if let Some(absent) = &written.absent {
         text.push_str(&format!(", en l’absence de {absent}"));
     }
@@ -137,13 +137,13 @@ mod tests {
         };
         assert_eq!(
             words(&[action], 0, None),
-            "Nadia : l’agent attend votre validation pour une action. Vous pouvez la valider ou \
+            "Nadia : l’assistant attend votre validation pour une action. Vous pouvez la valider ou \
              la refuser ci-dessous, après en avoir lu les paramètres exacts, ou dans \
              l’application (LIEN)."
         );
         assert_eq!(
             words(&[action, action], 1, Some("Marc")),
-            "Nadia : l’agent attend votre validation pour 3 actions, en l’absence de Marc. Vous \
+            "Nadia : l’assistant attend votre validation pour 3 actions, en l’absence de Marc. Vous \
              pouvez les valider ou les refuser ci-dessous, après en avoir lu les paramètres \
              exacts, ou dans l’application (LIEN). D’autres sont à valider dans l’application."
         );
@@ -153,7 +153,7 @@ mod tests {
     fn actions_validated_in_the_application_are_said_so() {
         assert_eq!(
             words(&[], 1, None),
-            "Nadia : l’agent attend votre validation pour une action. Elle se valide dans \
+            "Nadia : l’assistant attend votre validation pour une action. Elle se valide dans \
              l’application, qui en montre les paramètres exacts : LIEN."
         );
         assert!(words(&[], 2, None).contains("pour 2 actions. Elles se valident"));

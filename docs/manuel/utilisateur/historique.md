@@ -1,28 +1,29 @@
-# Opérations
+# Historique
 
-L'écran « Opérations » montre les travaux réalisés par l'assistant pour vous : chaque
-demande, ses étapes, les outils qu'il a appelés, les validations qu'il a demandées et ce
-qu'elle a coûté. Il sert à comprendre ce que l'assistant a fait, à vérifier une action et
-à suivre la dépense de vos demandes.
+L'écran « Historique » montre ce que l'assistant a fait pour vous : chaque demande, ses
+étapes, les outils qu'il a appelés, les validations qu'il a demandées et ce qu'elle a
+coûté. Il sert à comprendre ce que l'assistant a fait, à vérifier une action et à suivre
+la dépense de vos demandes. Il s'appelait « Opérations » : ses anciennes adresses
+(`/operations`, `/operations/…`), dans un e-mail déjà reçu par exemple, mènent ici.
 
 ## Qui y a accès
 
-- L'entrée « Opérations » du menu est visible de tous, sans permission particulière.
+- L'entrée « Historique » du menu est visible de tous, sans permission particulière.
 - Vous n'y voyez que les demandes faites pour vous : celles de vos conversations, y
   compris celles écrites depuis Slack, Telegram ou Teams, de vos tâches planifiées, de
   vos déclencheurs et de vos missions. Personne d'autre ne voit les vôtres ici ; une
-  demande d'un autre répond « Exécution introuvable ».
+  demande d'un autre répond « Demande introuvable ».
 
 ## Consulter la liste des demandes
 
-1. Cliquez sur « Opérations » dans le menu.
+1. Cliquez sur « Historique » dans le menu.
 2. Chaque ligne montre, de gauche à droite : votre demande (son texte), son état, le
    nombre d'outils appelés (« … outil(s) »), son coût estimé et sa date.
 3. Cliquez sur une ligne pour ouvrir son détail.
 
-La liste montre vos 50 demandes les plus récentes. Les sous-agents n'y figurent pas : ils
-se retrouvent dans le détail de la demande qui les a lancés. Sans aucune demande, la page
-affiche « Aucune opération pour le moment ».
+La liste montre vos 50 demandes les plus récentes. Les assistants spécialisés n'y figurent
+pas : ils se retrouvent dans le détail de la demande qui les a lancés. Sans aucune demande,
+la page affiche « Rien pour le moment ».
 
 | État                   | Signification                                                        |
 | ---------------------- | -------------------------------------------------------------------- |
@@ -35,20 +36,20 @@ affiche « Aucune opération pour le moment ».
 
 ## Lire le détail d'une demande
 
-Le détail s'intitule « Détail de l’opération ». En haut à droite, « Ouvrir la
+Le détail s'intitule « Détail de la demande ». En haut à droite, « Ouvrir la
 conversation » mène à la conversation de la demande.
 
 Le premier cadre reprend votre demande, puis :
 
-| Libellé                      | Contenu                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------ |
-| « Statut »                   | L'état de la demande (tableau ci-dessus).                                                  |
-| « Autonomie »                | Le niveau d'autonomie appliqué, par exemple « Exécution après validation ».                |
-| « Étapes / outils »          | Le nombre d'appels au modèle, puis le nombre d'appels d'outils.                            |
-| « Coût estimé »              | Ce que la demande coûte à votre entreprise, en dollars US (voir « Comprendre le coût »).   |
-| « Tokens (entrée / sortie) » | Le volume de texte lu puis écrit par le modèle, en tokens (fragments de mots).             |
-| « Début », « Fin »           | Les dates et heures de début et de fin.                                                    |
-| « Vérification »             | « Réussie », « Points non vérifiés », ou « — » sans réponse vérifiée (en cours, en échec). |
+| Libellé                       | Contenu                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| « Statut »                    | L'état de la demande (tableau ci-dessus).                                                  |
+| « Autonomie »                 | Le niveau d'autonomie appliqué, par exemple « Exécution après validation ».                |
+| « Étapes / outils »           | Le nombre d'appels au modèle, puis le nombre d'appels d'outils.                            |
+| « Coût estimé »               | Ce que la demande coûte à votre entreprise, en dollars US (voir « Comprendre le coût »).   |
+| « Texte lu / écrit (unités) » | Le volume de texte lu puis écrit par le modèle, en unités de texte (fragments de mots).    |
+| « Début », « Fin »            | Les dates et heures de début et de fin.                                                    |
+| « Vérification »              | « Réussie », « Points non vérifiés », ou « — » sans réponse vérifiée (en cours, en échec). |
 
 Une demande en échec affiche en plus sa raison, par exemple « Arrêt : budget de coût
 atteint ».
@@ -74,26 +75,27 @@ Si la demande a demandé des validations, la section « Validations » liste cha
 son risque et son état (« En attente », « Validée », « Refusée », « Expirée »,
 « Annulée »). On les décide sur la page [Validations](validations.md), pas ici.
 
-## Suivre les sous-agents
+## Suivre les assistants spécialisés
 
-Pour une demande large, l'assistant peut confier des tâches à des sous-agents, chacun d'un
-profil : « Recherche », « Analyse », « Planification » ou « Contrôle qualité ». Dans la
-conversation, la délégation apparaît comme une étape (par exemple « Sous-agent
-« Recherche » : résumé rendu »).
+Pour une demande large, l'assistant peut confier des tâches à des assistants spécialisés
+(les « sous-agents » des décisions d'architecture), chacun d'un profil : « Recherche »,
+« Analyse », « Planification » ou « Contrôle qualité ». Dans la conversation, la délégation
+apparaît comme une étape (par exemple « Assistant spécialisé « Recherche » : résumé
+rendu »).
 
-1. Dans le détail de la demande, la section « Sous-agents » liste ceux qu'elle a lancés,
-   dans l'ordre : profil, tâche confiée, état, outils et coût.
-2. Cliquez sur une ligne pour ouvrir le détail du sous-agent, intitulé par exemple
-   « Sous-agent « Recherche » ». Il a le même résumé et le même tableau des outils.
+1. Dans le détail de la demande, la section « Assistants spécialisés » liste ceux qu'elle a
+   lancés, dans l'ordre : profil, tâche confiée, état, outils et coût.
+2. Cliquez sur une ligne pour ouvrir son détail, intitulé par exemple « Assistant
+   spécialisé « Recherche » ». Il a le même résumé et le même tableau des outils.
 3. « Demande d’origine », en haut à droite, ramène à la demande qui l'a lancé.
 
-Ce qu'un sous-agent peut faire :
+Ce qu'un assistant spécialisé peut faire :
 
 - il agit avec vos droits, jamais plus que la demande qui l'a lancé ;
 - il n'utilise que des outils de lecture qui ne demandent pas de validation : il ne peut
   ni modifier, ni envoyer, ni mémoriser, ni déléguer à son tour, ni vous demander de
   validation ;
-- une demande lance au plus trois sous-agents par étape, qui travaillent en parallèle ;
+- une demande lance au plus trois assistants spécialisés par étape, qui travaillent en parallèle ;
 - chacun reçoit une part de ce qui reste du budget de la demande, dans une limite propre
   (8 étapes, 5 minutes, 1 USD) ;
 - son résumé et ses sources reviennent à la demande, dont la réponse peut les citer.
@@ -104,19 +106,22 @@ Ce qu'un sous-agent peut faire :
   coûtent à votre entreprise : aux prix connus de la plateforme quand l'entreprise utilise
   sa propre clé, ou au montant refacturé quand le modèle est fourni par l'exploitant de la
   plateforme.
-- La section « Sous-agents » le rappelle : « Une fois leur tâche rendue, leur coût est
+- La section « Assistants spécialisés » le rappelle : « Une fois leur tâche rendue, leur coût est
   compris dans celui de la demande. » N'additionnez donc pas les lignes : vous compteriez
   deux fois.
 - Le coût d'une demande comprend aussi, une fois faits, les appels qui la suivent en
   arrière-plan : la relecture qui en tire une leçon et la mise à jour du résumé de la
   conversation.
 - Une demande s'arrête d'elle-même au-delà de 16 étapes, 10 minutes, 3 USD, ou de 600 000
-  tokens lus ou 60 000 tokens écrits. Une étape de mission a ses propres limites (voir
+  unités de texte lues ou 60 000 écrites (« Arrêt : volume de texte maximal atteint »). Une étape de mission a ses propres limites (voir
   [Missions](missions.md)).
 - La consommation de toute l'entreprise se lit dans l'administration (voir
   [Consommation](../administration/consommation.md)).
 
 ## Bon à savoir
+
+- « Comment ça marche ? », sous le titre de l'écran, résume ce qu'il montre ; cliquez dessus,
+  ou appuyez sur Entrée, pour l'ouvrir.
 
 - La liste ne se met pas à jour toute seule : rechargez la page pour voir une demande
   qui vient de finir. Le suivi en direct se fait dans la conversation.
@@ -139,5 +144,6 @@ Ce qu'un sous-agent peut faire :
 
 - ADR-035 (droits relus à chaque étape), ADR-053 (reprise après un arrêt du service),
   ADR-085 (file d'attente des demandes), ADR-098 (sous-agents), ADR-099 (sous-agents dans
-  « Opérations »), ADR-208 (fourniture du modèle), ADR-212 (ce que l'entreprise paie),
-  ADR-213 (service de décision).
+  l'ancien écran « Opérations »), ADR-208 (fourniture du modèle), ADR-212 (ce que
+  l'entreprise paie), ADR-213 (service de décision), ADR-229 (« Historique », assistants
+  spécialisés).

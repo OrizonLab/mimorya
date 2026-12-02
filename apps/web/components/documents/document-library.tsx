@@ -72,7 +72,7 @@ export function DocumentLibrary({
   }
 
   async function remove(document: DocumentItem) {
-    if (!window.confirm(`Supprimer « ${document.title} » ? L’agent ne le lira plus.`)) return;
+    if (!window.confirm(`Supprimer « ${document.title} » ? L’assistant ne le lira plus.`)) return;
     if ((await action.run(() => api.delete(`/documents/${document.id}`))) === null) return;
     if (replacingId === document.id) setReplacingId(null);
     onChanged();
@@ -131,8 +131,8 @@ export function DocumentLibrary({
       )}
       {truncated && (
         <p className="mb-3 text-xs text-muted">
-          Les {documents.length} documents les plus récents sont affichés ; l’agent consulte aussi
-          les plus anciens.
+          Les {documents.length} documents les plus récents sont affichés ; l’assistant consulte
+          aussi les plus anciens.
         </p>
       )}
       <DataTable columns={['Document', 'Espace', 'Taille', 'Déposé le', 'Actions']}>

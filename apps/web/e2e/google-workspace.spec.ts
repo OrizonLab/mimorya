@@ -81,7 +81,7 @@ test('a client is declared, an account linked with writing then reading only, th
   await expect(section.getByText(`Relié à ${demo.lea}`)).toBeVisible();
   await expect(
     section.getByText(
-      /L’agent peut : lire vos e-mails, lire votre agenda, envoyer des e-mails en votre nom, écrire dans votre agenda\./,
+      /L’assistant peut : lire vos e-mails, lire votre agenda, envoyer des e-mails en votre nom, écrire dans votre agenda\./,
     ),
   ).toBeVisible();
   await noError(lea);
@@ -106,7 +106,7 @@ test('a client is declared, an account linked with writing then reading only, th
   // Léa is told the agent reads only; granted, sending is no longer used.
   await lea.reload();
   await expect(
-    section.getByText(/L’agent peut : lire vos e-mails, lire votre agenda\./),
+    section.getByText(/L’assistant peut : lire vos e-mails, lire votre agenda\./),
   ).toBeVisible();
   expect((await linkOf(lea))?.linked?.can).toEqual(READING);
 

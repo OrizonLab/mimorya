@@ -1,13 +1,11 @@
 import {
-  Activity,
   BookOpen,
-  CalendarClock,
   CheckCircle2,
   FileText,
+  History,
   MessageSquare,
-  PlugZap,
   Settings,
-  Target,
+  Workflow,
 } from 'lucide-react';
 import { visibleAdminSections } from '@/lib/admin-sections';
 import type { Me } from '@/lib/api';
@@ -19,18 +17,15 @@ export interface NavItem {
   visible?: (me: Me) => boolean;
 }
 
+/**
+ * The menu (ADR-229): seven entries, the automations gathered under one,
+ * what the assistant did under « Historique ».
+ */
 export const NAV_ITEMS: NavItem[] = [
   { href: '/chat', label: 'Conversations', icon: MessageSquare },
   { href: '/approvals', label: 'Validations', icon: CheckCircle2 },
-  { href: '/scheduled-tasks', label: 'Tâches planifiées', icon: CalendarClock },
-  { href: '/inbound-hooks', label: 'Déclencheurs', icon: PlugZap },
-  {
-    href: '/missions',
-    label: 'Missions',
-    icon: Target,
-    visible: (me) => me.permissions.includes('mission:read'),
-  },
-  { href: '/operations', label: 'Opérations', icon: Activity },
+  { href: '/automations', label: 'Automatisations', icon: Workflow },
+  { href: '/history', label: 'Historique', icon: History },
   { href: '/memory', label: 'Mémoire', icon: BookOpen },
   {
     href: '/documents',

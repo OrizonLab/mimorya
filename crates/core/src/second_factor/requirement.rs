@@ -2,8 +2,8 @@
 //! factor for no one (it stays each person's choice), for its
 //! administrators, or for everyone. An administrator is an account holding
 //! one of the permissions that administer the company, in any scope: the
-//! non-delegable ones, but for validating one's team's actions and
-//! depositing documents, which are no administration.
+//! non-delegable ones, but for validating one's team's actions, depositing
+//! documents and creating triggers, which are no administration.
 
 /// Who must have a second factor to sign in with a password.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -99,10 +99,10 @@ mod tests {
     }
 
     #[test]
-    fn administration_is_every_non_delegable_permission_but_two() {
+    fn administration_is_every_non_delegable_permission_but_three() {
         // A new non-delegable permission must be placed knowingly: here, or
-        // among the two that administer nothing.
-        let not_administration = ["approval:decide", "document:write"];
+        // among those that administer nothing.
+        let not_administration = ["approval:decide", "document:write", "hook:manage"];
         let expected: BTreeSet<&str> = PLATFORM_PERMISSIONS
             .iter()
             .map(|p| p.permission)

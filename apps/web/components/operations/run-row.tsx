@@ -19,7 +19,7 @@ export function RunRow({
 }) {
   return (
     <Link
-      href={`/operations/${run.id}`}
+      href={`/history/${run.id}`}
       className="flex flex-col gap-2 px-4 py-3 hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-4"
     >
       {profiled && <Badge tone="accent">{AGENT_PROFILES[run.agentProfile]}</Badge>}

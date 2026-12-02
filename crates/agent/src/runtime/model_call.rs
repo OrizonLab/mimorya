@@ -96,7 +96,7 @@ pub async fn call_model(
             Ok(ModelTurn::Response(Box::new(response)))
         }
         Err(error) if error.kind == LlmErrorKind::Aborted => {
-            Ok(ModelTurn::Failed("Exécution annulée".into()))
+            Ok(ModelTurn::Failed("Demande annulée".into()))
         }
         Err(error) => Ok(ModelTurn::Failed(error.message)),
     }

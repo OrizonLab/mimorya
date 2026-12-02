@@ -11,7 +11,7 @@ export const MEMORY_SPACES: MemorySpaceInfo[] = [
   {
     scope: 'user',
     title: 'Ma mémoire',
-    description: 'Visible par vous seul (et par l’agent quand il travaille pour vous).',
+    description: 'Visible par vous seul (et par l’assistant quand il travaille pour vous).',
   },
   {
     scope: 'org_unit',
@@ -25,8 +25,8 @@ export const MEMORY_SPACES: MemorySpaceInfo[] = [
   },
   {
     scope: 'experience',
-    title: 'Expérience de l’agent',
-    description: 'Leçons et procédures validées.',
+    title: 'Expérience de l’assistant',
+    description: 'Procédures et leçons valables pour toute l’entreprise.',
   },
 ];
 

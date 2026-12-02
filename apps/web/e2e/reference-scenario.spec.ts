@@ -17,8 +17,8 @@ test('a manager asks, validates the planning and gets the result', async ({ page
   });
   await expect(page.getByText('suivi programmé lundi prochain à 13 h avec Léa')).toBeVisible();
 
-  // The operations show the run, completed, and what it called.
-  await page.goto('/operations');
+  // The history shows the run, completed, and what it called.
+  await page.goto('/history');
   const run = page.getByRole('link').filter({ hasText: 'Fais le point sur les interventions' });
   await expect(run.first()).toContainText('Terminée');
   await run.first().click();

@@ -182,7 +182,7 @@ mod tests {
         };
         let open = notice_again(Markup::Html, &notice, &[Open]);
         assert!(
-            open.starts_with("<b>Nadia &lt;Benali&gt;</b> : l’agent attend votre validation"),
+            open.starts_with("<b>Nadia &lt;Benali&gt;</b> : l’assistant attend votre validation"),
             "{open}"
         );
         assert!(

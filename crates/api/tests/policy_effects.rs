@@ -220,6 +220,9 @@ async fn accepts_only_what_the_platform_can_enforce() {
             // Checked since documents exist (ADR-095).
             ("document:read", false),
             ("document:write", false),
+            // Checked on the person, at each trigger's change and each
+            // delivery (ADR-229).
+            ("hook:manage", false),
             ("intervention:read", true),
             ("memory:read", false),
             ("memory:write", false),

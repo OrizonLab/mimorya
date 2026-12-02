@@ -52,7 +52,20 @@ export default function MemoryPage() {
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <PageHeader
         title="Mémoire"
-        description="Ce que l’agent sait et peut utiliser pour vous aider. Vous pouvez consulter, ajouter et supprimer vos informations à tout moment."
+        description="Ce que l’assistant retient pour vous aider : vous pouvez le lire, l’ajouter ou le supprimer."
+        help={
+          <>
+            <p>
+              L’assistant garde ce que vous lui demandez de retenir, et propose parfois une leçon
+              tirée d’une demande, que vous acceptez ou non. Il retrouve ces éléments quand ils
+              servent à une nouvelle demande.
+            </p>
+            <p>
+              Votre mémoire personnelle n’est lue que pour vous. Celle de votre équipe et de
+              l’entreprise est tenue par les personnes qui en ont le droit.
+            </p>
+          </>
+        }
       />
       {error && (
         <div className="mb-4">

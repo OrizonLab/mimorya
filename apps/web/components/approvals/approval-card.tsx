@@ -23,7 +23,7 @@ export interface ApprovalLike {
 function waiting(approval: ApprovalLike, me: string): string {
   if (!approval.approver) {
     return approval.canWithdraw
-      ? 'Plus personne ne peut valider cette demande : retirez-la pour que l’agent poursuive sans exécuter l’action.'
+      ? 'Plus personne ne peut valider cette demande : retirez-la pour que l’assistant poursuive sans exécuter l’action.'
       : 'Plus personne ne peut valider cette demande.';
   }
   if (approval.approver.id !== me) {
@@ -31,7 +31,7 @@ function waiting(approval: ApprovalLike, me: string): string {
   }
   // Theirs to decide, but no longer allowed to.
   return approval.requestedFor.id === me
-    ? 'Vous n’avez plus accès à l’agent : cette demande ne peut pas être décidée.'
+    ? 'Vous n’avez plus accès à l’assistant : cette demande ne peut pas être décidée.'
     : 'Vous n’avez plus le droit de valider les actions de cette personne.';
 }
 

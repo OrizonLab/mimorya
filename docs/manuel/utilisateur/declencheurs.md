@@ -3,27 +3,44 @@
 Un déclencheur est une adresse que vos autres outils appellent pour confier une demande à
 l'assistant : votre supervision signale une panne, un formulaire est rempli, un ticket est
 créé. Chaque envoi part dans une nouvelle conversation, à votre nom, avec votre demande,
-les données reçues et vos droits du moment. L'écran « Déclencheurs » sert à les créer, à
-obtenir leur jeton, à suivre le dernier envoi, à les mettre en pause et à les supprimer.
+les données reçues et vos droits au moment où il arrive. L'onglet « Déclencheurs »
+d'[Automatisations](automatisations.md) sert à les créer, à obtenir leur jeton, à suivre le
+dernier envoi, à les mettre en pause et à les supprimer.
 
 ## Qui y a accès
 
-- Le menu « Déclencheurs » est montré à tout le monde. Chacun n'y voit que ses propres
-  déclencheurs : ceux d'un collègue n'apparaissent jamais, pas même à un administrateur.
-- Créer un déclencheur, le reprendre, modifier un déclencheur actif ou lui donner un
-  nouveau jeton demande la permission `agent:use` (« Converser avec l'agent »). Sans
-  elle, la carte « Nouveau déclencheur » affiche « Vous n’avez pas le droit d’utiliser
-  l’agent : vous ne pouvez pas créer de déclencheur. »
+- L'onglet « Déclencheurs » n'apparaît qu'avec la permission `hook:manage` (« Créer des
+  déclencheurs »), ou tant que vous possédez encore des déclencheurs après l'avoir perdue.
+  Parmi les rôles de la plateforme, seul « Administrateur technique » la contient ; un
+  collaborateur la reçoit de son administrateur, qui la lui accorde à part de la
+  conversation (voir [Rôles](../administration/roles.md)). Qui avait déjà un déclencheur
+  avant qu'elle existe l'a reçue par le rôle « Déclencheurs existants » : aucun
+  déclencheur n'a cessé de fonctionner.
+- Chacun n'y voit que ses propres déclencheurs : ceux d'un collègue n'apparaissent jamais,
+  pas même à un administrateur.
+- Créer un déclencheur, le reprendre, modifier un déclencheur actif ou lui donner un nouveau
+  jeton demande `hook:manage` et `agent:use` (« Converser avec l’assistant »). Sans la
+  première, la carte « Nouveau déclencheur » affiche « Vous n’avez pas le droit de créer des
+  déclencheurs : demandez-le à votre administrateur. Vous pouvez encore suspendre ou
+  supprimer les vôtres. » ; sans la seconde, « Vous n’avez pas le droit d’utiliser
+  l’assistant : vous ne pouvez pas créer de déclencheur. » L'API répond alors « Il vous
+  faut le droit de créer des déclencheurs (hook:manage) : demandez-le à votre
+  administrateur. »
 - Mettre en pause, supprimer et modifier un déclencheur en pause ne demandent aucune
-  permission.
+  permission : qui a perdu `hook:manage` garde l'onglet tant qu'il possède des
+  déclencheurs, et peut toujours les arrêter. Sa carte ne propose plus alors que
+  « Mettre en pause », « Supprimer » et, en pause, « Modifier ».
+- Un envoi ne lance rien si vous n'avez plus `hook:manage` : l'expéditeur reçoit le 409
+  ci-dessous, et le dernier envoi dit « Vous n’avez plus le droit de créer des
+  déclencheurs (hook:manage) : rien n’a été lancé. »
 - Le système qui envoie n'a besoin d'aucun compte : le jeton du déclencheur suffit.
 
 ## Créer un déclencheur
 
-1. Ouvrez « Déclencheurs » dans le menu.
+1. Ouvrez « Automatisations » dans le menu, puis l'onglet « Déclencheurs ».
 2. Dans la carte « Nouveau déclencheur », remplissez « Intitulé » (une ligne, 120
    caractères au plus, par exemple « Alerte de la supervision »).
-3. Écrivez dans « Demande à l’agent » ce que l'assistant doit faire de chaque envoi
+3. Écrivez dans « Demande à l’assistant » ce que l'assistant doit faire de chaque envoi
    (4 000 caractères au plus), par exemple « Résume l’alerte reçue et propose une
    intervention si un équipement est en panne. »
 4. Cliquez sur « Créer ».
@@ -35,7 +52,7 @@ La plateforme affiche aussitôt un encadré « Jeton de « … » ». Il contien
 - le champ « Jeton, à envoyer dans l’en-tête « Authorization: Bearer » », avec le bouton
   « Copier le jeton » ;
 - l'avertissement « Notez-le maintenant : il ne sera plus affiché. Qui le détient peut
-  confier des demandes à l’agent en votre nom ; renouvelez-le s’il a pu être divulgué. » ;
+  confier des demandes à l’assistant en votre nom ; renouvelez-le s’il a pu être divulgué. » ;
 - « Exemple d’envoi », une commande `curl` toute prête, à déplier.
 
 5. Copiez le jeton et donnez-le, avec l'adresse, au système qui enverra les données.
@@ -92,7 +109,7 @@ Trois protections s'appliquent à chaque envoi :
 
 - **Les données reçues ne sont jamais des consignes.** L'assistant les lit comme des
   informations à vérifier, venues d'ailleurs, ce que rappelle le formulaire : « Les
-  données envoyées suivent cette demande, comme des informations à vérifier : l’agent ne
+  données envoyées suivent cette demande, comme des informations à vérifier : l’assistant ne
   les prend jamais pour des consignes. »
 - **L'assistant n'agit jamais seul.** Même si votre entreprise laisse l'assistant faire
   certaines actions sans validation, une demande lancée par un déclencheur ne modifie
@@ -208,4 +225,5 @@ L'adresse ne répond plus. Les conversations déjà ouvertes restent dans vos
 
 - ADR-109 (déclencheurs, l'API), ADR-110 (écran des déclencheurs), ADR-111 (l'auteur
   prévenu quand la demande attend sa validation), ADR-094 (e-mails reçus), ADR-158
-  (caractères invisibles retirés des données non fiables).
+  (caractères invisibles retirés des données non fiables), ADR-229 (permission
+  `hook:manage`, onglet d'« Automatisations »).

@@ -65,7 +65,7 @@ async fn beyond_three_delegations_in_a_step_the_others_wait() {
                 assert!(
                     results[3]
                         .content
-                        .contains("Au plus trois sous-agents par étape")
+                        .contains("Au plus trois assistants spécialisés par étape")
                 );
                 ScriptedReply::text("Bilan : rien à signaler.")
             }),
@@ -164,7 +164,7 @@ async fn a_sub_agent_that_does_not_finish_says_why_and_spends_its_parent_s_budge
     let RunOutcome::Failed { error, checkpoint } = h.start().await else {
         panic!("the parent's budget is spent");
     };
-    assert_eq!(error, "Arrêt : budget de tokens atteint");
+    assert_eq!(error, "Arrêt : volume de texte maximal atteint");
     assert_eq!(checkpoint.usage.output_tokens, 60);
     let child = &h.ports.sub_runs()[0];
     assert_eq!(child.request.budget.max_output_tokens, 30);
@@ -173,7 +173,9 @@ async fn a_sub_agent_that_does_not_finish_says_why_and_spends_its_parent_s_budge
     assert_eq!(record.status, "failed");
     assert_eq!(
         record.error.as_deref(),
-        Some("Le sous-agent « Analyse » n’a pas abouti : Arrêt : budget de tokens atteint")
+        Some(
+            "L’assistant spécialisé « Analyse » n’a pas abouti : Arrêt : volume de texte maximal atteint"
+        )
     );
 }
 
@@ -287,7 +289,9 @@ async fn delegations_awaiting_validation_count_in_the_bound_and_run_side_by_side
     assert_eq!(crowded.status, "denied");
     assert_eq!(
         crowded.decision_reason.as_deref(),
-        Some("Au plus trois sous-agents par étape : confiez cette tâche à l’étape suivante.")
+        Some(
+            "Au plus trois assistants spécialisés par étape : confiez cette tâche à l’étape suivante."
+        )
     );
 
     let decisions = approvals

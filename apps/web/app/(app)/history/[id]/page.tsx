@@ -14,17 +14,17 @@ import { Loaded, PageHeader } from '@/components/ui';
 import { useApiData, type RunDetail } from '@/lib/api';
 import { AGENT_PROFILES } from '@/lib/labels';
 
-export default function OperationDetailPage() {
+export default function HistoryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const state = useApiData<RunDetail>(`/runs/${id}`);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <Link
-        href="/operations"
+        href="/history"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-fg"
       >
-        <ArrowLeft className="size-4" aria-hidden /> Opérations
+        <ArrowLeft className="size-4" aria-hidden /> Historique
       </Link>
       <Loaded state={state}>
         {(detail) => (
@@ -32,8 +32,8 @@ export default function OperationDetailPage() {
             <PageHeader
               title={
                 detail.run.parentRunId
-                  ? `Sous-agent « ${AGENT_PROFILES[detail.run.agentProfile]} »`
-                  : 'Détail de l’opération'
+                  ? `Assistant spécialisé « ${AGENT_PROFILES[detail.run.agentProfile]} »`
+                  : 'Détail de la demande'
               }
               actions={<RunOrigin run={detail.run} />}
             />

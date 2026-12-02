@@ -7,6 +7,7 @@ export { cx } from './cx';
 export { Failure } from './failure';
 export { EmptyState, ErrorNote, Spinner } from './feedback';
 export { DISABLED_LOOK, Field, Input, Select, Textarea } from './field';
+export { Help } from './help';
 export { Loaded } from './loaded';
 export { Markdown } from './markdown';
 export { PageHeader } from './page-header';

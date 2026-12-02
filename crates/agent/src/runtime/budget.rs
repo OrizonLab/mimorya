@@ -48,7 +48,7 @@ pub fn check_budget(
     if usage.input_tokens >= limits.max_input_tokens
         || usage.output_tokens >= limits.max_output_tokens
     {
-        return Err("budget de tokens atteint".into());
+        return Err("volume de texte maximal atteint".into());
     }
     // What the calls cost the company (ADR-212).
     if usage.charged() >= limits.max_cost_micros {

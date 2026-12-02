@@ -93,7 +93,7 @@ pub fn approval_mail(notice: &ApprovalMail<'_>) -> Mail {
              ({risk_word} : {}).\n\n\
              Pour voir {see}, connectez-vous et ouvrez la page des validations :\n\
              {link}\n\n\
-             {waiting}, l’agent est en pause.{until} {requested_for} peut aussi {withdraw}.\n",
+             {waiting}, l’assistant est en pause.{until} {requested_for} peut aussi {withdraw}.\n",
             labels.join(", ")
         ),
     }
@@ -160,7 +160,7 @@ mod tests {
         );
         assert!(
             mail.text
-                .contains("Tant que les demandes attendent, l’agent est en pause.")
+                .contains("Tant que les demandes attendent, l’assistant est en pause.")
         );
         assert!(
             mail.text

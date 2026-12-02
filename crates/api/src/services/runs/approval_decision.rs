@@ -107,7 +107,7 @@ pub async fn record_approval_decision(
         other => {
             let finished = other.is_some_and(|r| r.status().is_finished());
             return Err(DomainError::conflict(if finished {
-                "Cette exécution est terminée : la demande ne peut plus être traitée."
+                "La demande de l’assistant est terminée : cette action ne peut plus être décidée."
             } else {
                 "La demande de validation est en cours de préparation : réessayez dans un instant."
             })

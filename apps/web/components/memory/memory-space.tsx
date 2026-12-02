@@ -5,7 +5,10 @@ import { formatDate } from '@/lib/format';
 import type { MemoryItem } from '@/lib/api';
 import { MEMORY_KINDS, type MemorySpaceInfo } from './spaces';
 
-/** Active memories of one space; the user may delete the ones they manage. */
+/**
+ * Active memories of one space; the user may delete the ones they manage,
+ * once they confirm it.
+ */
 export function MemorySpace({
   space,
   items,
@@ -42,7 +45,12 @@ export function MemorySpace({
                 <button
                   type="button"
                   aria-label={`Supprimer « ${m.title} »`}
-                  onClick={() => onDelete(m.id)}
+                  onClick={() => {
+                    if (
+                      window.confirm(`Supprimer « ${m.title} » ? L’assistant ne s’en servira plus.`)
+                    )
+                      onDelete(m.id);
+                  }}
                   className={cx(
                     'rounded-md p-1.5 text-muted hover:bg-danger-soft hover:text-danger',
                     DISABLED_LOOK,

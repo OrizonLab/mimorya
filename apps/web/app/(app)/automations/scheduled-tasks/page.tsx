@@ -1,7 +1,8 @@
 'use client';
 
 import { readerTimeZone, TaskCard, TaskForm, type TaskDraft } from '@/components/scheduled-tasks';
-import { Card, EmptyState, Loaded, PageHeader } from '@/components/ui';
+import { TabIntro } from '@/components/automations';
+import { Card, EmptyState, Loaded } from '@/components/ui';
 import { api, useApiData, type NewScheduledTask, type ScheduledTaskList } from '@/lib/api';
 import { useCan } from '@/lib/me-context';
 
@@ -32,10 +33,21 @@ export default function ScheduledTasksPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8">
-      <PageHeader
-        title="Tâches planifiées"
-        description="Des demandes que l’agent traite pour vous, les jours et à l’heure choisis : chacune part dans une nouvelle conversation, avec vos droits du moment. Les actions qui demandent une validation vous attendent dans « Validations »."
+    <>
+      <TabIntro
+        description="Faites traiter une demande par l’assistant les jours et à l’heure que vous choisissez, par exemple un point chaque lundi matin."
+        help={
+          <>
+            <p>
+              Chaque occurrence part dans une nouvelle conversation, avec vos droits au moment où
+              elle part. Ce qui demande votre accord vous attend dans « Validations ».
+            </p>
+            <p>
+              Une occurrence manquée pendant un arrêt du serveur part à son retour, si elle a moins
+              d’une heure de retard.
+            </p>
+          </>
+        }
       />
       <Loaded state={state}>
         {({ tasks, maxTasks }) => (
@@ -47,8 +59,8 @@ export default function ScheduledTasksPage() {
                 </h2>
                 {!mayUseAgent ? (
                   <p className="text-sm text-muted">
-                    Vous n’avez pas le droit d’utiliser l’agent : vous ne pouvez pas planifier de
-                    tâche.
+                    Vous n’avez pas le droit d’utiliser l’assistant : vous ne pouvez pas planifier
+                    de tâche.
                   </p>
                 ) : tasks.length >= maxTasks ? (
                   <p className="text-sm text-muted">
@@ -71,6 +83,6 @@ export default function ScheduledTasksPage() {
           </>
         )}
       </Loaded>
-    </div>
+    </>
   );
 }

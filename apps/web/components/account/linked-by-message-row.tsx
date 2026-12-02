@@ -47,7 +47,7 @@ export function LinkedByMessageRow({
       )}
       {identity && !gateway.available && (
         <p className="text-sm text-muted">
-          La passerelle est désactivée, ou vous n’utilisez plus l’agent. Vous pouvez retirer la
+          La passerelle est désactivée, ou vous n’utilisez plus l’assistant. Vous pouvez retirer la
           liaison.
         </p>
       )}

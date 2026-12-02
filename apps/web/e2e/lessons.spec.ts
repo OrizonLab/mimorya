@@ -91,6 +91,8 @@ test('a finished conversation leaves a lesson its user validates', async ({ newC
   await expect(marc.getByRole('button', { name: `Supprimer « ${LESSON} »` })).toBeVisible();
   expect((await lessons(marc)).map((m) => m.status)).toEqual(['active']);
 
+  // Deleted once confirmed (ADR-229).
+  marc.once('dialog', (dialog) => void dialog.accept());
   await marc.getByRole('button', { name: `Supprimer « ${LESSON} »` }).click();
   await expect(marc.getByText(LESSON, { exact: true })).toHaveCount(0);
   expect(await lessons(marc)).toEqual([]);

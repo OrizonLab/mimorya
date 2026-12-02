@@ -74,7 +74,11 @@ export function MessageItem({ message }: { message: Message }) {
           (verification.passed ? (
             <Badge tone="ok">
               <ShieldCheck className="size-3" aria-hidden />
-              Vérifié {verification.judged ? '(contrôle qualité)' : '(sources)'}
+              {verification.judged
+                ? 'Vérifié (contrôle qualité)'
+                : sources.length > 0
+                  ? 'Vérifié (sources)'
+                  : 'Vérifié'}
             </Badge>
           ) : (
             <Badge tone="warn">

@@ -44,7 +44,7 @@ export function PersonalMemoryForm({
         minLength={3}
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="Ce que l’agent doit retenir"
+        placeholder="Ce que l’assistant doit retenir"
         aria-label="Contenu"
         className={cx(FIELD, 'flex-1')}
       />

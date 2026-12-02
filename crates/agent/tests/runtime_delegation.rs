@@ -109,7 +109,7 @@ async fn a_sub_agent_returns_its_summary_and_sources_to_its_parent() {
     assert_eq!(record.status, "succeeded");
     assert_eq!(
         record.output_summary.as_deref(),
-        Some("Sous-agent « Recherche » : résumé rendu")
+        Some("Assistant spécialisé « Recherche » : résumé rendu")
     );
     let audited = h
         .ports

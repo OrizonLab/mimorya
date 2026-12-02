@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p e2e/tsconfig.json --noEmit",
+    "wording": "node scripts/check-wording.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {

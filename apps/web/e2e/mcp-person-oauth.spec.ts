@@ -122,7 +122,7 @@ test('each person authorizes a server for themself, told to by their run', async
   await expect(row.getByText('Non autorisé', { exact: true })).toBeVisible();
   await row.getByRole('button', { name: 'Autoriser', exact: true }).click();
   await expect(
-    marc.getByText(/^Serveur autorisé : l’agent l’utilise désormais pour vous/),
+    marc.getByText(/^Serveur autorisé : l’assistant l’utilise désormais pour vous/),
   ).toBeVisible();
   await expect(marc).toHaveURL(/\/account$/);
   await expect(row.getByText('Autorisé', { exact: true })).toBeVisible();

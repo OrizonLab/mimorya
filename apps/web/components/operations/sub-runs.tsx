@@ -11,7 +11,7 @@ export function SubRuns({ runs }: { runs: RunListItem[] }) {
   return (
     <section aria-labelledby="sub-runs" className="mb-6">
       <h2 id="sub-runs" className="mb-1 text-sm font-semibold">
-        Sous-agents
+        Assistants spécialisés
       </h2>
       <p className="mb-2 text-xs text-muted">
         Une fois leur tâche rendue, leur coût est compris dans celui de la demande.

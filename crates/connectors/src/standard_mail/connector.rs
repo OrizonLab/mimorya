@@ -24,7 +24,7 @@ impl Connector for MailServerConnector {
         ConnectorInfo {
             connector_type: MAIL_SERVER,
             name: "Messagerie standard",
-            description: "La boîte aux lettres et l’agenda de chacun sur les serveurs de messagerie de l’entreprise (IMAP, SMTP, CalDAV), que chaque personne relie elle-même avec son identifiant et son mot de passe : l’agent n’y lit que ce que la personne servie peut lire, et n’y écrit, si l’entreprise le permet, que ce qui est validé.",
+            description: "La boîte aux lettres et l’agenda de chacun sur les serveurs de messagerie de l’entreprise (IMAP, SMTP, CalDAV), que chaque personne relie elle-même avec son identifiant et son mot de passe : l’assistant n’y lit que ce que la personne servie peut lire, et n’y écrit, si l’entreprise le permet, que ce qui est validé.",
             demo: false,
             permissions: &[],
             reaches_outside: true,

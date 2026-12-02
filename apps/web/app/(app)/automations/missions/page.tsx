@@ -1,7 +1,8 @@
 'use client';
 
+import { TabIntro } from '@/components/automations';
 import { MissionCard, MissionForm, underWay } from '@/components/missions';
-import { Card, EmptyState, Loaded, PageHeader } from '@/components/ui';
+import { Card, EmptyState, Loaded } from '@/components/ui';
 import { useApiData, type MissionList } from '@/lib/api';
 import { useCan } from '@/lib/me-context';
 import { useRefreshWhile } from '@/lib/use-refresh-while';
@@ -24,10 +25,22 @@ export default function MissionsPage() {
   useRefreshWhile(going && !state.loading, reload, REFRESH_MS);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8">
-      <PageHeader
-        title="Missions"
-        description="Un travail plus long que l’agent mène en arrière-plan, étape par étape, avec vos droits du moment. Chaque étape a un budget limité ; à la fin de chacune, l’agent écrit un point d’étape dont repart la suivante. Sa réponse finale est vérifiée au regard des critères de réussite. Les actions qui demandent une validation vous attendent dans « Validations »."
+    <>
+      <TabIntro
+        description="Confiez à l’assistant un travail trop long pour une seule réponse : il l’avance étape par étape, pendant que vous faites autre chose."
+        help={
+          <>
+            <p>
+              Chaque étape a un budget limité. À la fin de chacune, l’assistant écrit un point
+              d’étape dont repart la suivante, et sa réponse finale est relue au regard de vos
+              critères de réussite.
+            </p>
+            <p>
+              Il agit avec vos droits au moment de chaque étape. Ce qui demande votre accord vous
+              attend dans « Validations ».
+            </p>
+          </>
+        }
       />
       <section aria-labelledby="new-mission" className="mb-6">
         <Card className="flex flex-col gap-3 p-4">
@@ -36,7 +49,7 @@ export default function MissionsPage() {
           </h2>
           {!mayEntrust ? (
             <p className="text-sm text-muted">
-              Vous n’avez pas le droit de confier des missions à l’agent.
+              Vous n’avez pas le droit de confier des missions à l’assistant.
             </p>
           ) : full ? (
             <p className="text-sm text-muted">
@@ -61,6 +74,6 @@ export default function MissionsPage() {
           )
         }
       </Loaded>
-    </div>
+    </>
   );
 }

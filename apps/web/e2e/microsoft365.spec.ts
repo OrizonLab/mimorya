@@ -84,7 +84,7 @@ test('an application is declared, an account linked and removed, the application
   await expect(lea.getByText('Votre compte est relié')).toBeVisible();
   await expect(section.getByText(`Relié à ${demo.lea}`)).toBeVisible();
   await expect(
-    section.getByText(/L’agent peut : lire vos e-mails, lire votre agenda\./),
+    section.getByText(/L’assistant peut : lire vos e-mails, lire votre agenda\./),
   ).toBeVisible();
   await expect(section.getByRole('button', { name: 'Relier de nouveau' })).toBeVisible();
   await noError(lea);
@@ -129,7 +129,7 @@ test('an application is declared, an account linked and removed, the application
   await expect(renamed.getByText(/L’application est désactivée/)).toBeVisible();
   await expect(renamed.getByRole('button', { name: /^Relier/ })).toHaveCount(0);
   // Not said to do anything there any more.
-  await expect(renamed.getByText(/L’agent peut/)).toHaveCount(0);
+  await expect(renamed.getByText(/L’assistant peut/)).toHaveCount(0);
   expect((await linkOf(lea))?.linked?.can).toEqual([]);
   await renamed.getByRole('button', { name: 'Retirer la liaison' }).click();
   await expect(lea.getByRole('region', { name: RENAMED })).toHaveCount(0);

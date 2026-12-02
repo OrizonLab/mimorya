@@ -8,9 +8,9 @@ l'écran qui s'ouvre après la connexion.
 ## Qui y a accès
 
 - L'entrée « Conversations » du menu est visible de tous.
-- Envoyer une demande exige la permission `agent:use` (« Converser avec l'agent »),
-  comprise dans le rôle « Collaborateur ». Sans elle, l'envoi est refusé avec « Permission
-  requise : agent:use ».
+- Envoyer une demande exige la permission `agent:use` (« Converser avec l’assistant »),
+  comprise dans le rôle « Collaborateur ». Sans elle, l'accueil affiche « Vous n’avez pas
+  le droit de converser avec l’assistant : demandez-le à votre administrateur. » et la saisie est désactivée.
 - Votre entreprise doit disposer d'un modèle d'IA. Sinon, l'accueil affiche « Aucun modèle
   d’IA n’est disponible pour votre entreprise : les conversations sont désactivées. Un
   administrateur le configure dans « Administration > Modèle d’IA ». » et la saisie est
@@ -107,7 +107,8 @@ La réponse s'affiche mise en forme (titres, listes, tableaux). Dessous :
 
 - un badge dit ce que la plateforme a vérifié :
   - « Vérifié (sources) » : les contrôles automatiques ont réussi ; en particulier, chaque
-    identifiant d'enregistrement cité figure dans ce que les outils ont rapporté ;
+    identifiant d'enregistrement cité figure dans ce que les outils ont rapporté. Sans
+    aucune source consultée, le badge dit seulement « Vérifié » ;
   - « Vérifié (contrôle qualité) » : un modèle a en plus relu la réponse au regard de
     critères (ceux d'une compétence suivie, d'une mission…) et l'a jugée conforme ;
   - « Points non vérifiés » : des manquements restent après correction. La réponse se
@@ -199,7 +200,7 @@ validation dans leur conversation, comme dans « Validations ».
 - **Messages de refus fréquents** :
   - « Une demande est déjà en cours dans cette conversation : attendez sa fin ou sa
     validation. » ;
-  - « Votre entreprise est suspendue : l’agent n’agit plus pour elle. » ;
+  - « Votre entreprise est suspendue : l’assistant n’agit plus pour elle. » ;
   - « Le modèle choisi par votre entreprise ne peut pas être utilisé : un administrateur
     doit revoir sa configuration (Administration › Modèle d’IA). » ;
   - « Le plafond mensuel de consommation du modèle de votre entreprise est atteint :
@@ -212,7 +213,7 @@ validation dans leur conversation, comme dans « Validations ».
   supprimée entière, avec ses demandes et leurs étapes. L'écran ne propose ni de
   supprimer ni d'archiver une conversation.
 - **Suivi détaillé** : chaque demande se retrouve, étape par étape, avec son coût, dans
-  [Opérations](operations.md).
+  [Historique](historique.md).
 
 ## Exemples
 
@@ -235,7 +236,7 @@ Dans l'entreprise de démonstration (données fictives) :
 ## Voir aussi
 
 - [Validations](validations.md) : décider des actions de l'assistant.
-- [Opérations](operations.md) : le détail de chaque demande.
+- [Historique](historique.md) : le détail de chaque demande.
 - [Mémoire](memoire.md) : ce que l'assistant retient.
 - [Documents](documents.md) : les documents qu'il consulte.
 - [Missions](missions.md) : les demandes longues en plusieurs étapes.

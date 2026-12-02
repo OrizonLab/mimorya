@@ -6,7 +6,7 @@ export function RunOrigin({ run }: { run: RunView }) {
   const link = 'text-sm text-accent underline';
   if (run.parentRunId) {
     return (
-      <Link href={`/operations/${run.parentRunId}`} className={link}>
+      <Link href={`/history/${run.parentRunId}`} className={link}>
         Demande d’origine
       </Link>
     );

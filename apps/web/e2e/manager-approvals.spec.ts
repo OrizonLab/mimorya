@@ -107,7 +107,7 @@ test('the manager decides, for whom the agent acts', async ({ page, newContext }
   const marc = people.marc!;
   await marc.goto(link);
   await expect(marc.getByText('Pour Nadia Benali', { exact: true })).toBeVisible();
-  await expect(marc.getByRole('link', { name: 'voir l’exécution' })).toHaveCount(0);
+  await expect(marc.getByRole('link', { name: 'voir la demande' })).toHaveCount(0);
   await marc.getByRole('button', { name: 'Refuser' }).click();
 
   // Nadia's run goes on without the action.
@@ -197,7 +197,7 @@ test('requests awaiting someone else, or nobody, may be withdrawn', async ({ pag
   // One request to decide: one pair of buttons; links to Marc's own runs.
   await expect(page.getByRole('button', { name: 'Valider' })).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Refuser' })).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'voir l’exécution' })).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'voir la demande' })).toHaveCount(2);
   // The sidebar counts what Marc may decide.
   await expect(
     page.getByRole('navigation', { name: 'Navigation principale' }).getByText('1', { exact: true }),

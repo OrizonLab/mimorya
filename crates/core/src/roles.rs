@@ -14,7 +14,7 @@ pub const PLATFORM_ROLE_TEMPLATES: &[RoleTemplate] = &[
     RoleTemplate {
         key: "member",
         name: "Collaborateur",
-        description: "Accès de base : converser avec l’agent, consulter l’organisation, la mémoire et les documents.",
+        description: "Accès de base : converser avec l’assistant, consulter l’organisation, la mémoire et les documents.",
         permissions: &[
             "agent:use",
             "org:read",
@@ -49,6 +49,7 @@ pub const PLATFORM_ROLE_TEMPLATES: &[RoleTemplate] = &[
             "audit:export",
             "usage:read",
             "compliance:read",
+            "hook:manage",
         ],
     },
     RoleTemplate {

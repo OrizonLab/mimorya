@@ -6,6 +6,6 @@ mod hooks;
 
 pub use delivery::{MAX_BODY_BYTES, MAX_PER_HOUR, Refusal, deliver, turn_text, unknown};
 pub use hooks::{
-    HookChanges, HookInput, MAX_HOOKS, TOKEN_PREFIX, change_hook, create_hook, delete_hook,
-    inbound_hooks, replace_token,
+    HOOK_PERMISSION, HookChanges, HookInput, MAX_HOOKS, NO_TRIGGERS, TOKEN_PREFIX, change_hook,
+    create_hook, delete_hook, inbound_hooks, replace_token,
 };

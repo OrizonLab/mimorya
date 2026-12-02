@@ -27,7 +27,7 @@ export function TeamsIdentityRow({
           Votre compte Teams ({identity.address}) est relié depuis le{' '}
           {formatDate(identity.linkedAt)}.
           {gateway.available &&
-            ' Vous y parlez à l’agent, qui vous répond dans votre conversation avec le bot ; vous y validez vos propres actions sans effet hors de l’entreprise et réversibles, les autres dans l’application ; responsable, vous y êtes prévenu des demandes qui attendent votre validation.'}
+            ' Vous y parlez à l’assistant, qui vous répond dans votre conversation avec le bot ; vous y validez vos propres actions sans effet hors de l’entreprise et réversibles, les autres dans l’application ; responsable, vous y êtes prévenu des demandes qui attendent votre validation.'}
         </>
       )}
       howTo="Pour relier votre compte Teams, écrivez au bot de l’entreprise dans Teams : il vous répond par un lien à ouvrir ici, connecté. Teams doit donner pour votre compte l’adresse de votre compte."

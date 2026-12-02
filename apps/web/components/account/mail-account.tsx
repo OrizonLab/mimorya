@@ -53,7 +53,7 @@ function MailAccountCard({ mail, onChanged }: { mail: MailAccountView; onChanged
   async function remove() {
     if (
       !window.confirm(
-        `Retirer votre compte de « ${mail.name} » ? Son mot de passe chiffré est effacé : l’agent ne lit plus votre boîte ni votre agenda.`,
+        `Retirer votre compte de « ${mail.name} » ? Son mot de passe chiffré est effacé : l’assistant ne lit plus votre boîte ni votre agenda.`,
       )
     ) {
       return;
@@ -76,7 +76,7 @@ function MailAccountCard({ mail, onChanged }: { mail: MailAccountView; onChanged
         )}
         {linked && (
           <p role="status" className="text-sm text-ok">
-            Votre compte est relié : l’agent lit votre boîte avec lui et n’y envoie rien sans
+            Votre compte est relié : l’assistant lit votre boîte avec lui et n’y envoie rien sans
             validation.
           </p>
         )}

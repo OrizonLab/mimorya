@@ -277,8 +277,9 @@ enfants dans PostgreSQL : `crates/api/src/services/runs/sub_runs.rs` (ADR-098).
   parent sans lui : le déclencheur fait alors échouer l'enfant sans annonce.
 - L'utilisateur voit une seule conversation : la délégation y apparaît dans l'activité de
   la demande, et les sources lues par le sous-agent avec la réponse. La vue
-  « Opérations » montre chaque sous-agent avec la demande qui l'a lancé, sans le lister à
-  part (`GET /runs/{id}`, `subRuns`, ADR-099).
+  « Historique » (ex-« Opérations », ADR-229) montre chaque sous-agent, nommé « assistant
+  spécialisé » pour les personnes, avec la demande qui l'a lancé, sans le lister à part
+  (`GET /runs/{id}`, `subRuns`, ADR-099).
 
 ## 8. Apprentissage : quatre mécanismes distincts
 

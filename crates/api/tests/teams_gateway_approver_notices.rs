@@ -68,7 +68,7 @@ async fn the_manager_is_told_in_teams_and_validates_on_its_card() {
     assert!(
         notice
             .text
-            .starts_with("**Nadia Benali** : l’agent attend votre validation pour une action."),
+            .starts_with("**Nadia Benali** : l’assistant attend votre validation pour une action."),
         "{}",
         notice.text
     );

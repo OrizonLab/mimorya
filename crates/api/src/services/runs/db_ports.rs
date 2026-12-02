@@ -50,7 +50,7 @@ const NO_EVENT: i32 = -1;
 const APPROVAL_VALIDITY_DAYS: i64 = 7;
 
 /// Why a sub-agent's call that needs a validation does not run (ADR-098).
-const SUB_AGENT_ASKS_NONE: &str = "Un sous-agent ne demande pas de validation : seul l’agent principal peut proposer cette action.";
+const SUB_AGENT_ASKS_NONE: &str = "Un assistant spécialisé ne demande pas de validation : seul l’assistant principal peut proposer cette action.";
 
 #[derive(Debug, Clone, Copy)]
 pub struct RunScope {

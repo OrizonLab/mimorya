@@ -91,7 +91,7 @@ export function DocumentReplace({
       return;
     }
     onReplaced(
-      `« ${document.title} » est remplacé par « ${file.name} » : version ${replaced.version}, ${replaced.passages} passage(s) pour l’agent.`,
+      `« ${document.title} » est remplacé par « ${file.name} » : version ${replaced.version}, ${replaced.passages} passage(s) pour l’assistant.`,
     );
   }
 
@@ -102,7 +102,7 @@ export function DocumentReplace({
           Nouvelle version de « {document.title} »
         </h2>
         <p className="text-xs text-muted">
-          Elle remplace la version {seen} : l’agent ne lira plus que la nouvelle, et l’ancien
+          Elle remplace la version {seen} : l’assistant ne lira plus que la nouvelle, et l’ancien
           fichier n’est pas gardé. Le document garde son espace et sa sensibilité.
         </p>
         {/* Newer only: until the list is reloaded after a refusal, it may

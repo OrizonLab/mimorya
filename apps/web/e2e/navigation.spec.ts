@@ -6,10 +6,10 @@ import { demo, expect, noError, signIn, test } from './support/fixtures';
 
 const PAGES = [
   ['/approvals', 'Validations'],
-  ['/scheduled-tasks', 'Tâches planifiées'],
-  ['/inbound-hooks', 'Déclencheurs'],
-  ['/missions', 'Missions'],
-  ['/operations', 'Opérations'],
+  ['/automations/missions', 'Automatisations'],
+  ['/automations/scheduled-tasks', 'Automatisations'],
+  ['/automations/triggers', 'Automatisations'],
+  ['/history', 'Historique'],
   ['/memory', 'Mémoire'],
   ['/documents', 'Documents'],
   ['/account', 'Mon compte'],

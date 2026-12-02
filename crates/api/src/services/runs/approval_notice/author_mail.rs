@@ -113,7 +113,7 @@ pub fn author_mail(notice: &AuthorMail<'_>) -> Mail {
              {origin} votre validation pour {what} ({risk_word} : {}).\n\n\
              Pour voir {see}, connectez-vous et ouvrez sa conversation :\n\
              {link}\n\n\
-             {waiting}, l’agent est en pause.{until}\n",
+             {waiting}, l’assistant est en pause.{until}\n",
             labels.join(", ")
         ),
     }
@@ -163,7 +163,7 @@ mod tests {
         );
         assert!(
             one.text
-                .contains("Tant que la demande attend, l’agent est en pause. Elle expire le ")
+                .contains("Tant que la demande attend, l’assistant est en pause. Elle expire le ")
         );
     }
 

@@ -12,7 +12,7 @@ ce que l'administrateur fait dans la plateforme et chez chaque service.
 - Déclarer, modifier, vérifier ou supprimer une passerelle demande « Configurer les
   connecteurs » (`connector:manage`) sur toute l'entreprise.
 - Relier son compte Slack, Telegram ou Teams, puis converser par lui, demande « Converser avec
-  l'agent » (`agent:use`).
+  l’assistant » (`agent:use`).
 - Les jetons et secrets des passerelles ne se conservent que si l'exploitant a configuré la clé
   maîtresse (voir [le guide d'installation](../../INSTALLATION.md)).
 - Slack, Telegram et Microsoft envoient les messages à une adresse de la plateforme, que montre

@@ -17282,3 +17282,118 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     « Expérience de l'agent »…) : le manuel décrit ce que fait le code, et ces textes
     sont repris à part (issue #304) ;
   - tests : `crates/api/tests/manual.rs`.
+
+## ADR-229 — Une plateforme simple pour une PME (étape 1) : le menu, ses mots, et la permission des déclencheurs
+
+- **Statut** : accepté (2026-12-02)
+- **Contexte** : la bêta tourne sur un vrai serveur ; le moteur est solide, mais
+  l'interface parle à des spécialistes. Le menu avait huit entrées, dont quatre qui se
+  recouvraient (missions, tâches planifiées, déclencheurs, opérations) ; ses textes
+  disaient « run », « webhook », « l'agent », « droits du moment ». La cible du chantier :
+  un gérant de PME de 10 à 250 personnes (BTP, maintenance, conseil) démarre seul, un
+  technicien utilise l'outil sans formation. Le chantier a quatre étapes, fusionnées l'une
+  après l'autre : le menu et le vocabulaire (celle-ci), les préréglages du modèle et
+  l'administration simple ou avancée, le catalogue de compétences par métier, la mise en
+  route guidée. Règles communes : aucune régression pour les entreprises existantes, aucun
+  identifiant technique renommé (routes, tables, `MIMORYA_*`), le nom affiché tiré de la
+  marque (ADR-222), clavier, focus, contraste et largeur de téléphone vérifiés.
+- **Décision** :
+  - **sept entrées de menu** : « Conversations », « Validations » (avec le nombre
+    d'actions en attente), « Automatisations », « Historique », « Mémoire », « Documents »,
+    « Administration ». « Historique » est l'ancien « Opérations » (`/history`,
+    `/history/{id}`) ;
+  - **« Automatisations » réunit trois onglets** : « Missions » (`mission:read`), « Tâches
+    planifiées » (tout le monde), « Déclencheurs » (`hook:manage`, ou tant que la personne
+    qui l'a perdue en possède encore, pour les arrêter), chacun montré à qui peut s'en
+    servir et à sa propre adresse (`/automations/missions`,
+    `/automations/scheduled-tasks`, `/automations/triggers`). Ce sont des liens, l'onglet
+    ouvert marqué `aria-current="page"`, et non des onglets ARIA : chacun est une page,
+    qu'un lien ou un e-mail peut ouvrir. `/automations` ouvre le premier que la personne
+    voit. Sur un téléphone, ils défilent sur une ligne ;
+  - **les anciennes adresses mènent toujours au bon écran**, y compris celles des e-mails
+    déjà envoyés : `/operations` et `/operations/{id}`, `/missions`, `/scheduled-tasks`,
+    `/inbound-hooks` sont redirigées par l'interface (Next.js, redirection temporaire, pour
+    qu'un renommage futur ne reste pas dans le cache des navigateurs). Les e-mails écrits
+    désormais portent les nouvelles adresses (fin d'une mission) ;
+  - **les déclencheurs ont leur permission**, `hook:manage` (« Créer des déclencheurs ») :
+    relier un autre outil à l'assistant n'est pas converser. Elle est exigée pour créer un
+    déclencheur, le reprendre et lui donner un nouveau jeton, et pour que ce qu'il reçoit
+    lance une demande : relue au départ de chaque demande, comme `agent:use`, sa raison
+    écrite pour l'auteur (« Vous n’avez plus le droit de créer des déclencheurs (hook:manage) :
+    rien n’a été lancé. »), l'expéditeur recevant le même 409 que pour les autres refus, qui ne
+    dit rien du compte. Lister, mettre en pause, renommer un déclencheur en pause et le
+    supprimer n'en demandent aucune : qui l'a perdue arrête encore les siens. Elle n'est
+    **pas délégable** (l'assistant ne crée pas de déclencheur, et un envoi agit au nom de
+    son auteur), sans valoir que sur toute l'entreprise ; pour le second facteur, elle ne
+    fait pas d'un collaborateur un administrateur (comme `approval:decide` et
+    `document:write`, ADR-201). Le rôle « Administrateur technique » de la plateforme la
+    contient, « Collaborateur » non ; dans la démonstration, les techniciens et les chefs
+    d'équipe l'ont ;
+  - **aucun déclencheur existant ne cesse de fonctionner** (migration 0101) : le rôle
+    « Administrateur technique » de chaque entreprise la reçoit ; chaque personne qui
+    possède un déclencheur sans la détenir par un rôle en cours (`hook:manage`, `hook:*`
+    ou `*`) la reçoit par un rôle de son entreprise créé pour cela, « Déclencheurs
+    existants », sur ses propres ressources. Rien d'autre ne change ; l'administrateur
+    retire ou supprime ce rôle comme un autre ;
+  - **une charte de rédaction**, `docs/REDACTION_INTERFACE.md` : vouvoiement, voix
+    active, ce qui s'est passé puis quoi faire ; une phrase de description par écran,
+    160 caractères au plus ; une table des mots à éviter (run, opération → demande ; agent,
+    sous-agent → assistant, assistant spécialisé ; webhook → déclencheur ; token → jeton,
+    ou unités de texte pour un volume ; droits du moment → vos droits au moment où elle
+    part). Un identifiant technique montré l'est entre parenthèses, après les mots qui
+    l'expliquent ;
+  - **chaque écran se décrit en une phrase**, compréhensible par un technicien ; le détail
+    passe sous « Comment ça marche ? », replié (composant `Help` : `<details>` et
+    `<summary>`, qui s'ouvrent au clavier sans script), ou dans le manuel ;
+  - **les mots changent partout où une personne les lit** : écrans, refus de l'API,
+    raisons d'arrêt, validations, e-mails, messages de Slack, Telegram et Teams. Ce que la
+    base écrit elle-même suit (migration 0102) : la description du rôle « Collaborateur »
+    là où l'entreprise a laissé celle de la plateforme, et la raison donnée à un assistant
+    spécialisé encore en cours quand sa demande s'arrête. Les demandes déjà terminées
+    gardent leurs mots ;
+  - **deux contrôles font respecter la charte** et échouent sur un terme interdit (run,
+    webhook, token, prompt, LLM, payload, endpoint, agent, « droits du moment ») :
+    `apps/web/scripts/check-wording.mjs`, dans `pnpm check:web`, lit l'interface avec le
+    compilateur TypeScript et n'examine que ce qui s'affiche (texte entre les balises,
+    attributs affichés, libellés, chaînes qui forment une phrase) ;
+    `crates/api/tests/wording.rs` lit chaque chaîne en français des crates `api`, `agent`,
+    `core` et `connectors`. L'un et l'autre laissent de côté, chacun avec sa raison écrite,
+    l'administration (relue à l'étape 2), l'exploitant et ce qui ne s'adresse qu'au
+    modèle ; une exception nomme son fichier et un morceau de son texte, avec sa raison, et
+    une exception qui ne correspond plus à rien fait échouer le test ;
+  - **les textes inexacts relevés par le manuel** (issue #304) qu'une personne lit hors de
+    l'administration sont repris : la saisie désactivée et dite sans `agent:use`, « Vérifié »
+    sans « (sources) » quand aucune source n'a été lue, l'effacement de son compte demandé
+    à l'administrateur, le refus des essais trop nombreux (« patientez quelques minutes »,
+    au lieu d'une minute pour une limite qui en compte quinze), une confirmation avant de
+    supprimer un élément de mémoire, la description de l'espace « Expérience de
+    l'assistant ».
+- **Conséquences** :
+  - un collaborateur qui veut relier un nouvel outil le demande à son administrateur ; un
+    administrateur qui retire `hook:manage` arrête aussitôt ce que reçoivent les
+    déclencheurs de la personne, sans les supprimer ;
+  - le mot « exécution » ne reste que dans le niveau d'autonomie « Exécution après
+    validation » et dans la raison qu'écrit la fonction SQL d'une migration publiée à un
+    run bloqué (« Exécution interrompue (service redémarré ou bloqué) ») : c'est du
+    français compris, et la charte demande « demande » pour tout texte nouveau. Les autres
+    textes visibles qui le disaient (demande introuvable, interrompue, annulée, terminée,
+    lien « voir la demande », e-mail de pause) disent « demande ». « Délai d’exécution
+    dépassé » reste à l'échec d'un outil : il parle de l'exécution d'une action, pas d'une
+    demande ;
+  - le contrôle des messages de l'API ne lit une chaîne que si elle est en français (un
+    accent, une apostrophe ou un guillemet typographique, ou l'un de ses mots courants) :
+    une chaîne sans aucun d'eux, « Run introuvable » par exemple, lui échapperait. L'élargir
+    lui ferait lire les messages internes, en anglais ; l'audit relit les nouveaux textes ;
+  - la migration 0101 donne un rôle sans entrée du journal d'audit, comme les migrations
+    qui ont accordé des permissions avant elle (0079, 0099) : le rôle « Déclencheurs
+    existants » et son attribution se lisent dans « Rôles » et « Utilisateurs » ;
+  - l'administration garde ses mots techniques jusqu'à l'étape 2, qui la relira ; les
+    contrôles la laissent de côté d'ici là ;
+  - un texte ajouté qui emploie un terme interdit fait échouer `pnpm check:web` ou
+    `cargo test` : il faut le reformuler, ou ajouter une exception justifiée ;
+  - tests : `crates/db/tests/trigger_permission_migration.rs`,
+    `crates/db/tests/assistant_wording_migration.rs`,
+    `crates/api/tests/inbound_hook_permission.rs`, `crates/api/tests/wording.rs`,
+    `apps/web/e2e/menu.spec.ts` (sept entrées, premier onglet, aide au clavier, anciennes
+    adresses, onglet des déclencheurs masqué sans la permission, téléphone), et les
+    parcours existants, à leurs nouvelles adresses.

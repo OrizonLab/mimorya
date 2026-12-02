@@ -13,13 +13,13 @@ const KINDS: { key: keyof NotificationSettings; label: string; detail: string }[
     key: 'approvals',
     label: 'Les demandes qui attendent ma décision',
     detail:
-      'Les validations qui m’attendent comme responsable, ou à la place d’un responsable absent, avec la relance la veille de leur échéance ; les compétences que l’agent propose, si je les administre. Sans cet e-mail, elles vous attendent dans « Validations » ou dans l’onglet « Compétences » ; les validations expirent à leur échéance.',
+      'Les validations qui m’attendent comme responsable, ou à la place d’un responsable absent, avec la relance la veille de leur échéance ; les compétences que l’assistant propose, si je les administre. Sans cet e-mail, elles vous attendent dans « Validations » ou dans l’onglet « Compétences » ; les validations expirent à leur échéance.',
   },
   {
     key: 'ownRuns',
     label: 'Mes tâches planifiées, missions et déclencheurs qui attendent ma validation',
     detail:
-      'Leur exécution reste en pause jusqu’à votre décision, que vous trouvez dans leur conversation.',
+      'Leur demande reste en pause jusqu’à votre décision, que vous trouvez dans leur conversation.',
   },
   {
     key: 'missionEnds',

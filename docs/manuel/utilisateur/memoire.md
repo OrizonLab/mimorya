@@ -11,28 +11,28 @@ n'est utilisé avant d'être validé.
 - L'entrée « Mémoire » du menu est visible de tous.
 - **Votre mémoire personnelle** (« Ma mémoire ») n'est visible que de vous, et de
   l'assistant quand il travaille pour vous. Votre responsable ne la voit pas. Y ajouter
-  un élément suppose la permission `agent:use` (« Converser avec l'agent »).
+  un élément suppose la permission `agent:use` (« Converser avec l’assistant »).
 - **La mémoire partagée** se lit avec `memory:read` (« Lire la mémoire partagée »),
   comprise dans le rôle « Collaborateur » : celle de vos unités et des unités au-dessus
   d'elles, celle des unités de votre périmètre, celle des unités qui partagent leurs
-  connaissances avec la vôtre, celle de toute l'entreprise et l'expérience de l'agent.
+  connaissances avec la vôtre, celle de toute l'entreprise et l'expérience de l'assistant.
   Sans cette permission, vous ne voyez que votre mémoire personnelle.
 - Vous ne lisez rien au-dessus de votre « Niveau d’habilitation aux données ».
 - **Valider, rejeter ou supprimer** un élément partagé exige `memory:write` (« Écrire dans
   la mémoire partagée ») sur l'espace : sur l'unité pour « Équipes et services », sur
-  toute l'entreprise pour « Entreprise » et « Expérience de l’agent ». Cette permission
+  toute l'entreprise pour « Entreprise » et « Expérience de l’assistant ». Cette permission
   est comprise dans le rôle « Gestionnaire des connaissances ».
 
 ## Les espaces de la mémoire
 
 La page présente quatre espaces :
 
-| Espace                    | Description affichée                                                     | Qui écrit                                                                        |
-| ------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| « Ma mémoire »            | « Visible par vous seul (et par l’agent quand il travaille pour vous). » | Vous, et l'assistant pour vous                                                   |
-| « Équipes et services »   | « Connaissances partagées de vos équipes. »                              | Propositions de l'assistant, validées avec `memory:write` sur l'unité            |
-| « Entreprise »            | « Connaissances communes à toute l’entreprise. »                         | Propositions de l'assistant, validées avec `memory:write` sur toute l'entreprise |
-| « Expérience de l’agent » | « Leçons et procédures validées. »                                       | Ni le formulaire de la page ni l'assistant n'y écrivent                          |
+| Espace                        | Description affichée                                                         | Qui écrit                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| « Ma mémoire »                | « Visible par vous seul (et par l’assistant quand il travaille pour vous). » | Vous, et l'assistant pour vous                                                   |
+| « Équipes et services »       | « Connaissances partagées de vos équipes. »                                  | Propositions de l'assistant, validées avec `memory:write` sur l'unité            |
+| « Entreprise »                | « Connaissances communes à toute l’entreprise. »                             | Propositions de l'assistant, validées avec `memory:write` sur toute l'entreprise |
+| « Expérience de l’assistant » | « Procédures et leçons valables pour toute l’entreprise. »                   | Ni le formulaire de la page ni l'assistant n'y écrivent                          |
 
 Chaque élément affiche son titre, sa nature, son unité s'il appartient à une équipe, son
 contenu et « Mis à jour le … · utilisé … fois ». Les natures possibles : « Préférence »,
@@ -70,7 +70,7 @@ contenu et « Mis à jour le … · utilisé … fois ». Les natures possibles 
 
 1. Dans la section « Ma mémoire », saisissez un titre dans « Intitulé (ex. Format
    préféré) » (3 à 120 caractères).
-2. Saisissez ce que l'assistant doit savoir dans « Ce que l’agent doit retenir » (3 à
+2. Saisissez ce que l'assistant doit savoir dans « Ce que l’assistant doit retenir » (3 à
    4 000 caractères).
 3. Cliquez sur « Ajouter ».
 
@@ -96,8 +96,9 @@ elle est archivée : elle disparaît de la page et n'est plus utilisée.
 
 1. Repérez l'élément dans son espace.
 2. Cliquez sur l'icône de corbeille (« Supprimer « … » »).
+3. Confirmez : « Supprimer « … » ? L’assistant ne s’en servira plus. »
 
-La suppression est immédiate, sans demande de confirmation. Le journal d'audit garde
+La suppression est alors immédiate. Le journal d'audit garde
 qu'un élément a été supprimé, jamais son contenu. Vous ne pouvez supprimer que vos
 éléments personnels et, avec `memory:write`, ceux des espaces partagés où vous écrivez ;
 les autres n'ont pas d'icône.
@@ -114,7 +115,7 @@ fois sa réponse donnée, et peut en tirer une leçon générale :
 - une leçon déjà gardée, proposée ou rejetée n'est pas reproposée sous le même titre ;
 - là où l'entreprise a rendu actif cet usage du service de décision, une leçon jugée
   sensible n'est pas même proposée ;
-- le coût de la relecture est compté dans la demande (voir [Opérations](operations.md)).
+- le coût de la relecture est compté dans la demande (voir [Historique](historique.md)).
 
 ## Bon à savoir
 

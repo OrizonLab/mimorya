@@ -15,7 +15,7 @@ export function RunSummary({ run }: { run: RunView }) {
         <Stat label="Étapes / outils" value={`${run.usage.steps} / ${run.usage.toolCalls}`} />
         <Stat label="Coût estimé" value={formatCost(run.usage.costMicros)} />
         <Stat
-          label="Tokens (entrée / sortie)"
+          label="Texte lu / écrit (unités)"
           value={`${formatNumber(run.usage.inputTokens)} / ${formatNumber(run.usage.outputTokens)}`}
         />
         <Stat label="Début" value={formatDate(run.createdAt)} />

@@ -104,7 +104,7 @@ async fn what_telegram_does_not_take_is_tried_again_said_plainly_or_given_up() {
     assert!(!told.html);
     assert!(
         told.text
-            .starts_with("Nadia Benali : l’agent attend votre validation pour une action."),
+            .starts_with("Nadia Benali : l’assistant attend votre validation pour une action."),
         "{}",
         told.text
     );

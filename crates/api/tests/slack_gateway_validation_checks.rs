@@ -66,7 +66,7 @@ async fn a_temporary_password_or_a_suspended_company_decides_nothing() {
     suspended(&api, false).await;
     assert_eq!(
         said(&slack),
-        "Votre entreprise est suspendue : l’agent n’agit plus pour elle."
+        "Votre entreprise est suspendue : l’assistant n’agit plus pour elle."
     );
     assert_eq!(listed(&marc, &run).await.unwrap()["status"], "pending");
     assert_eq!(posts_in(&slack, ASKED_IN)[0].updates, 0, "its buttons left");

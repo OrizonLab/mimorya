@@ -46,8 +46,8 @@ restez connecté ici, et tous vos autres appareils doivent se reconnecter.
 Refus fréquents :
 
 - « Mot de passe actuel incorrect » : chaque erreur compte comme une connexion manquée ;
-  au-delà de dix en quinze minutes, la plateforme répond « Trop de requêtes : réessayez
-  dans une minute. » ;
+  au-delà de dix en quinze minutes, la plateforme répond « Trop d’essais en peu de temps : patientez
+  quelques minutes, puis réessayez. » ;
 - « Le nouveau mot de passe doit être différent » ;
 - « Votre mot de passe vient d’être modifié par ailleurs : reconnectez-vous. » : un
   administrateur l'a changé entre-temps.
@@ -117,7 +117,7 @@ administrateur de le réinitialiser. »
 
 - « Code incorrect ou déjà utilisé » : un code de l'application ne sert qu'une fois ; un
   code de secours aussi.
-- « Trop de requêtes : réessayez dans une minute. » : au-delà de cinq codes refusés en
+- « Trop d’essais en peu de temps : patientez quelques minutes, puis réessayez. » : au-delà de cinq codes refusés en
   quinze minutes.
 - « Trop de codes refusés à la suite : saisissez un code de secours, ou demandez à votre
   administrateur de réinitialiser votre second facteur » : après cent codes refusés de
@@ -144,14 +144,14 @@ validation.
    adresse** (chez Google, votre compte Workspace de l'entreprise, non un compte
    personnel) et donnez votre accord.
 4. De retour sur « Mon compte », un message dit ce qui s'est passé :
-   - « Votre compte est relié : l’agent y agit avec vos propres droits, selon ce que vous
+   - « Votre compte est relié : l’assistant y agit avec vos propres droits, selon ce que vous
      avez accordé et ce que l’application permet, et n’y envoie rien sans validation. » ;
    - « Le compte choisi n’est pas celui de votre adresse : rien n’a été relié.
      Recommencez en vous connectant avec l’adresse de votre compte. » ;
    - « La liaison a échoué : rien n’a été relié. … » : réessayez ; si l'échec persiste,
      votre administrateur peut vérifier l'application déclarée.
 
-Reliée, la ligne dit « Relié à <adresse> le <date>. » puis « L’agent peut : » suivi de ce
+Reliée, la ligne dit « Relié à <adresse> le <date>. » puis « L’assistant peut : » suivi de ce
 qu'il peut faire : « lire vos e-mails », « lire votre agenda », « envoyer des e-mails en
 votre nom », « écrire dans votre agenda ».
 
@@ -171,7 +171,7 @@ nouveau » pour l'accorder. Rien n'est envoyé ni créé sans validation.
    - chez Microsoft, l'accord reste : retirez-le aussi dans votre compte Microsoft.
 
 Si l'application est désactivée ou si vous n'avez plus `connector:use`, la ligne dit
-« L’application est désactivée, ou vous n’utilisez plus les connecteurs : l’agent n’y lit
+« L’application est désactivée, ou vous n’utilisez plus les connecteurs : l’assistant n’y lit
 pas. Vous pouvez retirer la liaison. »
 
 ## Messagerie de l'entreprise (IMAP, SMTP)
@@ -191,7 +191,7 @@ l'entreprise le permet, toujours après votre validation.
 
 La plateforme se connecte d'abord au serveur IMAP, puis au serveur SMTP, puis à l'agenda
 s'il y en a un, avec ces identifiants. Si tous les acceptent, la page confirme « Votre
-compte est relié : l’agent lit votre boîte avec lui et n’y envoie rien sans
+compte est relié : l’assistant lit votre boîte avec lui et n’y envoie rien sans
 validation. », et la carte affiche « Compte <identifiant>, relié le <date>. » Sinon, le
 refus nomme le serveur, par exemple « Serveur IMAP : Identifiant ou mot de passe refusé
 par le serveur », et rien n'est gardé.
@@ -233,7 +233,7 @@ autorisation, jamais celle d'un autre.
 3. Le navigateur part chez le serveur d'autorisation de ce serveur. Connectez-vous avec
    **votre propre compte** et donnez votre accord.
 4. De retour sur « Mon compte », un message dit ce qui s'est passé :
-   - « Serveur autorisé : l’agent l’utilise désormais pour vous, avec votre propre
+   - « Serveur autorisé : l’assistant l’utilise désormais pour vous, avec votre propre
      autorisation. » ;
    - « L’autorisation a échoué : rien n’a été gardé. … » ;
    - « Le compte choisi chez le serveur d’autorisation n’est pas le vôtre : rien n’a été
@@ -268,11 +268,11 @@ retirer une liaison (« Retirer la liaison »). Le détail de chaque messagerie 
 Vous choisissez ici trois sortes d'e-mails. Tous sont reçus tant que vous n'avez rien
 décoché.
 
-| Case                                                                            | Ce qu'elle couvre                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| « Les demandes qui attendent ma décision »                                      | Les validations qui vous attendent comme responsable, ou à la place d'un responsable absent, avec la relance la veille de leur échéance ; les compétences que l'agent propose, si vous les administrez. |
-| « Mes tâches planifiées, missions et déclencheurs qui attendent ma validation » | Leur exécution reste en pause jusqu'à votre décision, que vous trouvez dans leur conversation.                                                                                                          |
-| « La fin de mes missions »                                                      | Menées à bien ou arrêtées inachevées, sauf celles que vous arrêtez vous-même.                                                                                                                           |
+| Case                                                                            | Ce qu'elle couvre                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « Les demandes qui attendent ma décision »                                      | Les validations qui vous attendent comme responsable, ou à la place d'un responsable absent, avec la relance la veille de leur échéance ; les compétences que l'assistant propose, si vous les administrez. |
+| « Mes tâches planifiées, missions et déclencheurs qui attendent ma validation » | Leur demande reste en pause jusqu'à votre décision, que vous trouvez dans leur conversation.                                                                                                                |
+| « La fin de mes missions »                                                      | Menées à bien ou arrêtées inachevées, sauf celles que vous arrêtez vous-même.                                                                                                                               |
 
 1. Cochez ou décochez les cases.
 2. Cliquez sur « Enregistrer » (inactif tant que rien n'a changé).
@@ -302,10 +302,10 @@ déjà en cours, la plateforme répond « L’export de vos données est déjà 
 qu’il se termine. » ou « D’autres exports de données sont en cours : réessayez dans un
 instant. »
 
-L'effacement de votre compte ne se demande pas ici : la page indique « L’effacement de
-votre compte n’est pas encore proposé : votre administrateur peut le désactiver. » En
-réalité, un administrateur qui détient `user:erase` peut aussi effacer un compte une fois
-désactivé (voir [Utilisateurs](../administration/utilisateurs.md)).
+L'effacement de votre compte ne se demande pas ici : la page indique « Pour faire effacer
+votre compte, demandez-le à votre administrateur : il le désactive, puis l’efface. » Il
+faut pour cela la permission `user:erase` (voir
+[Utilisateurs](../administration/utilisateurs.md)).
 
 ## Bon à savoir
 

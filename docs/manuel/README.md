@@ -30,12 +30,13 @@ Installer ou exploiter le serveur relève d'autres guides : [installation](../IN
 | [Prise en main](utilisateur/prise-en-main.md)                       | Se connecter (mot de passe, fournisseur d'identité, second facteur), le menu, ce que voit chacun |
 | [Conversations](utilisateur/conversations.md)                       | Converser avec l'assistant : demandes, suivi en direct, sources, réponses vérifiées              |
 | [Validations](utilisateur/validations.md)                           | Valider ou refuser une action que l'assistant propose, ses demandes et celles d'un responsable   |
-| [Opérations](utilisateur/operations.md)                             | Suivre ses demandes : étapes, outils appelés, sous-agents, coûts                                 |
+| [Automatisations](utilisateur/automatisations.md)                   | Ce que l'assistant fait sans attendre un message : ses trois onglets, ci-dessous                 |
+| [Missions](utilisateur/missions.md)                                 | Confier un travail long, en plusieurs étapes, dans ses limites                                   |
+| [Tâches planifiées](utilisateur/taches-planifiees.md)               | Faire lancer une demande à heure fixe                                                            |
+| [Déclencheurs](utilisateur/declencheurs.md)                         | Faire lancer une demande par un autre outil, avec un jeton                                       |
+| [Historique](utilisateur/historique.md)                             | Suivre ses demandes : étapes, outils appelés, assistants spécialisés, coûts                      |
 | [Mémoire](utilisateur/memoire.md)                                   | Ce que l'assistant retient de vous, de votre équipe et de l'entreprise, et les leçons            |
 | [Documents](utilisateur/documents.md)                               | Déposer des documents, leurs versions et leur classement, que l'assistant lit et cite            |
-| [Tâches planifiées](utilisateur/taches-planifiees.md)               | Faire lancer une demande à heure fixe                                                            |
-| [Déclencheurs](utilisateur/declencheurs.md)                         | Faire lancer une demande par un autre système, avec un jeton                                     |
-| [Missions](utilisateur/missions.md)                                 | Confier un travail long, en plusieurs étapes, dans ses limites                                   |
 | [Mon compte](utilisateur/mon-compte.md)                             | Mot de passe, second facteur, e-mails reçus, comptes reliés, export de ses données               |
 | [Messageries instantanées](utilisateur/messageries-instantanees.md) | Converser avec l'assistant depuis Slack, Telegram ou Teams, et y valider ses actions             |
 

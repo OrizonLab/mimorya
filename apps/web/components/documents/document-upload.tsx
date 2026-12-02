@@ -68,7 +68,7 @@ export function DocumentUpload({
       return api.upload<DocumentCreated>(`/documents?${query(upload)}`, file);
     });
     if (created === null) return;
-    setDeposited(`« ${file.name} » est déposé : ${created.passages} passage(s) pour l’agent.`);
+    setDeposited(`« ${file.name} » est déposé : ${created.passages} passage(s) pour l’assistant.`);
     setFile(null);
     setPicker((n) => n + 1);
     onDeposited();

@@ -6,61 +6,14 @@
 //! its own provider stays on its own key. Played on a database of its own,
 //! migrated up to the one before, then to the last.
 
-use std::borrow::Cow;
-use std::str::FromStr;
+#[path = "migration_support/mod.rs"]
+mod migration_support;
 
-use mimorya_db::migrate::MIGRATOR;
-use mimorya_db::testing::test_database_urls;
-use sqlx::migrate::Migrator;
-use sqlx::postgres::PgConnectOptions;
-use sqlx::{ConnectOptions, Connection, PgPool};
+use migration_support::fresh_database;
+use sqlx::PgPool;
 use uuid::Uuid;
 
 const BEFORE: i64 = 94;
-
-/// The database of the test's own, beside the shared one.
-fn database_name() -> String {
-    format!("{}_supply_migration_test", test_database_urls().database)
-}
-
-/// Drops the test's own database, if it is there.
-async fn drop_database(options: &PgConnectOptions) {
-    let mut admin = options
-        .clone()
-        .database("postgres")
-        .connect()
-        .await
-        .unwrap();
-    sqlx::query(&format!(
-        "drop database if exists \"{}\" with (force)",
-        database_name()
-    ))
-    .execute(&mut admin)
-    .await
-    .unwrap();
-    admin.close().await.unwrap();
-}
-
-/// The test's own database, created afresh: its URL.
-async fn fresh_database() -> String {
-    let options = PgConnectOptions::from_str(&test_database_urls().owner).unwrap();
-    drop_database(&options).await;
-    let mut admin = options
-        .clone()
-        .database("postgres")
-        .connect()
-        .await
-        .unwrap();
-    sqlx::query(&format!("create database \"{}\"", database_name()))
-        .execute(&mut admin)
-        .await
-        .unwrap();
-    admin.close().await.unwrap();
-    options
-        .database(&database_name())
-        .to_url_lossy()
-        .to_string()
-}
 
 async fn tenant(pool: &PgPool, slug: &str) -> Uuid {
     let id = Uuid::new_v4();
@@ -127,21 +80,9 @@ async fn charged(pool: &PgPool, tenant: Uuid) -> Vec<(String, String, String, Op
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
 async fn existing_companies_keep_their_access_capped_or_their_own_key() {
-    let url = fresh_database().await;
-    let pool = PgPool::connect(&url).await.unwrap();
-    // The migrations up to the one before (fields `sqlx::migrate!` sets).
-    let before = Migrator {
-        migrations: Cow::Owned(
-            MIGRATOR
-                .migrations
-                .iter()
-                .filter(|m| m.version <= BEFORE)
-                .cloned()
-                .collect(),
-        ),
-        ..Migrator::DEFAULT
-    };
-    before.run(&pool).await.unwrap();
+    let database = fresh_database("supply_migration_test").await;
+    database.migrate_up_to(BEFORE).await;
+    let pool = database.pool.clone();
 
     // On the platform's model, 80 USD spent this month, a review by a model
     // chosen apart and an embedding besides.
@@ -158,7 +99,7 @@ async fn existing_companies_keep_their_access_capped_or_their_own_key() {
     own_provider(&pool, own, "conversations").await;
     spent(&pool, own, "llm", "main", 70_000_000).await;
 
-    MIGRATOR.run(&pool).await.unwrap();
+    database.migrate_to_last().await;
 
     assert_eq!(
         supply(&pool, busy).await,
@@ -185,6 +126,5 @@ async fn existing_companies_keep_their_access_capped_or_their_own_key() {
         charged(&pool, own).await,
         [row("main", "llm", "client_key", None, 70_000_000)]
     );
-    pool.close().await;
-    drop_database(&PgConnectOptions::from_str(&test_database_urls().owner).unwrap()).await;
+    database.drop_database().await;
 }

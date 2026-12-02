@@ -62,7 +62,8 @@ pub fn role_definitions() -> Vec<DemoRole> {
             "technician",
             "Technicien",
             "Consulte et complète ses propres interventions.",
-            &["intervention:read", "intervention:write"],
+            // The demo's triggers are its technicians' and team leads' (ADR-229).
+            &["intervention:read", "intervention:write", "hook:manage"],
         ),
         business(
             role::TEAM_LEAD,
@@ -79,6 +80,7 @@ pub fn role_definitions() -> Vec<DemoRole> {
                 "document:read",
                 "document:write",
                 "approval:decide",
+                "hook:manage",
             ],
         ),
         business(

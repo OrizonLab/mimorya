@@ -24,7 +24,7 @@ pub const MAX_PER_TURN: usize = 3;
 
 /// Why a delegation beyond `MAX_PER_TURN` in a turn does not run.
 pub const TOO_MANY_AT_ONCE: &str =
-    "Au plus trois sous-agents par étape : confiez cette tâche à l’étape suivante.";
+    "Au plus trois assistants spécialisés par étape : confiez cette tâche à l’étape suivante.";
 
 /// What one sub-agent may spend at most, within its share of its parent's
 /// budget.

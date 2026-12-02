@@ -1,9 +1,12 @@
 //! A person's own inbound hooks (ADR-109): listed, created, changed,
 //! paused, given a new token and deleted by their author only; anyone
-//! else's answer as absent. Creating or resuming one needs the right to use
-//! the agent; at most `MAX_HOOKS` each. The token is shown once, when made:
-//! only its digest is kept, never logged nor audited. Each change is
-//! audited, never the instruction's text.
+//! else's answer as absent. Creating, resuming one or giving it a new token
+//! needs the right to use the assistant and the right to triggers
+//! (`hook:manage`, ADR-229); listing, pausing and deleting need none, so
+//! that one who lost them may still stop theirs. At most `MAX_HOOKS` each.
+//! The token is shown once, when made: only its digest is kept, never
+//! logged nor audited. Each change is audited, never the instruction's
+//! text.
 
 use mimorya_core::DomainError;
 use mimorya_db::Database;
@@ -24,9 +27,24 @@ pub const MAX_HOOKS: i64 = 10;
 /// What a hook's token starts with: told apart from any other secret.
 pub const TOKEN_PREFIX: &str = "mhk_";
 const PERMISSION: &str = "agent:use";
+/// The right to triggers (ADR-229), apart from conversing.
+pub const HOOK_PERMISSION: &str = "hook:manage";
+
+/// Both rights a trigger needs, each refused in its own words.
+fn require_rights(access: &AccessContext) -> Result<(), DomainError> {
+    access.require(PERMISSION)?;
+    if access.has(HOOK_PERMISSION) {
+        Ok(())
+    } else {
+        Err(DomainError::forbidden(NO_TRIGGERS))
+    }
+}
 
 const UNKNOWN_HOOK: &str = "Déclencheur introuvable";
 const TOO_MANY: &str = "Vous avez déjà 10 déclencheurs : supprimez-en un d’abord.";
+/// Without the right to triggers: said in words, the permission named.
+pub const NO_TRIGGERS: &str = "Il vous faut le droit de créer des déclencheurs (hook:manage) : demandez-le à votre \
+     administrateur.";
 
 /// A hook as written: what it asks, and whether it receives.
 pub struct HookInput {
@@ -67,7 +85,7 @@ pub async fn create_hook(
     access: &AccessContext,
     input: HookInput,
 ) -> anyhow::Result<(Uuid, String)> {
-    access.require(PERMISSION)?;
+    require_rights(access)?;
     let (title, instruction) = checked_request(&input.title, &input.instruction)?;
     let (tenant_id, user_id) = (access.subject.tenant_id, access.subject.user_id);
     let mut tx = db.begin(tenant_id).await?;
@@ -101,9 +119,9 @@ pub async fn change_hook(
         return Err(DomainError::not_found(UNKNOWN_HOOK).into());
     };
     let enabled = changes.enabled.unwrap_or(current.enabled);
-    // Pausing needs no right: one who lost the agent may still stop theirs.
+    // Pausing needs no right: one who lost them may still stop theirs.
     if enabled {
-        access.require(PERMISSION)?;
+        require_rights(access)?;
     }
     let (title, instruction) = checked_request(
         changes.title.as_deref().unwrap_or(&current.title),
@@ -134,7 +152,7 @@ pub async fn replace_token(
     access: &AccessContext,
     id: Uuid,
 ) -> anyhow::Result<String> {
-    access.require(PERMISSION)?;
+    require_rights(access)?;
     let mut tx = db.begin(access.subject.tenant_id).await?;
     if lock_inbound_hook(&mut tx, id, access.subject.user_id)
         .await?

@@ -62,7 +62,7 @@ test('a team lead deposits a note his team reads, then deletes it', async ({ new
   });
   await deposit.getByRole('button', { name: 'Déposer' }).click();
   await expect(deposit.getByRole('status')).toHaveText(
-    `« ${NOTE_FILE} » est déposé : 1 passage(s) pour l’agent.`,
+    `« ${NOTE_FILE} » est déposé : 1 passage(s) pour l’assistant.`,
   );
   await julien.reload();
   const row = julien.getByRole('row').filter({ hasText: NOTE });

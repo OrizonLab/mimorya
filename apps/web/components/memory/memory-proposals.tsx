@@ -21,8 +21,8 @@ export function MemoryProposals({
     <Card className="mb-6 p-4">
       <h2 className="text-sm font-semibold">Propositions à valider</h2>
       <p className="text-xs text-muted">
-        Connaissances proposées par l’agent pour votre mémoire, tirées de vos conversations, ou pour
-        un espace partagé dont vous êtes responsable. Rien n’est utilisé avant d’être validé.
+        Connaissances proposées par l’assistant pour votre mémoire, tirées de vos conversations, ou
+        pour un espace partagé dont vous êtes responsable. Rien n’est utilisé avant d’être validé.
       </p>
       <ul className="mt-3 flex flex-col gap-3">
         {items.map((m) => (

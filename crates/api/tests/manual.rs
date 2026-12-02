@@ -104,7 +104,7 @@ fn every_screen_of_the_menu_and_tab_of_the_administration_has_its_page() {
     let contents = read(&root().join("docs/manuel/README.md"));
     let menu = labels("apps/web/components/shell/nav.ts");
     let tabs = labels("apps/web/lib/admin-sections.ts");
-    assert!(menu.len() >= 9 && tabs.len() >= 14, "the labels were read");
+    assert!(menu.len() >= 7 && tabs.len() >= 14, "the labels were read");
     let screens = menu.iter().filter(|label| *label != "Administration");
     for (part, label) in screens
         .map(|label| ("utilisateur", label))

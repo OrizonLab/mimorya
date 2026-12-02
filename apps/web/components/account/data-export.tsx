@@ -42,8 +42,8 @@ export function DataExport() {
           téléchargement est inscrit au journal d’audit de votre entreprise.
         </p>
         <p className="text-xs text-muted">
-          L’effacement de votre compte n’est pas encore proposé : votre administrateur peut le
-          désactiver.
+          Pour faire effacer votre compte, demandez-le à votre administrateur : il le désactive,
+          puis l’efface.
         </p>
         {action.error && <ErrorNote message={action.error} />}
         {done && (
