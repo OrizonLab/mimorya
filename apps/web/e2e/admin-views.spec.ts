@@ -2,8 +2,9 @@
 // six tabs; the advanced one, kept for his account after a reload, shows
 // every tab. A shortening of the retention that waits is said in the simple
 // view, and its alert opens « Conservation des données ». A data protection
-// officer, who sees no tab of the simple view, sees theirs directly, without
-// a choice to make. On a phone, nothing is wider than the screen. Whatever
+// officer, who administers nothing of the simple view (the directory every
+// collaborator reads aside), sees every tab of theirs directly, without a
+// choice to make. On a phone, nothing is wider than the screen. Whatever
 // happens, the durations are back to the platform's, Paul in the simple
 // view, and the officer's account and role gone.
 import type { Page } from '@playwright/test';
@@ -116,7 +117,8 @@ test('a data protection officer sees their tab directly', async ({ page, newCont
   const lina = await (await newContext()).newPage();
   await activate(lina, email, 'phrase-de-passe-vues-e2e');
   await openAdministration(lina);
-  await expect(tabs(lina)).toHaveText(['Registre des traitements']);
+  // The directory every collaborator reads, and the register, side by side.
+  await expect(tabs(lina)).toHaveText(['Organisation', 'Utilisateurs', 'Registre des traitements']);
   await expect(lina.getByRole('button', { name: ADVANCED })).toHaveCount(0);
   await noError(lina);
 });

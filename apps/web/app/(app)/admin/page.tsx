@@ -22,6 +22,7 @@ import {
 } from '@/components/admin';
 import { Button, EmptyState, ErrorNote, PageHeader } from '@/components/ui';
 import {
+  choosesAdminView,
   shownAdminSections,
   visibleAdminSections,
   type AdminSectionKey,
@@ -64,8 +65,7 @@ export default function AdminPage() {
   }, []);
   const sections = shownAdminSections(visible, advanced, opened);
   const hidden = visible.filter((s) => !sections.includes(s));
-  // Only someone who sees both kinds chooses between the two views.
-  const both = visible.some((s) => s.simple) && visible.some((s) => !s.simple);
+  const both = choosesAdminView(visible);
   const current = sections.find((s) => s.key === active) ?? sections[0];
   const View = current ? SECTION_VIEWS[current.key] : null;
 

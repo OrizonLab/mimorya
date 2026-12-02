@@ -66,17 +66,33 @@ export function visibleAdminSections(permissions: readonly string[]) {
   );
 }
 
+/** What every collaborator reads (the directory): no reason to choose a view. */
+const EVERYONE_READS: readonly string[] = ['org:read', 'user:read'];
+
+/**
+ * Whether the person chooses between the two views: they administer
+ * something of the simple view (beyond the directory every collaborator
+ * reads) and something else besides. A data protection officer, who
+ * administers none of the simple view, sees every tab of theirs directly.
+ */
+export function choosesAdminView(visible: readonly AdminSection[]): boolean {
+  const administers = visible.some(
+    (s) =>
+      s.simple && !(s.permissions as readonly string[]).every((p) => EVERYONE_READS.includes(p)),
+  );
+  return administers && visible.some((s) => !s.simple);
+}
+
 /**
  * The sections shown: those of the simple view, unless the person chose
- * the advanced one or sees none of them (a data protection officer sees
- * theirs directly); `opened` beside them, when an alert led to it.
+ * the advanced one or has no choice to make; `opened` beside them, when an
+ * alert led to it.
  */
 export function shownAdminSections(
   visible: readonly AdminSection[],
   advanced: boolean,
   opened: AdminSectionKey | null,
 ): readonly AdminSection[] {
-  const simple = visible.filter((s) => s.simple);
-  if (advanced || simple.length === 0) return visible;
+  if (advanced || !choosesAdminView(visible)) return visible;
   return visible.filter((s) => s.simple || s.key === opened);
 }
