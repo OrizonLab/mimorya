@@ -97,8 +97,9 @@ Trois protections s'appliquent à chaque envoi :
 - **L'assistant n'agit jamais seul.** Même si votre entreprise laisse l'assistant faire
   certaines actions sans validation, une demande lancée par un déclencheur ne modifie
   rien sans votre accord : toute action qui modifie des données, envoie quelque chose
-  hors de l'entreprise ou ne peut pas être défaite attend votre validation dans
-  « Validations ». Lire et préparer un brouillon restent possibles sans validation.
+  hors de l'entreprise ou ne peut pas être défaite attend au mieux votre validation dans
+  « Validations » (un niveau d'autonomie plus strict de l'entreprise peut l'interdire
+  tout à fait). Lire et préparer un brouillon restent possibles sans validation.
 - **L'assistant ne retient rien seul.** Ce qu'il voudrait mémoriser pendant une telle
   demande, même dans votre mémoire personnelle, devient une proposition que vous gardez
   ou non (voir [Mémoire](memoire.md)).
