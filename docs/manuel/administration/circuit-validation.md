@@ -136,7 +136,11 @@ Sinon, les actions des personnes sans responsable habilité sont refusées.
   [Mon compte](../utilisateur/mon-compte.md)) ; il trouve alors ses demandes dans
   « Validations ».
 - Une personne qui valide ses propres actions n'est pas relancée : elle les voit dans sa
-  conversation.
+  conversation. L'auteur d'une tâche planifiée, d'une mission ou d'un déclencheur reçoit
+  toutefois un e-mail quand sa demande, partie sans lui, attend sa propre validation (voir
+  [Tâches planifiées](../utilisateur/taches-planifiees.md),
+  [Missions](../utilisateur/missions.md) et
+  [Déclencheurs](../utilisateur/declencheurs.md)).
 
 ## Absence d'un responsable
 

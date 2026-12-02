@@ -75,7 +75,7 @@ d'unité, les responsables avant le circuit de validation.
    Activez ensuite votre second facteur dans « Mon compte » (voir
    [Mon compte](../utilisateur/mon-compte.md)).
 2. **Donnez un modèle à l'entreprise.** La formule de fourniture du modèle est réglée par
-   l'exploitant de la plateforme. Une entreprise neuve est en formule « clé du client » :
+   l'exploitant de la plateforme. Une entreprise neuve est en formule clé du client :
    elle n'a pas de modèle tant que vous n'avez pas saisi sa clé dans l'onglet « Modèle
    d’IA ». Si l'exploitant fournit le modèle, cet onglet le dit. Voir
    [Modèle d’IA](modele-ia.md).

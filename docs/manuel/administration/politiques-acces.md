@@ -35,9 +35,10 @@ Règles communes :
   ressource (`resource.`) ne vaut que pour les permissions vérifiées ressource par
   ressource, marquées « · par ressource » dans le formulaire.
 - Une autorisation ne porte que sur des permissions vérifiées ressource par ressource :
-  aujourd'hui « Valider les actions de son périmètre » (`approval:decide`) et, dans
-  l'entreprise de démonstration, « Consulter les interventions » (`intervention:read`).
-  Les autres s'accordent par un rôle.
+  aujourd'hui « Valider les actions de son périmètre » (`approval:decide`) et « Consulter
+  les interventions » (`intervention:read`). Cette dernière vient du connecteur de
+  démonstration : le formulaire l'offre dans toute entreprise, mais elle n'a d'effet que
+  dans l'entreprise de démonstration. Les autres s'accordent par un rôle.
 
 ## Écrire une politique de refus
 

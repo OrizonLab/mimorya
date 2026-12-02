@@ -37,7 +37,9 @@ ce que l'administrateur fait dans la plateforme et chez chaque service.
 - **Les validations.** Une personne reliée valide ou refuse, dans le service, ses propres
   actions sans effet hors de l'entreprise et réversibles, leurs paramètres exacts sous les
   yeux. Les autres se valident dans l'application : un e-mail envoyé au nom de quelqu'un ou une
-  action irréversible se valide toujours dans l'application.
+  action irréversible s'y valide tant que son risque reste « Impact externe » ou
+  « Irréversible ». Une règle d'outil qui abaisse ce risque la rend validable depuis le
+  service ; la validation, elle, reste exigée.
 - **Les responsables.** Un responsable relié, ou la personne qui le remplace, y est prévenu des
   demandes qui attendent sa validation, et les valide de même.
 

@@ -37,7 +37,7 @@ rôles attribués sur un périmètre. »
    sous-unité à … » pour les lecteurs d'écran).
 2. Saisissez le « Nom » (120 caractères au plus).
 3. Choisissez le « Type » : « Établissement », « Direction », « Département », « Service »
-   ou « Équipe » (proposé d'abord).
+   ou « Équipe » (choisi par défaut).
 4. Cliquez sur « Ajouter ».
 
 L'unité apparaît aussitôt sous sa parente. L'ajout est inscrit au journal d'audit

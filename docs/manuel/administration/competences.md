@@ -10,8 +10,8 @@ l'activer.
 ## Qui y a accès
 
 - L'onglet s'affiche pour qui détient « Gérer et activer les compétences » (`skill:manage`),
-  une permission d'administration qui ne se délègue pas à l'agent. L'API l'exige **sur toute
-  l'entreprise** : détenue sur une seule unité, chaque lecture et modification est refusée.
+  une permission d'administration qui ne se délègue pas à l'agent. Elle ne vaut que **sur
+  toute l'entreprise** : détenue sur une seule unité, elle n'ouvre ni l'onglet ni l'API.
 - L'assistant de chaque collaborateur lit les compétences actives grâce à « Consulter les
   compétences » (`skill:read`).
 - L'assistant ne propose une compétence, pour une personne, que si elle détient « Proposer des
@@ -31,8 +31,9 @@ l'activer.
   version active et le suit comme une procédure de l'entreprise.
 - Seule la version active atteint les demandes. Une compétence sans version active n'atteint
   aucun échange.
-- Une demande lit les versions actives à son départ : un changement vaut pour les demandes
-  suivantes.
+- La liste des compétences est faite au départ de la demande ; le contenu est lu quand
+  l'assistant charge la compétence : une version activée ou retirée entre-temps vaut dès ce
+  chargement. Ce qui est déjà chargé reste dans l'historique de la demande.
 - Une compétence ne donne aucun droit. Chaque outil qu'elle mentionne reste soumis aux
   permissions de la personne servie et aux validations ; elle ne peut ni étendre les droits de
   l'agent, ni lui éviter une validation.

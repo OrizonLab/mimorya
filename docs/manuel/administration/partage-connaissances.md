@@ -22,7 +22,7 @@ l'équipe Nord, sans donner à ses membres un rôle sur elle.
    partagées.
 3. Dans « Partagées avec », choisissez l'unité qui les lira.
 4. Dans « Jusqu’au niveau de sensibilité », choisissez le niveau le plus élevé partagé :
-   « Public », « Interne » (proposé d'abord), « Confidentiel » ou « Restreint ».
+   « Public », « Interne » (choisi par défaut), « Confidentiel » ou « Restreint ».
 5. Facultatif : une date dans « Jusqu’au (facultatif) ». Le partage cesse à la fin de ce
    jour.
 6. Sous « Ce qui est partagé », gardez ou décochez « La mémoire de son espace » et « Les

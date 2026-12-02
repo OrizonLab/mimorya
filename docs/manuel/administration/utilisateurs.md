@@ -21,7 +21,8 @@ voit l'annuaire sans aucun bouton. Qui ne détient que `user:erase` n'ouvre que 
 désactivés, et n'y trouve que l'effacement.
 
 Aucune de ces actions ne s'applique à votre propre compte : votre ligne n'a pas de bouton
-« Gérer », et dit « Votre compte : géré par un autre administrateur. ». Pour votre profil,
+« Gérer », et, pour qui gère les comptes, dit « Votre compte : géré par un autre
+administrateur. ». Pour votre profil,
 votre mot de passe ou votre absence, passez par « Mon compte » et « Validations ».
 
 ## Lire l'annuaire
@@ -46,7 +47,7 @@ Le tableau a quatre colonnes : « Collaborateur », « Unité », « Habilitatio
    - « Adresse e-mail » ;
    - « Fonction » (facultatif, 120 caractères au plus) ;
    - « Unité de rattachement » (« Aucune » possible) ;
-   - « Niveau d’habilitation aux données » : « Public », « Interne » (proposé d'abord),
+   - « Niveau d’habilitation aux données » : « Public », « Interne » (choisi par défaut),
      « Confidentiel » ou « Restreint ».
 3. Cliquez sur « Créer le compte ».
 
@@ -105,7 +106,7 @@ Section « Habilitations » du panneau, avec `role:manage` sur toute l'entrepris
 2. Dans « Habilitations », choisissez le « Rôle ».
 3. Choisissez le « Périmètre » :
    - « Toute l’entreprise » ;
-   - « Une unité et ses sous-unités » (proposé d'abord) ;
+   - « Une unité et ses sous-unités » (choisi par défaut) ;
    - « Une unité seule » ;
    - « Ses propres données ».
 4. Pour un périmètre d'unité, choisissez l'« Unité ».
@@ -191,8 +192,10 @@ Un compte désactivé ne peut plus se connecter. Il perd aussitôt :
 - les autorisations qu'il avait données lui-même à des serveurs MCP, révoquées chez leur
   serveur.
 
-Une demande en cours pour ce compte s'arrête à sa prochaine étape. Ses rôles, sa mémoire et
-ses conversations restent. Le badge « Désactivé » apparaît dans l'annuaire.
+Une demande en cours pour ce compte s'arrête à sa prochaine étape. Ses rôles et ses
+conversations restent ; sa mémoire personnelle est supprimée après la durée réglée dans
+[Conservation des données](conservation-donnees.md) (30 jours par défaut). Le badge
+« Désactivé » apparaît dans l'annuaire.
 
 Pour réactiver, cliquez sur « Réactiver le compte » et confirmez « Réactiver le compte de …
 ? ». Le compte ne retrouve rien de ce qu'il a perdu : la personne relie de nouveau ses

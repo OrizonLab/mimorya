@@ -12,9 +12,10 @@ d'un connecteur, sa suppression, les règles du réseau et le connecteur de dém
 
 - L'onglet s'affiche pour qui détient la permission « Configurer les connecteurs »
   (`connector:manage`), une permission d'administration qui ne se délègue pas à l'agent.
-- L'API exige cette permission **sur toute l'entreprise**. Détenue sur une seule unité, elle
-  ouvre l'onglet, mais chaque lecture et chaque modification est refusée : « Permission
-  requise sur toute l’entreprise : connector:manage ».
+- Elle ne vaut que **sur toute l'entreprise**. Détenue sur une seule unité, elle n'ouvre
+  rien : l'onglet n'apparaît pas, et l'API refuse (« Permission requise sur toute
+  l’entreprise : connector:manage ») ; un rôle qui la contient ne s'attribue d'ailleurs que
+  sur toute l'entreprise.
 - Les outils des connecteurs que l'entreprise ajoute exigent toujours, de la personne servie,
   la permission « Utiliser les connecteurs » (`connector:use`), en plus de celles que vous
   associez à chaque outil.
@@ -179,7 +180,8 @@ La carte passe à « Autorisé », avec la date, l'échéance du jeton et son re
 les demandes de l'entreprise utilisent ensuite ce même accord : elles agissent sous le compte
 qui a autorisé. Autorisez donc de préférence avec un compte de service. Tant que le serveur
 n'est pas autorisé, la carte affiche « Non autorisé » : « Les runs n’ont pas les outils de ce
-serveur tant qu’il n’est pas autorisé. » Un serveur désactivé ne s'autorise pas.
+serveur tant qu’il n’est pas autorisé. » Un serveur désactivé peut être autorisé pour
+l'entreprise, mais aucune demande n'a ses outils tant qu'il l'est.
 
 La plateforme renouvelle le jeton avant son échéance quand le serveur le permet. Un échec
 s'affiche sur la carte (« Dernier renouvellement échoué : … ») ; si le serveur d'autorisation
@@ -193,7 +195,8 @@ fait, jamais lesquelles.
 
 - Chaque personne qui détient `connector:use` autorise le serveur pour elle-même dans « Mon
   compte », section « Serveurs que vous autorisez » (voir
-  [Mon compte](../utilisateur/mon-compte.md)).
+  [Mon compte](../utilisateur/mon-compte.md)). Tant que le serveur est désactivé, personne ne
+  l'autorise pour soi : « Ce serveur est désactivé ».
 - Chaque demande utilise l'autorisation de la personne qu'elle sert, jamais celle d'une autre
   ni celle de l'entreprise. Sans elle, le serveur est indisponible pour cette demande, et la
   conversation invite la personne à l'autoriser.
