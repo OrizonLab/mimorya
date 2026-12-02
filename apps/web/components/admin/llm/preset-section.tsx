@@ -61,19 +61,14 @@ function PresetForm({
 
   async function apply() {
     if (!preset) return;
-    const replaceCustom = data.current === CUSTOM;
-    if (
-      replaceCustom &&
-      !window.confirm(
-        `Revenir à « ${preset.label} » ? Vos réglages avancés du modèle (modèle des conversations, modèle de contrôle et escalade) seront remplacés.`,
-      )
-    )
-      return;
+    // What it would replace or remove, said by the server: asked first.
+    const confirmed = preset.confirmation !== null;
+    if (preset.confirmation !== null && !window.confirm(preset.confirmation)) return;
     const done = await action.run(() =>
       api.put('/admin/llm/preset', {
         preset: preset.key,
         apiKey: apiKey.trim() === '' ? null : apiKey.trim(),
-        replaceCustom,
+        confirmed,
       } satisfies ModelPresetChoice),
     );
     if (done) {
@@ -127,7 +122,7 @@ function PresetForm({
         <div className="flex flex-col gap-3">
           {needsKey && (
             <>
-              {data.supplied && (
+              {data.onOperatorKey && (
                 <p className="text-sm text-muted">
                   Ce niveau demande votre propre clé d’Anthropic : vos demandes ne passeront plus
                   par le modèle que vous fournit l’exploitant.
@@ -192,15 +187,16 @@ function PresetOption({
       <span className="flex flex-col gap-1 text-sm">
         <span className="flex flex-wrap items-center gap-2 font-medium">
           {option.label}
-          <span aria-label={`Coût : ${option.cost} sur 3`} className="text-muted">
+          <span aria-hidden className="text-muted">
             {'€'.repeat(option.cost)}
           </span>
+          <span className="sr-only">Coût : {option.cost} sur 3</span>
           {current && <Badge tone="accent">Actuel</Badge>}
         </span>
         <span>
           {option.modelName}
           {option.escalationModelName &&
-            `, repris par ${option.escalationModelName} (${budget} USD par mois au plus)`}
+            `, repris par ${option.escalationModelName} (${budget} USD par mois et ${option.escalationPerRun} fois par demande au plus)`}
         </span>
         <span className="text-muted">{option.summary}</span>
       </span>

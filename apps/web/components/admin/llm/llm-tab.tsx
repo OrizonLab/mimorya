@@ -37,7 +37,7 @@ export function LlmTab() {
     <div className="flex flex-col gap-6">
       <ModelSupplySection key={`supply-${others}`} />
       <PresetSection
-        key={`preset-${others}-${escalation}`}
+        key={`preset-${conversations}-${escalation}`}
         onApplied={() => setApplied((n) => n + 1)}
         onCustom={() => setOpening((n) => n + 1)}
       />

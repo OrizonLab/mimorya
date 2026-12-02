@@ -24,6 +24,9 @@ pub struct ModelPresetsView {
     pub secrets_available: bool,
     /// Whether the operator supplies the company with its model (ADR-208).
     pub supplied: bool,
+    /// Whether its runs go to the operator's key now: a preset on its own
+    /// key would take them off it.
+    pub on_operator_key: bool,
 }
 
 /// One preset, as the screen shows it.
@@ -48,6 +51,10 @@ pub struct ModelPresetView {
     /// Whether it applies on the model the operator supplies, its key
     /// unused; otherwise it needs the company's own Anthropic key.
     pub on_supply: bool,
+    /// What applying it would replace or remove of what is stored, as the
+    /// administrator is asked it (in French); `None` when nothing is lost.
+    /// Applied without `confirmed`, it is refused.
+    pub confirmation: Option<String>,
 }
 
 /// Body of `PUT /admin/llm/preset`.
@@ -59,6 +66,6 @@ pub struct ModelPresetChoice {
     /// The company's own Anthropic key, when none is kept or to replace it;
     /// never returned.
     pub api_key: Option<String>,
-    /// Required while the company's settings are custom: they are replaced.
-    pub replace_custom: bool,
+    /// The administrator accepted what the preset's `confirmation` said.
+    pub confirmed: bool,
 }

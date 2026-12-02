@@ -27,7 +27,8 @@ export function AdvancedSettings({ opening, children }: { opening: number; child
   useEffect(() => {
     if (opening > 0 && details.current) {
       details.current.open = true;
-      details.current.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      details.current.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
     }
   }, [opening]);
 

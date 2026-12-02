@@ -17437,16 +17437,22 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     donc passer en « Personnalisé » sans rien écrire de plus, et **une entreprise existante
     est classée sans migration** : sa lecture ne change rien à son comportement. Une
     entreprise sans modèle encore se voit proposer « Économique » ;
-  - **revenir d'un réglage personnalisé à un préréglage demande une confirmation**, à
-    l'écran et dans l'API (`replaceCustom`, sinon 409 avec « Vos réglages personnalisés
-    seraient remplacés par ce préréglage : confirmez le retour au préréglage. ») ;
+  - **ce qu'un préréglage remplacerait ou effacerait est dit avant, et appliqué seulement
+    une fois confirmé**, à l'écran et dans l'API (`confirmed`, sinon 409 avec « Ce préréglage
+    remplacerait des réglages ou une clé enregistrés : confirmez-le pour l’appliquer. ») :
+    des réglages personnalisés, un modèle de contrôle ou une escalade restés sans modèle des
+    conversations, et la clé de l'entreprise quand le préréglage la ramène au modèle de
+    l'exploitant. Le serveur écrit la question de chaque préréglage (`confirmation`) et la
+    relit sous le verrou avant d'appliquer : l'écran ne fait que la poser ;
   - **les autres fournisseurs n'ont que « Personnalisé »** : rien ne dit sans deviner quel
     modèle d'OpenAI, de Gemini ou d'un serveur local vaut Haiku, Sonnet ou Opus ;
   - **les préréglages respectent la formule de fourniture** (ADR-208, ADR-209) : quand
     l'exploitant fournit le modèle et que c'est celui d'un préréglage, ce préréglage
     s'applique sur sa fourniture, sans clé, l'escalade comptant dans son plafond ou son
-    crédit. Un autre préréglage demande la clé d'Anthropic de l'entreprise, et l'écran
-    prévient que ses demandes ne passeront plus par la fourniture de l'exploitant. Une clé
+    crédit ; la clé propre de l'entreprise, si elle en avait une, est effacée après
+    confirmation, et l'audit le dit (`ownProviderRemoved`). Un autre préréglage demande la
+    clé d'Anthropic de l'entreprise, et l'écran prévient, quand ses demandes passent par
+    l'exploitant, qu'elles n'y passeront plus. Une clé
     déjà gardée pour Anthropic sert de nouveau ; elle n'est jamais rendue ni tracée ;
   - **le modèle par défaut de la plateforme ne change pas** (`LLM_MODEL`, Opus par défaut) :
     l'exploitant et les entreprises qu'il fournit gardent le leur. « Haiku par défaut » est
@@ -17466,5 +17472,6 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - tests : `crates/agent/src/llm/presets_tests.rs` (modèles tarifés, escalade acceptée sans
     advisor, lecture exacte et chaque écart), `crates/api/tests/model_presets.rs` (lecture
     sans écriture d'une entreprise existante, préréglage appliqué sans routeur, advisor ni
-    changement du service de décision, confirmation, formule de l'exploitant, permission),
+    changement du service de décision, confirmations, formule de l'exploitant avec et sans
+    escalade, clé effacée au retour sur la fourniture, permission),
     `apps/web/e2e/model-presets.spec.ts` (choix, confirmation, retour, téléphone).

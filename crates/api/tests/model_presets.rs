@@ -10,7 +10,7 @@
 mod support;
 
 use axum::http::StatusCode;
-use mimorya_api::services::admin::CUSTOM_REPLACED;
+use mimorya_api::services::admin::CONFIRMATION_NEEDED;
 use mimorya_api::services::provisioning::{CapChoice, SupplyChange};
 use mimorya_core::demo::user;
 use mimorya_core::model_supply::SupplyFormula;
@@ -47,8 +47,19 @@ async fn current(paul: &Client<'_>) -> String {
     view["current"].as_str().unwrap().to_string()
 }
 
-fn choice(preset: &str, api_key: Option<&str>, replace_custom: bool) -> Value {
-    json!({ "preset": preset, "apiKey": api_key, "replaceCustom": replace_custom })
+fn choice(preset: &str, api_key: Option<&str>, confirmed: bool) -> Value {
+    json!({ "preset": preset, "apiKey": api_key, "confirmed": confirmed })
+}
+
+/// What the screen asks before applying `preset`, if anything.
+async fn asked(paul: &Client<'_>, preset: &str) -> Value {
+    let view = paul.get(PRESETS).await.json();
+    let found = view["presets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["key"] == preset);
+    found.unwrap()["confirmation"].clone()
 }
 
 async fn applied(paul: &Client<'_>, body: Value) {
@@ -201,14 +212,31 @@ async fn custom_settings_are_replaced_only_once_confirmed() {
     assert_eq!(chosen.status, StatusCode::OK, "{}", chosen.text());
     assert_eq!(current(&paul).await, "custom");
 
+    let said = asked(&paul, "economy").await;
+    assert!(
+        said.as_str()
+            .unwrap()
+            .starts_with("Passer à « Économique » ? Vos réglages avancés")
+    );
     let refused = paul.put(PRESET, choice("economy", None, false)).await;
     assert_eq!(refused.status, StatusCode::CONFLICT, "{}", refused.text());
-    assert_eq!(refused.error_message(), CUSTOM_REPLACED);
+    assert_eq!(refused.error_message(), CONFIRMATION_NEEDED);
     assert_eq!(settings(&paul).await.0["model"], OPUS);
     applied(&paul, choice("economy", None, true)).await;
     assert_eq!(current(&paul).await, "economy");
     let llm = paul.get("/admin/llm").await.json();
     assert_eq!(llm["verification"], Value::Null, "{llm}");
+    // Without a model, an escalation left is replaced once confirmed too.
+    let removed = paul.delete("/admin/llm").await;
+    assert_eq!(removed.status, StatusCode::OK, "{}", removed.text());
+    assert_eq!(current(&paul).await, "unset");
+    assert!(asked(&paul, "quality").await.is_string());
+    let refused = paul
+        .put(PRESET, choice("quality", Some(API_KEY), false))
+        .await;
+    assert_eq!(refused.status, StatusCode::CONFLICT, "{}", refused.text());
+    applied(&paul, choice("quality", Some(API_KEY), true)).await;
+    assert_eq!(settings(&paul).await.1, Value::Null);
     reset(&paul).await;
 }
 
@@ -244,13 +272,60 @@ async fn on_the_operator_s_model_only_its_preset_applies_without_a_key() {
         "{}",
         refused.text()
     );
+    assert_eq!(asked(&paul, "economy").await, Value::Null);
     applied(&paul, choice("economy", Some(API_KEY), false)).await;
     assert_eq!(settings(&paul).await.0["model"], HAIKU);
-    // Back to the operator's model: its own provider goes.
-    applied(&paul, choice("quality", None, false)).await;
+    assert_eq!(paul.get(PRESETS).await.json()["onOperatorKey"], false);
+    // Back to the operator's model: the company's own key would go, so it
+    // is said, and done once confirmed.
+    let said = asked(&paul, "quality").await;
+    assert!(
+        said.as_str()
+            .unwrap()
+            .contains("clé enregistrée de votre entreprise sera effacée")
+    );
+    let since = latest_entry(&api).await;
+    let refused = paul.put(PRESET, choice("quality", None, false)).await;
+    assert_eq!(refused.status, StatusCode::CONFLICT, "{}", refused.text());
+    assert_eq!(settings(&paul).await.0["model"], HAIKU);
+    applied(&paul, choice("quality", None, true)).await;
     let (model, escalated) = settings(&paul).await;
     assert_eq!((model, escalated), (Value::Null, Value::Null));
     assert_eq!(current(&paul).await, "quality");
+    let written = entries_since(&api, since).await;
+    assert!(written.contains("\"ownProviderRemoved\":true"), "{written}");
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn on_the_operator_s_model_a_preset_s_escalation_counts_in_its_supply() {
+    // The operator's model is Haiku: « Économique » applies without a key,
+    // its escalation beside the operator's model.
+    let env = [
+        KEPT[0],
+        KEPT[1],
+        ("LLM_PROVIDER", "anthropic"),
+        ("ANTHROPIC_API_KEY", OPERATOR_KEY),
+    ];
+    let api = TestApi::start_named_priced_with(HAIKU, &env).await;
+    on_formula(SupplyFormula::Capped).await;
+    let paul = api.sign_in(user::PAUL).await;
+    assert_eq!(current(&paul).await, "custom");
+    let view = paul.get(PRESETS).await.json();
+    assert_eq!(view["onOperatorKey"], true);
+    assert_eq!(view["presets"][0]["onSupply"], true, "{view}");
+    // Custom settings are replaced, no key of the company's own.
+    let said = asked(&paul, "economy").await;
+    assert!(!said.as_str().unwrap().contains("clé"), "{said}");
+    applied(&paul, choice("economy", None, true)).await;
+    let escalation = paul.get(ESCALATION).await.json();
+    assert_eq!(escalation["onOperatorKey"], true, "{escalation}");
+    assert_eq!(escalation["settings"]["model"], SONNET);
+    assert_eq!(escalation["settings"]["monthlyBudgetMicros"], 20_000_000);
+    assert_eq!(paul.get("/admin/llm").await.json()["settings"], Value::Null);
+    assert_eq!(current(&paul).await, "economy");
+    let removed = paul.delete(ESCALATION).await;
+    assert_eq!(removed.status, StatusCode::OK, "{}", removed.text());
 }
 
 #[tokio::test]

@@ -12,20 +12,18 @@ use mimorya_agent::llm::{
     check_tenant_llm, requires_api_key,
 };
 use mimorya_core::DomainError;
-use mimorya_core::model_supply::SupplyFormula;
 use mimorya_db::repositories::audit::append_audit;
 use mimorya_db::repositories::llm_settings::{
     LlmSettingsRow, ModelPurpose, NewLlmSettings, delete_llm_settings, get_llm_settings,
     put_llm_settings,
 };
-use mimorya_db::repositories::model_supply::model_supply;
 use mimorya_db::repositories::usage::{NewUsage, append_usage};
 use mimorya_db::{Database, TenantTx};
 use serde_json::json;
 
 use super::{audit_entry, begin_change};
 use crate::services::llm::{
-    Models, Review, Unusable, api_key_secret, supply_stopped, trace_held_back,
+    Models, Review, Unusable, api_key_secret, supplied, supply_stopped, trace_held_back,
 };
 use crate::services::{AccessContext, LlmService};
 
@@ -187,10 +185,7 @@ pub async fn reset_llm(
     if !remove_llm_choice(&mut tx, llm, purpose).await? {
         // The platform's model only serves a company the operator supplies
         // (ADR-208).
-        let supplied = model_supply(&mut tx, tenant_id)
-            .await?
-            .and_then(|row| SupplyFormula::parse(&row.formula))
-            .is_some_and(SupplyFormula::on_operator_key);
+        let supplied = supplied(&mut tx, tenant_id).await?;
         return Err(DomainError::not_found(match (purpose, supplied) {
             (ModelPurpose::Conversations, true) => {
                 "Votre entreprise utilise déjà le modèle de la plateforme"

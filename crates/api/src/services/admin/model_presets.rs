@@ -2,7 +2,10 @@
 //! manage its settings (`settings:manage`, company-wide), under the lock
 //! its model and its escalation are changed under. The preset is read from
 //! the settings, never stored: one changed in the advanced settings makes it
-//! « Personnalisé », and leaving that for a preset takes a confirmation.
+//! « Personnalisé ». What a preset would replace or remove of what is
+//! stored (custom settings, a review model or an escalation left without a
+//! model, the company's own key when it goes back to the operator's model)
+//! is said before, and applied only once confirmed.
 //! A preset applies on the model the operator supplies when that is its
 //! model (ADR-208, ADR-209), else with the company's own Anthropic key;
 //! it writes the model of the runs, removes the review model chosen apart,
@@ -30,14 +33,16 @@ use crate::services::{AccessContext, LlmService};
 
 const PERMISSION: &str = "settings:manage";
 const UNKNOWN: &str = "Préréglage inconnu : « economy », « balanced » ou « quality »";
-pub const CUSTOM_REPLACED: &str = "Vos réglages personnalisés seraient remplacés par ce \
-     préréglage : confirmez le retour au préréglage.";
+pub const CONFIRMATION_NEEDED: &str = "Ce préréglage remplacerait des réglages ou une clé \
+     enregistrés : confirmez-le pour l’appliquer.";
 
 /// What the presets are read from.
 struct Settings {
     runs: Option<RunsModel>,
     review_apart: bool,
     escalation: Option<EscalationChoice>,
+    /// A provider of the company's own for its conversations, whatever it is.
+    own_provider: bool,
     /// An Anthropic key of the company's own, kept for its conversations.
     key_stored: bool,
     supplied: bool,
@@ -69,6 +74,7 @@ impl Settings {
             runs,
             review_apart,
             escalation,
+            own_provider: own.is_some(),
             key_stored,
             supplied,
         })
@@ -84,6 +90,32 @@ impl Settings {
             escalation: self.escalation.as_ref(),
         })
         .ok_or(true)
+    }
+
+    /// What applying `preset` (on the operator's model when `supply`) would
+    /// replace or remove of what is stored, as the administrator is asked
+    /// it; `None` when nothing is lost.
+    fn confirmation(&self, preset: ModelPreset, supply: bool) -> Option<String> {
+        let replaced = match self.current() {
+            Ok(_) => false,
+            Err(true) => true,
+            // Without a model, a review model or an escalation may be left.
+            Err(false) => self.review_apart || self.escalation.is_some(),
+        };
+        let mut said = Vec::new();
+        if replaced {
+            said.push(
+                "Vos réglages avancés du modèle (modèle des conversations, modèle de contrôle et \
+                 escalade) seront remplacés.",
+            );
+        }
+        if supply && self.own_provider {
+            said.push(
+                "La clé enregistrée de votre entreprise sera effacée : vos demandes passeront par \
+                 le modèle que vous fournit l’exploitant.",
+            );
+        }
+        (!said.is_empty()).then(|| format!("Passer à « {} » ? {}", preset.label(), said.join(" ")))
     }
 
     fn current_name(&self) -> &'static str {
@@ -130,6 +162,10 @@ pub async fn company_model_presets(
                 escalation_per_run: definition.escalation.map(|e| e.max_per_run),
                 cost: definition.cost,
                 on_supply: on_supply(llm, &settings, preset),
+                // What applying it as it is offered (without a key typed) asks.
+                confirmation: (settings.current() != Ok(preset))
+                    .then(|| settings.confirmation(preset, on_supply(llm, &settings, preset)))
+                    .flatten(),
             }
         })
         .collect();
@@ -140,11 +176,15 @@ pub async fn company_model_presets(
         key_stored: settings.key_stored,
         secrets_available: llm.secrets().available(),
         supplied: settings.supplied,
+        on_operator_key: settings
+            .runs
+            .as_ref()
+            .is_some_and(|runs| runs.on_operator_key),
     })
 }
 
-/// Applies the preset chosen, under the administration lock; custom
-/// settings are replaced only when the choice says so.
+/// Applies the preset chosen, under the administration lock; what it would
+/// replace or remove of what is stored, only once confirmed.
 pub async fn apply_model_preset(
     db: &Database,
     llm: &LlmService,
@@ -169,15 +209,15 @@ pub async fn apply_model_preset(
     let tenant_id = access.subject.tenant_id;
     let mut tx = begin_change(db, access, PERMISSION).await?;
     let settings = Settings::read(&mut tx, llm, tenant_id).await?;
-    match settings.current() {
-        Ok(current) if current == preset && api_key.is_none() => return Ok(()),
-        Err(true) if !choice.replace_custom => {
-            return Err(DomainError::conflict(CUSTOM_REPLACED).into());
-        }
-        _ => {}
+    if settings.current() == Ok(preset) && api_key.is_none() {
+        return Ok(());
+    }
+    let supply = on_supply(llm, &settings, preset) && api_key.is_none();
+    if settings.confirmation(preset, supply).is_some() && !choice.confirmed {
+        return Err(DomainError::conflict(CONFIRMATION_NEEDED).into());
     }
     let previous = settings.current_name();
-    let supply = on_supply(llm, &settings, preset) && api_key.is_none();
+    let own_provider_removed = supply && settings.own_provider;
     let (runs, key_replaced) = match supply {
         // The operator's model: the company's own provider, if any, goes.
         true => {
@@ -240,6 +280,7 @@ pub async fn apply_model_preset(
             "onOperatorKey": runs.on_operator_key,
             "escalationModel": escalation,
             "keyReplaced": key_replaced,
+            "ownProviderRemoved": own_provider_removed,
         })),
     )
     .await?;

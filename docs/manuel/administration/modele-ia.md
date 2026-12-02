@@ -103,20 +103,26 @@ Bon à savoir sur les niveaux :
   « Personnalisé ».
 - **Un réglage du modèle changé dans « Réglages avancés » vous fait passer en
   « Personnalisé »** : le modèle des conversations, le modèle de contrôle ou l'escalade.
-- **Revenir d'un réglage personnalisé à un préréglage demande une confirmation** : « Revenir
-  à « … » ? Vos réglages avancés du modèle (modèle des conversations, modèle de contrôle et
-  escalade) seront remplacés. » L'API refuse sinon, avec « Vos réglages personnalisés
-  seraient remplacés par ce préréglage : confirmez le retour au préréglage. »
+- **Ce qu'un préréglage remplacerait ou effacerait vous est demandé d'abord.** La question
+  commence par « Passer à « … » ? » et dit, selon le cas, « Vos réglages avancés du modèle
+  (modèle des conversations, modèle de contrôle et escalade) seront remplacés. » (depuis
+  « Personnalisé », ou quand un modèle de contrôle ou une escalade restent sans modèle des
+  conversations), et « La clé enregistrée de votre entreprise sera effacée : vos demandes
+  passeront par le modèle que vous fournit l’exploitant. » (voir plus bas). Sans votre
+  accord, l'API refuse : « Ce préréglage remplacerait des réglages ou une clé enregistrés :
+  confirmez-le pour l’appliquer. »
 - **Une nouvelle entreprise**, sans modèle encore, se voit proposer « Économique ».
 - **Votre clé** : un préréglage s'applique avec la clé d'Anthropic de votre entreprise. Une
   clé déjà enregistrée pour Anthropic sert de nouveau ; sinon, saisissez-la.
 - **Si l'exploitant vous fournit le modèle** (formules 2 et 3), le préréglage dont le modèle
-  est celui de la plateforme s'applique sans clé, sur la fourniture de l'exploitant. Un
-  autre demande votre propre clé, et l'écran prévient : « Ce niveau demande votre propre clé
-  d’Anthropic : vos demandes ne passeront plus par le modèle que vous fournit
-  l’exploitant. »
+  est celui de la plateforme s'applique sans clé, sur la fourniture de l'exploitant ; son
+  escalade compte dans votre plafond ou votre crédit. Si votre entreprise avait sa propre
+  clé, elle est alors effacée, après confirmation. Un autre préréglage demande votre propre
+  clé ; quand vos demandes passent aujourd'hui par l'exploitant, l'écran prévient : « Ce
+  niveau demande votre propre clé d’Anthropic : vos demandes ne passeront plus par le modèle
+  que vous fournit l’exploitant. »
 - **Chaque application** est inscrite au journal d'audit (« model_preset.applied »), avec le
-  niveau d'avant, jamais la clé.
+  niveau d'avant et si la clé de l'entreprise a été remplacée ou effacée, jamais la clé.
 - **« Personnalisé »** ne change rien de lui-même : il déplie « Réglages avancés », où chaque
   réglage reste tel qu'il est.
 

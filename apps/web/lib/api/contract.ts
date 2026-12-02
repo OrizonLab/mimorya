@@ -2279,9 +2279,9 @@ preset: string,
  */
 apiKey: string | null,
 /**
- * Required while the company's settings are custom: they are replaced.
+ * The administrator accepted what the preset's `confirmation` said.
  */
-replaceCustom: boolean, };
+confirmed: boolean, };
 
 /**
  * One preset, as the screen shows it.
@@ -2311,7 +2311,13 @@ cost: number,
  * Whether it applies on the model the operator supplies, its key
  * unused; otherwise it needs the company's own Anthropic key.
  */
-onSupply: boolean, };
+onSupply: boolean,
+/**
+ * What applying it would replace or remove of what is stored, as the
+ * administrator is asked it (in French); `None` when nothing is lost.
+ * Applied without `confirmed`, it is refused.
+ */
+confirmation: string | null, };
 
 /**
  * `GET /admin/llm/presets`.
@@ -2339,7 +2345,12 @@ secretsAvailable: boolean,
 /**
  * Whether the operator supplies the company with its model (ADR-208).
  */
-supplied: boolean, };
+supplied: boolean,
+/**
+ * Whether its runs go to the operator's key now: a preset on its own
+ * key would take them off it.
+ */
+onOperatorKey: boolean, };
 
 /**
  * `GET /admin/model-supply`.

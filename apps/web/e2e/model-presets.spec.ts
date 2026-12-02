@@ -68,7 +68,7 @@ test('a preset is taken, read back, and left for custom settings with a confirma
   });
   await page.getByRole('button', { name: 'Appliquer « Économique »' }).click();
   await expect.poll(async () => (await presets(page)).current).toBe('economy');
-  expect(asked).toContain('Revenir à « Économique »');
+  expect(asked).toMatch(/^Passer à « Économique » \? Vos réglages avancés/);
   const llm = (await (await page.request.get('/api/admin/llm')).json()) as LlmView;
   expect(llm.settings?.model).toBe('claude-haiku-5-5');
   const escalation = (await (await page.request.get(ESCALATION)).json()) as ModelEscalationView;
