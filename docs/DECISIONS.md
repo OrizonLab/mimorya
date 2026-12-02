@@ -17238,3 +17238,41 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
       et les trois qu'il fait exporter, mais aucune de celles qu'une session pose
       (`LOGNAME`, `USER`…) ; la base qu'il dit reconnaître est celle de
       `docker-compose.yml`, sans nom de projet, que la production n'utilise pas.
+
+## ADR-228 — Le manuel d'utilisation et d'administration, dans le dépôt
+
+- **Statut** : accepté (2026-12-02)
+- **Contexte** : la première installation de la bêta a montré qu'un administrateur et ses
+  utilisateurs n'avaient, pour apprendre la plateforme, que l'interface et des documents
+  écrits pour ceux qui la construisent (ADR, architecture). L'exploitant demande une
+  documentation complète, pour les administrateurs comme pour les utilisateurs, disponible
+  sur GitHub « comme un wiki », et assez régulière pour qu'une IA s'y réfère.
+- **Décision** :
+  - **le manuel vit dans le dépôt**, sous `docs/manuel/`, plutôt que dans le Wiki de
+    GitHub : il suit chaque version (on le lit à l'étiquette de son installation), passe
+    par les mêmes PR et le même audit que le code, et GitHub l'affiche et le navigue depuis
+    son sommaire. Une copie dans le Wiki pourra s'ajouter, tirée de lui ;
+  - **deux parties** : `utilisateur/`, une page par écran du menu, plus la prise en main,
+    « Mon compte » et les messageries instantanées ; `administration/`, une page par
+    onglet d'« Administration », plus les premiers pas d'une entreprise neuve et une page
+    par grande sorte de connecteur. L'installation et l'exploitation gardent leurs guides
+    (`docs/INSTALLATION.md`, `docs/RECOVERY_PLAN.md`) ;
+  - **une forme fixe**, pour les personnes comme pour une IA : le titre est le libellé de
+    l'écran ; puis « Qui y a accès » (les permissions), une section par tâche aux
+    libellés exacts de l'interface, « Bon à savoir », « Voir aussi » et « Références »
+    (ADR, et pour l'administration les dossiers du code). Le sommaire donne chaque page en
+    une ligne, le glossaire le sens des mots ;
+  - **le manuel ne décrit que ce que fait le code** de sa version : pas de fonction
+    annoncée, pas de limite supposée ; ce qui n'existe qu'en démonstration le dit ;
+  - **il ne prend pas de retard sans que la CI le dise** : un test exige une page pour
+    chaque écran du menu (`nav.ts`) et chaque onglet d'administration
+    (`admin-sections.ts`), titrée de son libellé et listée au sommaire, chaque page
+    listée, et chaque lien entre ses pages mène à un fichier.
+- **Conséquences** :
+  - un écran ou un onglet ajouté s'accompagne de sa page, ou la CI échoue ; un libellé
+    renommé, de même pour les titres ;
+  - le contenu des pages, lui, n'est pas comparé au code par un test : l'audit de chaque
+    PR qui change un écran relit sa page ;
+  - le manuel pourra être donné à l'assistant de la plateforme, pour qu'il réponde aux
+    questions sur son propre fonctionnement : à décider à part ;
+  - tests : `crates/api/tests/manual.rs`.
