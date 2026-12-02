@@ -17303,8 +17303,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     « Administration ». « Historique » est l'ancien « Opérations » (`/history`,
     `/history/{id}`) ;
   - **« Automatisations » réunit trois onglets** : « Missions » (`mission:read`), « Tâches
-    planifiées » (tout le monde), « Déclencheurs » (`hook:manage`), chacun montré à qui
-    peut s'en servir et à sa propre adresse (`/automations/missions`,
+    planifiées » (tout le monde), « Déclencheurs » (`hook:manage`, ou tant que la personne
+    qui l'a perdue en possède encore, pour les arrêter), chacun montré à qui peut s'en
+    servir et à sa propre adresse (`/automations/missions`,
     `/automations/scheduled-tasks`, `/automations/triggers`). Ce sont des liens, l'onglet
     ouvert marqué `aria-current="page"`, et non des onglets ARIA : chacun est une page,
     qu'un lien ou un e-mail peut ouvrir. `/automations` ouvre le premier que la personne
@@ -17318,8 +17319,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     relier un autre outil à l'assistant n'est pas converser. Elle est exigée pour créer un
     déclencheur, le reprendre et lui donner un nouveau jeton, et pour que ce qu'il reçoit
     lance une demande : relue au départ de chaque demande, comme `agent:use`, sa raison
-    écrite pour l'auteur (« Vous n’avez plus le droit aux déclencheurs (hook:manage) : rien
-    n’a été lancé. »), l'expéditeur recevant le même 409 que pour les autres refus, qui ne
+    écrite pour l'auteur (« Vous n’avez plus le droit de créer des déclencheurs (hook:manage) :
+    rien n’a été lancé. »), l'expéditeur recevant le même 409 que pour les autres refus, qui ne
     dit rien du compte. Lister, mettre en pause, renommer un déclencheur en pause et le
     supprimer n'en demandent aucune : qui l'a perdue arrête encore les siens. Elle n'est
     **pas délégable** (l'assistant ne crée pas de déclencheur, et un envoi agit au nom de
@@ -17371,10 +17372,15 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - un collaborateur qui veut relier un nouvel outil le demande à son administrateur ; un
     administrateur qui retire `hook:manage` arrête aussitôt ce que reçoivent les
     déclencheurs de la personne, sans les supprimer ;
-  - le mot « exécution » reste dans quelques textes : le niveau d'autonomie « Exécution
-    après validation », et les raisons d'arrêt qu'écrivent des fonctions SQL de migrations
-    publiées. C'est du français compris, et la charte demande « demande » pour tout texte
-    nouveau ;
+  - le mot « exécution » ne reste que dans le niveau d'autonomie « Exécution après
+    validation » et dans la raison qu'écrit la fonction SQL d'une migration publiée à un
+    run bloqué (« Exécution interrompue (service redémarré ou bloqué) ») : c'est du
+    français compris, et la charte demande « demande » pour tout texte nouveau. Les autres
+    textes visibles qui le disaient (demande introuvable, interrompue, annulée, terminée,
+    lien « voir la demande », e-mail de pause) disent « demande » ;
+  - la migration 0101 donne un rôle sans entrée du journal d'audit, comme les migrations
+    qui ont accordé des permissions avant elle (0079, 0099) : le rôle « Déclencheurs
+    existants » et son attribution se lisent dans « Rôles » et « Utilisateurs » ;
   - l'administration garde ses mots techniques jusqu'à l'étape 2, qui la relira ; les
     contrôles la laissent de côté d'ici là ;
   - un texte ajouté qui emploie un terme interdit fait échouer `pnpm check:web` ou

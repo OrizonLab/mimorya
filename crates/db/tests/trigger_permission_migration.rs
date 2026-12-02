@@ -9,7 +9,7 @@
 #[path = "migration_support/mod.rs"]
 mod migration_support;
 
-use migration_support::{fresh_database, migrate_to_last, migrate_up_to};
+use migration_support::fresh_database;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -107,8 +107,9 @@ async fn keepers(pool: &PgPool, tenant: Uuid) -> Vec<(Uuid, String)> {
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
 async fn every_trigger_keeps_working_and_nothing_else_changes() {
-    let pool = fresh_database("trigger_permission_migration_test").await;
-    migrate_up_to(&pool, BEFORE).await;
+    let database = fresh_database("trigger_permission_migration_test").await;
+    database.migrate_up_to(BEFORE).await;
+    let pool = database.pool.clone();
 
     let company = tenant(&pool, "atelier").await;
     let admin_role = role(&pool, company, "tenant_admin", &["user:manage"], true).await;
@@ -136,7 +137,7 @@ async fn every_trigger_keeps_working_and_nothing_else_changes() {
     role(&pool, quiet, "tenant_admin", &["user:manage"], true).await;
     role(&pool, quiet, "member", &["agent:use"], true).await;
 
-    migrate_to_last(&pool).await;
+    database.migrate_to_last().await;
 
     let admin_now = Some(vec!["user:manage".to_string(), "hook:manage".to_string()]);
     assert_eq!(permissions(&pool, company, "tenant_admin").await, admin_now);
@@ -155,4 +156,5 @@ async fn every_trigger_keeps_working_and_nothing_else_changes() {
     assert_eq!(permissions(&pool, quiet, "trigger_keepers").await, None);
     assert!(keepers(&pool, quiet).await.is_empty());
     let _ = other;
+    database.drop_database().await;
 }

@@ -155,7 +155,7 @@ terminée. »
 
 - [Conversations](conversations.md) : suivre les étapes d'une mission dans sa conversation.
 - [Validations](validations.md) : valider ce qu'une étape demande.
-- [Opérations](historique.md) : le détail de chaque exécution et son coût.
+- [Historique](historique.md) : le détail de chaque demande et son coût.
 - [Tâches planifiées](taches-planifiees.md) : une demande courte, répétée à heure fixe.
 - [Mon compte](mon-compte.md) : les e-mails que vous recevez.
 - [Modèle d'IA](../administration/modele-ia.md) : les limites des missions réglées par

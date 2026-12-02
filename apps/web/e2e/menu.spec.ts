@@ -5,8 +5,29 @@
 // screen says why to anyone else; on a phone, the tabs scroll sideways and
 // are reached from the menu's drawer.
 import type { Page } from '@playwright/test';
-import type { RunList } from '../lib/api/contract';
+import type { InboundHookList, NewInboundHook, RunList } from '../lib/api/contract';
+import {
+  activate,
+  grantCompanyWide,
+  makeAccount,
+  makeRole,
+  retire,
+  revokeAssignments,
+  type MadeAccounts,
+} from './support/accounts';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
+
+const WRITE = { 'X-Mimorya-Request': '1' };
+
+/** What the test of a right lost made, for its cleanup. */
+const made: MadeAccounts & { paul?: Page } = { roles: [] };
+
+test.afterEach(async () => {
+  const paul = made.paul;
+  if (!paul) return;
+  made.paul = undefined;
+  await retire(paul, made);
+});
 
 const MENU = [
   'Conversations',
@@ -82,6 +103,54 @@ test('without the right to triggers, their tab is hidden and their screen says w
     page.getByText(/Vous n’avez pas le droit de créer des déclencheurs : demandez-le/),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Créer' })).toHaveCount(0);
+});
+
+test('who lost the right to triggers keeps their tab while owning some, to stop them', async ({
+  page,
+  newContext,
+}) => {
+  await signIn(page, demo.paul);
+  made.paul = page;
+  const stamp = Date.now();
+  const role = await makeRole(page, made, {
+    name: `Déclencheurs ${stamp} (e2e)`,
+    description: 'Rôle du test du menu',
+    permissions: ['agent:use', 'hook:manage'],
+  });
+  const email = `declencheurs.${stamp}@neo-maintenance.example`;
+  const account = await makeAccount(page, made, { email, displayName: 'Inès Garnier' });
+  await grantCompanyWide(page, account, role);
+  const ines = await (await newContext()).newPage();
+  await activate(ines, email, 'phrase-de-passe-declencheurs-e2e');
+  const title = `Alerte du test ${stamp}`;
+  const created = await ines.request.post('/api/inbound-hooks', {
+    headers: WRITE,
+    data: { title, instruction: 'Résume l’alerte reçue.' } satisfies NewInboundHook,
+  });
+  expect(created.status()).toBe(201);
+
+  // Every role taken away: the tab stays, since she owns one.
+  await revokeAssignments(page, account);
+  await ines.goto('/automations/scheduled-tasks');
+  const triggers = tabs(ines).getByRole('link', { name: 'Déclencheurs' });
+  await triggers.click();
+  await expect(triggers).toHaveAttribute('aria-current', 'page');
+  await expect(
+    ines.getByText(/Vous n’avez pas le droit de créer des déclencheurs : demandez-le/),
+  ).toBeVisible();
+  const card = ines.getByRole('article', { name: title });
+  await card.getByRole('button', { name: `Mettre en pause « ${title} »` }).click();
+  await expect(card.getByRole('button', { name: `Reprendre « ${title} »` })).toBeVisible();
+  ines.once('dialog', (dialog) => void dialog.accept());
+  await card.getByRole('button', { name: `Supprimer « ${title} »` }).click();
+  await expect(card).toHaveCount(0);
+  const left = (await (await ines.request.get('/api/inbound-hooks')).json()) as InboundHookList;
+  expect(left.hooks).toHaveLength(0);
+
+  // None left: the tab goes.
+  await ines.goto('/automations/scheduled-tasks');
+  await expect(tabs(ines).getByRole('link')).toHaveText(['Tâches planifiées']);
+  await noError(ines);
 });
 
 test.describe('on a phone', () => {

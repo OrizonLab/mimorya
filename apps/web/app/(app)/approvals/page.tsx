@@ -56,7 +56,7 @@ export default function ApprovalsPage() {
                         <>
                           {' · '}
                           <Link className="underline" href={`/history/${a.runId}`}>
-                            voir l’exécution
+                            voir la demande
                           </Link>
                         </>
                       )}

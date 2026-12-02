@@ -29,10 +29,12 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
         Confiez-moi une analyse, une synthèse ou une tâche. J’agis avec vos droits et je vous
         demande votre accord avant toute action sensible.
       </p>
+      {/* Not an error: a right the person does not hold, said plainly. */}
       {!mayConverse && (
-        <div className="mt-4">
-          <ErrorNote message="Vous n’avez pas le droit de converser avec l’assistant : demandez-le à votre administrateur." />
-        </div>
+        <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2 text-sm text-muted">
+          Vous n’avez pas le droit de converser avec l’assistant : demandez-le à votre
+          administrateur.
+        </p>
       )}
       {mayConverse && !me.assistant.available && (
         <div className="mt-4">

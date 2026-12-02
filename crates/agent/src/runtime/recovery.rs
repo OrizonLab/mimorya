@@ -89,22 +89,22 @@ impl AgentRuntime {
     ) -> Option<String> {
         if checkpoint.resumptions >= MAX_RESUMPTIONS {
             return Some(
-                "Exécution interrompue à plusieurs reprises par un arrêt du service : elle \
-                 n’est pas reprise une nouvelle fois. Relancez votre demande."
+                "Demande interrompue à plusieurs reprises par un arrêt du service : elle \
+                 n’est pas reprise une nouvelle fois. Relancez-la."
                     .into(),
             );
         }
         if checkpoint.pending.is_some() {
             if interrupted.is_empty() {
                 return Some(
-                    "Exécution interrompue par un arrêt du service après votre décision : \
-                     aucune action n’avait été validée, rien n’a été exécuté. Relancez votre \
-                     demande si besoin."
+                    "Demande interrompue par un arrêt du service après votre décision : \
+                     aucune action n’avait été validée, rien n’a été exécuté. Relancez-la si \
+                     besoin."
                         .into(),
                 );
             }
             return Some(format!(
-                "Exécution interrompue par un arrêt du service pendant {}. Vérifiez-le avant de \
+                "Demande interrompue par un arrêt du service pendant {}. Vérifiez-le avant de \
                  relancer votre demande.",
                 unknown_effect(interrupted, true)
             ));
@@ -116,7 +116,7 @@ impl AgentRuntime {
             .collect();
         (!unknown.is_empty()).then(|| {
             format!(
-                "Exécution interrompue par un arrêt du service pendant {}. Vérifiez-le avant de \
+                "Demande interrompue par un arrêt du service pendant {}. Vérifiez-le avant de \
                  relancer votre demande.",
                 unknown_effect(&unknown, false)
             )

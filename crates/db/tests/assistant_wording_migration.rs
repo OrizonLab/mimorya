@@ -8,7 +8,7 @@
 #[path = "migration_support/mod.rs"]
 mod migration_support;
 
-use migration_support::{fresh_database, migrate_to_last, migrate_up_to};
+use migration_support::fresh_database;
 use mimorya_core::roles::role_template;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -58,15 +58,16 @@ async fn role_of(pool: &PgPool, tenant: Uuid, key: &str) -> (String, Vec<String>
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
 async fn the_collaborator_role_says_the_assistant_where_the_company_left_its_words() {
-    let pool = fresh_database("assistant_wording_migration_test").await;
-    migrate_up_to(&pool, BEFORE).await;
+    let database = fresh_database("assistant_wording_migration_test").await;
+    database.migrate_up_to(BEFORE).await;
+    let pool = database.pool.clone();
 
     let left = company_with(&pool, "laissee", "member", true, FORMER).await;
     let rewritten = "Nos collaborateurs : converser avec l’agent maison.";
     let own_words = company_with(&pool, "reecrite", "member", true, rewritten).await;
     let own_role = company_with(&pool, "propre", "member", false, FORMER).await;
 
-    migrate_to_last(&pool).await;
+    database.migrate_to_last().await;
 
     let granted = vec!["agent:use".to_string(), "memory:read".into()];
     let template = role_template("member").expect("a template").description;
@@ -83,4 +84,5 @@ async fn the_collaborator_role_says_the_assistant_where_the_company_left_its_wor
         role_of(&pool, own_role, "member").await,
         (FORMER.to_string(), granted)
     );
+    database.drop_database().await;
 }

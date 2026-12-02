@@ -9,10 +9,10 @@ collaborateurs, que les politiques d'accès lisent.
 
 ## Qui y a accès
 
-- **Lire l'organigramme** : `org:read` (« Consulter l'organisation »). Le rôle
+- **Lire l'organigramme** : `org:read` (« Consulter l’organisation »). Le rôle
   « Collaborateur », donné à chaque compte, la contient : tout collaborateur voit
   l'organigramme, sans bouton.
-- **Modifier l'organigramme** : `org:manage` (« Gérer l'organisation »), sur toute
+- **Modifier l'organigramme** : `org:manage` (« Gérer l’organisation »), sur toute
   l'entreprise. Les boutons d'ajout, de modification et de suppression n'apparaissent
   qu'avec elle.
 - **Poser les attributs d'un collaborateur** : `user:manage` (« Gérer les comptes »), sur

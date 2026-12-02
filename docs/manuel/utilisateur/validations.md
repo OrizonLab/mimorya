@@ -68,8 +68,8 @@ bloquée jusqu'à la décision.
 2. Lisez la carte « Validation requise » : le risque, le résumé de l'action et, en
    dépliant « Paramètres exacts qui seront exécutés », ce qui sera réellement envoyé.
 3. Sous la carte, la ligne « Demandée le … » donne la raison, l'échéance (« expire le
-   … ») et, pour vos propres demandes, le lien « voir l’exécution » vers le détail de la
-   demande dans [Opérations](historique.md).
+   … ») et, pour vos propres demandes, le lien « voir la demande » vers le détail de la
+   demande dans [Historique](historique.md).
 4. Ajoutez au besoin un « Commentaire (facultatif) », 500 caractères au plus.
 5. Cliquez sur « Valider » ou sur « Refuser ».
 
@@ -178,7 +178,7 @@ la plus récente en haut : l'action, son risque, son état et la date de la déc
 ligne précise « Pour …, décidée par … » quand un responsable a décidé, ou « Retirée par
 … » quand la personne a retiré une demande confiée à son responsable.
 
-Les états d'une demande de validation, ici et dans [Opérations](historique.md) :
+Les états d'une demande de validation, ici et dans [Historique](historique.md) :
 
 | État           | Signification                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -199,7 +199,7 @@ La page montre vos 100 demandes les plus récentes. Quand rien n'attend, elle af
 - **Messages fréquents** :
   - « Cette demande a déjà été traitée » : quelqu'un d'autre (vous dans un autre onglet,
     votre remplaçant, l'expiration) a décidé avant vous ;
-  - « Cette exécution est terminée : la demande ne peut plus être traitée. » ;
+  - « La demande de l’assistant est terminée : cette action ne peut plus être décidée. » ;
   - « La demande de validation est en cours de préparation : réessayez dans un instant. » ;
   - « Demande de validation introuvable » : la demande n'existe pas ou ne vous concerne
     pas.
@@ -214,7 +214,7 @@ La page montre vos 100 demandes les plus récentes. Quand rien n'attend, elle af
 ## Voir aussi
 
 - [Conversations](conversations.md) : la carte de validation dans la conversation.
-- [Opérations](historique.md) : le détail d'une demande et de ses validations.
+- [Historique](historique.md) : le détail d'une demande et de ses validations.
 - [Mon compte](mon-compte.md) : choisir les e-mails reçus.
 - [Circuit de validation (administration)](../administration/circuit-validation.md) :
   quels risques vont au responsable.

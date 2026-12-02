@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cx } from '@/components/ui';
-import { useMe } from '@/lib/me-context';
+import { useCan, useMe } from '@/lib/me-context';
 import { visibleAutomationTabs } from './tabs';
+import { useOwnsTriggers } from './use-owns-triggers';
 
 /**
  * The tabs of « Automatisations », as links: each its own address, the
@@ -14,10 +15,11 @@ import { visibleAutomationTabs } from './tabs';
 export function AutomationTabs() {
   const me = useMe();
   const pathname = usePathname();
+  const ownsTriggers = useOwnsTriggers(useCan('hook:manage'));
   return (
     <nav aria-label="Automatisations" className="mb-6 overflow-x-auto border-b border-line">
       <ul className="flex min-w-max gap-1">
-        {visibleAutomationTabs(me).map((tab) => {
+        {visibleAutomationTabs({ me, ownsTriggers }).map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (
             <li key={tab.href}>

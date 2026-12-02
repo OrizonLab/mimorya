@@ -25,7 +25,7 @@ use crate::services::llm::{Unusable, supply_stopped, trace_held_back};
 
 /// What a trigger receives once its author lost the right to triggers.
 pub const HOOK_REFUSED: &str =
-    "Vous n’avez plus le droit aux déclencheurs (hook:manage) : rien n’a été lancé.";
+    "Vous n’avez plus le droit de créer des déclencheurs (hook:manage) : rien n’a été lancé.";
 pub const COMPANY_NOT_ACTIVE: &str =
     "Votre entreprise est suspendue : l’assistant n’agit plus pour elle.";
 pub struct StartedTurn {

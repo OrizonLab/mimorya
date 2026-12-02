@@ -132,8 +132,8 @@ toute l'entreprise.
 | ------------------ | -------------------------------------------- | ----- | ---------- |
 | `agent:use`        | « Converser avec l’assistant »               | oui   | non        |
 | `hook:manage`      | « Créer des déclencheurs »                   | non   | non        |
-| `org:read`         | « Consulter l'organisation »                 | oui   | non        |
-| `org:manage`       | « Gérer l'organisation »                     | non   | oui        |
+| `org:read`         | « Consulter l’organisation »                 | oui   | non        |
+| `org:manage`       | « Gérer l’organisation »                     | non   | oui        |
 | `user:read`        | « Consulter l’annuaire »                     | oui   | non        |
 | `user:manage`      | « Gérer les comptes »                        | non   | oui        |
 | `user:erase`       | « Effacer les comptes désactivés »           | non   | oui        |

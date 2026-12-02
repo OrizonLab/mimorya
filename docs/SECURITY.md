@@ -356,6 +356,12 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   d'accès peuvent le lire (`context.channel`). Un envoi refusé ne dit à l'expéditeur que
   son statut (409, 503) : la raison est gardée pour l'auteur seul ; au-delà de la
   limite horaire, seul le premier refus de l'heure est gardé et tracé.
+  Créer, reprendre un déclencheur ou lui donner un nouveau jeton demande la permission
+  `hook:manage` (ADR-229), à part de `agent:use` et non délégable : l'assistant n'en
+  crée jamais. Elle est relue au départ de chaque demande qu'un envoi lance : la retirer
+  arrête aussitôt tout ce que reçoivent les déclencheurs de la personne (409 pour
+  l'expéditeur, la raison écrite pour elle), sans les supprimer ; les mettre en pause ou
+  les supprimer ne demande rien.
 - Export du journal d'audit (ADR-181) : le SIEM de l'entreprise lit son journal avec un
   jeton d'export (`Authorization: Bearer`, `mae_` et 256 bits, gardé en empreinte
   SHA-256, montré une fois, jamais journalisé ni audité), fait par qui détient

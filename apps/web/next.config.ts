@@ -17,8 +17,6 @@ const nextConfig: NextConfig = {
     // so a margin above it, for the API's own answer to come back.
     proxyTimeout: 60_000,
   },
-  // The browser only talks to this origin; /api/* is relayed to the API so
-  // that session cookies stay first-party and no CORS is needed.
   // Former addresses of the screens the menu gathered (ADR-229): links in
   // e-mails already sent, bookmarks and history keep reaching them.
   async redirects() {
@@ -34,6 +32,8 @@ const nextConfig: NextConfig = {
       { source: '/inbound-hooks', destination: '/automations/triggers', permanent: false },
     ];
   },
+  // The browser only talks to this origin; /api/* is relayed to the API so
+  // that session cookies stay first-party and no CORS is needed.
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${apiUrl}/:path*` }];
   },

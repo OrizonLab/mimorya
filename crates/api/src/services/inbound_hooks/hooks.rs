@@ -43,7 +43,7 @@ fn require_rights(access: &AccessContext) -> Result<(), DomainError> {
 const UNKNOWN_HOOK: &str = "Déclencheur introuvable";
 const TOO_MANY: &str = "Vous avez déjà 10 déclencheurs : supprimez-en un d’abord.";
 /// Without the right to triggers: said in words, the permission named.
-pub const NO_TRIGGERS: &str = "Vous n’avez pas le droit de créer des déclencheurs (hook:manage) : demandez-le à votre \
+pub const NO_TRIGGERS: &str = "Il vous faut le droit de créer des déclencheurs (hook:manage) : demandez-le à votre \
      administrateur.";
 
 /// A hook as written: what it asks, and whether it receives.

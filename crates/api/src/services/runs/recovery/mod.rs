@@ -36,15 +36,16 @@ use calls::{
 pub use executing::NOT_AN_EXECUTOR;
 
 /// Why a run stopped before its first saved step ends: nothing ran yet.
-pub const STOPPED_BEFORE_ITS_FIRST_STEP: &str = "Exécution interrompue par un arrêt du service avant sa première étape : relancez votre demande.";
+pub const STOPPED_BEFORE_ITS_FIRST_STEP: &str =
+    "Demande interrompue par un arrêt du service avant sa première étape : relancez-la.";
 
 /// Why a run interrupted too long ago ends: its request may be outdated.
-pub const INTERRUPTED_TOO_LONG: &str = "Exécution interrompue par un arrêt du service depuis plus d’une heure : elle n’est pas reprise. Relancez votre demande si elle vaut toujours.";
-const TOO_LONG: &str = "Exécution interrompue par un arrêt du service depuis plus d’une heure : elle n’est pas reprise.";
+pub const INTERRUPTED_TOO_LONG: &str = "Demande interrompue par un arrêt du service depuis plus d’une heure : elle n’est pas reprise. Relancez-la si elle vaut toujours.";
+const TOO_LONG: &str =
+    "Demande interrompue par un arrêt du service depuis plus d’une heure : elle n’est pas reprise.";
 
 /// Shown, with the actions to check, when a run taken up cannot go on.
-const NOT_TAKEN_UP: &str =
-    "L’exécution, interrompue par un arrêt du service, n’a pas pu reprendre.";
+const NOT_TAKEN_UP: &str = "La demande, interrompue par un arrêt du service, n’a pas pu reprendre.";
 
 /// Beyond this, a run is not taken up: its user has moved on.
 const MAX_INTERRUPTION: chrono::Duration = chrono::Duration::hours(1);

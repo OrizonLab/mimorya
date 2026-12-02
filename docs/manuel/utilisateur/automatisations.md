@@ -16,7 +16,9 @@ vos autres outils. Chacun a son onglet, et sa page dans ce manuel.
 - Chaque onglet n'apparaît qu'à qui peut s'en servir :
   - « Missions » avec la permission `mission:read` (« Suivre les missions ») ;
   - « Tâches planifiées » à tout le monde ;
-  - « Déclencheurs » avec la permission `hook:manage` (« Créer des déclencheurs »).
+  - « Déclencheurs » avec la permission `hook:manage` (« Créer des déclencheurs »), ou
+    tant que vous possédez encore des déclencheurs après l'avoir perdue : pour les mettre
+    en pause ou les supprimer.
 - Chacun n'y voit que ses propres automatisations, jamais celles d'un collègue, pas même un
   administrateur.
 

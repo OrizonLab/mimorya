@@ -213,7 +213,7 @@ validation dans leur conversation, comme dans « Validations ».
   supprimée entière, avec ses demandes et leurs étapes. L'écran ne propose ni de
   supprimer ni d'archiver une conversation.
 - **Suivi détaillé** : chaque demande se retrouve, étape par étape, avec son coût, dans
-  [Opérations](historique.md).
+  [Historique](historique.md).
 
 ## Exemples
 
@@ -236,7 +236,7 @@ Dans l'entreprise de démonstration (données fictives) :
 ## Voir aussi
 
 - [Validations](validations.md) : décider des actions de l'assistant.
-- [Opérations](historique.md) : le détail de chaque demande.
+- [Historique](historique.md) : le détail de chaque demande.
 - [Mémoire](memoire.md) : ce que l'assistant retient.
 - [Documents](documents.md) : les documents qu'il consulte.
 - [Missions](missions.md) : les demandes longues en plusieurs étapes.

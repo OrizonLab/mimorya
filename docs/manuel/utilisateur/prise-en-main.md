@@ -240,8 +240,9 @@ celui de votre entreprise, puis ces entrées :
   [Mon compte](mon-compte.md) ; « Se déconnecter » ferme votre session.
 - Dans l'entreprise de démonstration, un badge « Données fictives » apparaît sous le nom
   de l'entreprise : tout ce qu'elle contient est inventé.
-- Chaque écran dit en une phrase, sous son titre, à quoi il sert ; « Comment ça marche ? »
-  l'explique plus en détail (cliquez dessus, ou appuyez sur Entrée, pour l'ouvrir).
+- « Validations », « Automatisations », « Historique », « Mémoire » et « Documents » disent
+  en une phrase, sous leur titre, à quoi ils servent ; « Comment ça marche ? » l'explique
+  plus en détail (cliquez dessus, ou appuyez sur Entrée, pour l'ouvrir).
 - « Historique » s'appelait « Opérations », et les missions, tâches planifiées et
   déclencheurs avaient chacun leur entrée du menu : leurs anciennes adresses, dans un
   e-mail déjà reçu par exemple, mènent toujours au bon écran.

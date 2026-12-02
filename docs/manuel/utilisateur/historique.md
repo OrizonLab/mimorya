@@ -12,7 +12,7 @@ la dépense de vos demandes. Il s'appelait « Opérations » : ses anciennes adr
 - Vous n'y voyez que les demandes faites pour vous : celles de vos conversations, y
   compris celles écrites depuis Slack, Telegram ou Teams, de vos tâches planifiées, de
   vos déclencheurs et de vos missions. Personne d'autre ne voit les vôtres ici ; une
-  demande d'un autre répond « Exécution introuvable ».
+  demande d'un autre répond « Demande introuvable ».
 
 ## Consulter la liste des demandes
 

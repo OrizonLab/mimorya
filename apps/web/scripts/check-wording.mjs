@@ -27,6 +27,9 @@ const SKIPPED = [
   'lib/admin-sections.ts',
 ];
 
+/** The tables of labels: each value is shown, even a single word. */
+const LABELS = 'lib/labels.ts';
+
 /** The words that are jargon to a person who is no specialist. */
 const FORBIDDEN = [
   /\bruns?\b/i,
@@ -103,6 +106,24 @@ function shown(source) {
       ts.isCallExpression(call) && ts.isIdentifier(call.expression) && call.expression.text === 'cx'
     );
   };
+  // A word shown as is: `{'…'}`, or one branch of a choice made in the markup.
+  const inExpression = (node) => {
+    let at = node.parent;
+    while (
+      ts.isConditionalExpression(at) ||
+      ts.isParenthesizedExpression(at) ||
+      (ts.isBinaryExpression(at) &&
+        [
+          ts.SyntaxKind.AmpersandAmpersandToken,
+          ts.SyntaxKind.BarBarToken,
+          ts.SyntaxKind.QuestionQuestionToken,
+        ].includes(at.operatorToken.kind))
+    )
+      at = at.parent;
+    return ts.isJsxExpression(at);
+  };
+  // The values of the labels' tables, every one of them shown somewhere.
+  const labelTable = source.fileName === LABELS;
   const visit = (node) => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
     if (ts.isJsxText(node)) {
@@ -117,7 +138,13 @@ function shown(source) {
         node.parent.initializer === node &&
         SHOWN_KEYS.has(node.parent.name.getText(source));
       const sentence = node.text.includes(' ');
-      if ((inAttribute || labelled || sentence) && !isClassList(node)) add(node, node.text);
+      const tabled =
+        labelTable && ts.isPropertyAssignment(node.parent) && node.parent.initializer === node;
+      if (
+        (inAttribute || labelled || sentence || tabled || inExpression(node)) &&
+        !isClassList(node)
+      )
+        add(node, node.text);
     } else if (ts.isTemplateExpression(node)) {
       // What it writes around its values; an address or a path has no space.
       const parts = [node.head.text, ...node.templateSpans.map((span) => span.literal.text)];

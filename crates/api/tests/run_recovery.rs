@@ -295,8 +295,7 @@ async fn a_run_that_cannot_be_taken_up_names_the_actions_to_check() {
     assert_eq!(status_and_error(&api, tenant::ID, run_id).await.0, "failed");
     let shown = last_answer(&marc, conversation).await;
     assert!(
-        shown
-            .starts_with("L’exécution, interrompue par un arrêt du service, n’a pas pu reprendre."),
+        shown.starts_with("La demande, interrompue par un arrêt du service, n’a pas pu reprendre."),
         "{shown}"
     );
     assert!(

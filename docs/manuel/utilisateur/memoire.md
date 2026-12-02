@@ -115,7 +115,7 @@ fois sa réponse donnée, et peut en tirer une leçon générale :
 - une leçon déjà gardée, proposée ou rejetée n'est pas reproposée sous le même titre ;
 - là où l'entreprise a rendu actif cet usage du service de décision, une leçon jugée
   sensible n'est pas même proposée ;
-- le coût de la relecture est compté dans la demande (voir [Opérations](historique.md)).
+- le coût de la relecture est compté dans la demande (voir [Historique](historique.md)).
 
 ## Bon à savoir
 

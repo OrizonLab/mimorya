@@ -46,7 +46,7 @@ async fn detail(
     let run = get_run(&mut tx, id)
         .await?
         .filter(|r| r.on_behalf_of_user_id == identity.user_id)
-        .ok_or_else(|| DomainError::not_found("Exécution introuvable"))?;
+        .ok_or_else(|| DomainError::not_found("Demande introuvable"))?;
     let tools = list_tool_invocations(&mut tx, id).await?;
     let approvals = list_approval_views_for_run(&mut tx, id).await?;
     let events = list_run_events(&mut tx, id, 0).await?;

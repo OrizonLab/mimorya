@@ -15,10 +15,10 @@ use support::hooks::{HOOKS, deliver, hook, listed};
 use support::manager_approvals::without;
 use support::scheduled::opened;
 
-const NO_TRIGGERS: &str = "Vous n’avez pas le droit de créer des déclencheurs (hook:manage) : \
+const NO_TRIGGERS: &str = "Il vous faut le droit de créer des déclencheurs (hook:manage) : \
      demandez-le à votre administrateur.";
 const HOOK_REFUSED: &str =
-    "Vous n’avez plus le droit aux déclencheurs (hook:manage) : rien n’a été lancé.";
+    "Vous n’avez plus le droit de créer des déclencheurs (hook:manage) : rien n’a été lancé.";
 const REFUSED: &str = "Ce déclencheur ne peut rien lancer pour l’instant.";
 
 #[tokio::test]
@@ -49,6 +49,11 @@ async fn without_the_right_to_triggers_none_is_made_resumed_renewed_nor_run() {
             .await,
     );
     refused(marc.post(&format!("{HOOKS}/{id}/token"), json!({})).await);
+    // An active one is not rewritten either: it would receive the new words.
+    refused(
+        marc.patch(&format!("{HOOKS}/{running}"), json!({ "title": "Réécrit" }))
+            .await,
+    );
     // What an active trigger receives starts nothing; its author reads why.
     let delivered = deliver(&api, running, &running_token, "{}").await;
     assert_eq!(

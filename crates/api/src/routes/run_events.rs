@@ -61,7 +61,7 @@ async fn stream(
     get_run(&mut tx, id)
         .await?
         .filter(|r| r.on_behalf_of_user_id == identity.user_id)
-        .ok_or_else(|| DomainError::not_found("Exécution introuvable"))?;
+        .ok_or_else(|| DomainError::not_found("Demande introuvable"))?;
     tx.commit().await?;
 
     // Subscribe before replaying so that nothing is lost in between.

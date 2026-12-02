@@ -10,7 +10,8 @@ dernier envoi, à les mettre en pause et à les supprimer.
 ## Qui y a accès
 
 - L'onglet « Déclencheurs » n'apparaît qu'avec la permission `hook:manage` (« Créer des
-  déclencheurs »). Les rôles d'administration de la plateforme la donnent ; un
+  déclencheurs »), ou tant que vous possédez encore des déclencheurs après l'avoir perdue.
+  Parmi les rôles de la plateforme, seul « Administrateur technique » la contient ; un
   collaborateur la reçoit de son administrateur, qui la lui accorde à part de la
   conversation (voir [Rôles](../administration/roles.md)). Qui avait déjà un déclencheur
   avant qu'elle existe l'a reçue par le rôle « Déclencheurs existants » : aucun
@@ -22,15 +23,15 @@ dernier envoi, à les mettre en pause et à les supprimer.
   première, la carte « Nouveau déclencheur » affiche « Vous n’avez pas le droit de créer des
   déclencheurs : demandez-le à votre administrateur. Vous pouvez encore suspendre ou
   supprimer les vôtres. » ; sans la seconde, « Vous n’avez pas le droit d’utiliser
-  l’assistant : vous ne pouvez pas créer de déclencheur. » L'API répond alors « Vous
-  n’avez pas le droit de créer des déclencheurs (hook:manage) : demandez-le à votre
+  l’assistant : vous ne pouvez pas créer de déclencheur. » L'API répond alors « Il vous
+  faut le droit de créer des déclencheurs (hook:manage) : demandez-le à votre
   administrateur. »
 - Mettre en pause, supprimer et modifier un déclencheur en pause ne demandent aucune
-  permission : qui a perdu `hook:manage` peut toujours arrêter les siens, depuis
-  l'adresse de l'onglet (`/automations/triggers`).
+  permission : qui a perdu `hook:manage` garde l'onglet tant qu'il possède des
+  déclencheurs, et peut toujours les arrêter.
 - Un envoi ne lance rien si vous n'avez plus `hook:manage` : l'expéditeur reçoit le 409
-  ci-dessous, et le dernier envoi dit « Vous n’avez plus le droit aux déclencheurs
-  (hook:manage) : rien n’a été lancé. »
+  ci-dessous, et le dernier envoi dit « Vous n’avez plus le droit de créer des
+  déclencheurs (hook:manage) : rien n’a été lancé. »
 - Le système qui envoie n'a besoin d'aucun compte : le jeton du déclencheur suffit.
 
 ## Créer un déclencheur
