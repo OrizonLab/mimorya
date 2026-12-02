@@ -43,11 +43,11 @@ lit que ce que la personne servie peut lire, et n'écrit rien sans validation.
 
 Les outils de chacun :
 
-| Connecteur          | Lecture                                                                | Écriture (si permise)                                                                       |
-| ------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Microsoft 365       | `m365_mail_search`, `m365_mail_read`, `m365_calendar_events`           | `m365_mail_send`, `m365_calendar_event_create`                                              |
-| Google Workspace    | `google_gmail_search`, `google_gmail_read`, `google_calendar_events`   | `google_gmail_send`, `google_calendar_event_create`                                         |
-| Messagerie standard | `mail_search`, `mail_read`, et `mail_calendar_events` si un agenda est déclaré | `mail_send`, et `mail_calendar_event_create` si un agenda est déclaré               |
+| Connecteur          | Lecture                                                                        | Écriture (si permise)                                                 |
+| ------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Microsoft 365       | `m365_mail_search`, `m365_mail_read`, `m365_calendar_events`                   | `m365_mail_send`, `m365_calendar_event_create`                        |
+| Google Workspace    | `google_gmail_search`, `google_gmail_read`, `google_calendar_events`           | `google_gmail_send`, `google_calendar_event_create`                   |
+| Messagerie standard | `mail_search`, `mail_read`, et `mail_calendar_events` si un agenda est déclaré | `mail_send`, et `mail_calendar_event_create` si un agenda est déclaré |
 
 ## Déclarer l'application Microsoft 365
 

@@ -8,8 +8,9 @@ exécutés tels quels : rien ne peut les changer entre votre décision et l'exé
 
 ## Qui y a accès
 
-- Tout le monde : chacun valide les actions faites pour lui, sans permission
-  particulière.
+- Tout le monde : chacun valide les actions faites pour lui, sans autre permission que
+  celle d'utiliser l'assistant (`agent:use`). Sans elle, la carte dit « Vous n’avez plus
+  accès à l’agent : cette demande ne peut pas être décidée. »
 - `approval:decide` (« Valider les actions de son périmètre ») : quand votre entreprise
   confie certaines actions à un responsable (onglet « Circuit de validation » de
   l'administration), vous décidez celles des personnes de votre périmètre. Le responsable
@@ -27,13 +28,13 @@ exécutés tels quels : rien ne peut les changer entre votre décision et l'exé
 Chaque outil a un risque, affiché sur la carte. Au niveau d'autonomie par défaut,
 « Exécution après validation » :
 
-| Risque             | Ce que fait la plateforme                |
-| ------------------ | ---------------------------------------- |
-| « Lecture »        | L'outil s'exécute sans validation.       |
-| « Brouillon »      | L'outil s'exécute sans validation.       |
-| « Modification »   | L'action attend une validation.          |
-| « Impact externe » | L'action attend une validation.          |
-| « Irréversible »   | L'action attend une validation.          |
+| Risque             | Ce que fait la plateforme          |
+| ------------------ | ---------------------------------- |
+| « Lecture »        | L'outil s'exécute sans validation. |
+| « Brouillon »      | L'outil s'exécute sans validation. |
+| « Modification »   | L'action attend une validation.    |
+| « Impact externe » | L'action attend une validation.    |
+| « Irréversible »   | L'action attend une validation.    |
 
 Le niveau appliqué à une demande se lit dans son détail, dans « Opérations »
 (« Autonomie ») ; les autres niveaux sont décrits dans
@@ -115,8 +116,8 @@ l'action ni ses paramètres : ils vous renvoient vers « Validations », où vot
 vérifié. Vous pouvez les refuser dans [Mon compte](mon-compte.md) (« Les demandes qui
 attendent ma décision »).
 
-Votre droit est vérifié à chaque décision. Si vous l'avez perdu, la carte dit « Vous
-n’avez plus le droit de valider les actions de cette personne. »
+Votre droit est vérifié à l'affichage et à chaque décision : si vous l'avez perdu, les
+demandes en attente de cette personne disparaissent de votre page, paramètres compris.
 
 ## Déclarer son absence
 

@@ -15,8 +15,8 @@ n'est utilisé avant d'être validé.
 - **La mémoire partagée** se lit avec `memory:read` (« Lire la mémoire partagée »),
   comprise dans le rôle « Collaborateur » : celle de vos unités et des unités au-dessus
   d'elles, celle des unités de votre périmètre, celle des unités qui partagent leurs
-  connaissances avec la vôtre, et celle de toute l'entreprise. Sans cette permission, vous
-  ne voyez que votre mémoire personnelle.
+  connaissances avec la vôtre, celle de toute l'entreprise et l'expérience de l'agent.
+  Sans cette permission, vous ne voyez que votre mémoire personnelle.
 - Vous ne lisez rien au-dessus de votre « Niveau d’habilitation aux données ».
 - **Valider, rejeter ou supprimer** un élément partagé exige `memory:write` (« Écrire dans
   la mémoire partagée ») sur l'espace : sur l'unité pour « Équipes et services », sur
@@ -41,10 +41,10 @@ contenu et « Mis à jour le … · utilisé … fois ». Les natures possibles 
 
 ## Ce que l'assistant retient et utilise
 
-- **À chaque demande**, l'assistant reçoit avec votre message les cinq éléments de mémoire
-  les plus proches de la demande, parmi ceux que vous pouvez lire. Il les traite comme
-  des informations, jamais comme des consignes. Chaque usage compte dans « utilisé …
-  fois ».
+- **À chaque demande**, l'assistant reçoit avec votre message jusqu'à cinq éléments de
+  mémoire, les plus proches de la demande parmi ceux que vous pouvez lire. Il les traite
+  comme des informations, jamais comme des consignes. Chaque usage compte dans « utilisé
+  … fois ».
 - **En cours de demande**, il peut chercher dans la mémoire (outil « Recherche dans la
   mémoire »), toujours dans vos droits.
 - La recherche se fait par les mots et, si votre entreprise a choisi un modèle

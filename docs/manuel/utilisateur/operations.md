@@ -61,7 +61,8 @@ Le tableau « Outils utilisés » liste chaque appel d'outil, dans l'ordre :
 - « Outil » : le nom technique de l'outil (par exemple `memory_search`,
   `document_search`, `delegate_task`) ;
 - « Résultat » : « Réussi », « Échec », « Refusé » (la plateforme a refusé l'appel),
-  « Validation demandée » ou « Rejeté » (l'action a été refusée à la validation) ;
+  « Validation demandée » ou « Rejeté » (l'action soumise à validation n'a pas été
+  exécutée : refusée, retirée, expirée, ou son outil modifié ou désactivé entre-temps) ;
 - « Détail » : le résumé du résultat ou la raison du refus, et la durée de l'appel en
   millisecondes.
 
@@ -112,8 +113,8 @@ Ce qu'un sous-agent peut faire :
 - Une demande s'arrête d'elle-même au-delà de 16 étapes, 10 minutes, 3 USD, ou de 600 000
   tokens lus ou 60 000 tokens écrits. Une étape de mission a ses propres limites (voir
   [Missions](missions.md)).
-- La consommation de toute l'entreprise, par personne et par usage, se lit dans
-  l'administration (voir [Consommation](../administration/consommation.md)).
+- La consommation de toute l'entreprise se lit dans l'administration (voir
+  [Consommation](../administration/consommation.md)).
 
 ## Bon à savoir
 

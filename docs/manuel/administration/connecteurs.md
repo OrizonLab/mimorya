@@ -40,14 +40,14 @@ De haut en bas :
 
 L'état d'un connecteur se lit sur son badge :
 
-| Badge                     | Sens                                                                                                                               |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| « Non testé »             | Aucun démarrage depuis sa création, un changement d'adresse ou de jeton, ou sa réactivation.                                       |
-| « Opérationnel »          | Son dernier démarrage a réussi.                                                                                                    |
-| « En erreur »             | Son dernier démarrage a échoué ; la carte dit pourquoi (« Dernier démarrage : … »).                                                |
-| « Désactivé »             | Il ne donne plus aucun outil aux demandes.                                                                                         |
-| « Non vérifiée »          | API REST, Microsoft 365, Google Workspace ou messagerie standard dont la déclaration n'a pas encore été vérifiée.                   |
-| « Déclaration vérifiée »  | Même cas, déclaration vérifiée : la plateforme n'a joint ni l'API, ni Microsoft, ni Google, ni les serveurs de messagerie.          |
+| Badge                    | Sens                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| « Non testé »            | Aucun démarrage depuis sa création, un changement d'adresse ou de jeton, ou sa réactivation.                               |
+| « Opérationnel »         | Son dernier démarrage a réussi.                                                                                            |
+| « En erreur »            | Son dernier démarrage a échoué ; la carte dit pourquoi (« Dernier démarrage : … »).                                        |
+| « Désactivé »            | Il ne donne plus aucun outil aux demandes.                                                                                 |
+| « Non vérifiée »         | API REST, Microsoft 365, Google Workspace ou messagerie standard dont la déclaration n'a pas encore été vérifiée.          |
+| « Déclaration vérifiée » | Même cas, déclaration vérifiée : la plateforme n'a joint ni l'API, ni Microsoft, ni Google, ni les serveurs de messagerie. |
 
 ## Ajouter un serveur MCP
 
@@ -69,9 +69,9 @@ HTTP ».
    exposé(s) (…). Rien n’est enregistré tant que le serveur n’est pas ajouté. »
 7. Cliquez sur « Ajouter le serveur ».
 
-Le serveur apparaît « Non testé ». Ses outils ne demandent encore que `connector:use` et
-attendent une validation humaine à chaque appel, tant que vous ne les avez pas associés (voir
-la section suivante).
+Le serveur apparaît « Non testé ». Tant que vous ne les avez pas associés (voir la section
+suivante), ses outils ne demandent que `connector:use` et ont le risque « Modification » : ils
+attendent une validation humaine.
 
 Le jeton est envoyé dans l'en-tête `Authorization: Bearer`. Il compte de 8 à 2 000 caractères :
 lettres sans accent, chiffres et `- . _ ~ + /`, puis éventuellement des `=`. Il est chiffré sur
@@ -288,13 +288,13 @@ dans une entreprise réelle.
 
 Ses outils, et les permissions que chacun exige :
 
-| Outil                  | Rôle                                                             | Risque         | Permissions                              |
-| ---------------------- | ---------------------------------------------------------------- | -------------- | ---------------------------------------- |
-| `interventions_search` | Recherche d'interventions sur une période                        | « Lecture »    | `intervention:read`                      |
-| `interventions_get`    | Détail d'une intervention                                        | « Lecture »    | `intervention:read`                      |
-| `team_availability`    | Créneaux libres et occupés des techniciens (31 jours au plus)    | « Lecture »    | `planning:read`                          |
-| `planning_propose`     | Proposition de planning, sans effet sur les agendas              | « Brouillon »  | `planning:propose`, `intervention:read`  |
-| `planning_apply`       | Application d'une proposition aux agendas, après validation      | « Modification » | `planning:apply`                       |
+| Outil                  | Rôle                                                          | Risque           | Permissions                             |
+| ---------------------- | ------------------------------------------------------------- | ---------------- | --------------------------------------- |
+| `interventions_search` | Recherche d'interventions sur une période                     | « Lecture »      | `intervention:read`                     |
+| `interventions_get`    | Détail d'une intervention                                     | « Lecture »      | `intervention:read`                     |
+| `team_availability`    | Créneaux libres et occupés des techniciens (31 jours au plus) | « Lecture »      | `planning:read`                         |
+| `planning_propose`     | Proposition de planning, sans effet sur les agendas           | « Brouillon »    | `planning:propose`, `intervention:read` |
+| `planning_apply`       | Application d'une proposition aux agendas, après validation   | « Modification » | `planning:apply`                        |
 
 Chaque intervention est vérifiée contre le périmètre de la personne servie : une intervention
 hors de ce périmètre n'est jamais montrée, ni même signalée. Sur sa carte, vous pouvez tester

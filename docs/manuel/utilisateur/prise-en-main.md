@@ -247,9 +247,9 @@ celui de votre entreprise, puis ces entrées :
 
 Vos droits viennent des rôles que l'administration vous attribue, chacun sur un
 périmètre (toute l'entreprise, une unité de l'organigramme avec ou sans ses sous-unités,
-ou vos seules ressources), et des politiques d'accès de l'entreprise. La plateforme fournit trois rôles de base, que
-l'entreprise complète par les siens. Leur description, telle que l'administration
-l'affiche :
+ou vos seules ressources), et des politiques d'accès de l'entreprise. La plateforme
+fournit trois rôles de base, que l'entreprise complète par les siens. Leur description,
+telle que l'administration l'affiche :
 
 | Rôle                               | Description                                                                                                     |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |

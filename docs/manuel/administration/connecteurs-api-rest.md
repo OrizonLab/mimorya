@@ -54,8 +54,9 @@ pour préremplir le formulaire. Cette page s'adresse aux administrateurs des con
 10. Cliquez sur « Ajouter l’API ».
 
 La plateforme vérifie la déclaration entière et dit ce qu'elle refuse. Rien n'appelle l'API à
-ce moment. L'API apparaît « Non vérifiée », et chacun de ses outils demande une validation
-humaine à chaque appel tant que vous ne l'avez pas associé à des permissions et à un risque.
+ce moment. L'API apparaît « Non vérifiée ». Tant que vous ne les avez pas associés à des
+permissions et à un risque, ses outils ont le risque « Modification » : ils attendent une
+validation humaine.
 
 ## Ce qu'une déclaration peut contenir
 
