@@ -17169,3 +17169,72 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   réseaux en plus de `mimorya-edge` ; le bloc et le reste du guide y sont tels que cette
   décision les fixe. Le travail « Release » du run 45596205699 a nommé `0.1.0-beta.1` les
   quatre images `sha-9ca63533848d`, sans les reconstruire.
+
+## ADR-227 — Ce qu'a appris la première installation de la bêta
+
+- **Statut** : accepté (2026-12-02)
+- **Contexte** : la première installation de `v0.1.0-beta.1`, derrière Nginx Proxy
+  Manager, a buté sur cinq points que ni la CI ni le guide n'avaient vus :
+  - une entreprise sans modèle de la plateforme (formule « clé du client ») a saisi sa clé
+    dans « Administration > Modèle d'IA », puis est passée aux conversations par le menu :
+    l'interface disait encore « aucun modèle » et bloquait la saisie. Le profil
+    (`/auth/me`), qui dit si l'entreprise a un modèle, n'était lu qu'au chargement de
+    l'application ;
+  - le bouton d'envoi restait actif quand la saisie était bloquée : une suggestion
+    choisie partait quand même ;
+  - les suggestions de l'accueil parlaient des « interventions » de l'entreprise fictive,
+    pour une entreprise réelle aussi ;
+  - la clé d'Anthropic était refusée, alors que celle du fichier était bonne : le shell de
+    `root` exportait une autre `ANTHROPIC_API_KEY`, qui l'emportait sur `.env.production`
+    au démarrage de la pile. Le message, « Authentification refusée par Anthropic », était
+    le même pour une clé inconnue (401) et pour une requête interdite (403, depuis un pays
+    qu'Anthropic ne sert pas, par exemple), sans ce qu'en disait Anthropic ;
+  - un `docker compose up` lancé avant que le shell ait `COMPOSE_FILE` a démarré la base de
+    développement.
+- **Décision** :
+  - **le profil est relu à chaque navigation** (`useCurrentUser`, `pathname`) : ce qu'un
+    administrateur vient de changer, le modèle de l'entreprise ou un rôle, vaut à l'écran
+    suivant. Une lecture qui échoue après la première garde le profil montré, une session
+    finie mène à la page de connexion ; une lecture identique ne change rien de ce que les
+    écrans tiennent, et une lecture dépassée par une plus récente est laissée ;
+  - **sans modèle, rien ne part** : le bouton d'envoi suit la saisie. Le bandeau dit que
+    c'est l'entreprise qui n'a pas de modèle, et où un administrateur le configure ;
+  - **les suggestions de la démonstration lui sont réservées** (`tenant.demo`). Une autre
+    entreprise reçoit des demandes qui ne supposent ni connecteur, ni document, ni donnée
+    à elle ;
+  - **un refus d'Anthropic dit lequel**, d'après son statut et le type de l'erreur, un mot
+    d'une liste fermée : clé inconnue ou révoquée (401), clé sans le droit d'utiliser ce
+    modèle ou cette fonction (403, `permission_error`), requête qui n'est pas permise
+    (tout autre 403 de son API, depuis un pays qu'Anthropic ne sert pas par exemple),
+    refus venu d'avant Anthropic (un 403 qui n'est pas une erreur de son API : passerelle,
+    mandataire). Rien de ce
+    qu'a écrit le serveur n'est repris : le modèle de la plateforme peut joindre une
+    passerelle devant Anthropic (`ANTHROPIC_BASE_URL`), qui pourrait y recopier la clé, et
+    ce message va dans la conversation, dans `runs.error` et dans les journaux. Le
+    fournisseur compatible OpenAI garde son message fixe ;
+  - **le guide** (§ 5) fait vérifier que le shell n'exporte aucune autre variable de la
+    pile, par une commande qui n'en affiche que les noms et couvre chaque variable que les
+    fichiers de la pile lisent du shell, et dit qu'un autre dossier que `/srv/mimorya`
+    convient. Au § 7, il dit reconnaître la base de développement, `<dossier>-db-1`, et la
+    retirer depuis le dossier du dépôt, sans nommer de projet : le sien est celui du
+    dossier.
+- **Conséquences** :
+  - une navigation coûte une lecture de `/auth/me` de plus, comme celle des validations ;
+  - `check-install --call-model` et les runs disent désormais ce qu'Anthropic reproche ;
+  - les statuts 400 et inattendus reprennent encore le message du serveur, comme avant
+    cette décision ;
+  - tests :
+    - `apps/web/e2e/welcome.spec.ts` : sans modèle, le bandeau, la saisie bloquée et une
+      suggestion qu'on ne peut pas envoyer ; le modèle venu, l'écran suivant ouvre les
+      conversations sans recharger ; une relecture en échec garde l'écran, une session
+      finie mène à la connexion ; une entreprise autre que la démonstration ne voit aucune
+      suggestion sur les interventions ;
+    - `crates/agent/tests/llm_anthropic.rs`,
+      `a_refusal_says_whether_the_key_or_the_request_was_refused` : 401, 403 selon le type
+      de l'erreur, et une page qui n'est pas celle d'Anthropic, sans que rien de ce que
+      le serveur a écrit, une clé recopiée comprise, ne passe ;
+    - `crates/api/tests/configuration_files/guide.rs` : la commande du guide couvre chaque
+      variable que `compose.production.yml` et `compose.behind-proxy.yml` lisent du shell,
+      et les trois qu'il fait exporter, mais aucune de celles qu'une session pose
+      (`LOGNAME`, `USER`…) ; la base qu'il dit reconnaître est celle de
+      `docker-compose.yml`, sans nom de projet, que la production n'utilise pas.

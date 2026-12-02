@@ -421,13 +421,13 @@ Repères à l'intérieur des crates :
   ADR-105, critères de qualité, ADR-107, dépense et limite des évaluations, ADR-155 —, approvals — dont la
   section « Absence » et son formulaire, commun, ADR-073 —, chat — dont la conversation tenue
   dans Slack, marquée et annoncée par une note, ADR-128, ou dans Telegram, ADR-135, ou dans
-  Teams, ADR-140, et le résumé de ses premiers messages, ADR-146, et les connecteurs indisponibles, ceux à autoriser soi-même menant à « Mon compte » (`unavailable-notices.tsx`), ADR-174 —, documents — dépôt, liste
+  Teams, ADR-140, et le résumé de ses premiers messages, ADR-146, et les connecteurs indisponibles, ceux à autoriser soi-même menant à « Mon compte » (`unavailable-notices.tsx`), ADR-174, et l'accueil, ses suggestions propres à la démonstration (`welcome.tsx`), ADR-227 —, documents — dépôt, liste
   et téléchargement, ADR-097, nouvelle version et fichier glissé-déposé, ADR-151, type
   du document et ce que son classement propose (`label-proposal.tsx`), ADR-213, D4 —, memory, missions —
   missions longues, ADR-090 —, operations — dont les sous-agents d'une demande, ADR-099 —,
   scheduled-tasks — tâches planifiées, ADR-081 —, second-factor — section « Second facteur » de « Mon compte », page `app/login/second-factor` de la connexion en deux temps et de l'enrôlement à la connexion, chemin d'après le mot de passe (`lib/sign-in.ts`), ADR-203 —, inbound-hooks — déclencheurs et leur
   jeton montré une fois, ADR-110 —,
-  shell), `web/components/ui/`
+  shell — dont le profil relu à chaque navigation (`use-session.ts`), ADR-227), `web/components/ui/`
   (`Loaded` verrouille son contenu pendant un rechargement, ADR-042 ; `SecretNotice`, secret montré une fois, ADR-182), `web/lib/api/` (client, `contract.ts`
   généré par `pnpm contract`, `useApiData`), `web/lib/use-synced-state.ts` (état d'un
   formulaire repris de la liste rechargée, ADR-041), `web/lib/focus-keeper.ts` (focus rendu

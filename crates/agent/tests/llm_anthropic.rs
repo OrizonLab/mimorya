@@ -359,3 +359,41 @@ async fn maps_http_errors_to_the_neutral_taxonomy() {
         .unwrap_err();
     assert_eq!(unreachable.kind, LlmErrorKind::Network);
 }
+
+#[tokio::test]
+async fn a_refusal_says_whether_the_key_or_the_request_was_refused() {
+    let request = LlmRequest::new("s", vec![LlmMessage::user("Q")]);
+    let cases = [
+        (
+            StatusCode::UNAUTHORIZED,
+            r#"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key sk-ant-echoed"}}"#,
+            "Authentification refusée par Anthropic : clé d’API inconnue ou révoquée (401)",
+        ),
+        (
+            StatusCode::FORBIDDEN,
+            r#"{"type":"error","error":{"type":"permission_error","message":"sk-ant-echoed"}}"#,
+            "Accès refusé par Anthropic : la clé n’a pas le droit d’utiliser ce modèle ou cette fonction (403)",
+        ),
+        (
+            StatusCode::FORBIDDEN,
+            r#"{"type":"error","error":{"type":"forbidden","message":"Request not allowed sk-ant-echoed"}}"#,
+            "Accès refusé par Anthropic : la requête n’est pas permise, depuis le pays du serveur par exemple (403)",
+        ),
+        // A page that is not Anthropic's API (a proxy's).
+        (
+            StatusCode::FORBIDDEN,
+            "<html>Forbidden sk-ant-echoed</html>",
+            "Accès refusé avant Anthropic, par la passerelle ou le mandataire configuré (403)",
+        ),
+    ];
+    for (status, body, message) in cases {
+        let (url, _) = serve(status, body.into()).await;
+        let error = provider(&url, "claude-sonnet-5-5")
+            .complete(&request)
+            .await
+            .unwrap_err();
+        assert_eq!(error.kind, LlmErrorKind::Auth, "{status}");
+        // Nothing the server wrote, a key it echoes included.
+        assert_eq!(error.message, message, "{status}");
+    }
+}

@@ -106,7 +106,18 @@ export COMPOSE_FILE=compose.production.yml COMPOSE_ENV_FILES=/srv/mimorya/.env.p
 export MIMORYA_BACKUP_RECIPIENTS_FILE=/srv/mimorya/destinataires.txt
 ```
 
-Toutes les commandes suivantes se lancent depuis `/srv/mimorya`, dans ce shell.
+Toutes les commandes suivantes se lancent depuis `/srv/mimorya`, dans ce shell. Un autre
+dossier convient aussi (`/app/mimorya`…), nommé de même partout où ce guide, le plan de
+reprise et la recette disent `/srv/mimorya` : la pile n'en lit aucun chemin absolu.
+
+Ce shell ne doit exporter aucune autre variable de la pile : quand elle démarre, une
+variable du shell l'emporte sur `.env.production`. Une `ANTHROPIC_API_KEY` exportée pour un
+autre outil, par exemple, remplace la clé du fichier, et le modèle refuse la clé. Cette
+commande, qui n'affiche que des noms, ne doit lister que les trois variables ci-dessus :
+
+```bash
+env | grep -E '^(ANTHROPIC|LLM_|LOG_|LOGIN_|MIMORYA_|POSTGRES_|SMTP_|MAIL_|COMPOSE_)' | cut -d= -f1
+```
 
 ## 6. Secrets et `.env.production`
 
@@ -176,6 +187,17 @@ Au premier démarrage, la base se crée, le service `migrate` applique les migra
 s'arrête, l'API, le worker et l'interface démarrent, Caddy obtient le certificat. Les
 journaux, si un service ne démarre pas : `docker compose logs --tail 100 api` (ou `db`,
 `proxy`…).
+
+Les conteneurs s'appellent `mimorya-production-…`, leurs images
+`ghcr.io/orizonlab/mimorya-…` (sauf Caddy, `caddy`). Un conteneur `<dossier>-db-1` seul
+(`mimorya-db-1` dans `/srv/mimorya`), d'image `pgvector/pgvector`, est la base de
+développement : le shell n'avait pas `COMPOSE_FILE` (§ 5). Elle n'écoute que sur la machine
+et ne partage rien avec la production ; elle se retire, depuis le dossier du dépôt, son
+volume vide avec elle, avant de démarrer depuis un nouveau shell :
+
+```bash
+docker compose -f docker-compose.yml down -v
+```
 
 ## 8. Vérification
 
