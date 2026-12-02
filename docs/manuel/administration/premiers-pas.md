@@ -107,7 +107,8 @@ d'unité, les responsables avant le circuit de validation.
 10. **Branchez les connecteurs.** Dans « Connecteurs », ajoutez les serveurs MCP, les API
     REST, la messagerie de l'entreprise et les passerelles Slack, Telegram ou Teams. Voir
     [Connecteurs](connecteurs.md), [Connecteurs : API REST](connecteurs-api-rest.md),
-    [Connecteurs : messagerie et agendas](connecteurs-messagerie.md) et [Passerelles](passerelles.md).
+    [Connecteurs : messagerie et agendas](connecteurs-messagerie.md) et
+    [Passerelles](passerelles.md).
 11. **Écrivez les premières compétences.** Dans « Compétences », décrivez les procédures de
     l'entreprise que l'assistant doit suivre. Voir [Compétences](competences.md).
 12. **Affinez les accès, si besoin.** Dans « Politiques d’accès », écrivez des refus, ou
