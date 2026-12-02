@@ -31,7 +31,7 @@ test('a question handed to a sub-agent is traced with its sub-agent', async ({ p
   await expect(page.getByText(TASK)).toHaveCount(0);
   await request.click();
 
-  await expect(page.getByRole('heading', { name: 'Détail de l’opération' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Détail de la demande' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'delegate_task' })).toBeVisible();
   const subAgents = page.getByRole('region', { name: 'Assistants spécialisés' });
   await expect(subAgents).toContainText('leur coût est compris dans celui de la demande');
@@ -48,7 +48,7 @@ test('a question handed to a sub-agent is traced with its sub-agent', async ({ p
   await expect(page.getByRole('cell', { name: 'document_search' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ouvrir la conversation' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Demande d’origine' }).click();
-  await expect(page.getByRole('heading', { name: 'Détail de l’opération' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Détail de la demande' })).toBeVisible();
   await expect(page.getByText(ASKED)).toBeVisible();
   await noError(page);
 });
