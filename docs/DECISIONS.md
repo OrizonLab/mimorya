@@ -17205,7 +17205,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - **un refus d'Anthropic dit lequel**, d'après son statut et le type de l'erreur, un mot
     d'une liste fermée : clé inconnue ou révoquée (401), clé sans le droit d'utiliser ce
     modèle ou cette fonction (403, `permission_error`), requête qui n'est pas permise
-    (tout autre 403, depuis un pays qu'Anthropic ne sert pas par exemple). Rien de ce
+    (tout autre 403 de son API, depuis un pays qu'Anthropic ne sert pas par exemple),
+    refus venu d'avant Anthropic (un 403 qui n'est pas une erreur de son API : passerelle,
+    mandataire). Rien de ce
     qu'a écrit le serveur n'est repris : le modèle de la plateforme peut joindre une
     passerelle devant Anthropic (`ANTHROPIC_BASE_URL`), qui pourrait y recopier la clé, et
     ce message va dans la conversation, dans `runs.error` et dans les journaux. Le
@@ -17233,5 +17235,6 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
       le serveur a écrit, une clé recopiée comprise, ne passe ;
     - `crates/api/tests/configuration_files/guide.rs` : la commande du guide couvre chaque
       variable que `compose.production.yml` et `compose.behind-proxy.yml` lisent du shell,
-      et les trois qu'il fait exporter ; la base qu'il dit reconnaître est celle de
+      et les trois qu'il fait exporter, mais aucune de celles qu'une session pose
+      (`LOGNAME`, `USER`…) ; la base qu'il dit reconnaître est celle de
       `docker-compose.yml`, sans nom de projet, que la production n'utilise pas.

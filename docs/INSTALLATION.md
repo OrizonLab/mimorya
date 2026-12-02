@@ -116,7 +116,7 @@ autre outil, par exemple, remplace la clé du fichier, et le modèle refuse la c
 commande, qui n'affiche que des noms, ne doit lister que les trois variables ci-dessus :
 
 ```bash
-env | grep -E '^(ANTHROPIC|LLM_|LOG|MIMORYA_|POSTGRES_|SMTP_|MAIL_|COMPOSE_)' | cut -d= -f1
+env | grep -E '^(ANTHROPIC|LLM_|LOG_|LOGIN_|MIMORYA_|POSTGRES_|SMTP_|MAIL_|COMPOSE_)' | cut -d= -f1
 ```
 
 ## 6. Secrets et `.env.production`

@@ -383,7 +383,7 @@ async fn a_refusal_says_whether_the_key_or_the_request_was_refused() {
         (
             StatusCode::FORBIDDEN,
             "<html>Forbidden sk-ant-echoed</html>",
-            "Accès refusé par Anthropic : la requête n’est pas permise, depuis le pays du serveur par exemple (403)",
+            "Accès refusé avant Anthropic, par la passerelle ou le mandataire configuré (403)",
         ),
     ];
     for (status, body, message) in cases {

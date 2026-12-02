@@ -1,8 +1,9 @@
 //! What the guide says of the shell and of the development database stays
 //! true of the stack (ADR-227): the check it gives lists every variable the
 //! stack's files take from the shell, which would override
-//! `.env.production`, and the three the guide has the shell export; the
-//! database it tells apart from the stack is the development file's.
+//! `.env.production`, and the three the guide has the shell export, but none
+//! a session sets; the database it tells apart from the stack is the
+//! development file's.
 
 use regex::Regex;
 
@@ -45,6 +46,25 @@ fn the_guide_checks_every_variable_the_stack_takes_from_the_shell() {
         assert!(
             listed.is_match(exported),
             "{exported} escapes the guide's check"
+        );
+    }
+    // What a session sets (`sudo -i`, sshd, login) is not listed: the
+    // three above are all the guide's check lists in the shell it opens.
+    for session in [
+        "LOGNAME",
+        "USER",
+        "HOME",
+        "MAIL",
+        "SHELL",
+        "PATH",
+        "TERM",
+        "PWD",
+        "LANG",
+        "SUDO_USER",
+    ] {
+        assert!(
+            !listed.is_match(session),
+            "the guide's check lists {session}"
         );
     }
 }

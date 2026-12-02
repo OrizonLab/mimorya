@@ -82,7 +82,17 @@ test('a profile that cannot be read again keeps the screen as it was', async ({ 
       json: { error: { code: 'unavailable', message: 'Service indisponible' } },
     }),
   );
-  await twoScreens(page);
+  // Each screen's reading answered, the screen is still the one read first.
+  const refused = () =>
+    page.waitForResponse((r) => r.url().endsWith('/api/auth/me') && r.status() === 503);
+  const memory = refused();
+  await page.getByRole('link', { name: 'Mémoire' }).click();
+  await page.waitForURL('**/memory');
+  await memory;
+  const chat = refused();
+  await page.getByRole('link', { name: 'Conversations' }).click();
+  await page.waitForURL('**/chat');
+  await chat;
   await expect(page.getByRole('heading', { name: /^Bonjour Marc/ })).toBeVisible();
   await expect(page.getByLabel('Votre message')).toBeEnabled();
   await noError(page);
