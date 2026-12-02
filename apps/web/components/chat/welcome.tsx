@@ -1,15 +1,24 @@
 import { ErrorNote } from '@/components/ui';
 import { useMe } from '@/lib/me-context';
 
-const SUGGESTIONS = [
+/** The demo company's: they name its fictional interventions. */
+const DEMO_SUGGESTIONS = [
   'Analyse les comptes rendus des interventions de cette semaine, identifie les interventions non terminées, prépare une synthèse et propose un planning de suivi pour mon équipe.',
   'Quelles interventions sont encore en cours et pourquoi ?',
+  'Retiens que je préfère des synthèses courtes, sous forme de tableau.',
+];
+
+/** Any other company's: none needs a connector, a document or data of its own (ADR-227). */
+const SUGGESTIONS = [
+  'Aide-moi à rédiger un e-mail clair pour annoncer un changement d’organisation à mon équipe.',
+  'Prépare l’ordre du jour d’une réunion d’une heure pour lancer un nouveau projet, avec les décisions à prendre.',
   'Retiens que je préfère des synthèses courtes, sous forme de tableau.',
 ];
 
 /** Greeting and suggested requests shown before the first message. */
 export function Welcome({ onPick }: { onPick: (text: string) => void }) {
   const me = useMe();
+  const suggestions = me.tenant.demo ? DEMO_SUGGESTIONS : SUGGESTIONS;
   return (
     <div className="py-8">
       <h1 className="text-2xl font-semibold tracking-tight">
@@ -21,11 +30,11 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
       </p>
       {!me.assistant.available && (
         <div className="mt-4">
-          <ErrorNote message="Aucun modèle d’IA n’est configuré sur ce serveur : les conversations sont désactivées." />
+          <ErrorNote message="Aucun modèle d’IA n’est disponible pour votre entreprise : les conversations sont désactivées. Un administrateur le configure dans « Administration > Modèle d’IA »." />
         </div>
       )}
       <div className="mt-6 grid gap-2">
-        {SUGGESTIONS.map((s) => (
+        {suggestions.map((s) => (
           <button
             key={s}
             type="button"

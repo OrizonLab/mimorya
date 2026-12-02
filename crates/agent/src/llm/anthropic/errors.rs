@@ -19,14 +19,30 @@ fn api_message(body: &str) -> String {
         .unwrap_or_else(|| body.chars().take(300).collect())
 }
 
+/// What Anthropic says of a refusal, when it says it as its API does: a
+/// key it does not know (401) and a request it does not allow (403, from a
+/// country it does not serve, for one) are told apart (ADR-227). Its
+/// message never holds the key.
+fn refused(what: &str, body: &str) -> String {
+    serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|v| v["error"]["message"].as_str().map(str::to_string))
+        .map(|message| {
+            let message: String = message.chars().take(300).collect();
+            format!("{what} par Anthropic : {message}")
+        })
+        .unwrap_or_else(|| format!("{what} par Anthropic"))
+}
+
 /// An HTTP error response.
 pub fn from_status(status: u16, body: &str) -> LlmError {
     let error = |kind, message: String| LlmError::new(PROVIDER, kind, message);
     match status {
-        401 | 403 => error(
+        401 => error(
             LlmErrorKind::Auth,
-            "Authentification refusée par Anthropic".into(),
+            refused("Authentification refusée", body),
         ),
+        403 => error(LlmErrorKind::Auth, refused("Accès refusé", body)),
         429 => error(
             LlmErrorKind::RateLimit,
             "Limite de débit Anthropic atteinte".into(),

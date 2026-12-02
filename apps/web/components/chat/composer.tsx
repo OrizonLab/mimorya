@@ -4,7 +4,10 @@ import { Button } from '@/components/ui';
 
 const MAX_ROWS = 6;
 
-/** Message input: Enter sends, Shift+Enter adds a line. */
+/**
+ * Message input: Enter sends, Shift+Enter adds a line. Disabled, nothing is
+ * sent, a suggestion picked included (ADR-227).
+ */
 export function Composer({
   value,
   onChange,
@@ -51,7 +54,7 @@ export function Composer({
         <Button
           type="submit"
           loading={sending}
-          disabled={busy || !value.trim()}
+          disabled={busy || disabled || !value.trim()}
           aria-label="Envoyer"
         >
           <Send className="size-4" aria-hidden />
