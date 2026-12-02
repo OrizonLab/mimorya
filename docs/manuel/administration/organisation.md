@@ -113,7 +113,7 @@ rattachement, ou « Aucune ». C'est cette unité qui :
 
 Les attributs décrivent un collaborateur au-delà de son unité : service, site, type de
 contrat… Les politiques d'accès les lisent sous `subject.attributes.<nom>` (voir
-[Politiques d'accès](politiques-acces.md)).
+[Politiques d’accès](politiques-acces.md)).
 
 1. Dans l'onglet « Utilisateurs », cliquez sur « Gérer » sur la ligne du compte.
 2. Dans la section « Attributs », cliquez sur « Ajouter un attribut ».
@@ -162,7 +162,7 @@ Règles :
 - [Circuit de validation](circuit-validation.md) : rôle du responsable d'unité.
 - [Partage de connaissances](partage-connaissances.md) : ouvrir l'espace d'une unité à une
   autre.
-- [Politiques d'accès](politiques-acces.md) : conditions sur les attributs.
+- [Politiques d’accès](politiques-acces.md) : conditions sur les attributs.
 
 ## Références
 

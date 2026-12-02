@@ -1,4 +1,4 @@
-# Premiers pas dans l'administration
+# Premiers pas
 
 L'écran « Administration » sert à mettre en place et à tenir l'espace de votre entreprise :
 organigramme, comptes, rôles, règles d'accès, connecteurs, modèle d'IA, conservation des
@@ -18,12 +18,12 @@ mêmes.
 | « Organisation »             | `org:read`                     | [Organisation](organisation.md)                      |
 | « Utilisateurs »             | `user:read`                    | [Utilisateurs](utilisateurs.md)                      |
 | « Rôles »                    | `role:manage`                  | [Rôles](roles.md)                                    |
-| « Politiques d’accès »       | `policy:manage`                | [Politiques d'accès](politiques-acces.md)            |
+| « Politiques d’accès »       | `policy:manage`                | [Politiques d’accès](politiques-acces.md)            |
 | « Circuit de validation »    | `policy:manage`                | [Circuit de validation](circuit-validation.md)       |
 | « Partage de connaissances » | `policy:manage`                | [Partage de connaissances](partage-connaissances.md) |
-| « Journal d’audit »          | `audit:read` ou `audit:export` | [Journal d'audit](journal-audit.md)                  |
+| « Journal d’audit »          | `audit:read` ou `audit:export` | [Journal d’audit](journal-audit.md)                  |
 | « Consommation »             | `usage:read`                   | [Consommation](consommation.md)                      |
-| « Modèle d’IA »              | `settings:manage`              | [Modèle d'IA](modele-ia.md)                          |
+| « Modèle d’IA »              | `settings:manage`              | [Modèle d’IA](modele-ia.md)                          |
 | « Connexion »                | `settings:manage`              | [Connexion](connexion.md)                            |
 | « Conservation des données » | `retention:manage`             | [Conservation des données](conservation-donnees.md)  |
 | « Registre des traitements » | `compliance:read`              | [Registre des traitements](registre-traitements.md)  |
@@ -78,7 +78,7 @@ d'unité, les responsables avant le circuit de validation.
    l'exploitant de la plateforme. Une entreprise neuve est en formule « clé du client » :
    elle n'a pas de modèle tant que vous n'avez pas saisi sa clé dans l'onglet « Modèle
    d’IA ». Si l'exploitant fournit le modèle, cet onglet le dit. Voir
-   [Modèle d'IA](modele-ia.md).
+   [Modèle d’IA](modele-ia.md).
 3. **Choisissez comment on se connecte.** Si l'entreprise a un fournisseur d'identité
    (Microsoft Entra ID, Google Workspace, OpenID Connect, SAML), déclarez-le dans l'onglet
    « Connexion », avant d'inviter les collaborateurs. Vous pouvez aussi y exiger le second
@@ -107,20 +107,20 @@ d'unité, les responsables avant le circuit de validation.
 10. **Branchez les connecteurs.** Dans « Connecteurs », ajoutez les serveurs MCP, les API
     REST, la messagerie de l'entreprise et les passerelles Slack, Telegram ou Teams. Voir
     [Connecteurs](connecteurs.md), [Connecteurs : API REST](connecteurs-api-rest.md),
-    [Connecteurs : messagerie](connecteurs-messagerie.md) et [Passerelles](passerelles.md).
+    [Connecteurs : messagerie et agendas](connecteurs-messagerie.md) et [Passerelles](passerelles.md).
 11. **Écrivez les premières compétences.** Dans « Compétences », décrivez les procédures de
     l'entreprise que l'assistant doit suivre. Voir [Compétences](competences.md).
 12. **Affinez les accès, si besoin.** Dans « Politiques d’accès », écrivez des refus, ou
     proposez des autorisations qu'un autre administrateur approuve. Dans « Partage de
     connaissances », ouvrez la mémoire ou les documents d'une unité à une autre. Voir
-    [Politiques d'accès](politiques-acces.md) et
+    [Politiques d’accès](politiques-acces.md) et
     [Partage de connaissances](partage-connaissances.md).
 13. **Réglez la conformité.** Dans « Conservation des données », vérifiez les durées de
     rétention ; le « Registre des traitements » se tire de vos réglages ; dans « Journal
     d’audit », branchez au besoin l'export vers votre SIEM. Voir
     [Conservation des données](conservation-donnees.md),
     [Registre des traitements](registre-traitements.md) et
-    [Journal d'audit](journal-audit.md).
+    [Journal d’audit](journal-audit.md).
 14. **Suivez la consommation.** L'onglet « Consommation » montre ce que coûtent les
     modèles. Voir [Consommation](consommation.md).
 

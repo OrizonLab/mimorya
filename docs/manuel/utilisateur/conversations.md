@@ -56,11 +56,11 @@ L'assistant relit la conversation avant de répondre : ses derniers messages mot
 
 Dès l'envoi, un cadre montre où en est la demande. Son titre dit l'état :
 
-| Titre                                                    | Ce qu'il signifie                                               |
-| -------------------------------------------------------- | --------------------------------------------------------------- |
-| « En file : votre demande sera traitée dans un instant » | La demande attend qu'un processus du serveur la prenne.         |
-| « Je travaille sur votre demande… »                      | L'assistant travaille.                                          |
-| « En attente de votre validation »                       | Une action attend une décision (voir plus bas).                 |
+| Titre                                                    | Ce qu'il signifie                                       |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| « En file : votre demande sera traitée dans un instant » | La demande attend qu'un processus du serveur la prenne. |
+| « Je travaille sur votre demande… »                      | L'assistant travaille.                                  |
+| « En attente de votre validation »                       | Une action attend une décision (voir plus bas).         |
 
 Sous le titre, chaque outil appelé par l'assistant forme une étape : son nom (par exemple
 « Recherche dans la mémoire », « Recherche dans les documents ») et le résumé de son

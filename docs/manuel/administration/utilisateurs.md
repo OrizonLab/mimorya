@@ -374,7 +374,7 @@ détenez pas `user:erase` : gérer les comptes ne suffit pas.
   facteur exigé.
 - [Circuit de validation](circuit-validation.md) : rôle du remplaçant pendant une absence.
 - [Mon compte](../utilisateur/mon-compte.md) : ce que chacun règle pour lui-même.
-- [Journal d'audit](journal-audit.md) : retrouver les changements faits sur un compte.
+- [Journal d’audit](journal-audit.md) : retrouver les changements faits sur un compte.
 
 ## Références
 

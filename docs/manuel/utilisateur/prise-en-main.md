@@ -222,17 +222,17 @@ Après la connexion, l'application s'ouvre sur « Conversations ». Le menu, à 
 petit écran, derrière le bouton « Ouvrir le menu »), affiche en haut le nom du produit et
 celui de votre entreprise, puis ces entrées :
 
-| Entrée               | Ce qu'on y fait                                                     | Visible pour                                       |
-| -------------------- | ------------------------------------------------------------------- | -------------------------------------------------- |
-| « Conversations »    | Converser avec l'assistant                                          | Tous                                               |
-| « Validations »      | Valider ou refuser les actions de l'assistant ; déclarer une absence | Tous                                               |
-| « Tâches planifiées » | Lancer une demande à heure fixe                                    | Tous                                               |
-| « Déclencheurs »     | Laisser un autre système lancer une demande                         | Tous                                               |
-| « Missions »         | Confier et suivre des missions longues                              | `mission:read`                                     |
-| « Opérations »       | Suivre ce que l'assistant a fait pour vous, étape par étape         | Tous                                               |
-| « Mémoire »          | Voir, ajouter et supprimer ce que l'assistant retient               | Tous                                               |
-| « Documents »        | Consulter et déposer les documents de l'entreprise                  | `document:read`                                    |
-| « Administration »   | Régler l'entreprise                                                 | Une permission d'administration au moins           |
+| Entrée                | Ce qu'on y fait                                                      | Visible pour                             |
+| --------------------- | -------------------------------------------------------------------- | ---------------------------------------- |
+| « Conversations »     | Converser avec l'assistant                                           | Tous                                     |
+| « Validations »       | Valider ou refuser les actions de l'assistant ; déclarer une absence | Tous                                     |
+| « Tâches planifiées » | Lancer une demande à heure fixe                                      | Tous                                     |
+| « Déclencheurs »      | Laisser un autre système lancer une demande                          | Tous                                     |
+| « Missions »          | Confier et suivre des missions longues                               | `mission:read`                           |
+| « Opérations »        | Suivre ce que l'assistant a fait pour vous, étape par étape          | Tous                                     |
+| « Mémoire »           | Voir, ajouter et supprimer ce que l'assistant retient                | Tous                                     |
+| « Documents »         | Consulter et déposer les documents de l'entreprise                   | `document:read`                          |
+| « Administration »    | Régler l'entreprise                                                  | Une permission d'administration au moins |
 
 - À côté de « Validations », un nombre dit combien d'actions attendent votre décision. Il
   se met à jour toutes les 20 secondes et à chaque changement d'écran. Sur un petit écran,
@@ -249,10 +249,10 @@ celui de votre entreprise, puis ces entrées :
   des politiques d'accès de l'entreprise. La plateforme fournit trois rôles de base, que
   l'entreprise complète par les siens :
 
-  | Rôle                               | Description (telle que l'administration l'affiche)                                                     |
-  | ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
-  | « Collaborateur »                  | « Accès de base : converser avec l’agent, consulter l’organisation, la mémoire et les documents. »     |
-  | « Gestionnaire des connaissances » | « Alimente et valide la mémoire partagée et les documents de son périmètre. »                          |
+  | Rôle                               | Description (telle que l'administration l'affiche)                                                              |
+  | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+  | « Collaborateur »                  | « Accès de base : converser avec l’agent, consulter l’organisation, la mémoire et les documents. »              |
+  | « Gestionnaire des connaissances » | « Alimente et valide la mémoire partagée et les documents de son périmètre. »                                   |
   | « Administrateur technique »       | « Gère l’espace entreprise (comptes, rôles, connecteurs, compétences). Ne donne pas accès aux données métier. » |
 
   Le rôle « Administrateur technique » ne contient pas la permission de converser avec

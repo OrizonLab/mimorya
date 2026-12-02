@@ -187,7 +187,7 @@ L'onglet les montre en orange, et le formulaire les marque « · jamais par l’
   donnent des droits (voir [Organisation](organisation.md)).
 - **Les politiques d'accès s'ajoutent aux rôles.** Un refus peut retirer une permission
   qu'un rôle accorde ; une autorisation approuvée peut élargir le périmètre de qui la
-  détient déjà (voir [Politiques d'accès](politiques-acces.md)).
+  détient déjà (voir [Politiques d’accès](politiques-acces.md)).
 - **Démonstration.** Les rôles « Technicien », « Responsable d’équipe », « Direction » et
   « Assistant administratif » n'existent que dans l'entreprise de démonstration.
 
@@ -195,7 +195,7 @@ L'onglet les montre en orange, et le formulaire les marque « · jamais par l’
 
 - [Utilisateurs](utilisateurs.md) : attribuer et retirer un rôle.
 - [Organisation](organisation.md) : les unités qui servent de périmètre.
-- [Politiques d'accès](politiques-acces.md) : affiner l'accès au-delà des rôles.
+- [Politiques d’accès](politiques-acces.md) : affiner l'accès au-delà des rôles.
 - [Circuit de validation](circuit-validation.md) : le rôle des responsables qui valident.
 
 ## Références

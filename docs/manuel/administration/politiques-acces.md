@@ -1,4 +1,4 @@
-# Politiques d'accès
+# Politiques d’accès
 
 L'onglet « Politiques d’accès » affine, au-delà des rôles, ce que chacun peut faire. Une
 politique de **refus** retire une permission quand sa condition est remplie, même si un
@@ -207,7 +207,7 @@ rouvrez-la pour proposer sur ce qu’elle est devenue. ». « Annuler » recharg
   son périmètre ».
 - [Partage de connaissances](partage-connaissances.md) : ouvrir l'espace d'une unité à une
   autre.
-- [Journal d'audit](journal-audit.md) : les traces des politiques et des décisions.
+- [Journal d’audit](journal-audit.md) : les traces des politiques et des décisions.
 
 ## Références
 

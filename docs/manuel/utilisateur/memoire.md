@@ -27,12 +27,12 @@ n'est utilisé avant d'être validé.
 
 La page présente quatre espaces :
 
-| Espace                       | Description affichée                                                    | Qui écrit                                                         |
-| ---------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| « Ma mémoire »               | « Visible par vous seul (et par l’agent quand il travaille pour vous). » | Vous, et l'assistant pour vous                                    |
-| « Équipes et services »      | « Connaissances partagées de vos équipes. »                             | Propositions de l'assistant, validées avec `memory:write` sur l'unité |
-| « Entreprise »               | « Connaissances communes à toute l’entreprise. »                        | Propositions de l'assistant, validées avec `memory:write` sur toute l'entreprise |
-| « Expérience de l’agent »    | « Leçons et procédures validées. »                                      | Ni le formulaire de la page ni l'assistant n'y écrivent           |
+| Espace                    | Description affichée                                                     | Qui écrit                                                                        |
+| ------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| « Ma mémoire »            | « Visible par vous seul (et par l’agent quand il travaille pour vous). » | Vous, et l'assistant pour vous                                                   |
+| « Équipes et services »   | « Connaissances partagées de vos équipes. »                              | Propositions de l'assistant, validées avec `memory:write` sur l'unité            |
+| « Entreprise »            | « Connaissances communes à toute l’entreprise. »                         | Propositions de l'assistant, validées avec `memory:write` sur toute l'entreprise |
+| « Expérience de l’agent » | « Leçons et procédures validées. »                                       | Ni le formulaire de la page ni l'assistant n'y écrivent                          |
 
 Chaque élément affiche son titre, sa nature, son unité s'il appartient à une équipe, son
 contenu et « Mis à jour le … · utilisé … fois ». Les natures possibles : « Préférence »,

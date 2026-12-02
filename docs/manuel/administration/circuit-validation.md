@@ -50,7 +50,7 @@ En pratique :
 - Le risque des outils d'un serveur MCP ou d'une API REST se règle outil par outil dans
   « Connecteurs » (voir [Connecteurs](connecteurs.md)).
 - Le service de décision, s'il est réglé, peut ajouter une validation à une action ou en
-  préciser la raison ; il n'en lève jamais une (voir [Modèle d'IA](modele-ia.md)).
+  préciser la raison ; il n'en lève jamais une (voir [Modèle d’IA](modele-ia.md)).
 
 Les paramètres validés par une personne sont exécutés tels quels.
 
@@ -169,7 +169,7 @@ lui-même ne le peut pas (maladie, accident), l'administrateur des comptes le fa
 - [Rôles](roles.md) : créer le rôle des responsables.
 - [Utilisateurs](utilisateurs.md) : attribuer ce rôle, déclarer l'absence d'un
   collaborateur empêché.
-- [Politiques d'accès](politiques-acces.md) : une politique peut viser « Valider les
+- [Politiques d’accès](politiques-acces.md) : une politique peut viser « Valider les
   actions de son périmètre ».
 
 ## Références

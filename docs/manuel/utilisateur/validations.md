@@ -27,13 +27,13 @@ exécutés tels quels : rien ne peut les changer entre votre décision et l'exé
 Chaque outil a un risque, affiché sur la carte. Au niveau d'autonomie par défaut,
 « Exécution après validation » :
 
-| Risque             | Ce que fait la plateforme                     |
-| ------------------ | --------------------------------------------- |
-| « Lecture »        | L'outil s'exécute sans validation.            |
-| « Brouillon »      | L'outil s'exécute sans validation.            |
-| « Modification »   | L'action attend une validation.               |
-| « Impact externe » | L'action attend une validation.               |
-| « Irréversible »   | L'action attend toujours une validation.      |
+| Risque             | Ce que fait la plateforme                |
+| ------------------ | ---------------------------------------- |
+| « Lecture »        | L'outil s'exécute sans validation.       |
+| « Brouillon »      | L'outil s'exécute sans validation.       |
+| « Modification »   | L'action attend une validation.          |
+| « Impact externe » | L'action attend une validation.          |
+| « Irréversible »   | L'action attend toujours une validation. |
 
 La raison de la demande s'affiche sous la carte, par exemple :
 
@@ -174,13 +174,13 @@ ligne précise « Pour …, décidée par … » quand un responsable a décidé
 
 Les états d'une demande, ici et dans [Opérations](operations.md) :
 
-| État          | Signification                                                            |
-| ------------- | ------------------------------------------------------------------------ |
-| « En attente » | La demande attend une décision.                                         |
-| « Validée »   | L'action a été validée.                                                  |
-| « Refusée »   | L'action a été refusée ou retirée.                                       |
-| « Expirée »   | Personne n'a décidé avant l'échéance.                                    |
-| « Annulée »   | La demande s'est arrêtée avant la décision (arrêt d'une mission, étape perdue lors d'un redémarrage du serveur). |
+| État           | Signification                                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| « En attente » | La demande attend une décision.                                                                                  |
+| « Validée »    | L'action a été validée.                                                                                          |
+| « Refusée »    | L'action a été refusée ou retirée.                                                                               |
+| « Expirée »    | Personne n'a décidé avant l'échéance.                                                                            |
+| « Annulée »    | La demande s'est arrêtée avant la décision (arrêt d'une mission, étape perdue lors d'un redémarrage du serveur). |
 
 La page montre vos 100 demandes les plus récentes. Quand rien n'attend, elle affiche
 « Aucune action en attente de validation ».

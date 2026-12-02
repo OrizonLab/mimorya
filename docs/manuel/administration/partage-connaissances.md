@@ -100,7 +100,7 @@ Autres points :
 ## Voir aussi
 
 - [Organisation](organisation.md) : les unités et leurs espaces.
-- [Politiques d'accès](politiques-acces.md) : les autres règles d'accès.
+- [Politiques d’accès](politiques-acces.md) : les autres règles d'accès.
 - [Mémoire](../utilisateur/memoire.md) : ce que l'assistant retient, par espace.
 - [Documents](../utilisateur/documents.md) : dépôt et espaces des documents.
 

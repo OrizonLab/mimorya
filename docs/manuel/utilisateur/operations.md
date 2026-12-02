@@ -24,14 +24,14 @@ La liste montre vos 50 demandes les plus récentes. Les sous-agents n'y figurent
 se retrouvent dans le détail de la demande qui les a lancés. Sans aucune demande, la page
 affiche « Aucune opération pour le moment ».
 
-| État                    | Signification                                                    |
-| ----------------------- | ---------------------------------------------------------------- |
-| « En file »             | La demande attend qu'un processus du serveur la prenne.          |
-| « En cours »            | L'assistant travaille.                                           |
-| « Validation requise »  | Une action attend une décision (voir [Validations](validations.md)). |
-| « Terminée »            | L'assistant a répondu.                                           |
-| « Échec »               | La demande n'a pas abouti ; le détail dit pourquoi.              |
-| « Annulée »             | La demande a été arrêtée (par exemple avec sa mission).          |
+| État                   | Signification                                                        |
+| ---------------------- | -------------------------------------------------------------------- |
+| « En file »            | La demande attend qu'un processus du serveur la prenne.              |
+| « En cours »           | L'assistant travaille.                                               |
+| « Validation requise » | Une action attend une décision (voir [Validations](validations.md)). |
+| « Terminée »           | L'assistant a répondu.                                               |
+| « Échec »              | La demande n'a pas abouti ; le détail dit pourquoi.                  |
+| « Annulée »            | La demande a été arrêtée (par exemple avec sa mission).              |
 
 ## Lire le détail d'une demande
 
@@ -40,14 +40,14 @@ conversation » mène à la conversation de la demande.
 
 Le premier cadre reprend votre demande, puis :
 
-| Libellé                      | Contenu                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------- |
-| « Statut »                   | L'état de la demande (tableau ci-dessus).                                                   |
-| « Autonomie »                | Le niveau d'autonomie appliqué, par exemple « Exécution après validation ».                 |
-| « Étapes / outils »          | Le nombre d'appels au modèle, puis le nombre d'appels d'outils.                             |
-| « Coût estimé »              | Ce que la demande coûte à votre entreprise, en dollars US (voir « Comprendre le coût »).    |
-| « Tokens (entrée / sortie) » | Le volume de texte lu puis écrit par le modèle, en tokens (fragments de mots).              |
-| « Début », « Fin »           | Les dates et heures de début et de fin.                                                     |
+| Libellé                      | Contenu                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| « Statut »                   | L'état de la demande (tableau ci-dessus).                                                  |
+| « Autonomie »                | Le niveau d'autonomie appliqué, par exemple « Exécution après validation ».                |
+| « Étapes / outils »          | Le nombre d'appels au modèle, puis le nombre d'appels d'outils.                            |
+| « Coût estimé »              | Ce que la demande coûte à votre entreprise, en dollars US (voir « Comprendre le coût »).   |
+| « Tokens (entrée / sortie) » | Le volume de texte lu puis écrit par le modèle, en tokens (fragments de mots).             |
+| « Début », « Fin »           | Les dates et heures de début et de fin.                                                    |
 | « Vérification »             | « Réussie », « Points non vérifiés », ou « — » sans réponse vérifiée (en cours, en échec). |
 
 Une demande en échec affiche en plus sa raison, par exemple « Arrêt : budget de coût
