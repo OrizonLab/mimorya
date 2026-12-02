@@ -23,11 +23,25 @@ export async function deleteConnectorsNamed(page: Page, names: string[], skipped
   }
 }
 
-/** Signs in as the demo administrator and opens a tab of the administration. */
+/**
+ * Signs in as the demo administrator and opens a tab of the administration;
+ * the model's, its advanced settings unfolded too (ADR-230), which this
+ * browser then keeps open, reloads included.
+ */
 export async function openAdmin(page: Page, tab: string) {
   await signIn(page, demo.paul);
   await page.goto('/admin');
   await page.getByRole('tab', { name: tab }).click();
+  await expect(page.getByText('Chargement…')).toHaveCount(0);
+  if (tab === 'Modèle d’IA') await unfoldAdvanced(page);
+}
+
+/** Unfolds « Réglages avancés » of the model's tab, if folded. */
+export async function unfoldAdvanced(page: Page) {
+  const advanced = page.locator('details').filter({ has: page.getByText('Réglages avancés') });
+  if (!(await advanced.evaluate((element) => (element as HTMLDetailsElement).open))) {
+    await advanced.locator('summary').click();
+  }
   await expect(page.getByText('Chargement…')).toHaveCount(0);
 }
 

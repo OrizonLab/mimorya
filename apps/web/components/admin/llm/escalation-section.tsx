@@ -20,10 +20,21 @@ const ESCALATION = '/admin/model-escalation';
 /** A stronger model of the provider of the company's runs (its own, or the
  * platform's in the formulas the operator gives it, ADR-209), called by the
  * mechanisms the company turns on, within a monthly budget (ADR-207). */
-export function EscalationSection() {
+export function EscalationSection({ onSaved }: { onSaved?: () => void }) {
   const state = useApiData<ModelEscalationView>(ESCALATION);
   return (
-    <Loaded state={state}>{(data) => <EscalationForm data={data} onSaved={state.reload} />}</Loaded>
+    <Loaded state={state}>
+      {(data) => (
+        <EscalationForm
+          data={data}
+          onSaved={() => {
+            state.reload();
+            // The preset these settings match is read again (ADR-230).
+            onSaved?.();
+          }}
+        />
+      )}
+    </Loaded>
   );
 }
 

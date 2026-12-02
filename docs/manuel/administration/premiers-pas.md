@@ -76,8 +76,9 @@ d'unité, les responsables avant le circuit de validation.
    [Mon compte](../utilisateur/mon-compte.md)).
 2. **Donnez un modèle à l'entreprise.** La formule de fourniture du modèle est réglée par
    l'exploitant de la plateforme. Une entreprise neuve est en formule clé du client :
-   elle n'a pas de modèle tant que vous n'avez pas saisi sa clé dans l'onglet « Modèle
-   d’IA ». Si l'exploitant fournit le modèle, cet onglet le dit. Voir
+   elle n'a pas de modèle tant que vous n'avez pas choisi son niveau dans l'onglet « Modèle
+   d’IA » : « Économique » est proposé ; saisissez la clé d'Anthropic de l'entreprise et
+   appliquez-le. Si l'exploitant fournit le modèle, cet onglet le dit. Voir
    [Modèle d’IA](modele-ia.md).
 3. **Choisissez comment on se connecte.** Si l'entreprise a un fournisseur d'identité
    (Microsoft Entra ID, Google Workspace, OpenID Connect, SAML), déclarez-le dans l'onglet

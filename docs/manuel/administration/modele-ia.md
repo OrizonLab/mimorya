@@ -18,10 +18,12 @@ toute l'entreprise ; cette permission ne s'attribue pas sur une seule unité. El
 délégable : l'assistant ne l'exerce jamais. Elle ouvre aussi l'onglet « Connexion ». Sans
 elle, l'onglet n'apparaît pas.
 
-Les sections se suivent dans cet ordre : « Fourniture du modèle », « Modèle utilisé par vos
-conversations », « Modèle de contrôle des réponses », « Escalade de modèle », « Service de
-décision », « Recherche dans la mémoire », « Leçons tirées des conversations », « Limites des
-missions », « Limite des évaluations des compétences ».
+L'onglet montre d'abord « Fourniture du modèle », puis « Niveau du modèle d’IA » (les
+préréglages). Les autres sections sont repliées sous « Réglages avancés », dans cet ordre :
+« Modèle utilisé par vos conversations », « Modèle de contrôle des réponses », « Escalade de
+modèle », « Service de décision », « Recherche dans la mémoire », « Leçons tirées des
+conversations », « Limites des missions », « Limite des évaluations des compétences ». Cliquez
+sur « Réglages avancés » pour les déplier ; votre navigateur s'en souvient.
 
 ## Lire la fourniture du modèle
 
@@ -64,6 +66,72 @@ sous une part du dernier versement. Par défaut : 80 % puis 95 % du plafond ; 20
 dernier versement. L'exploitant règle ces parts. Chaque part n'est dite qu'une fois, pour son
 mois et son plafond ou pour son versement. Cet e-mail part toujours, quels que soient les
 choix de « Mon compte », dès que la plateforme envoie des e-mails.
+
+## Choisir le niveau du modèle
+
+« Niveau du modèle d’IA » propose quatre choix. Les trois premiers sont des préréglages :
+la plateforme règle pour vous le modèle de vos conversations et ce qui reprend une réponse
+que le contrôle refuse. Ils utilisent les modèles d'Anthropic.
+
+| Choix            | Coût | Modèle des demandes                             | Reprise d'une réponse refusée                                  |
+| ---------------- | ---- | ----------------------------------------------- | -------------------------------------------------------------- |
+| « Économique »   | €    | Claude Haiku 5.5                                | Claude Sonnet 5.5, 20 USD par mois au plus, 3 fois par demande |
+| « Équilibré »    | €€   | Claude Sonnet 5.5                               | Claude Opus 5.5, 50 USD par mois au plus, 3 fois par demande   |
+| « Qualité »      | €€€  | Claude Opus 5.5                                 | Aucune                                                         |
+| « Personnalisé » |      | Vos propres réglages, dans « Réglages avancés » |
+
+1. Cochez un niveau. « Actuel » marque celui de vos réglages.
+2. S'il le faut, saisissez « Clé d’API d’Anthropic » (voir plus bas).
+3. Cliquez sur « Appliquer « … » ».
+
+Ce qu'un préréglage règle, et rien d'autre :
+
+- le modèle de vos conversations ;
+- l'escalade, après un échec du contrôle seulement, avec son budget mensuel et son nombre
+  par demande ;
+- le contrôle des réponses par le modèle de vos conversations : un modèle de contrôle choisi
+  à part est retiré.
+
+Il n'active jamais le routeur en amont, le conseiller d'Anthropic (advisor) ni Jev. Il ne
+touche ni au service de décision, ni à la recherche dans la mémoire, ni aux leçons, ni aux
+limites.
+
+Bon à savoir sur les niveaux :
+
+- **Le niveau est lu de vos réglages**, jamais enregistré à part. Une entreprise dont les
+  réglages correspondent exactement à un préréglage le voit coché. Sinon, c'est
+  « Personnalisé ».
+- **Un réglage du modèle changé dans « Réglages avancés » vous fait passer en
+  « Personnalisé »** : le modèle des conversations, le modèle de contrôle ou l'escalade.
+- **Ce qu'un préréglage remplacerait ou effacerait vous est demandé d'abord.** La question
+  commence par « Passer à « … » ? » et dit, selon le cas, « Vos réglages avancés du modèle
+  (modèle des conversations, modèle de contrôle et escalade) seront remplacés. » (depuis
+  « Personnalisé », ou quand un modèle de contrôle ou une escalade restent sans modèle des
+  conversations), et « La clé enregistrée de votre entreprise sera effacée : vos demandes
+  passeront par le modèle que vous fournit l’exploitant. » (voir plus bas). Sans votre
+  accord, l'API refuse : « Ce préréglage remplacerait des réglages ou une clé enregistrés :
+  confirmez-le pour l’appliquer. » Si ce qu'il remplacerait a changé entre votre lecture et
+  votre accord (un autre administrateur a changé un réglage), rien n'est appliqué : « Ce que
+  ce préréglage remplacerait a changé depuis votre lecture : relisez la question et
+  confirmez de nouveau. » L'écran relit alors la question. Quand c'est le fournisseur de
+  l'entreprise, sans clé, qui serait retiré, la question dit « Le fournisseur de votre
+  entreprise sera retiré : … ».
+- **Une nouvelle entreprise**, sans modèle encore, se voit proposer « Économique ».
+- **Votre clé** : un préréglage s'applique avec la clé d'Anthropic de votre entreprise. Une
+  clé déjà enregistrée pour Anthropic sert de nouveau ; sinon, saisissez-la.
+- **Si l'exploitant vous fournit le modèle** (formules 2 et 3), le préréglage dont le modèle
+  est celui de la plateforme s'applique sans clé, sur la fourniture de l'exploitant ; son
+  escalade compte dans votre plafond ou votre crédit. Si votre entreprise avait sa propre
+  clé, elle est alors effacée, après confirmation. Un autre préréglage demande votre propre
+  clé ; quand vos demandes passent aujourd'hui par l'exploitant, l'écran prévient : « Ce
+  niveau demande votre propre clé d’Anthropic : vos demandes ne passeront plus par le modèle
+  que vous fournit l’exploitant. » Le niveau qui s'applique sur la fourniture ne prend pas de clé :
+  l'API refuse celle qu'on lui enverrait (« Ce niveau s’applique sur le modèle que vous
+  fournit l’exploitant : aucune clé n’est à saisir. »).
+- **Chaque application** est inscrite au journal d'audit (« model_preset.applied »), avec le
+  niveau d'avant et si la clé de l'entreprise a été remplacée ou effacée, jamais la clé.
+- **« Personnalisé »** ne change rien de lui-même : il déplie « Réglages avancés », où chaque
+  réglage reste tel qu'il est.
 
 ## Choisir le modèle des conversations
 
@@ -413,10 +481,12 @@ règlent pas cette limite ; ils voient la dépense et la limite dans l'onglet «
 - ADR-024 (modèle par entreprise), ADR-074 et ADR-075 (mémoire sémantique), ADR-076 et
   ADR-077 (leçons), ADR-093 (limites des missions), ADR-108 (modèle de contrôle), ADR-154 et
   ADR-155 (limite des évaluations), ADR-207 (escalade, routeur, conseiller), ADR-208 à ADR-212
-  (fourniture du modèle, alertes, montants payés), ADR-213 (service de décision, D1 à D6).
-- `apps/web/components/admin/llm/`.
+  (fourniture du modèle, alertes, montants payés), ADR-213 (service de décision, D1 à D6),
+  ADR-230 (niveaux du modèle, réglages avancés repliés).
+- `apps/web/components/admin/llm/` (niveaux : `preset-section.tsx`).
 - `crates/api/src/routes/admin/` (`llm.rs`, `model_supply.rs`, `model_escalation.rs`,
   `decisions.rs`, `embedding.rs`, `memory_settings.rs`, `mission_settings.rs`,
   `evaluation_settings.rs`), `crates/api/src/services/admin/`,
+  `model_presets.rs`, `crates/agent/src/llm/presets.rs`,
   `crates/agent/src/llm/escalation.rs`, `crates/agent/src/llm/advisor.rs`,
   `crates/agent/src/decision/usage.rs`.

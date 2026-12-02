@@ -35,7 +35,7 @@ ne dit aucun `ÉCHEC`, et l'e-mail d'essai est arrivé.
 
 ## 3. Escalade de modèle
 
-Dans « Administration > Modèle d'IA > Escalade de modèle » : modèle d'escalade
+Dans « Administration > Modèle d'IA > Réglages avancés > Escalade de modèle » : modèle d'escalade
 `claude-opus-5-5`, budget mensuel de 5 USD, 10 escalades au plus par run. Chaque appel au
 modèle d'escalade compte pour une : au-delà de la borne, le run revient au modèle
 principal. L'escalade se voit dans « Administration > Consommation », au rôle « Escalade »,

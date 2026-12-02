@@ -24,6 +24,7 @@ mod memory_settings;
 mod microsoft365;
 mod mission_settings;
 mod model_escalation;
+mod model_presets;
 mod model_supply;
 mod organization;
 mod policies;
@@ -91,6 +92,7 @@ pub use model_escalation::{
     EscalationMechanism, EscalationSpending, MechanismView, ModelEscalationSettings,
     ModelEscalationUpdate, ModelEscalationView, RouterRoute, RouterRoutes,
 };
+pub use model_presets::{ModelPresetChoice, ModelPresetView, ModelPresetsView};
 pub use model_supply::{CreditPayment, ModelSupplyView, SupplyFormulaView, SupplyRunsView};
 pub use policies::{
     ConditionAttribute, NewPolicy, Policies, PolicyEffect, PolicyUpdate, PolicyView,

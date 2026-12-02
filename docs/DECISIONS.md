@@ -17397,3 +17397,84 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     `apps/web/e2e/menu.spec.ts` (sept entrées, premier onglet, aide au clavier, anciennes
     adresses, onglet des déclencheurs masqué sans la permission, téléphone), et les
     parcours existants, à leurs nouvelles adresses.
+
+## ADR-230 — Une plateforme simple pour une PME (étape 2a) : les niveaux du modèle
+
+- **Statut** : accepté (2026-12-02)
+- **Contexte** : l'onglet « Modèle d'IA » compte une vingtaine de réglages (modèle des
+  conversations, modèle de contrôle, escalade et ses trois mécanismes, routeur, service de
+  décision…), écrits pour des spécialistes. Le gérant d'une PME doit pouvoir choisir sans
+  les connaître. L'étape 2 du chantier (ADR-229) se fait en deux PR fusionnées l'une après
+  l'autre : les niveaux du modèle (celle-ci), puis l'administration simple ou avancée.
+- **Décision** :
+  - **quatre choix** ouvrent l'onglet : « Économique », « Équilibré », « Qualité » et
+    « Personnalisé ». Chaque préréglage dit en clair ses modèles, ce qu'il fait et son coût
+    relatif (€, €€, €€€) :
+
+    | Préréglage | Modèle des demandes | Escalade après échec du contrôle         |
+    | ---------- | ------------------- | ---------------------------------------- |
+    | Économique | `claude-haiku-5-5`  | `claude-sonnet-5-5`, 20 USD/mois, 3 fois |
+    | Équilibré  | `claude-sonnet-5-5` | `claude-opus-5-5`, 50 USD/mois, 3 fois   |
+    | Qualité    | `claude-opus-5-5`   | aucune                                   |
+
+    Les identifiants sont ceux de la table des prix (`llm/pricing.rs`) ; un test exige qu'ils
+    y soient, et que leur escalade passe la vérification d'un choix d'administrateur ;
+
+  - **un seul mécanisme d'escalade, après échec du contrôle** : il ne dépense que quand une
+    réponse est refusée, ce qui rend son coût prévisible. Le routeur ajoute un classement à
+    chaque demande et l'advisor des consultations que l'entreprise ne voit pas venir : aucun
+    préréglage ne les active, ni Jev (le service de décision n'est pas touché). Le budget
+    mensuel (20 et 50 USD) borne ce que la reprise peut coûter, à peu près ce que coûtent les
+    demandes elles-mêmes d'une PME au niveau du dessous ; trois reprises par demande au plus ;
+  - **un préréglage écrit trois choses**, sous le verrou d'administration et dans une même
+    transaction : le modèle des conversations, l'escalade (ou son retrait pour « Qualité »)
+    et le retrait du modèle de contrôle choisi à part (les réponses sont relues par le
+    modèle des demandes, ADR-108). Rien d'autre : ni la recherche dans la mémoire, ni les
+    leçons, ni les limites, ni le service de décision ;
+  - **le préréglage n'est jamais enregistré** : il est lu des réglages, celui qu'ils
+    reproduisent exactement (modèle, escalade et chacun de ses champs, pas de modèle de
+    contrôle à part), sinon « Personnalisé ». Un réglage changé dans « Réglages avancés » fait
+    donc passer en « Personnalisé » sans rien écrire de plus, et **une entreprise existante
+    est classée sans migration** : sa lecture ne change rien à son comportement. Une
+    entreprise sans modèle encore se voit proposer « Économique » ;
+  - **ce qu'un préréglage remplacerait ou effacerait est dit avant, et appliqué seulement
+    une fois confirmé**, à l'écran et dans l'API (`confirmed`, sinon 409 avec « Ce préréglage
+    remplacerait des réglages ou une clé enregistrés : confirmez-le pour l’appliquer. ») :
+    des réglages personnalisés, un modèle de contrôle ou une escalade restés sans modèle des
+    conversations, et la clé de l'entreprise quand le préréglage la ramène au modèle de
+    l'exploitant. Le serveur écrit la question de chaque préréglage (`confirmation`) ;
+    l'écran la pose et la renvoie telle qu'acceptée (`confirmed`), et le serveur, qui la relit
+    sous le verrou, n'applique rien si elle a changé depuis (409). Un préréglage sur la
+    fourniture refuse une clé (400) : une clé saisie pour un autre niveau ne peut pas
+    l'appliquer ailleurs que là où la question l'a dit ;
+  - **les autres fournisseurs n'ont que « Personnalisé »** : rien ne dit sans deviner quel
+    modèle d'OpenAI, de Gemini ou d'un serveur local vaut Haiku, Sonnet ou Opus ;
+  - **les préréglages respectent la formule de fourniture** (ADR-208, ADR-209) : quand
+    l'exploitant fournit le modèle et que c'est celui d'un préréglage, ce préréglage
+    s'applique sur sa fourniture, sans clé, l'escalade comptant dans son plafond ou son
+    crédit ; la clé propre de l'entreprise, si elle en avait une, est effacée après
+    confirmation, et l'audit le dit (`ownProviderRemoved`). Un autre préréglage demande la
+    clé d'Anthropic de l'entreprise, et l'écran prévient, quand ses demandes passent par
+    l'exploitant, qu'elles n'y passeront plus. Une clé
+    déjà gardée pour Anthropic sert de nouveau ; elle n'est jamais rendue ni tracée ;
+  - **le modèle par défaut de la plateforme ne change pas** (`LLM_MODEL`, Opus par défaut) :
+    l'exploitant et les entreprises qu'il fournit gardent le leur. « Haiku par défaut » est
+    celui du préréglage proposé à une entreprise neuve ;
+  - **tout le reste se replie sous « Réglages avancés »**, inchangé ; « Personnalisé » le
+    déplie. Le navigateur se souvient de l'avoir déplié (une commodité du lecteur, rien
+    d'autre n'en dépend) ;
+  - chaque application est tracée (`model_preset.applied` : niveau, niveau d'avant, modèle,
+    escalade, clé remplacée ou non), jamais la clé.
+- **Conséquences** :
+  - changer plus tard la définition d'un préréglage (un budget, un modèle) fait lire
+    « Personnalisé » aux entreprises réglées sur l'ancienne, sans toucher à leurs réglages :
+    c'est voulu, et une nouvelle définition passe par un ADR ;
+  - quand Anthropic publie de nouveaux modèles, les préréglages ne suivent pas d'eux-mêmes :
+    un ADR les met à jour, la table des prix d'abord ;
+  - le choix « Personnalisé » ne fait rien à lui seul : il ouvre les réglages ;
+  - tests : `crates/agent/src/llm/presets_tests.rs` (modèles tarifés, escalade acceptée sans
+    advisor, lecture exacte et chaque écart), `crates/api/tests/model_presets.rs` (lecture
+    sans écriture d'une entreprise existante, préréglage appliqué sans routeur, advisor ni
+    changement du service de décision, confirmations, formule de l'exploitant avec et sans
+    escalade, clé effacée au retour sur la fourniture, permission),
+    `apps/web/e2e/model-presets.spec.ts` (choix, confirmation, retour, téléphone).

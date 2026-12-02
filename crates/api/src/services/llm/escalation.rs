@@ -26,7 +26,7 @@ use mimorya_db::repositories::model_escalation::{
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use super::supply::company_supply;
+use super::supply::supplied;
 use super::{LlmService, Resolution, api_key_secret};
 
 /// The company's escalation, ready for its runs.
@@ -74,10 +74,7 @@ impl LlmService {
                 on_operator_key: false,
             }));
         }
-        let supplied = company_supply(tx, tenant_id)
-            .await?
-            .formula
-            .on_operator_key();
+        let supplied = supplied(tx, tenant_id).await?;
         Ok(self
             .platform_choice()
             .filter(|_| supplied)
@@ -119,7 +116,7 @@ impl LlmService {
 
     /// The platform's model as an escalation is chosen beside it: its
     /// provider, without its endpoint, which the operator alone knows.
-    fn platform_choice(&self) -> Option<TenantLlmChoice> {
+    pub(crate) fn platform_choice(&self) -> Option<TenantLlmChoice> {
         let (config, provider) = (self.platform_config.as_ref()?, self.platform.as_ref()?);
         Some(TenantLlmChoice {
             provider: config.kind.clone(),

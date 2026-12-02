@@ -115,27 +115,7 @@ pub async fn set_company_model_escalation(
     let choice =
         check_escalation(main, &request, llm.prices(), advisor).map_err(DomainError::validation)?;
     let previous = model_escalation(&mut tx).await?;
-    let max_per_run = i32::try_from(choice.max_per_run)?;
-    set_model_escalation(
-        &mut tx,
-        NewModelEscalation {
-            tenant_id,
-            provider: choice.provider.clone(),
-            base_url: choice.base_url.clone(),
-            model: choice.model.clone(),
-            after_failure: choice.after_failure,
-            router: choice.router,
-            advisor: choice.advisor,
-            route_conversation: choice.routes.conversation.as_str(),
-            route_mission: choice.routes.mission.as_str(),
-            route_scheduled_task: choice.routes.scheduled_task.as_str(),
-            route_hook: choice.routes.hook.as_str(),
-            monthly_budget_micros: choice.monthly_budget_micros,
-            max_per_run,
-            updated_by_user_id: access.subject.user_id,
-        },
-    )
-    .await?;
+    write_escalation(&mut tx, access, &choice).await?;
     append_audit(
         &mut tx,
         audit_entry(access, "model_escalation.configured", "tenant", tenant_id).metadata(json!({
@@ -153,6 +133,37 @@ pub async fn set_company_model_escalation(
     .await?;
     tx.commit().await?;
     llm.invalidate(tenant_id);
+    Ok(())
+}
+
+/// Writes `choice`, checked, as the company's escalation, in `tx` (under
+/// the administration lock).
+pub(super) async fn write_escalation(
+    tx: &mut PgConnection,
+    access: &AccessContext,
+    choice: &EscalationChoice,
+) -> anyhow::Result<()> {
+    let max_per_run = i32::try_from(choice.max_per_run)?;
+    set_model_escalation(
+        tx,
+        NewModelEscalation {
+            tenant_id: access.subject.tenant_id,
+            provider: choice.provider.clone(),
+            base_url: choice.base_url.clone(),
+            model: choice.model.clone(),
+            after_failure: choice.after_failure,
+            router: choice.router,
+            advisor: choice.advisor,
+            route_conversation: choice.routes.conversation.as_str(),
+            route_mission: choice.routes.mission.as_str(),
+            route_scheduled_task: choice.routes.scheduled_task.as_str(),
+            route_hook: choice.routes.hook.as_str(),
+            monthly_budget_micros: choice.monthly_budget_micros,
+            max_per_run,
+            updated_by_user_id: access.subject.user_id,
+        },
+    )
+    .await?;
     Ok(())
 }
 

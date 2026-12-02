@@ -266,7 +266,7 @@ applicatif ne fait que lire la formule. Les administrateurs de l'entreprise sont
 par e-mail à 80 et 95 % du plafond, ou à 20 et 5 % du dernier versement
 (`set-supply-alerts` pour d'autres parts, ADR-211).
 
-Dans l'application, « Administration > Modèle d'IA > Escalade de modèle » choisit le
+Dans l'application, « Administration > Modèle d'IA > Réglages avancés > Escalade de modèle » choisit le
 modèle des demandes difficiles, `claude-opus-5-5`, son budget mensuel et ses mécanismes
 (ADR-207).
 
