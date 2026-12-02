@@ -78,9 +78,9 @@ lettres sans accent, chiffres et `- . _ ~ + /`, puis éventuellement des `=`. Il
 le serveur, jamais réaffiché, jamais écrit dans le journal d'audit, et masqué dans tout ce que
 le serveur renvoie.
 
-Un essai est inscrit au journal d'audit (adresse et issue, jamais le jeton). Un serveur protégé
-par OAuth répond à l'essai sans jeton : « Serveur protégé par OAuth : il refuse les appels sans
-une autorisation OAuth ».
+Un essai est inscrit au journal d'audit (adresse et issue, jamais le jeton). Essayé sans jeton,
+un serveur qui annonce OAuth répond : « Serveur protégé par OAuth : il refuse les appels sans
+une autorisation OAuth ». Ajoutez-le alors sans jeton, puis déclarez OAuth.
 
 ## Tester un connecteur et régler ses outils
 
@@ -144,8 +144,8 @@ sa carte. OAuth remplace alors le jeton saisi.
    - « Client enregistré à la main » : enregistrez d'abord la plateforme comme client chez le
      serveur d'autorisation, avec l'adresse de retour que le formulaire affiche.
 
-   Sans clé maîtresse, seul un client enregistré à la main, sans secret (client public), est
-   possible.
+   Sans clé maîtresse, ce choix n'apparaît pas, ni le champ du secret, et le serveur ne pourra
+   pas être autorisé : les jetons obtenus doivent être chiffrés.
 
 3. Choisissez « Qui autorise ce serveur » :
    - « L’entreprise, une fois pour tous les runs » ;
@@ -312,7 +312,8 @@ ce connecteur, le désactiver ou le réactiver ; il ne se modifie ni ne se suppr
 - Un connecteur démarre en arrière-plan. Une personne qui attend la réponse de son tour ne
   l'attend que quelques secondes (cinq par défaut, durée réglée par l'exploitant), puis
   l'assistant répond sans lui ; le connecteur sert aux tours suivants.
-- Un serveur MCP déclare 200 outils au plus.
+- Un serveur MCP qui déclare plus de 200 outils ne démarre pas : « Le serveur déclare plus de
+  200 outils ».
 - Si le service de décision de l'entreprise lit les contenus externes (usage « Instructions
   cachées dans les contenus externes », voir [Modèle d'IA](modele-ia.md)), un résultat d'outil
   qui contient des instructions destinées à l'IA est signalé, et chaque action suivante de la

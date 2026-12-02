@@ -14,22 +14,22 @@ adresse ; ils ne se modifient pas ici (votre administrateur gère les comptes).
 
 Les sections ne s'affichent que si elles vous concernent :
 
-| Section                                 | Affichée quand                                                                                                                         |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| « Changer mon mot de passe »            | Votre compte a un mot de passe.                                                                                                        |
-| « Second facteur »                      | Toujours ; son contenu dépend de votre compte.                                                                                         |
-| « Comptes reliés »                      | Votre entreprise a déclaré une application Microsoft 365 ou un client Google Workspace, et vous avez `connector:use`, ou vous y avez déjà relié un compte. |
-| Messagerie de l'entreprise (à son nom)  | Votre entreprise a déclaré une messagerie standard (IMAP, SMTP), et vous avez `connector:use`, ou vous y avez déjà relié un compte.     |
-| « Serveurs que vous autorisez »         | Votre entreprise a des serveurs que chacun autorise pour soi, et vous avez `connector:use`, ou vous en avez déjà autorisé un.          |
-| « Messageries reliées »                 | Votre entreprise a déclaré une application Slack, un bot Telegram ou un bot Teams.                                                     |
-| « E-mails reçus »                       | Toujours.                                                                                                                              |
-| « Mes données »                         | Toujours.                                                                                                                              |
+| Section                                | Affichée quand                                                                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « Changer mon mot de passe »           | Votre compte a un mot de passe.                                                                                                                         |
+| « Second facteur »                     | Votre compte a un mot de passe.                                                                                                                         |
+| « Comptes reliés »                     | Votre entreprise a une application Microsoft 365 ou un client Google Workspace actif et vous avez `connector:use`, ou vous y avez déjà relié un compte. |
+| Messagerie de l'entreprise (à son nom) | Votre entreprise a une messagerie standard (IMAP, SMTP) active et vous avez `connector:use`, ou vous y avez déjà relié un compte.                       |
+| « Serveurs que vous autorisez »        | Votre entreprise a un serveur actif que chacun autorise pour soi et vous avez `connector:use`, ou vous en avez déjà autorisé un.                        |
+| « Messageries reliées »                | Votre entreprise a déclaré une application Slack, un bot Telegram ou un bot Teams.                                                                      |
+| « E-mails reçus »                      | Toujours.                                                                                                                                               |
+| « Mes données »                        | Toujours.                                                                                                                                               |
 
 `connector:use` est la permission « Utiliser les connecteurs ».
 
 Si vous vous connectez par le fournisseur d'identité de votre entreprise, la page affiche
-à la place du mot de passe : « Votre compte n'a pas de mot de passe : vous vous connectez
-par le fournisseur d'identité de votre entreprise. Pour vous connecter aussi par mot de
+à la place du mot de passe : « Votre compte n’a pas de mot de passe : vous vous connectez
+par le fournisseur d’identité de votre entreprise. Pour vous connecter aussi par mot de
 passe, demandez à votre administrateur un mot de passe provisoire. »
 
 ## Changer mon mot de passe
@@ -49,7 +49,7 @@ Refus fréquents :
   au-delà de dix en quinze minutes, la plateforme répond « Trop de requêtes : réessayez
   dans une minute. » ;
 - « Le nouveau mot de passe doit être différent » ;
-- « Votre mot de passe vient d'être modifié par ailleurs : reconnectez-vous. » : un
+- « Votre mot de passe vient d’être modifié par ailleurs : reconnectez-vous. » : un
   administrateur l'a changé entre-temps.
 
 Le nouveau mot de passe compte de 12 à 512 caractères.
@@ -62,12 +62,13 @@ application d'authentification (toute application qui lit un QR code de type TOT
 
 La section affiche, selon le cas :
 
-- « Vous vous connectez par le fournisseur d'identité de votre entreprise : c'est lui qui
-  demande votre second facteur. » (compte sans mot de passe) ;
-- « Ce serveur ne peut pas conserver de second facteur : son exploitant n'a pas configuré
+- « Ce serveur ne peut pas conserver de second facteur : son exploitant n’a pas configuré
   sa clé maîtresse. » (voir [Installation](../../INSTALLATION.md)) ;
 - le formulaire d'activation ;
 - l'état du second facteur actif.
+
+Un compte qui se connecte par le fournisseur d'identité de l'entreprise n'a pas cette
+section : c'est le fournisseur qui demande son second facteur.
 
 ### Activer le second facteur
 
@@ -80,10 +81,10 @@ La section affiche, selon le cas :
 4. La page affiche « Vos codes de secours » : dix codes, chacun valable pour une seule
    connexion sans l'application. Notez-les ou imprimez-les et gardez-les en lieu sûr :
    ils ne seront plus affichés.
-5. Cliquez sur « J'ai noté mes codes de secours ».
+5. Cliquez sur « J’ai noté mes codes de secours ».
 
 Vos autres sessions sont fermées à l'activation. Si le premier code est refusé, la page
-affiche « Code incorrect : vérifiez que l'heure de votre téléphone est juste et saisissez
+affiche « Code incorrect : vérifiez que l’heure de votre téléphone est juste et saisissez
 le code affiché maintenant ».
 
 ### Lire l'état de votre second facteur
@@ -94,10 +95,10 @@ vous. Chaque code de secours utilisé fait baisser le compte.
 
 ### Remplacer vos codes de secours
 
-1. Sous « Nouveaux codes de secours », saisissez dans « Code de l'application ou code de
+1. Sous « Nouveaux codes de secours », saisissez dans « Code de l’application ou code de
    secours » un code actuel de votre application, ou l'un de vos codes de secours.
 2. Cliquez sur « Remplacer mes codes de secours ».
-3. Notez les dix nouveaux codes, puis cliquez sur « J'ai noté mes nouveaux codes ».
+3. Notez les dix nouveaux codes, puis cliquez sur « J’ai noté mes nouveaux codes ».
 
 Les codes de secours précédents ne servent plus.
 
@@ -109,7 +110,7 @@ Les codes de secours précédents ne servent plus.
 
 Votre mot de passe suffit de nouveau pour vous connecter. Si votre entreprise exige un
 second facteur, cette partie est remplacée par : « Votre entreprise exige un second
-facteur : il ne peut pas être désactivé. Pour changer d'application, demandez à un
+facteur : il ne peut pas être désactivé. Pour changer d’application, demandez à un
 administrateur de le réinitialiser. »
 
 ### Refus d'un code
@@ -143,21 +144,21 @@ validation.
    adresse** (chez Google, votre compte Workspace de l'entreprise, non un compte
    personnel) et donnez votre accord.
 4. De retour sur « Mon compte », un message dit ce qui s'est passé :
-   - « Votre compte est relié : l'agent y agit avec vos propres droits, selon ce que vous
-     avez accordé et ce que l'application permet, et n'y envoie rien sans validation. » ;
-   - « Le compte choisi n'est pas celui de votre adresse : rien n'a été relié.
-     Recommencez en vous connectant avec l'adresse de votre compte. » ;
-   - « La liaison a échoué : rien n'a été relié. … » : réessayez ; si l'échec persiste,
+   - « Votre compte est relié : l’agent y agit avec vos propres droits, selon ce que vous
+     avez accordé et ce que l’application permet, et n’y envoie rien sans validation. » ;
+   - « Le compte choisi n’est pas celui de votre adresse : rien n’a été relié.
+     Recommencez en vous connectant avec l’adresse de votre compte. » ;
+   - « La liaison a échoué : rien n’a été relié. … » : réessayez ; si l'échec persiste,
      votre administrateur peut vérifier l'application déclarée.
 
-Reliée, la ligne dit « Relié à <adresse> le <date>. » puis « L'agent peut : » suivi de ce
+Reliée, la ligne dit « Relié à <adresse> le <date>. » puis « L’agent peut : » suivi de ce
 qu'il peut faire : « lire vos e-mails », « lire votre agenda », « envoyer des e-mails en
 votre nom », « écrire dans votre agenda ».
 
 ### Accorder une permission ajoutée depuis
 
 Si votre entreprise a permis l'écriture après votre liaison, la ligne dit « Depuis votre
-liaison, l'application demande aussi votre accord pour : … ». Cliquez sur « Relier de
+liaison, l’application demande aussi votre accord pour : … ». Cliquez sur « Relier de
 nouveau » pour l'accorder. Rien n'est envoyé ni créé sans validation.
 
 ### Retirer une liaison
@@ -170,7 +171,7 @@ nouveau » pour l'accorder. Rien n'est envoyé ni créé sans validation.
    - chez Microsoft, l'accord reste : retirez-le aussi dans votre compte Microsoft.
 
 Si l'application est désactivée ou si vous n'avez plus `connector:use`, la ligne dit
-« L'application est désactivée, ou vous n'utilisez plus les connecteurs : l'agent n'y lit
+« L’application est désactivée, ou vous n’utilisez plus les connecteurs : l’agent n’y lit
 pas. Vous pouvez retirer la liaison. »
 
 ## Messagerie de l'entreprise (IMAP, SMTP)
@@ -190,7 +191,7 @@ l'entreprise le permet, toujours après votre validation.
 
 La plateforme se connecte d'abord au serveur IMAP, puis au serveur SMTP, puis à l'agenda
 s'il y en a un, avec ces identifiants. Si tous les acceptent, la page confirme « Votre
-compte est relié : l'agent lit votre boîte avec lui et n'y envoie rien sans
+compte est relié : l’agent lit votre boîte avec lui et n’y envoie rien sans
 validation. », et la carte affiche « Compte <identifiant>, relié le <date>. » Sinon, le
 refus nomme le serveur, par exemple « Serveur IMAP : Identifiant ou mot de passe refusé
 par le serveur », et rien n'est gardé.
@@ -214,7 +215,7 @@ Bon à savoir :
 - si votre administrateur change l'hôte d'un serveur, votre compte est retiré : votre mot
   de passe ne suit jamais la messagerie vers un autre serveur ;
 - si la messagerie est désactivée ou si vous n'avez plus `connector:use`, la carte dit
-  « La messagerie est désactivée, ou vous n'avez pas la permission d'utiliser les
+  « La messagerie est désactivée, ou vous n’avez pas la permission d’utiliser les
   connecteurs : demandez à votre administrateur. » ; vous pouvez encore retirer votre
   compte.
 
@@ -232,14 +233,14 @@ autorisation, jamais celle d'un autre.
 3. Le navigateur part chez le serveur d'autorisation de ce serveur. Connectez-vous avec
    **votre propre compte** et donnez votre accord.
 4. De retour sur « Mon compte », un message dit ce qui s'est passé :
-   - « Serveur autorisé : l'agent l'utilise désormais pour vous, avec votre propre
+   - « Serveur autorisé : l’agent l’utilise désormais pour vous, avec votre propre
      autorisation. » ;
-   - « L'autorisation a échoué : rien n'a été gardé. … » ;
-   - « Le compte choisi chez le serveur d'autorisation n'est pas le vôtre : rien n'a été
+   - « L’autorisation a échoué : rien n’a été gardé. … » ;
+   - « Le compte choisi chez le serveur d’autorisation n’est pas le vôtre : rien n’a été
      gardé. … » (seulement pour un serveur marqué « Compte vérifié »).
 
 Autorisé, le serveur affiche le badge « Autorisé » et une ligne du type « Autorisé le … ·
-jeton valable jusqu'au … · renouvelé avant son échéance · dernier renouvellement le … ».
+jeton valable jusqu’au … · renouvelé avant son échéance · dernier renouvellement le … ».
 Si le dernier renouvellement a échoué, la raison s'affiche : « Dernier renouvellement
 échoué : … ». Cliquez alors sur « Autoriser de nouveau ».
 
@@ -267,11 +268,11 @@ retirer une liaison (« Retirer la liaison »). Le détail de chaque messagerie 
 Vous choisissez ici trois sortes d'e-mails. Tous sont reçus tant que vous n'avez rien
 décoché.
 
-| Case                                                                          | Ce qu'elle couvre                                                                                                                                                                            |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| « Les demandes qui attendent ma décision »                                    | Les validations qui vous attendent comme responsable, ou à la place d'un responsable absent, avec la relance la veille de leur échéance ; les compétences que l'agent propose, si vous les administrez. |
-| « Mes tâches planifiées, missions et déclencheurs qui attendent ma validation » | Leur exécution reste en pause jusqu'à votre décision, que vous trouvez dans leur conversation.                                                                                               |
-| « La fin de mes missions »                                                    | Menées à bien ou arrêtées inachevées, sauf celles que vous arrêtez vous-même.                                                                                                                |
+| Case                                                                            | Ce qu'elle couvre                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « Les demandes qui attendent ma décision »                                      | Les validations qui vous attendent comme responsable, ou à la place d'un responsable absent, avec la relance la veille de leur échéance ; les compétences que l'agent propose, si vous les administrez. |
+| « Mes tâches planifiées, missions et déclencheurs qui attendent ma validation » | Leur exécution reste en pause jusqu'à votre décision, que vous trouvez dans leur conversation.                                                                                                          |
+| « La fin de mes missions »                                                      | Menées à bien ou arrêtées inachevées, sauf celles que vous arrêtez vous-même.                                                                                                                           |
 
 1. Cochez ou décochez les cases.
 2. Cliquez sur « Enregistrer » (inactif tant que rien n'a changé).
@@ -297,12 +298,12 @@ a fait pour vous et les validations qui vous concernent.
 
 Le fichier ne contient jamais un mot de passe ni un jeton, ni les données d'un collègue.
 Chaque téléchargement est inscrit au journal d'audit de votre entreprise. Si un export est
-déjà en cours, la plateforme répond « L'export de vos données est déjà en cours : attendez
-qu'il se termine. » ou « D'autres exports de données sont en cours : réessayez dans un
+déjà en cours, la plateforme répond « L’export de vos données est déjà en cours : attendez
+qu’il se termine. » ou « D’autres exports de données sont en cours : réessayez dans un
 instant. »
 
-L'effacement de votre compte ne se demande pas ici : la page indique « L'effacement de
-votre compte n'est pas encore proposé : votre administrateur peut le désactiver. »
+L'effacement de votre compte ne se demande pas ici : la page indique « L’effacement de
+votre compte n’est pas encore proposé : votre administrateur peut le désactiver. »
 
 ## Bon à savoir
 
@@ -312,8 +313,8 @@ votre compte n'est pas encore proposé : votre administrateur peut le désactive
 - **Clé maîtresse** : sans la clé maîtresse que configure l'exploitant de la plateforme,
   rien de ce qui doit être gardé chiffré (second facteur, comptes reliés, messagerie) ne
   peut l'être (voir [Installation](../../INSTALLATION.md)).
-- **Ce que voit l'administration** : elle voit combien de personnes ont relié un compte
-  ou autorisé un serveur, jamais vos mots de passe ni vos jetons.
+- **Ce que voit l'administration** : jamais vos mots de passe, vos codes ni vos jetons ;
+  le journal d'audit de l'entreprise note qui relie ou retire un compte, sans eux.
 
 ## Voir aussi
 

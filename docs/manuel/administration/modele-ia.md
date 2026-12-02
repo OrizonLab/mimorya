@@ -25,15 +25,17 @@ missions », « Limite des évaluations des compétences ».
 
 ## Lire la fourniture du modèle
 
-La section « Fourniture du modèle » se lit seulement : la formule, le plafond et les versements
-sont réglés par l'exploitant de la plateforme (voir [le guide d'installation](../../INSTALLATION.md),
-étape « La première entreprise et sa formule »). Elle affiche l'une des trois formules :
+La section « Fourniture du modèle » se lit seulement : la formule, le plafond et les
+versements sont réglés par l'exploitant de la plateforme (voir le
+[guide d'installation](../../INSTALLATION.md), étape « La première entreprise et sa
+formule »). Elle affiche l'une des trois formules :
 
-| Formule affichée                                                   | Ce qu'elle veut dire                                                         |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| « Clé de votre entreprise : l’exploitant ne fournit pas de modèle » | Votre entreprise configure son propre fournisseur et paie sa consommation.    |
-| « Modèle de la plateforme, avec un plafond mensuel »               | La clé de l'exploitant sert, dans un plafond de dépense par mois civil.      |
-| « Modèle de la plateforme, sur un crédit prépayé »                 | La clé de l'exploitant sert ; la consommation est déduite d'un crédit versé. |
+- « Clé de votre entreprise : l’exploitant ne fournit pas de modèle » : votre entreprise
+  configure son propre fournisseur et paie sa consommation ;
+- « Modèle de la plateforme, avec un plafond mensuel » : la clé de l'exploitant sert, dans un
+  plafond de dépense par mois civil ;
+- « Modèle de la plateforme, sur un crédit prépayé » : la clé de l'exploitant sert, et la
+  consommation est déduite d'un crédit versé.
 
 Selon la formule, la section ajoute :
 
@@ -253,15 +255,36 @@ Le groupe « Usages » donne, pour chaque usage, un « Mode » et un « Seuil »
 - le seuil va de 0 à 1 (0,5 par défaut). Pour les gardes (mémoire, documents, actions,
   instructions cachées), le baisser rend la garde plus stricte.
 
-| Usage                                                | Actif, ce qu'il change pour les utilisateurs                                                                                                                                                                                                                                                                                            |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| « Choix du modèle d’un run » (D1)                    | Ne sert que là où une règle du routeur est « Selon un classement de la demande ». Le service répond « principal » ou « escalade » sur la seule demande. « Escalade », ou « principal » avec une confiance sous le seuil, fait partir la demande sur le modèle d'escalade, dans son budget. Sans décision, le classement s'applique comme avant. |
-| « Choix des compétences à charger » (D2)             | Au départ d'une demande, seules les compétences utiles à la demande sont listées à l'assistant, toutes en cas de doute ou au-delà de 20 compétences. Chacune reste chargeable par son nom : rien n'est restreint.                                                                                                                         |
-| « Données sensibles dans la mémoire et les leçons » (D3) | Une mémoire que l'assistant enregistre dans l'espace personnel d'une personne et qui contient des données de santé, bancaires ou personnelles sensibles, ou que la décision ne peut lire, attend la validation de son propriétaire dans « Mémoire ». Une leçon jugée sensible n'est pas gardée.                                     |
-| « Type et confidentialité des documents déposés » (D4) | Après chaque dépôt ou nouvelle version, le service lit le titre et les trois premières pages. Une confidentialité plus stricte est appliquée aussitôt ; une plus basse et le type sont seulement proposés à qui peut écrire le document (« Appliquer », « Rétablir », « Ignorer »).                                                     |
-| « Validation des actions sensibles » (D5)            | Avant qu'une action qui agit parte ou soit mise en validation, le service lit l'outil et ses paramètres. Ce qu'il signale (destinataire externe, montant élevé, données personnelles, action irréversible, risque élevé) s'ajoute à la raison de la validation, lue dans « Validations ». Une action qui partirait seule attend une validation. |
-| « Instructions cachées dans les contenus externes » (D6) | Le début de chaque contenu externe qu'un outil rapporte (connecteurs, documents) est lu. Un contenu qui contient des instructions destinées à l'IA est remis à l'assistant comme une simple donnée, marqué pour la personne, et chaque action suivante de la demande attend une validation. Ce n'est pas une protection absolue.        |
-| « Tri des e-mails entrants »                         | Affiché « (non disponible) » : il ne peut pas être réglé.                                                                                                                                                                                                                                                                              |
+Ce que chaque usage change pour les utilisateurs, une fois « Actif » :
+
+- **« Choix du modèle d’un run » (D1)** : ne sert que là où une règle du routeur est « Selon
+  un classement de la demande ». Le service répond « principal » ou « escalade » sur la seule
+  demande. « Escalade », ou « principal » avec une confiance sous le seuil, fait partir la
+  demande sur le modèle d'escalade, dans son budget. Sans décision, le classement par le
+  modèle principal s'applique comme avant.
+- **« Choix des compétences à charger » (D2)** : au départ d'une demande, seules les
+  compétences utiles à la demande sont listées à l'assistant ; toutes le sont en cas de doute,
+  ou au-delà de 20 compétences. Chacune reste chargeable par son nom : rien n'est restreint.
+- **« Données sensibles dans la mémoire et les leçons » (D3)** : une mémoire que l'assistant
+  enregistre seul dans l'espace personnel d'une personne, et qui contient des données de
+  santé, bancaires ou personnelles sensibles, ou que la décision ne peut lire, attend la
+  validation de son propriétaire dans « Mémoire ». Une leçon jugée sensible n'est pas gardée.
+- **« Type et confidentialité des documents déposés » (D4)** : après chaque dépôt ou nouvelle
+  version, le service lit le titre et les trois premières pages. Une confidentialité plus
+  stricte est appliquée aussitôt ; une plus basse et le type sont seulement proposés à qui
+  peut écrire le document, qui choisit « Appliquer », « Rétablir » ou « Ignorer ». Un déposant
+  qui n'a pas l'habilitation du niveau relevé ne lit plus le document.
+- **« Validation des actions sensibles » (D5)** : avant qu'une action qui agit parte ou soit
+  mise en validation, le service lit l'outil et ses paramètres. Ce qu'il signale (destinataire
+  externe, montant élevé, données personnelles, action irréversible, risque élevé) s'ajoute à
+  la raison de la validation, lue dans « Validations ». Une action qui partirait seule attend
+  une validation.
+- **« Instructions cachées dans les contenus externes » (D6)** : le début de chaque contenu
+  externe qu'un outil rapporte (connecteurs, documents) est lu. Un contenu qui contient des
+  instructions destinées à l'IA est remis à l'assistant comme une simple donnée et marqué pour
+  la personne ; chaque action suivante de la demande attend une validation. Ce n'est pas une
+  protection absolue.
+- **« Tri des e-mails entrants »** : affiché « (non disponible) », il ne peut pas être réglé.
 
 Pour enregistrer :
 
@@ -331,8 +354,8 @@ sensible n'est pas gardée.
 
 ## Régler les limites des missions
 
-1. Dans la carte « Limites des missions », réglez les « Étapes au plus par mission » (de 1 à
-   20) et le « Coût au plus par mission (USD) » (de 1 à 60 USD).
+1. Dans la carte « Limites des missions », réglez les « Étapes au plus par mission », de 1
+   à 20, et le « Coût au plus par mission (USD) », de 1 à 60 USD.
 2. Cliquez sur « Enregistrer », actif seulement si une valeur a changé.
 
 Sans réglage propre, les limites de la plateforme s'appliquent : 6 étapes et 12 USD. La carte

@@ -12,8 +12,8 @@ obtenir leur jeton, à suivre le dernier envoi, à les mettre en pause et à les
   déclencheurs : ceux d'un collègue n'apparaissent jamais, pas même à un administrateur.
 - Créer un déclencheur, le reprendre, modifier un déclencheur actif ou lui donner un
   nouveau jeton demande la permission `agent:use` (« Converser avec l'agent »). Sans
-  elle, la carte « Nouveau déclencheur » affiche « Vous n'avez pas le droit d'utiliser
-  l'agent : vous ne pouvez pas créer de déclencheur. »
+  elle, la carte « Nouveau déclencheur » affiche « Vous n’avez pas le droit d’utiliser
+  l’agent : vous ne pouvez pas créer de déclencheur. »
 - Mettre en pause, supprimer et modifier un déclencheur en pause ne demandent aucune
   permission.
 - Le système qui envoie n'a besoin d'aucun compte : le jeton du déclencheur suffit.
@@ -23,8 +23,8 @@ obtenir leur jeton, à suivre le dernier envoi, à les mettre en pause et à les
 1. Ouvrez « Déclencheurs » dans le menu.
 2. Dans la carte « Nouveau déclencheur », remplissez « Intitulé » (une ligne, 120
    caractères au plus, par exemple « Alerte de la supervision »).
-3. Écrivez dans « Demande à l'agent » ce que l'assistant doit faire de chaque envoi
-   (4 000 caractères au plus), par exemple « Résume l'alerte reçue et propose une
+3. Écrivez dans « Demande à l’agent » ce que l'assistant doit faire de chaque envoi
+   (4 000 caractères au plus), par exemple « Résume l’alerte reçue et propose une
    intervention si un équipement est en panne. »
 4. Cliquez sur « Créer ».
 
@@ -32,14 +32,14 @@ La plateforme affiche aussitôt un encadré « Jeton de « … » ». Il contien
 
 - « Adresse à appeler (méthode POST) : » suivie de l'adresse complète du déclencheur, de
   la forme `https://<votre plateforme>/api/hooks/<identifiant>` ;
-- le champ « Jeton, à envoyer dans l'en-tête « Authorization: Bearer » », avec le bouton
+- le champ « Jeton, à envoyer dans l’en-tête « Authorization: Bearer » », avec le bouton
   « Copier le jeton » ;
 - l'avertissement « Notez-le maintenant : il ne sera plus affiché. Qui le détient peut
-  confier des demandes à l'agent en votre nom ; renouvelez-le s'il a pu être divulgué. » ;
-- « Exemple d'envoi », une commande `curl` toute prête, à déplier.
+  confier des demandes à l’agent en votre nom ; renouvelez-le s’il a pu être divulgué. » ;
+- « Exemple d’envoi », une commande `curl` toute prête, à déplier.
 
 5. Copiez le jeton et donnez-le, avec l'adresse, au système qui enverra les données.
-6. Cliquez sur « J'ai noté le jeton » pour fermer l'encadré.
+6. Cliquez sur « J’ai noté le jeton » pour fermer l'encadré.
 
 Le jeton commence par `mhk_`. La plateforme n'en garde qu'une empreinte : un rechargement
 de la page le perd, et aucun écran ne le réaffiche. Perdu, il se remplace (voir plus bas).
@@ -70,8 +70,8 @@ La plateforme répond :
 | 404  | « Déclencheur introuvable »                                                 | Adresse inconnue, jeton absent ou faux, ou déclencheur en pause : les trois cas répondent de même.            |
 | 413  | « Données reçues trop volumineuses : 16 Kio au plus. »                      | Le corps dépasse 16 Kio.                                                                                      |
 | 415  | « Données reçues illisibles : du texte UTF-8 est attendu. »                 | Le corps n'est pas du texte UTF-8.                                                                            |
-| 429  | « Ce déclencheur a reçu trop d'envois dans l'heure : réessayez plus tard. » | Trente envois déjà reçus dans l'heure ; l'en-tête `Retry-After` donne le nombre de secondes à attendre.       |
-| 409  | « Ce déclencheur ne peut rien lancer pour l'instant. »                      | Votre compte ou votre entreprise ne peut pas agir : la raison exacte n'est écrite que pour vous, sur l'écran. |
+| 429  | « Ce déclencheur a reçu trop d’envois dans l’heure : réessayez plus tard. » | Trente envois déjà reçus dans l'heure ; l'en-tête `Retry-After` donne le nombre de secondes à attendre.       |
+| 409  | « Ce déclencheur ne peut rien lancer pour l’instant. »                      | Votre compte ou votre entreprise ne peut pas agir : la raison exacte n'est écrite que pour vous, sur l'écran. |
 | 503  | « Le démarrage a échoué : renvoyez les données plus tard. »                 | La demande n'a pas pu démarrer (par exemple, aucun modèle disponible).                                        |
 
 L'expéditeur n'apprend jamais pourquoi rien n'est lancé : quiconque détient le jeton
@@ -92,7 +92,7 @@ Trois protections s'appliquent à chaque envoi :
 
 - **Les données reçues ne sont jamais des consignes.** L'assistant les lit comme des
   informations à vérifier, venues d'ailleurs, ce que rappelle le formulaire : « Les
-  données envoyées suivent cette demande, comme des informations à vérifier : l'agent ne
+  données envoyées suivent cette demande, comme des informations à vérifier : l’agent ne
   les prend jamais pour des consignes. »
 - **L'assistant n'agit jamais seul.** Même si votre entreprise laisse l'assistant faire
   certaines actions sans validation, une demande lancée par un déclencheur ne modifie
@@ -112,16 +112,16 @@ demandes lancées par un déclencheur.
 La carte de chaque déclencheur affiche son badge (« Actif » ou « En pause »), son
 « Adresse : », sa demande, puis :
 
-- « Aucun envoi reçu pour l'instant. » tant que rien n'est arrivé ;
+- « Aucun envoi reçu pour l’instant. » tant que rien n'est arrivé ;
 - sinon « Dernier envoi, le … » suivi d'un badge, la raison donnée par la plateforme s'il
   n'a rien lancé, et le lien « Ouvrir la conversation du dernier envoi lancé ».
 
-| Badge                       | Signification                                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| « Lancé »                   | La demande est partie.                                                                                                             |
-| « Limite horaire atteinte » | Trente envois déjà reçus dans l'heure : les suivants sont refusés jusqu'à la fin de l'heure.                                       |
+| Badge                       | Signification                                                                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| « Lancé »                   | La demande est partie.                                                                                                              |
+| « Limite horaire atteinte » | Trente envois déjà reçus dans l'heure : les suivants sont refusés jusqu'à la fin de l'heure.                                        |
 | « Refusé »                  | Votre compte ne pouvait pas agir (compte désactivé, mot de passe provisoire à remplacer, permission retirée, entreprise suspendue). |
-| « Échec »                   | La demande n'a pas pu démarrer (par exemple, aucun modèle disponible).                                                             |
+| « Échec »                   | La demande n'a pas pu démarrer (par exemple, aucun modèle disponible).                                                              |
 
 Un envoi refusé parce que le déclencheur est en pause, ou parce que son jeton est faux,
 n'est pas noté : la plateforme ne garde rien d'un envoi qu'elle ne peut pas attribuer.
@@ -159,8 +159,8 @@ L'adresse et le jeton ne changent pas.
 ## Remplacer le jeton
 
 1. Dans la carte, cliquez sur « Nouveau jeton ».
-2. Confirmez : « Remplacer le jeton de « … » ? L'ancien cesse aussitôt de servir : le
-   système qui l'utilise doit recevoir le nouveau. »
+2. Confirmez : « Remplacer le jeton de « … » ? L’ancien cesse aussitôt de servir : le
+   système qui l’utilise doit recevoir le nouveau. »
 3. Le nouveau jeton s'affiche une fois, dans le même encadré qu'à la création. Donnez-le
    au système qui envoie.
 
@@ -175,7 +175,7 @@ L'adresse ne répond plus. Les conversations déjà ouvertes restent dans vos
 ## Bon à savoir
 
 - **Dix déclencheurs au plus** par personne. À dix, la carte affiche « Vous avez 10
-  déclencheurs, le maximum : supprimez-en un d'abord. »
+  déclencheurs, le maximum : supprimez-en un d’abord. »
 - **Limites d'envoi** : la carte rappelle « Chaque déclencheur reçoit au plus 30 envois par
   heure, de 16 Kio de texte au plus chacun. » L'heure est une fenêtre fixe qui commence au
   premier envoi.
@@ -187,7 +187,7 @@ L'adresse ne répond plus. Les conversations déjà ouvertes restent dans vos
   l'écrit sous « Données reçues » : « [N caractères invisibles retirés par la
   plateforme] ».
 - **Compte désactivé** : les envois sont refusés (« Refusé »), avec la raison « Le compte
-  de l'auteur du déclencheur était désactivé : rien n'a été lancé. » Le déclencheur, lui,
+  de l’auteur du déclencheur était désactivé : rien n’a été lancé. » Le déclencheur, lui,
   reste actif.
 - **Journal d'audit** : création, modification, nouveau jeton, suppression et chaque envoi
   sont inscrits au journal d'audit de l'entreprise, jamais le texte de la demande, le

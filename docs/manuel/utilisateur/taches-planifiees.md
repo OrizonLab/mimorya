@@ -14,7 +14,7 @@ les supprimer.
   administrateur.
 - Créer une tâche, reprendre une tâche en pause ou modifier une tâche active demande la
   permission `agent:use` (« Converser avec l'agent »). Sans elle, la carte « Nouvelle
-  tâche » affiche « Vous n'avez pas le droit d'utiliser l'agent : vous ne pouvez pas
+  tâche » affiche « Vous n’avez pas le droit d’utiliser l’agent : vous ne pouvez pas
   planifier de tâche. » à la place du formulaire.
 - Mettre en pause, supprimer et modifier une tâche en pause ne demandent aucune
   permission : qui a perdu `agent:use` peut toujours arrêter ses tâches.
@@ -24,7 +24,7 @@ les supprimer.
 1. Ouvrez « Tâches planifiées » dans le menu.
 2. Dans la carte « Nouvelle tâche », remplissez « Intitulé » (une ligne, 120 caractères au
    plus, par exemple « Point du lundi »).
-3. Écrivez dans « Demande à l'agent » ce que l'assistant doit faire, comme vous l'écririez
+3. Écrivez dans « Demande à l’agent » ce que l'assistant doit faire, comme vous l'écririez
    dans une conversation (4 000 caractères au plus).
 4. Sous « Jours », cochez les jours de la semaine (« Lun » à « Dim »). Le formulaire
    propose du lundi au vendredi.
@@ -60,17 +60,17 @@ ensemble.
 
 Le badge de « Dernière occurrence » prend l'une de ces valeurs :
 
-| Badge                     | Signification                                                                                                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| « Lancée »                | La demande est partie ; le lien ouvre sa conversation.                                                                                                                |
-| « Précédente non terminée » | La demande lancée par une occurrence précédente était encore en cours ou attendait une validation : celle-ci n'est pas partie.                                       |
-| « Non rattrapée »         | Le service était arrêté à l'heure prévue et n'a pas pu lancer l'occurrence dans l'heure qui suivait : elle est abandonnée.                                             |
-| « Refusée »               | Votre compte ne pouvait pas agir à l'heure prévue (compte désactivé, mot de passe provisoire à remplacer, permission `agent:use` retirée, entreprise suspendue…). |
-| « Échec »                 | Le démarrage a échoué (par exemple, aucun modèle n'était disponible) ; la tâche repart à son heure suivante.                                                           |
+| Badge                       | Signification                                                                                                                                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « Lancée »                  | La demande est partie ; le lien ouvre sa conversation.                                                                                                            |
+| « Précédente non terminée » | La demande lancée par une occurrence précédente était encore en cours ou attendait une validation : celle-ci n'est pas partie.                                    |
+| « Non rattrapée »           | Le service était arrêté à l'heure prévue et n'a pas pu lancer l'occurrence dans l'heure qui suivait : elle est abandonnée.                                        |
+| « Refusée »                 | Votre compte ne pouvait pas agir à l'heure prévue (compte désactivé, mot de passe provisoire à remplacer, permission `agent:use` retirée, entreprise suspendue…). |
+| « Échec »                   | Le démarrage a échoué (par exemple, aucun modèle n'était disponible) ; la tâche repart à son heure suivante.                                                      |
 
-Sous le badge, la plateforme écrit la raison en français, par exemple : « Le run d'une
-précédente occurrence n'était pas terminé (en cours ou en attente de validation) :
-celle-ci n'a pas été lancée. »
+Sous le badge, la plateforme écrit la raison en français, par exemple : « Le run d’une
+précédente occurrence n’était pas terminé (en cours ou en attente de validation) :
+celle-ci n’a pas été lancée. »
 
 ## Valider ce que la tâche demande
 
@@ -118,7 +118,7 @@ demande de confirmation. Les conversations qu'elle a ouvertes restent dans vos
 ## Bon à savoir
 
 - **Vingt tâches au plus** par personne. À vingt, la carte « Nouvelle tâche » affiche
-  « Vous avez 20 tâches planifiées, le maximum : supprimez-en une d'abord. »
+  « Vous avez 20 tâches planifiées, le maximum : supprimez-en une d’abord. »
 - **Une fois par jour au plus** : une tâche part au plus une fois par jour coché, à une
   seule heure. Il n'existe pas d'expression de type cron.
 - **Heure d'été et d'hiver** : une heure que le passage à l'heure d'été saute (par exemple
@@ -134,8 +134,8 @@ demande de confirmation. Les conversations qu'elle a ouvertes restent dans vos
 - **Caractères invisibles** : la plateforme retire les caractères invisibles de
   l'intitulé et de la demande, pour que l'assistant lise exactement ce que vous voyez.
 - **Messages d'erreur du formulaire** : « Choisissez au moins un jour de la semaine. »,
-  « L'heure s'écrit HH:MM, de 00:00 à 23:59. », « Fuseau horaire inconnu. »,
-  « L'intitulé compte de 1 à 120 caractères. », « La demande compte de 1 à 4 000
+  « L’heure s’écrit HH:MM, de 00:00 à 23:59. », « Fuseau horaire inconnu. »,
+  « L’intitulé compte de 1 à 120 caractères. », « La demande compte de 1 à 4 000
   caractères. »
 - **Vos données** : une tâche et sa demande sont gardées tant que vous les gardez. Elles
   partent avec la tâche ou avec votre compte, et figurent dans l'export de vos données

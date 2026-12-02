@@ -12,7 +12,7 @@ L'écran « Missions » sert à confier une mission, à suivre où elle en est e
   missions »). Elle sert aussi à arrêter ses missions.
 - Confier une mission demande en plus `mission:create` (« Confier des missions ») et
   `agent:use` (« Converser avec l'agent »). Sans l'une d'elles, la carte « Nouvelle
-  mission » affiche « Vous n'avez pas le droit de confier des missions à l'agent. »
+  mission » affiche « Vous n’avez pas le droit de confier des missions à l’agent. »
 - Chacun ne voit que ses propres missions. La mission d'un autre est introuvable, même
   pour un administrateur.
 
@@ -38,10 +38,10 @@ conversation à son nom et lance la première étape.
    confiée ».
 2. **Fin d'une étape** : quand le budget de l'étape est atteint, l'assistant écrit un
    point d'étape (ce qui est fait, ce qui reste à faire, la prochaine action). Ce message
-   porte le badge « Point d'étape ».
+   porte le badge « Point d’étape ».
 3. **Étape suivante** : la plateforme la lance aussitôt, par une note centrée dans la
    conversation (« Étape 2 de la mission (sur 6 au plus) : reprends à partir de ton
-   dernier point d'étape. »). L'assistant repart de la mission, des points d'étape et des
+   dernier point d’étape. »). L'assistant repart de la mission, des points d'étape et des
    sources déjà trouvées.
 4. **Fin de la mission** : quand l'assistant donne sa réponse finale, la mission est
    « Terminée ». La réponse s'affiche dans la carte, avec le résultat de sa relecture.
@@ -63,13 +63,13 @@ La carte de chaque mission montre :
 La page se met à jour seule toutes les 10 secondes tant qu'une mission est en cours ; sa
 conversation, elle, suit l'étape en cours en direct.
 
-| Badge                        | Signification                                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| « En cours »                 | Une étape travaille, ou attend son tour.                                                             |
-| « En attente de validation » | L'étape en cours attend une validation : la mission reprend quand elle est donnée.                   |
-| « Terminée »                 | L'assistant a donné sa réponse finale.                                                               |
+| Badge                        | Signification                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| « En cours »                 | Une étape travaille, ou attend son tour.                                                              |
+| « En attente de validation » | L'étape en cours attend une validation : la mission reprend quand elle est donnée.                    |
+| « Terminée »                 | L'assistant a donné sa réponse finale.                                                                |
 | « Inachevée »                | Les limites de la mission sont atteintes, ou une étape a échoué : la raison est écrite dans la carte. |
-| « Arrêtée »                  | Vous l'avez arrêtée.                                                                                 |
+| « Arrêtée »                  | Vous l'avez arrêtée.                                                                                  |
 
 La relecture de la réponse finale se lit à son badge :
 
@@ -98,16 +98,16 @@ leurs paramètres.
 
 Avec l'e-mail « La fin de mes missions » coché dans « Mon compte », la plateforme vous
 écrit une fois quand une mission se termine : « Votre mission « … » est terminée » ou
-« Votre mission « … » s'est arrêtée inachevée ». L'e-mail dit si la réponse a été vérifiée
-au regard des critères et mène à « Missions » ; il ne contient ni la réponse ni la raison
-de l'arrêt. Aucun e-mail ne part pour une mission que vous avez arrêtée vous-même, ni si
+« Votre mission « … » s’est arrêtée inachevée ». L'e-mail dit si la réponse a été
+vérifiée au regard des critères et mène à « Missions » ; il ne contient ni la réponse ni
+la raison de l'arrêt. Aucun e-mail ne part pour une mission que vous avez arrêtée vous-même, ni si
 l'exploitant de la plateforme n'a pas configuré l'envoi d'e-mails.
 
 ## Arrêter une mission
 
 1. Dans la carte d'une mission « En cours » ou « En attente de validation », cliquez sur
    « Arrêter ».
-2. Confirmez : « Arrêter « … » ? L'étape en cours est abandonnée. »
+2. Confirmez : « Arrêter « … » ? L’étape en cours est abandonnée. »
 
 L'étape en cours est annulée, avec ses demandes de validation en attente, et ses
 sous-agents s'arrêtent avec elle. Le badge devient « Arrêtée » et la carte dit « Mission
@@ -119,14 +119,14 @@ terminée. »
 ## Bon à savoir
 
 - **Trois missions en cours au plus** par personne. Au-delà, la carte affiche « Vous avez
-  déjà 3 missions en cours : attendez la fin de l'une d'elles, ou arrêtez-la. »
+  déjà 3 missions en cours : attendez la fin de l’une d’elles, ou arrêtez-la. »
 - **Limites d'une mission** : six étapes et 12 USD au plus, sauf si votre entreprise a
   réglé les siennes (entre 1 et 20 étapes, entre 1 et 60 USD ; voir
   [Modèle d'IA](../administration/modele-ia.md)). Une mission garde les limites du jour
   où elle est confiée : un changement ne touche pas les missions en cours.
 - **Limites atteintes** : la mission s'arrête « Inachevée » avec la raison « Les limites
-  de la mission sont atteintes (étapes ou coût) : elle s'arrête inachevée. Son dernier
-  point d'étape dit où elle en est. » Lisez ce point dans la conversation pour reprendre
+  de la mission sont atteintes (étapes ou coût) : elle s’arrête inachevée. Son dernier
+  point d’étape dit où elle en est. » Lisez ce point dans la conversation pour reprendre
   le travail.
 - **Coût réel** : le coût affiché est une estimation. Une mission peut dépasser
   légèrement ses limites : l'appel qui franchit le budget d'une étape, son point d'étape

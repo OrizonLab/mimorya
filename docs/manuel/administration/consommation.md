@@ -36,15 +36,20 @@ Sans aucun appel sur la période, l'onglet affiche « Aucune consommation sur la
 
 ## Les rôles des appels
 
-| Rôle                        | Ce qu'il compte                                                                                     |
-| --------------------------- | --------------------------------------------------------------------------------------------------- |
-| « Modèle principal »        | Les appels du modèle des conversations : demandes, leçons, résumés, tests de connexion.             |
-| « Escalade »                | Les appels au modèle d'escalade.                                                                    |
-| « Classement »              | Les courts appels du routeur qui classent une demande avant de choisir son modèle.                  |
-| « Conseiller »              | Les consultations du conseiller d'Anthropic (advisor) par le modèle principal.                      |
-| « Contrôle des réponses »   | Les relectures d'une réponse qui a des critères à tenir, dont celles des évaluations de compétences. |
-| « Décision »                | Les appels du service de décision, à Jev ou au modèle principal.                                    |
-| « Recherche par le sens »   | Les appels au modèle d'embeddings : recherche dans la mémoire et les documents, indexation.         |
+La colonne « Rôle » et la répartition nomment ce que chaque appel a servi :
+
+- « Modèle principal » : les appels du modèle des conversations (demandes, leçons, résumés,
+  tests de connexion) ;
+- « Escalade » : les appels au modèle d'escalade ;
+- « Classement » : les courts appels du routeur qui classent une demande avant de choisir son
+  modèle ;
+- « Conseiller » : les consultations du conseiller d'Anthropic (advisor) par le modèle
+  principal ;
+- « Contrôle des réponses » : les relectures d'une réponse qui a des critères à tenir, dont
+  celles des évaluations de compétences ;
+- « Décision » : les appels du service de décision, à Jev ou au modèle principal ;
+- « Recherche par le sens » : les appels au modèle d'embeddings, pour chercher dans la mémoire
+  et les documents ou pour les indexer.
 
 Le budget d'escalade compte les rôles « Escalade », « Classement » et « Conseiller ». Il ne
 compte ni le contrôle des réponses, ni les décisions.

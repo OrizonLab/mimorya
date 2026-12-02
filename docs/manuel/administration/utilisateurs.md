@@ -9,12 +9,12 @@ avec lesquels le fournisseur d'identité de l'entreprise provisionne les comptes
 
 ## Qui y a accès
 
-| Permission                                                          | Ce qu'elle ouvre                                                                                                                                                                       |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `user:read` (« Consulter l’annuaire »)                              | L'onglet et l'annuaire : nom, fonction, unité et état de chaque compte. Le rôle « Collaborateur » la contient.                                                                         |
-| `user:manage` (« Gérer les comptes »), sur toute l'entreprise       | Adresses et dernières connexions ; « Ajouter un collaborateur » ; profil, mot de passe ou invitation, état, attributs, absence et second facteur d'un compte ; section « Provisionnement SCIM ». |
-| `role:manage` (« Gérer les rôles et habilitations »), sur toute l'entreprise | Adresses et dernières connexions ; colonne « Habilitations » ; section « Habilitations » d'un compte.                                                                           |
-| `user:erase` (« Effacer les comptes désactivés »), sur toute l'entreprise | Adresse des comptes désactivés et section « Effacement ».                                                                                                                         |
+| Permission                                                                   | Ce qu'elle ouvre                                                                                                                                                                                 |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `user:read` (« Consulter l’annuaire »)                                       | L'onglet et l'annuaire : nom, fonction, unité et état de chaque compte. Le rôle « Collaborateur » la contient.                                                                                   |
+| `user:manage` (« Gérer les comptes »), sur toute l'entreprise                | Adresses et dernières connexions ; « Ajouter un collaborateur » ; profil, mot de passe ou invitation, état, attributs, absence et second facteur d'un compte ; section « Provisionnement SCIM ». |
+| `role:manage` (« Gérer les rôles et habilitations »), sur toute l'entreprise | Adresses et dernières connexions ; colonne « Habilitations » ; section « Habilitations » d'un compte.                                                                                            |
+| `user:erase` (« Effacer les comptes désactivés »), sur toute l'entreprise    | Adresse des comptes désactivés et section « Effacement ».                                                                                                                                        |
 
 Le rôle « Administrateur technique » contient les quatre. Qui ne détient que `user:read`
 voit l'annuaire sans aucun bouton. Qui ne détient que `user:erase` n'ouvre que les comptes
@@ -56,7 +56,7 @@ ses rôles métier depuis sa fiche (voir [Donner un rôle](#donner-un-rôle-à-u
 
 Une carte « Invitation de … » s'affiche en tête de l'onglet :
 
-- **Si l'exploitant a configuré un relais d'e-mail** : « Invitation envoyée à … . Le lien
+- **Si l'exploitant a configuré un relais d'e-mail** : « Invitation envoyée à …. Le lien
   est valable jusqu’au … ». Cliquez sur « Fermer ».
 - **Sinon, ou si l'envoi a échoué** : la carte dit pourquoi (par exemple « Aucun serveur
   d’e-mail n’est configuré : transmettez ce lien vous-même ») et montre le lien. Copiez-le
@@ -130,11 +130,11 @@ Les rôles eux-mêmes se créent dans l'onglet « Rôles » (voir [Rôles](roles
 Le panneau d'un compte propose un ou deux boutons, selon son état et la présence d'un
 relais d'e-mail :
 
-| État du compte                       | Relais d'e-mail configuré                                           | Pas de relais                         |
-| ------------------------------------ | ------------------------------------------------------------------- | ------------------------------------- |
-| Invité                               | « Renvoyer l’invitation »                                           | « Renvoyer l’invitation »             |
-| Actif                                | « Envoyer un lien de réinitialisation » et « Mot de passe provisoire » | « Réinitialiser le mot de passe »  |
-| Désactivé                            | « Réinitialiser le mot de passe »                                   | « Réinitialiser le mot de passe »     |
+| État du compte | Relais d'e-mail configuré                                              | Pas de relais                     |
+| -------------- | ---------------------------------------------------------------------- | --------------------------------- |
+| Invité         | « Renvoyer l’invitation »                                              | « Renvoyer l’invitation »         |
+| Actif          | « Envoyer un lien de réinitialisation » et « Mot de passe provisoire » | « Réinitialiser le mot de passe » |
+| Désactivé      | « Réinitialiser le mot de passe »                                      | « Réinitialiser le mot de passe » |
 
 ### Envoyer un lien de réinitialisation
 

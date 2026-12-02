@@ -51,7 +51,7 @@ Installer ou exploiter le serveur relève d'autres guides : [installation](../IN
 | [Circuit de validation](administration/circuit-validation.md)       | Qui valide les actions de l'assistant, niveaux d'autonomie, échéances                         |
 | [Partage de connaissances](administration/partage-connaissances.md) | Ouvrir les connaissances d'une unité à une autre                                              |
 | [Journal d’audit](administration/journal-audit.md)                  | Ce qui a été fait, par qui ; chaîne vérifiée ; export vers un SIEM                            |
-| [Consommation](administration/consommation.md)                      | Ce que consomment les modèles, par personne et par usage                                      |
+| [Consommation](administration/consommation.md)                      | Ce que consomment les modèles, par modèle, par rôle d’appel et par clé                        |
 | [Modèle d’IA](administration/modele-ia.md)                          | Fourniture du modèle, modèles des conversations et du contrôle, escalade, service de décision |
 | [Connexion](administration/connexion.md)                            | Fournisseurs d'identité, domaines, second facteur exigé                                       |
 | [Conservation des données](administration/conservation-donnees.md)  | Durées de rétention de l'entreprise                                                           |

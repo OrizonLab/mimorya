@@ -13,22 +13,22 @@ L'entrée « Administration » du menu apparaît dès qu'au moins un de ses ongl
 ouvert. Chaque onglet s'ouvre avec l'une des permissions suivantes ; l'API vérifie les
 mêmes.
 
-| Onglet                       | Permission(s) qui l'ouvrent                  | Page du manuel                                           |
-| ---------------------------- | -------------------------------------------- | -------------------------------------------------------- |
-| « Organisation »             | `org:read`                                   | [Organisation](organisation.md)                          |
-| « Utilisateurs »             | `user:read`                                  | [Utilisateurs](utilisateurs.md)                          |
-| « Rôles »                    | `role:manage`                                | [Rôles](roles.md)                                        |
-| « Politiques d’accès »       | `policy:manage`                              | [Politiques d'accès](politiques-acces.md)                |
-| « Circuit de validation »    | `policy:manage`                              | [Circuit de validation](circuit-validation.md)           |
-| « Partage de connaissances » | `policy:manage`                              | [Partage de connaissances](partage-connaissances.md)     |
-| « Journal d’audit »          | `audit:read` ou `audit:export`               | [Journal d'audit](journal-audit.md)                      |
-| « Consommation »             | `usage:read`                                 | [Consommation](consommation.md)                          |
-| « Modèle d’IA »              | `settings:manage`                            | [Modèle d'IA](modele-ia.md)                              |
-| « Connexion »                | `settings:manage`                            | [Connexion](connexion.md)                                |
-| « Conservation des données » | `retention:manage`                           | [Conservation des données](conservation-donnees.md)      |
-| « Registre des traitements » | `compliance:read`                            | [Registre des traitements](registre-traitements.md)      |
-| « Connecteurs »              | `connector:manage`                           | [Connecteurs](connecteurs.md)                            |
-| « Compétences »              | `skill:manage`                               | [Compétences](competences.md)                            |
+| Onglet                       | Permission(s) qui l'ouvrent    | Page du manuel                                       |
+| ---------------------------- | ------------------------------ | ---------------------------------------------------- |
+| « Organisation »             | `org:read`                     | [Organisation](organisation.md)                      |
+| « Utilisateurs »             | `user:read`                    | [Utilisateurs](utilisateurs.md)                      |
+| « Rôles »                    | `role:manage`                  | [Rôles](roles.md)                                    |
+| « Politiques d’accès »       | `policy:manage`                | [Politiques d'accès](politiques-acces.md)            |
+| « Circuit de validation »    | `policy:manage`                | [Circuit de validation](circuit-validation.md)       |
+| « Partage de connaissances » | `policy:manage`                | [Partage de connaissances](partage-connaissances.md) |
+| « Journal d’audit »          | `audit:read` ou `audit:export` | [Journal d'audit](journal-audit.md)                  |
+| « Consommation »             | `usage:read`                   | [Consommation](consommation.md)                      |
+| « Modèle d’IA »              | `settings:manage`              | [Modèle d'IA](modele-ia.md)                          |
+| « Connexion »                | `settings:manage`              | [Connexion](connexion.md)                            |
+| « Conservation des données » | `retention:manage`             | [Conservation des données](conservation-donnees.md)  |
+| « Registre des traitements » | `compliance:read`              | [Registre des traitements](registre-traitements.md)  |
+| « Connecteurs »              | `connector:manage`             | [Connecteurs](connecteurs.md)                        |
+| « Compétences »              | `skill:manage`                 | [Compétences](competences.md)                        |
 
 À savoir :
 
