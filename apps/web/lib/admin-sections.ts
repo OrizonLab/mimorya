@@ -7,6 +7,10 @@
 export const ADMIN_SECTIONS = [
   { key: 'org', label: 'Organisation', permissions: ['org:read'], simple: true },
   { key: 'users', label: 'Utilisateurs', permissions: ['user:read'], simple: true },
+  { key: 'llm', label: 'Modèle d’IA', permissions: ['settings:manage'], simple: true },
+  { key: 'connectors', label: 'Connecteurs', permissions: ['connector:manage'], simple: true },
+  { key: 'skills', label: 'Compétences', permissions: ['skill:manage'], simple: true },
+  { key: 'usage', label: 'Consommation', permissions: ['usage:read'], simple: true },
   { key: 'roles', label: 'Rôles', permissions: ['role:manage'], simple: false },
   {
     key: 'policies',
@@ -32,8 +36,6 @@ export const ADMIN_SECTIONS = [
     permissions: ['audit:read', 'audit:export'],
     simple: false,
   },
-  { key: 'usage', label: 'Consommation', permissions: ['usage:read'], simple: true },
-  { key: 'llm', label: 'Modèle d’IA', permissions: ['settings:manage'], simple: true },
   {
     key: 'identityProviders',
     label: 'Connexion',
@@ -52,8 +54,6 @@ export const ADMIN_SECTIONS = [
     permissions: ['compliance:read'],
     simple: false,
   },
-  { key: 'connectors', label: 'Connecteurs', permissions: ['connector:manage'], simple: true },
-  { key: 'skills', label: 'Compétences', permissions: ['skill:manage'], simple: true },
 ] as const;
 
 export type AdminSectionKey = (typeof ADMIN_SECTIONS)[number]['key'];
@@ -66,21 +66,33 @@ export function visibleAdminSections(permissions: readonly string[]) {
   );
 }
 
-/** What every collaborator reads (the directory): no reason to choose a view. */
-const EVERYONE_READS: readonly string[] = ['org:read', 'user:read'];
+/**
+ * What administers the simple view's tabs: the directory every collaborator
+ * reads (`org:read`, `user:read`) does not, its management does.
+ */
+const SIMPLE_ADMINISTRATION: readonly string[] = [
+  'org:manage',
+  'user:manage',
+  'user:erase',
+  'settings:manage',
+  'connector:manage',
+  'skill:manage',
+  'usage:read',
+];
 
 /**
  * Whether the person chooses between the two views: they administer
- * something of the simple view (beyond the directory every collaborator
- * reads) and something else besides. A data protection officer, who
- * administers none of the simple view, sees every tab of theirs directly.
+ * something of the simple view and see an advanced tab besides. A data
+ * protection officer, who administers none of the simple view, sees every
+ * tab of theirs directly.
  */
-export function choosesAdminView(visible: readonly AdminSection[]): boolean {
-  const administers = visible.some(
-    (s) =>
-      s.simple && !(s.permissions as readonly string[]).every((p) => EVERYONE_READS.includes(p)),
+export function choosesAdminView(
+  visible: readonly AdminSection[],
+  permissions: readonly string[],
+): boolean {
+  return (
+    permissions.some((p) => SIMPLE_ADMINISTRATION.includes(p)) && visible.some((s) => !s.simple)
   );
-  return administers && visible.some((s) => !s.simple);
 }
 
 /**
@@ -90,9 +102,10 @@ export function choosesAdminView(visible: readonly AdminSection[]): boolean {
  */
 export function shownAdminSections(
   visible: readonly AdminSection[],
+  permissions: readonly string[],
   advanced: boolean,
   opened: AdminSectionKey | null,
 ): readonly AdminSection[] {
-  if (advanced || !choosesAdminView(visible)) return visible;
+  if (advanced || !choosesAdminView(visible, permissions)) return visible;
   return visible.filter((s) => s.simple || s.key === opened);
 }

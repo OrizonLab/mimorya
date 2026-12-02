@@ -246,6 +246,15 @@ async fn on_the_operator_s_model_only_its_preset_applies_without_a_key() {
         .await;
     assert_eq!(keyed.status, StatusCode::BAD_REQUEST, "{}", keyed.text());
     assert_eq!(keyed.error_message(), NO_KEY_ON_SUPPLY);
+    // Even malformed, a key is refused for being sent, not for its form.
+    let malformed = paul
+        .put(
+            PRESET,
+            choice("quality", Some("pas une clé"), Some(said.as_str().unwrap())),
+        )
+        .await;
+    assert_eq!(malformed.status, StatusCode::BAD_REQUEST);
+    assert_eq!(malformed.error_message(), NO_KEY_ON_SUPPLY);
     // Another question than the one asked now: nothing is applied.
     let stale = paul
         .put(

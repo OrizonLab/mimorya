@@ -17488,9 +17488,10 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   registre) servent à une organisation plus grande, ou à un rôle précis comme le délégué à
   la protection des données. Deuxième moitié de l'étape 2 (ADR-229, ADR-230).
 - **Décision** :
-  - **une vue simple** montre « Organisation », « Utilisateurs », « Consommation », « Modèle
-    d’IA », « Connecteurs » et « Compétences », parmi ceux que les permissions ouvrent ; le
-    bouton « Afficher l’administration avancée » montre aussi les autres. Aucune permission
+  - **une vue simple** montre « Organisation », « Utilisateurs », « Modèle d’IA »,
+    « Connecteurs », « Compétences » et « Consommation », dans cet ordre, parmi ceux que les
+    permissions ouvrent ; le bouton « Afficher l’administration avancée » montre aussi les
+    autres. Aucune permission
     ne change : un onglet masqué reste ouvert à l'API comme avant ;
   - **le choix est mémorisé par personne**, côté serveur (table `user_interface_settings`,
     migration 0103), et non dans le navigateur : il suit la personne d'un appareil à
@@ -17500,16 +17501,23 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     (`interface`) et part avec son compte (clé vers `users`, `ON DELETE CASCADE`) ; sans
     ligne, la vue simple ;
   - **qui n'administre rien de la vue simple** voit directement tous ses onglets, sans
-    bouton : « Organisation » et « Utilisateurs », que tout collaborateur lit par son rôle
-    de base (`org:read`, `user:read`), ne comptent pas pour ce choix. Un délégué à la
-    protection des données, un auditeur ou qui ne règle que la conservation voit donc ses
-    onglets sans avoir à passer en vue avancée ;
+    bouton. Administrer la vue simple se lit dans les permissions, non dans les onglets
+    visibles : `org:manage`, `user:manage`, `user:erase`, `settings:manage`,
+    `connector:manage`, `skill:manage` ou `usage:read` (`SIMPLE_ADMINISTRATION`,
+    `lib/admin-sections.ts`). Lire « Organisation » et « Utilisateurs », comme tout
+    collaborateur par son rôle de base (`org:read`, `user:read`), ne compte pas ; gérer les
+    comptes ou l'organisation compte, même sans aucun autre onglet de la vue simple. Un
+    délégué à la protection des données, un auditeur, un administrateur des seules
+    politiques ou qui ne règle que la conservation voit donc ses onglets sans avoir à passer
+    en vue avancée ;
   - **la vue simple signale ce qui ne doit pas attendre dans un onglet avancé** que la
     personne peut ouvrir, par une alerte qui y mène : une autorisation proposée par un
     autre administrateur, qui expire si personne ne la décide (ADR-168) ; une durée de
     conservation raccourcie qui s'appliquera, et supprimera alors des données (ADR-196).
     L'alerte lit les mêmes routes que ces onglets, avec les mêmes permissions ; une lecture
-    qui échoue ne montre rien, l'onglet le dira ;
+    qui échoue ne montre rien, l'onglet le dira. L'onglet qu'elle ouvre s'ajoute à ceux de
+    la vue simple le temps de la visite et prend le focus du clavier, l'alerte disparue avec
+    lui ;
   - les réserves de l'audit de l'étape 2a sont reprises : la question d'un préréglage
     refusé reste dite quand le niveau change entre-temps, le refus d'une clé sur la
     fourniture passe avant ceux de la clé elle-même, le cas d'un fournisseur sans clé est
@@ -17521,7 +17529,12 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - les parcours de bout en bout qui ouvrent un onglet avancé passent d'abord en vue
     avancée (`administrationView`, `support/admin.ts`) ;
   - tests : `crates/api/tests/interface_settings.rs` (choix par personne, profil, export,
-    corps strict), `apps/web/e2e/admin-views.spec.ts` (vue simple, vue avancée gardée après
-    rechargement, alerte qui mène à son onglet, délégué à la protection des données,
-    téléphone), et les tests d'isolation et de suppression des tables, qui lisent la
-    nouvelle.
+    corps strict), `apps/web/e2e/admin-views.spec.ts` (vue simple et son ordre, vue avancée
+    gardée après rechargement, alertes de la conservation et d'une autorisation proposée par
+    un autre administrateur, chacune menant à son onglet qui prend le focus, administrateur
+    des seules politiques et délégué à la protection des données qui voient leurs onglets
+    sans choix, téléphone), `crates/api/tests/model_presets.rs` (une clé, même mal formée,
+    refusée sur la fourniture), et les tests d'isolation et de suppression des tables, qui
+    lisent la nouvelle ;
+  - chaque page du manuel d'un onglet avancé dit qu'il apparaît avec « Afficher
+    l’administration avancée », et « Premiers pas » dit la vue de chaque onglet.

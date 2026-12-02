@@ -9,6 +9,10 @@ laisser le temps de revenir en arrière.
 
 ## Qui y a accès
 
+C'est un onglet de la vue avancée : si vous administrez aussi un onglet de la vue simple,
+il apparaît avec le bouton « Afficher l’administration avancée » (voir
+[Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
+
 L'onglet s'ouvre à qui détient `retention:manage` (« Régler la conservation des données »)
 sur toute l'entreprise ; cette permission ne s'attribue pas sur une seule unité. Elle est non
 délégable : l'assistant ne l'exerce jamais. Elle est distincte de `settings:manage` : qui

@@ -7,6 +7,10 @@ Les rôles de la plateforme sont fixes ; l'entreprise crée ses propres rôles m
 
 ## Qui y a accès
 
+C'est un onglet de la vue avancée : si vous administrez aussi un onglet de la vue simple,
+il apparaît avec le bouton « Afficher l’administration avancée » (voir
+[Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
+
 - `role:manage` (« Gérer les rôles et habilitations »), sur toute l'entreprise, ouvre
   l'onglet et permet de créer, modifier et supprimer les rôles de l'entreprise. La même
   permission permet d'attribuer et de retirer les rôles depuis l'onglet « Utilisateurs ».

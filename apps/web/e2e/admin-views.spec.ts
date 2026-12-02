@@ -1,14 +1,22 @@
 // The administration's two views (ADR-231). Paul opens the simple one, its
 // six tabs; the advanced one, kept for his account after a reload, shows
 // every tab. A shortening of the retention that waits is said in the simple
-// view, and its alert opens « Conservation des données ». A data protection
-// officer, who administers nothing of the simple view (the directory every
-// collaborator reads aside), sees every tab of theirs directly, without a
-// choice to make. On a phone, nothing is wider than the screen. Whatever
-// happens, the durations are back to the platform's, Paul in the simple
-// view, and the officer's account and role gone.
+// view, and its alert opens « Conservation des données », the focus on its
+// tab. An authorisation Claire proposes is said to Paul likewise; Claire, who
+// administers only the policies, sees her tabs directly, as does a data
+// protection officer: neither administers anything of the simple view (the
+// directory every collaborator reads aside). On a phone, nothing is wider
+// than the screen. Whatever happens, the durations are back to the
+// platform's, no proposal waits, Paul is in the simple view, and the
+// account and role a test made are gone.
 import type { Page } from '@playwright/test';
-import type { Me, RetentionUpdate, RetentionView } from '../lib/api/contract';
+import type {
+  Created,
+  Me,
+  NewPolicyProposal,
+  RetentionUpdate,
+  RetentionView,
+} from '../lib/api/contract';
 import {
   activate,
   grantCompanyWide,
@@ -24,25 +32,38 @@ const WRITE = { 'X-Mimorya-Request': '1' };
 const SIMPLE = [
   'Organisation',
   'Utilisateurs',
-  'Consommation',
   'Modèle d’IA',
   'Connecteurs',
   'Compétences',
+  'Consommation',
 ];
 const ADVANCED = 'Afficher l’administration avancée';
 const BACK = 'Revenir à l’administration simple';
 
 /** What the tests made or changed, for their cleanup. */
-const made: MadeAccounts & { paul?: Page; shortened?: boolean } = { roles: [] };
+const made: MadeAccounts & { paul?: Page; shortened?: boolean; proposal?: string } = {
+  roles: [],
+};
 
 test.afterEach(async () => {
   const paul = made.paul;
   if (!paul) return;
   made.paul = undefined;
-  if (made.shortened) await durations(paul, 24);
-  made.shortened = false;
-  await administrationView(paul, false);
-  await retire(paul, made);
+  try {
+    if (made.shortened) await durations(paul, 24);
+    made.shortened = false;
+    if (made.proposal) {
+      const refused = await paul.request.post(
+        `/api/admin/policy-proposals/${made.proposal}/rejection`,
+        { headers: WRITE },
+      );
+      expect.soft(refused.status()).toBe(200);
+    }
+    made.proposal = undefined;
+    await administrationView(paul, false);
+  } finally {
+    await retire(paul, made);
+  }
 });
 
 /** Sets the conversations' retention to `months`, the others the platform's. */
@@ -95,11 +116,65 @@ test('the simple view, the advanced one kept, and an alert leading to its tab', 
   await openAdministration(page);
   const alerts = page.getByRole('region', { name: 'Points à traiter' });
   await expect(alerts).toContainText('Conservation des données : Une durée raccourcie');
-  await alerts.getByRole('button', { name: 'Ouvrir « Conservation des données »' }).click();
+  await alerts.getByRole('button', { name: 'Ouvrir « Conservation des données »' }).press('Enter');
   const retention = page.getByRole('tab', { name: 'Conservation des données' });
   await expect(retention).toHaveAttribute('aria-selected', 'true');
+  await expect(retention).toBeFocused();
   await expect(page.getByRole('tab', { name: 'Rôles' })).toHaveCount(0);
   await noError(page);
+});
+
+test('an authorisation another administrator proposes is said in the simple view', async ({
+  page,
+  newContext,
+}) => {
+  await signIn(page, demo.paul);
+  made.paul = page;
+  await administrationView(page, false);
+  const stamp = Date.now();
+  const role = await makeRole(page, made, {
+    name: `Politiques ${stamp} (e2e vues)`,
+    description: 'Rôle du test des vues de l’administration',
+    permissions: ['policy:manage'],
+  });
+  const email = `claire.vues.${stamp}@neo-maintenance.example`;
+  const account = await makeAccount(page, made, { email, displayName: 'Claire Dumas' });
+  await grantCompanyWide(page, account, role);
+  const claire = await (await newContext()).newPage();
+  await activate(claire, email, 'phrase-de-passe-vues-e2e');
+
+  // Claire, who administers only the policies, sees her tabs directly.
+  await openAdministration(claire);
+  await expect(claire.getByRole('tab', { name: 'Politiques d’accès' })).toBeVisible();
+  await expect(claire.getByRole('button', { name: ADVANCED })).toHaveCount(0);
+  const proposed = await claire.request.post('/api/admin/policy-proposals', {
+    headers: WRITE,
+    data: {
+      description: `Interventions closes ${stamp} (e2e vues)`,
+      permissions: ['intervention:read'],
+      condition: {
+        op: 'eq',
+        left: { attr: 'resource.attributes.status' },
+        right: { value: 'closed' },
+      },
+    } satisfies NewPolicyProposal,
+  });
+  expect(proposed.status()).toBe(201);
+  made.proposal = ((await proposed.json()) as Created).id;
+
+  // Paul, in the simple view, is told and led to the tab.
+  await openAdministration(page);
+  const alerts = page.getByRole('region', { name: 'Points à traiter' });
+  await expect(alerts).toContainText(
+    /Politiques d’accès : \d+ autorisation\(s\) proposée\(s\) par un autre administrateur/,
+  );
+  await alerts.getByRole('button', { name: 'Ouvrir « Politiques d’accès »' }).click();
+  const policies = page.getByRole('tab', { name: 'Politiques d’accès' });
+  await expect(policies).toHaveAttribute('aria-selected', 'true');
+  await expect(policies).toBeFocused();
+  await expect(page.getByText(`Interventions closes ${stamp} (e2e vues)`)).toBeVisible();
+  await noError(page);
+  await noError(claire);
 });
 
 test('a data protection officer sees their tab directly', async ({ page, newContext }) => {

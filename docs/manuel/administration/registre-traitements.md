@@ -9,6 +9,10 @@ son propre registre.
 
 ## Qui y a accès
 
+C'est un onglet de la vue avancée : si vous administrez aussi un onglet de la vue simple,
+il apparaît avec le bouton « Afficher l’administration avancée » (voir
+[Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
+
 L'onglet s'ouvre à qui détient `compliance:read` (« Consulter le registre des traitements »)
 sur toute l'entreprise ; cette permission ne s'attribue pas sur une seule unité. Elle est non
 délégable et ne donne accès à rien d'autre de l'administration : un délégué à la protection

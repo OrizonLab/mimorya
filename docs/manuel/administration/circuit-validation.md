@@ -8,6 +8,10 @@ relances.
 
 ## Qui y a accès
 
+C'est un onglet de la vue avancée : si vous administrez aussi un onglet de la vue simple,
+il apparaît avec le bouton « Afficher l’administration avancée » (voir
+[Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
+
 - `policy:manage` (« Gérer les politiques d’accès »), sur toute l'entreprise, ouvre
   l'onglet et son réglage. Le rôle « Administrateur technique » la contient.
 - Valider pour les autres demande la permission « Valider les actions de son périmètre »

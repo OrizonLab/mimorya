@@ -56,6 +56,12 @@ export default function AdminPage() {
   // An advanced tab an alert led to, shown beside the simple ones.
   const [opened, setOpened] = useState<AdminSectionKey | null>(null);
   const action = useAction();
+  const [focused, setFocused] = useState<AdminSectionKey | null>(null);
+  useEffect(() => {
+    if (focused === null) return;
+    document.getElementById(`admin-tab-${focused}`)?.focus();
+    setFocused(null);
+  }, [focused]);
   // Back from an MCP server's authorization server (ADR-171): its tab says
   // how it went.
   useEffect(() => {
@@ -63,9 +69,9 @@ export default function AdminPage() {
       setActive('connectors');
     }
   }, []);
-  const sections = shownAdminSections(visible, advanced, opened);
+  const sections = shownAdminSections(visible, me.permissions, advanced, opened);
   const hidden = visible.filter((s) => !sections.includes(s));
-  const both = choosesAdminView(visible);
+  const both = choosesAdminView(visible, me.permissions);
   const current = sections.find((s) => s.key === active) ?? sections[0];
   const View = current ? SECTION_VIEWS[current.key] : null;
 
@@ -109,6 +115,8 @@ export default function AdminPage() {
           onOpen={(section) => {
             setOpened(section);
             setActive(section);
+            // Its alert gone with the tab shown, the focus goes to the tab.
+            setFocused(section);
           }}
         />
       )}

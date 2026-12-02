@@ -8,6 +8,10 @@ l'équipe Nord, sans donner à ses membres un rôle sur elle.
 
 ## Qui y a accès
 
+C'est un onglet de la vue avancée : si vous administrez aussi un onglet de la vue simple,
+il apparaît avec le bouton « Afficher l’administration avancée » (voir
+[Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
+
 - `policy:manage` (« Gérer les politiques d’accès »), sur toute l'entreprise, ouvre
   l'onglet : un partage est une règle d'accès. Le rôle « Administrateur technique » la
   contient.

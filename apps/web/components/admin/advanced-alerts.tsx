@@ -92,7 +92,7 @@ export function AdvancedAlerts({
           <button
             type="button"
             onClick={() => onOpen(alert.section)}
-            className="rounded-md font-medium text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="rounded-md font-medium text-fg underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Ouvrir « {alert.label} »
           </button>

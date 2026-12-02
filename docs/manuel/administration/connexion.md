@@ -9,6 +9,10 @@ qu'aucun fournisseur n'est rendu obligatoire.
 
 ## Qui y a accès
 
+C'est un onglet de la vue avancée : si vous administrez aussi un onglet de la vue simple,
+il apparaît avec le bouton « Afficher l’administration avancée » (voir
+[Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
+
 L'onglet s'ouvre à qui détient `settings:manage` (« Paramétrer l’espace entreprise ») sur
 toute l'entreprise ; cette permission ne s'attribue pas sur une seule unité. Elle ouvre aussi
 l'onglet « Modèle d’IA ». Sans elle, l'onglet n'apparaît pas.

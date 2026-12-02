@@ -14,6 +14,7 @@ export function TabBar<K extends string>({
       {tabs.map((t) => (
         <button
           key={t.key}
+          id={`admin-tab-${t.key}`}
           type="button"
           role="tab"
           aria-selected={active === t.key}
