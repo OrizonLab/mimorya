@@ -57,9 +57,14 @@ déclencheurs (hook:manage) »).
 - **Les écrans** : `apps/web/scripts/check-wording.mjs`, lancé par `pnpm check:web`. Il lit
   chaque fichier de l'interface avec le compilateur TypeScript et n'examine que ce qui
   s'affiche : le texte entre les balises, les valeurs des attributs qui s'affichent, les
-  libellés (`label`, `title`…) et toute chaîne qui forme une phrase.
+  libellés (`label`, `title`…), toute chaîne qui forme une phrase, un mot seul montré dans
+  le balisage (`{'…'}`, une branche d'un choix) et chaque valeur des tables de
+  `lib/labels.ts`.
 - **Les messages de l'API et de l'assistant** : `crates/api/tests/wording.rs`. Il lit chaque
-  chaîne en français des crates `api`, `agent`, `core` et `connectors`.
+  chaîne en français des crates `api`, `agent`, `core` et `connectors`, hors des éléments
+  de test (`#[cfg(test)]`). Une chaîne n'y est reconnue française que par un accent, une
+  apostrophe ou un guillemet typographique, ou l'un de ses mots courants : l'écrire en
+  français correct suffit à la faire lire.
 
 Les deux échouent sur un terme interdit : run, webhook, token, prompt, LLM, payload,
 endpoint, agent, « droits du moment ». Ils laissent de côté, chacun avec sa raison

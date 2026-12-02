@@ -17377,7 +17377,13 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     run bloqué (« Exécution interrompue (service redémarré ou bloqué) ») : c'est du
     français compris, et la charte demande « demande » pour tout texte nouveau. Les autres
     textes visibles qui le disaient (demande introuvable, interrompue, annulée, terminée,
-    lien « voir la demande », e-mail de pause) disent « demande » ;
+    lien « voir la demande », e-mail de pause) disent « demande ». « Délai d’exécution
+    dépassé » reste à l'échec d'un outil : il parle de l'exécution d'une action, pas d'une
+    demande ;
+  - le contrôle des messages de l'API ne lit une chaîne que si elle est en français (un
+    accent, une apostrophe ou un guillemet typographique, ou l'un de ses mots courants) :
+    une chaîne sans aucun d'eux, « Run introuvable » par exemple, lui échapperait. L'élargir
+    lui ferait lire les messages internes, en anglais ; l'audit relit les nouveaux textes ;
   - la migration 0101 donne un rôle sans entrée du journal d'audit, comme les migrations
     qui ont accordé des permissions avant elle (0079, 0099) : le rôle « Déclencheurs
     existants » et son attribution se lisent dans « Rôles » et « Utilisateurs » ;

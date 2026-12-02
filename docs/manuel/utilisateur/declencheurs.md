@@ -28,7 +28,8 @@ dernier envoi, à les mettre en pause et à les supprimer.
   administrateur. »
 - Mettre en pause, supprimer et modifier un déclencheur en pause ne demandent aucune
   permission : qui a perdu `hook:manage` garde l'onglet tant qu'il possède des
-  déclencheurs, et peut toujours les arrêter.
+  déclencheurs, et peut toujours les arrêter. Sa carte ne propose plus alors que
+  « Mettre en pause », « Supprimer » et, en pause, « Modifier ».
 - Un envoi ne lance rien si vous n'avez plus `hook:manage` : l'expéditeur reçoit le 409
   ci-dessous, et le dernier envoi dit « Vous n’avez plus le droit de créer des
   déclencheurs (hook:manage) : rien n’a été lancé. »

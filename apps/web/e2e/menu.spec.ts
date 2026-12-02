@@ -139,8 +139,16 @@ test('who lost the right to triggers keeps their tab while owning some, to stop 
     ines.getByText(/Vous n’avez pas le droit de créer des déclencheurs : demandez-le/),
   ).toBeVisible();
   const card = ines.getByRole('article', { name: title });
+  // Only what the API takes from her is offered: neither a new token nor
+  // changing the active trigger; once paused, it cannot be resumed.
+  await expect(card.getByRole('button', { name: `Nouveau jeton pour « ${title} »` })).toHaveCount(
+    0,
+  );
+  await expect(card.getByRole('button', { name: `Modifier « ${title} »` })).toHaveCount(0);
   await card.getByRole('button', { name: `Mettre en pause « ${title} »` }).click();
-  await expect(card.getByRole('button', { name: `Reprendre « ${title} »` })).toBeVisible();
+  await expect(card.getByText('En pause', { exact: true })).toBeVisible();
+  await expect(card.getByRole('button', { name: `Reprendre « ${title} »` })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: `Modifier « ${title} »` })).toBeVisible();
   ines.once('dialog', (dialog) => void dialog.accept());
   await card.getByRole('button', { name: `Supprimer « ${title} »` }).click();
   await expect(card).toHaveCount(0);

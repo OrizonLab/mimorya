@@ -130,7 +130,7 @@ test('a person makes a hook, another system posts to it, and she reads the run',
   ).toBeVisible();
   await expect(page.getByText(ANSWER)).toBeVisible();
   // Checked, but no source was read: the badge does not name any.
-  await expect(page.getByText(/^Vérifié/)).toBeVisible();
+  await expect(page.getByText('Vérifié', { exact: true })).toBeVisible();
   await expect(page.getByText('Vérifié (sources)')).toHaveCount(0);
   await noError(page);
 

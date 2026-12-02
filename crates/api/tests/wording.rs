@@ -105,7 +105,9 @@ fn sources(dir: &Path, found: &mut Vec<PathBuf>) {
 
 /// `text` without its items marked `#[cfg(test)]`: one declared on a line
 /// (`mod tests;`, `use …;`), or one with a body, up to the brace that
-/// closes it. What follows such an item is read as the rest of the file.
+/// closes it, the braces inside its strings, characters and comments
+/// left uncounted. What follows such an item is read as the rest of the
+/// file.
 fn without_tests(text: &str) -> String {
     const MARK: &str = "#[cfg(test)]";
     let mut kept = String::new();
@@ -120,31 +122,88 @@ fn without_tests(text: &str) -> String {
             rest = &item[open + 1..];
             continue;
         }
-        let mut depth = 0usize;
-        let mut end = item.len();
-        for (index, c) in item[open..].char_indices() {
-            match c {
-                '{' => depth += 1,
-                '}' => {
-                    depth -= 1;
-                    if depth == 0 {
-                        end = open + index + 1;
-                        break;
-                    }
-                }
-                _ => {}
-            }
-        }
-        rest = &item[end..];
+        rest = &item[open + item_end(&item[open..])..];
     }
     kept.push_str(rest);
     kept
+}
+
+/// Where the block `code` opens closes: past its closing brace, or the
+/// end of `code`.
+fn item_end(code: &str) -> usize {
+    let bytes = code.as_bytes();
+    let mut depth = 0usize;
+    let mut at = 0;
+    while at < bytes.len() {
+        match bytes[at] {
+            b'/' if bytes.get(at + 1) == Some(&b'/') => {
+                at = code[at..].find('\n').map_or(bytes.len(), |end| at + end);
+            }
+            b'/' if bytes.get(at + 1) == Some(&b'*') => {
+                at = code[at + 2..]
+                    .find("*/")
+                    .map_or(bytes.len(), |end| at + end + 4);
+                continue;
+            }
+            // A raw string (`r"…"`, `r#"…"#`, `br"…"`), not a raw identifier.
+            b'r' if raw_string_at(bytes, at) => {
+                let hashes = code[at + 1..].bytes().take_while(|b| *b == b'#').count();
+                let close = format!("\"{}", "#".repeat(hashes));
+                let body = at + 2 + hashes;
+                at = code[body..]
+                    .find(&close)
+                    .map_or(bytes.len(), |end| body + end + close.len());
+                continue;
+            }
+            b'"' => {
+                at += 1;
+                while at < bytes.len() && bytes[at] != b'"' {
+                    at += if bytes[at] == b'\\' { 2 } else { 1 };
+                }
+            }
+            b'\'' => {
+                // A character ('x', '\n', '{'), not a lifetime ('a).
+                let closing = if bytes.get(at + 1) == Some(&b'\\') {
+                    code[at + 3..].find('\'').map(|end| at + 3 + end)
+                } else {
+                    (bytes.get(at + 2) == Some(&b'\'')).then_some(at + 2)
+                };
+                if let Some(closing) = closing {
+                    at = closing;
+                }
+            }
+            b'{' => depth += 1,
+            b'}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return at + 1;
+                }
+            }
+            _ => {}
+        }
+        at += 1;
+    }
+    bytes.len()
+}
+
+/// Whether a raw string opens at `at`: `r`, its `#`, then a quote, not
+/// in the middle of a word (but a byte string's `b`).
+fn raw_string_at(bytes: &[u8], at: usize) -> bool {
+    let word_before = at
+        .checked_sub(1)
+        .map(|before| bytes[before])
+        .is_some_and(|b| (b.is_ascii_alphanumeric() || b == b'_') && b != b'b');
+    let hashes = bytes[at + 1..].iter().take_while(|b| **b == b'#').count();
+    !word_before && bytes.get(at + 1 + hashes) == Some(&b'"')
 }
 
 #[test]
 fn tests_are_left_and_what_follows_them_read() {
     let text = "a\n#[cfg(test)]\nmod tests;\nb\n#[cfg(test)]\nfn f() { if x { y } }\nc\n#[cfg(test)]\nmod t {\n}\n";
     assert_eq!(without_tests(text), "a\n\nb\n\nc\n\n");
+    // Braces in a test's strings, characters and comments close nothing.
+    let quoted = "a\n#[cfg(test)]\nmod t { let s = \"}\"; let r = r#\"}\"#; let c = '}'; let q = '\\''; let r#for = 1; // }\n /* } */ }\nb\n";
+    assert_eq!(without_tests(quoted), "a\n\nb\n");
 }
 
 #[test]
