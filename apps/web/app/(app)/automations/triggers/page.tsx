@@ -45,13 +45,13 @@ export default function InboundHooksPage() {
           <>
             <p>
               Chaque envoi part dans une nouvelle conversation, avec les données reçues et vos
-              droits au moment où il arrive. L’assistant lit et prépare des brouillons sans
-              attendre ; ce qui modifie, envoie ou supprime quelque chose vous attend dans
-              « Validations », quand votre entreprise permet de le faire.
+              droits au moment où il arrive. L’assistant lit et prépare des brouillons sans attendre
+              ; ce qui modifie, envoie ou supprime quelque chose vous attend dans « Validations »,
+              quand votre entreprise permet de le faire.
             </p>
             <p>
-              L’outil qui envoie a besoin de l’adresse et de la clé secrète du déclencheur. La clé
-              n’est montrée qu’une fois : gardez-la dans cet outil, pas ailleurs.
+              L’outil qui envoie a besoin de l’adresse et du jeton du déclencheur, son secret. Le
+              jeton n’est montré qu’une fois : gardez-le dans cet outil, pas ailleurs.
             </p>
           </>
         }

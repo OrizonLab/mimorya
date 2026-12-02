@@ -7,7 +7,10 @@ Installer une bêta : `docs/INSTALLATION.md`, puis les essais de `docs/RECETTE_B
 (ADR-224) ; reprendre après un incident : `docs/RECOVERY_PLAN.md`. Utiliser et administrer
 la plateforme : le manuel, `docs/manuel/` (une page par écran du menu et par onglet
 d'administration, tenue par `crates/api/tests/manual.rs`, ADR-228) ; un écran ou un onglet
-nouveau ou changé met sa page à jour.
+nouveau ou changé met sa page à jour. Écrire un texte que lit une personne (écran, refus,
+e-mail, message d'une messagerie) : la charte `docs/REDACTION_INTERFACE.md` (ADR-229),
+que vérifient `apps/web/scripts/check-wording.mjs` (dans `pnpm check:web`) et
+`crates/api/tests/wording.rs`.
 
 ## Langues
 
@@ -357,7 +360,7 @@ Repères à l'intérieur des crates :
   ADR-083) et garde d'écriture d'une exécution qui l'a perdu (`fence.rs`, ADR-086), file d'attente des runs d'un processus `api` (`queue.rs`, ADR-085)),
   `api/src/services/scheduled_tasks/` (tâches planifiées : ce qu'elles demandent, celles
   de chacun, leur lancement, ADR-080), `api/src/services/inbound_hooks/` (déclencheurs :
-  ceux de chacun et leur jeton (`hooks.rs`), l'envoi d'un autre système, borné, encadré
+  ceux de chacun et leur jeton (`hooks.rs`), sous la permission `hook:manage`, relue au départ de chaque demande qu'un envoi lance (`runs/turn_start.rs`, ADR-229), l'envoi d'un autre système, borné, encadré
   et lancé au nom de l'auteur (`delivery.rs`), reçu par `routes/hooks.rs`, ADR-109), `api/src/services/missions/` (missions longues :
   ce qu'on confie, ses limites (`limits.rs`, celles de la plateforme ou de
   l'entreprise, ADR-093), étapes enchaînées à la fin de chacune, dans la
@@ -426,12 +429,15 @@ Repères à l'intérieur des crates :
   dans Slack, marquée et annoncée par une note, ADR-128, ou dans Telegram, ADR-135, ou dans
   Teams, ADR-140, et le résumé de ses premiers messages, ADR-146, et les connecteurs indisponibles, ceux à autoriser soi-même menant à « Mon compte » (`unavailable-notices.tsx`), ADR-174, et l'accueil, ses suggestions propres à la démonstration (`welcome.tsx`), ADR-227 —, documents — dépôt, liste
   et téléchargement, ADR-097, nouvelle version et fichier glissé-déposé, ADR-151, type
-  du document et ce que son classement propose (`label-proposal.tsx`), ADR-213, D4 —, memory, missions —
-  missions longues, ADR-090 —, operations — dont les sous-agents d'une demande, ADR-099 —,
-  scheduled-tasks — tâches planifiées, ADR-081 —, second-factor — section « Second facteur » de « Mon compte », page `app/login/second-factor` de la connexion en deux temps et de l'enrôlement à la connexion, chemin d'après le mot de passe (`lib/sign-in.ts`), ADR-203 —, inbound-hooks — déclencheurs et leur
-  jeton montré une fois, ADR-110 —,
+  du document et ce que son classement propose (`label-proposal.tsx`), ADR-213, D4 —, memory, automations —
+  onglets d'« Automatisations » (`app/(app)/automations/`), chacun à son adresse et montré
+  à qui peut s'en servir (`tabs.ts`), ADR-229 —, missions — missions longues, ADR-090 —,
+  operations — l'« Historique » des demandes (`app/(app)/history/`, anciennes adresses
+  redirigées par `next.config.ts`, ADR-229), dont les assistants spécialisés d'une demande,
+  ADR-099 —, scheduled-tasks — tâches planifiées, ADR-081 —, second-factor — section « Second facteur » de « Mon compte », page `app/login/second-factor` de la connexion en deux temps et de l'enrôlement à la connexion, chemin d'après le mot de passe (`lib/sign-in.ts`), ADR-203 —, inbound-hooks — déclencheurs et leur
+  jeton montré une fois, ADR-110, sous leur permission `hook:manage`, ADR-229 —,
   shell — dont le profil relu à chaque navigation (`use-session.ts`), ADR-227), `web/components/ui/`
-  (`Loaded` verrouille son contenu pendant un rechargement, ADR-042 ; `SecretNotice`, secret montré une fois, ADR-182), `web/lib/api/` (client, `contract.ts`
+  (`Loaded` verrouille son contenu pendant un rechargement, ADR-042 ; `SecretNotice`, secret montré une fois, ADR-182 ; `Help`, « Comment ça marche ? » replié sous la phrase d'un écran, `PageHeader`, ADR-229), `web/lib/api/` (client, `contract.ts`
   généré par `pnpm contract`, `useApiData`), `web/lib/use-synced-state.ts` (état d'un
   formulaire repris de la liste rechargée, ADR-041), `web/lib/focus-keeper.ts` (focus rendu
   au contrôle réactivé, ADR-043), `web/lib/use-refresh-while.ts` (liste relue tant

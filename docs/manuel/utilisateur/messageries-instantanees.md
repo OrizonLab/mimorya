@@ -13,9 +13,9 @@ et valider, service par service.
   bot Teams (au plus un de chaque). C'est le travail d'un administrateur des connecteurs
   (voir [Passerelles de conversation](../administration/passerelles.md)).
 - Relier votre compte et parler à l'assistant demandent la permission `agent:use`
-  (« Converser avec l'agent »). Sans elle, ou quand la passerelle est désactivée, « Mon
+  (« Converser avec l’assistant »). Sans elle, ou quand la passerelle est désactivée, « Mon
   compte » dit « La passerelle est indisponible pour l’instant. » ; un compte déjà relié y
-  lit « La passerelle est désactivée, ou vous n’utilisez plus l’agent. Vous pouvez retirer
+  lit « La passerelle est désactivée, ou vous n’utilisez plus l’assistant. Vous pouvez retirer
   la liaison. »
 - Chaque personne relie son propre compte, depuis sa propre session. Personne ne peut
   relier le compte d'un autre.
@@ -42,7 +42,7 @@ et valider, service par service.
   Sinon, elle le dit dans la messagerie et ne lance rien :
   - « Votre mot de passe provisoire reste à remplacer dans l’application : rien n’a été
     lancé. » ;
-  - « Votre entreprise est suspendue : l’agent n’agit plus pour elle. » ;
+  - « Votre entreprise est suspendue : l’assistant n’agit plus pour elle. » ;
   - « Permission requise : agent:use » ;
   - « Une demande est déjà en cours dans cette conversation : attendez sa fin ou sa
     validation. » ;
@@ -140,7 +140,7 @@ depuis votre session, en deux accords.
    liaison ». Sinon, cliquez sur « Ce n’est pas moi » : le lien ne relie plus rien.
 
 La ligne passe à « Relié » et dit : « Votre compte Telegram … est relié au bot @… depuis
-le …. Écrivez-lui dans Telegram : l’agent vous y répond, avec vos droits, et /nouvelle
+le …. Écrivez-lui dans Telegram : l’assistant vous y répond, avec vos droits, et /nouvelle
 ouvre une nouvelle conversation. »
 
 Pendant l'attente, la ligne porte le badge « Liaison en cours » et propose « Annuler la
@@ -254,7 +254,7 @@ Quand une demande d'un collaborateur attend votre validation, comme responsable 
 remplaçant d'un responsable absent, chaque messagerie où vous avez relié votre compte
 vous écrit, en plus de l'e-mail :
 
-- « <Nom> : l’agent attend votre validation pour une action » (suivi de « , en l’absence
+- « <Nom> : l’assistant attend votre validation pour une action » (suivi de « , en l’absence
   de <responsable> » si vous remplacez quelqu'un) ;
 - les actions qui se valident hors de l'application, avec leurs paramètres exacts et
   leurs boutons ;

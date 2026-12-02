@@ -131,8 +131,8 @@ export function DocumentLibrary({
       )}
       {truncated && (
         <p className="mb-3 text-xs text-muted">
-          Les {documents.length} documents les plus récents sont affichés ; l’assistant consulte aussi
-          les plus anciens.
+          Les {documents.length} documents les plus récents sont affichés ; l’assistant consulte
+          aussi les plus anciens.
         </p>
       )}
       <DataTable columns={['Document', 'Espace', 'Taille', 'Déposé le', 'Actions']}>

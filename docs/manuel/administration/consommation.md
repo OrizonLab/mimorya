@@ -66,7 +66,7 @@ compte ni le contrôle des réponses, ni les décisions.
   modèle sont séparées selon la clé employée.
 - **Jev** est appelé avec la clé TypeSafe de votre entreprise, qui paie TypeSafe directement ;
   ses appels sont comptés au rôle « Décision », au tarif affiché.
-- **Le coût d'une demande** se lit dans « Opérations ».
+- **Le coût d'une demande** se lit dans « Historique ».
 - **Pas de détail par personne** : l'onglet regroupe les appels par modèle et par rôle. Chaque
   personne retrouve ses propres appels dans l'export de ses données, depuis « Mon compte ».
 - **Conservation** : la consommation est gardée cinq ans, puis supprimée. Cette durée est celle
@@ -79,7 +79,7 @@ compte ni le contrôle des réponses, ni les décisions.
 - [Modèle d’IA](modele-ia.md) : la fourniture du modèle, l'escalade, le service de décision et
   les limites de coût.
 - [Compétences](competences.md) : la dépense des évaluations.
-- [Opérations](../utilisateur/operations.md) : le coût de chaque demande.
+- [Historique](../utilisateur/historique.md) : le coût de chaque demande.
 - [Conservation des données](conservation-donnees.md) : les durées de la plateforme.
 
 ## Références

@@ -145,7 +145,7 @@ Messages possibles :
   attendez le suivant.
 - « Cette connexion a expiré : saisissez de nouveau votre mot de passe » : vous avez
   cinq minutes après le mot de passe pour saisir le code.
-- « Trop de requêtes : réessayez dans une minute. » : cinq codes refusés en un quart
+- « Trop d’essais en peu de temps : patientez quelques minutes, puis réessayez. » : cinq codes refusés en un quart
   d'heure pour un même compte bloquent les essais suivants pendant un temps.
 - « Trop de codes refusés à la suite : saisissez un code de secours, ou demandez à votre
   administrateur de réinitialiser votre second facteur » : après cent codes refusés à la
@@ -223,17 +223,15 @@ Après la connexion, l'application s'ouvre sur « Conversations ». Le menu, à 
 petit écran, derrière le bouton « Ouvrir le menu »), affiche en haut le nom du produit et
 celui de votre entreprise, puis ces entrées :
 
-| Entrée                | Ce qu'on y fait                                                      | Visible pour                             |
-| --------------------- | -------------------------------------------------------------------- | ---------------------------------------- |
-| « Conversations »     | Converser avec l'assistant                                           | Tous                                     |
-| « Validations »       | Valider ou refuser les actions de l'assistant ; déclarer une absence | Tous                                     |
-| « Tâches planifiées » | Lancer une demande à heure fixe                                      | Tous                                     |
-| « Déclencheurs »      | Laisser un autre système lancer une demande                          | Tous                                     |
-| « Missions »          | Confier et suivre des missions longues                               | `mission:read`                           |
-| « Opérations »        | Suivre ce que l'assistant a fait pour vous, étape par étape          | Tous                                     |
-| « Mémoire »           | Voir, ajouter et supprimer ce que l'assistant retient                | Tous                                     |
-| « Documents »         | Consulter et déposer les documents de l'entreprise                   | `document:read`                          |
-| « Administration »    | Régler l'entreprise                                                  | Une permission d'administration au moins |
+| Entrée              | Ce qu'on y fait                                                                                                  | Visible pour                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| « Conversations »   | Converser avec l'assistant                                                                                       | Tous                                     |
+| « Validations »     | Valider ou refuser les actions de l'assistant ; déclarer une absence                                             | Tous                                     |
+| « Automatisations » | Missions, tâches planifiées et déclencheurs, chacun dans son onglet (voir [Automatisations](automatisations.md)) | Tous ; chaque onglet selon ses droits    |
+| « Historique »      | Suivre ce que l'assistant a fait pour vous, étape par étape                                                      | Tous                                     |
+| « Mémoire »         | Voir, ajouter et supprimer ce que l'assistant retient                                                            | Tous                                     |
+| « Documents »       | Consulter et déposer les documents de l'entreprise                                                               | `document:read`                          |
+| « Administration »  | Régler l'entreprise                                                                                              | Une permission d'administration au moins |
 
 - À côté de « Validations », un nombre dit combien d'actions attendent votre décision. Il
   se met à jour toutes les 20 secondes et à chaque changement d'écran. Sur un petit écran,
@@ -242,6 +240,11 @@ celui de votre entreprise, puis ces entrées :
   [Mon compte](mon-compte.md) ; « Se déconnecter » ferme votre session.
 - Dans l'entreprise de démonstration, un badge « Données fictives » apparaît sous le nom
   de l'entreprise : tout ce qu'elle contient est inventé.
+- Chaque écran dit en une phrase, sous son titre, à quoi il sert ; « Comment ça marche ? »
+  l'explique plus en détail (cliquez dessus, ou appuyez sur Entrée, pour l'ouvrir).
+- « Historique » s'appelait « Opérations », et les missions, tâches planifiées et
+  déclencheurs avaient chacun leur entrée du menu : leurs anciennes adresses, dans un
+  e-mail déjà reçu par exemple, mènent toujours au bon écran.
 
 ## Vos droits
 
@@ -253,20 +256,22 @@ telle que l'administration l'affiche :
 
 | Rôle                               | Description                                                                                                     |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| « Collaborateur »                  | « Accès de base : converser avec l’agent, consulter l’organisation, la mémoire et les documents. »              |
+| « Collaborateur »                  | « Accès de base : converser avec l’assistant, consulter l’organisation, la mémoire et les documents. »          |
 | « Gestionnaire des connaissances » | « Alimente et valide la mémoire partagée et les documents de son périmètre. »                                   |
 | « Administrateur technique »       | « Gère l’espace entreprise (comptes, rôles, connecteurs, compétences). Ne donne pas accès aux données métier. » |
 
 - Le rôle « Administrateur technique » ne contient pas la permission de converser avec
   l'assistant (`agent:use`) : un administrateur qui n'a que ce rôle ne peut pas envoyer
-  de demande.
+  de demande. Il contient celle de créer des déclencheurs (`hook:manage`), que
+  l'administration accorde aussi à part à qui en a besoin.
 - Votre « Niveau d’habilitation aux données » (Public, Interne, Confidentiel ou
   Restreint ; Interne par défaut), réglé par l'administration, borne les documents et la
   mémoire que vous lisez.
 - L'assistant agit avec vos droits, jamais plus. Certaines permissions, dites non
   délégables, ne lui sont jamais confiées, même si vous les détenez : valider une action
-  (`approval:decide`), déposer un document (`document:write`) et les permissions
-  d'administration, sauf la lecture de la consommation (`usage:read`).
+  (`approval:decide`), déposer un document (`document:write`), créer des déclencheurs
+  (`hook:manage`) et les permissions d'administration, sauf la lecture de la consommation
+  (`usage:read`).
 - Ce qu'un administrateur change (un rôle, le modèle d'IA de l'entreprise) s'applique dès
   l'écran suivant, sans recharger la page.
 
@@ -277,8 +282,7 @@ telle que l'administration l'affiche :
   sessions.
 - **Essais limités** : au-delà de dix mots de passe refusés pour un même compte en un
   quart d'heure, ou d'un nombre d'essais par minute depuis une même adresse réseau
-  (réglé par l'exploitant), la connexion répond « Trop de requêtes : réessayez dans une
-  minute. »
+  (réglé par l'exploitant), la connexion répond « Trop d’essais en peu de temps : patientez quelques minutes, puis réessayez. »
 - **Compte sans mot de passe** : un compte activé par le fournisseur d'identité n'a pas de
   mot de passe. Pour se connecter aussi par mot de passe, il faut demander un mot de passe
   provisoire à un administrateur (sauf si le fournisseur est obligatoire).

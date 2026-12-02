@@ -23,8 +23,8 @@ export function SlackIdentityRow({
       linked={(identity) => (
         <>
           Votre compte Slack <code>{identity.externalId}</code> ({identity.address}) de l’espace{' '}
-          {space} est relié depuis le {formatDate(identity.linkedAt)}. Vous y parlez à l’assistant, qui
-          vous y annonce les demandes attendant votre validation.
+          {space} est relié depuis le {formatDate(identity.linkedAt)}. Vous y parlez à l’assistant,
+          qui vous y annonce les demandes attendant votre validation.
         </>
       )}
       howTo={

@@ -1,5 +1,5 @@
 import { ErrorNote } from '@/components/ui';
-import { useMe } from '@/lib/me-context';
+import { useCan, useMe } from '@/lib/me-context';
 
 /** The demo company's: they name its fictional interventions. */
 const DEMO_SUGGESTIONS = [
@@ -18,6 +18,7 @@ const SUGGESTIONS = [
 /** Greeting and suggested requests shown before the first message. */
 export function Welcome({ onPick }: { onPick: (text: string) => void }) {
   const me = useMe();
+  const mayConverse = useCan('agent:use');
   const suggestions = me.tenant.demo ? DEMO_SUGGESTIONS : SUGGESTIONS;
   return (
     <div className="py-8">
@@ -28,7 +29,12 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
         Confiez-moi une analyse, une synthèse ou une tâche. J’agis avec vos droits et je vous
         demande votre accord avant toute action sensible.
       </p>
-      {!me.assistant.available && (
+      {!mayConverse && (
+        <div className="mt-4">
+          <ErrorNote message="Vous n’avez pas le droit de converser avec l’assistant : demandez-le à votre administrateur." />
+        </div>
+      )}
+      {mayConverse && !me.assistant.available && (
         <div className="mt-4">
           <ErrorNote message="Aucun modèle d’IA n’est disponible pour votre entreprise : les conversations sont désactivées. Un administrateur le configure dans « Administration > Modèle d’IA »." />
         </div>

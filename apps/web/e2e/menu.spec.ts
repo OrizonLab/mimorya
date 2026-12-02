@@ -10,7 +10,8 @@ import { demo, expect, noError, signIn, test } from './support/fixtures';
 
 const MENU = [
   'Conversations',
-  'Validations',
+  // Followed by the number of actions waiting, if any.
+  /^Validations\s*\d*$/,
   'Automatisations',
   'Historique',
   'Mémoire',

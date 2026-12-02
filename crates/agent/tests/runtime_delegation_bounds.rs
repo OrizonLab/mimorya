@@ -164,7 +164,7 @@ async fn a_sub_agent_that_does_not_finish_says_why_and_spends_its_parent_s_budge
     let RunOutcome::Failed { error, checkpoint } = h.start().await else {
         panic!("the parent's budget is spent");
     };
-    assert_eq!(error, "Arrêt : budget de tokens atteint");
+    assert_eq!(error, "Arrêt : volume de texte maximal atteint");
     assert_eq!(checkpoint.usage.output_tokens, 60);
     let child = &h.ports.sub_runs()[0];
     assert_eq!(child.request.budget.max_output_tokens, 30);
@@ -174,7 +174,7 @@ async fn a_sub_agent_that_does_not_finish_says_why_and_spends_its_parent_s_budge
     assert_eq!(
         record.error.as_deref(),
         Some(
-            "L’assistant spécialisé « Analyse » n’a pas abouti : Arrêt : budget de tokens atteint"
+            "L’assistant spécialisé « Analyse » n’a pas abouti : Arrêt : volume de texte maximal atteint"
         )
     );
 }

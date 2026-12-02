@@ -3,28 +3,28 @@
 Une tâche planifiée est une demande que l'assistant traite pour vous, seul, les jours de la
 semaine et à l'heure que vous choisissez : « chaque lundi à 8 h, fais le point sur les
 interventions de la semaine ». Chaque occurrence part dans une nouvelle conversation, à
-votre nom et avec vos droits du moment. L'écran « Tâches planifiées » sert à les créer, à
-suivre ce qu'est devenue la dernière occurrence, à les modifier, à les mettre en pause et à
-les supprimer.
+votre nom et avec vos droits au moment où elle part. L'onglet « Tâches planifiées »
+d'[Automatisations](automatisations.md) sert à les créer, à suivre ce qu'est devenue la
+dernière occurrence, à les modifier, à les mettre en pause et à les supprimer.
 
 ## Qui y a accès
 
-- Le menu « Tâches planifiées » est montré à tout le monde. Chacun n'y voit que ses
+- L'onglet « Tâches planifiées » est montré à tout le monde. Chacun n'y voit que ses
   propres tâches : celles d'un collègue n'apparaissent jamais, pas même à un
   administrateur.
 - Créer une tâche, reprendre une tâche en pause ou modifier une tâche active demande la
-  permission `agent:use` (« Converser avec l'agent »). Sans elle, la carte « Nouvelle
-  tâche » affiche « Vous n’avez pas le droit d’utiliser l’agent : vous ne pouvez pas
+  permission `agent:use` (« Converser avec l’assistant »). Sans elle, la carte « Nouvelle
+  tâche » affiche « Vous n’avez pas le droit d’utiliser l’assistant : vous ne pouvez pas
   planifier de tâche. » à la place du formulaire.
 - Mettre en pause, supprimer et modifier une tâche en pause ne demandent aucune
   permission : qui a perdu `agent:use` peut toujours arrêter ses tâches.
 
 ## Créer une tâche planifiée
 
-1. Ouvrez « Tâches planifiées » dans le menu.
+1. Ouvrez « Automatisations » dans le menu, puis l'onglet « Tâches planifiées ».
 2. Dans la carte « Nouvelle tâche », remplissez « Intitulé » (une ligne, 120 caractères au
    plus, par exemple « Point du lundi »).
-3. Écrivez dans « Demande à l’agent » ce que l'assistant doit faire, comme vous l'écririez
+3. Écrivez dans « Demande à l’assistant » ce que l'assistant doit faire, comme vous l'écririez
    dans une conversation (4 000 caractères au plus).
 4. Sous « Jours », cochez les jours de la semaine (« Lun » à « Dim »). Le formulaire
    propose du lundi au vendredi.
@@ -68,8 +68,8 @@ Le badge de « Dernière occurrence » prend l'une de ces valeurs :
 | « Refusée »                 | Votre compte ne pouvait pas agir à l'heure prévue (compte désactivé, mot de passe provisoire à remplacer, permission `agent:use` retirée, entreprise suspendue…). |
 | « Échec »                   | Le démarrage a échoué (par exemple, aucun modèle n'était disponible) ; la tâche repart à son heure suivante.                                                      |
 
-Sous le badge, la plateforme écrit la raison en français, par exemple : « Le run d’une
-précédente occurrence n’était pas terminé (en cours ou en attente de validation) :
+Sous le badge, la plateforme écrit la raison en français, par exemple : « La demande d’une
+précédente occurrence n’était pas terminée (en cours ou en attente de validation) :
 celle-ci n’a pas été lancée. »
 
 ## Valider ce que la tâche demande
@@ -129,7 +129,7 @@ demande de confirmation. Les conversations qu'elle a ouvertes restent dans vos
   et la tâche attend son heure suivante.
 - **Compte désactivé** : à l'heure prévue, la tâche se met en pause d'elle-même au lieu
   d'être refusée chaque jour. Une fois votre compte rétabli, cliquez sur « Reprendre ».
-- **Vos droits du moment** : la tâche ne garde pas les droits que vous aviez en la
+- **Vos droits au moment où elle part** : la tâche ne garde pas les droits que vous aviez en la
   créant. Si une permission vous est retirée, l'assistant ne l'a plus pour vos tâches.
 - **Caractères invisibles** : la plateforme retire les caractères invisibles de
   l'intitulé et de la demande, pour que l'assistant lise exactement ce que vous voyez.

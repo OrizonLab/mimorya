@@ -22,6 +22,8 @@ l'expérience validée.
 | [Plan de reprise](docs/RECOVERY_PLAN.md)   | Pertes et durées visées, préparation, procédures, exercices       |
 | [Installation](docs/INSTALLATION.md)       | Installer la bêta pas à pas sur un serveur neuf, la mettre à jour |
 | [Recette de la bêta](docs/RECETTE_BETA.md) | Essais à faire avant d'ouvrir, résultats attendus, problèmes      |
+| [Manuel](docs/manuel/README.md)            | Utiliser et administrer la plateforme, écran par écran            |
+| [Rédaction](docs/REDACTION_INTERFACE.md)   | Ton, longueur et mots des textes que lit une personne             |
 | [CLAUDE.md](CLAUDE.md)                     | Règles de développement                                           |
 
 ## Démarrage local
@@ -480,7 +482,7 @@ puis le long d'une ligne temporelle nommée par son numéro
 ## Qualité
 
 ```bash
-pnpm check        # Rust : fmt, clippy, tests unitaires ; web : typecheck, lint, format
+pnpm check        # Rust : fmt, clippy, tests unitaires ; web : typecheck, vocabulaire, lint, format
 pnpm test:int     # = cargo test-int : tests PostgreSQL (TEST_DATABASE_URL / TEST_DATABASE_APP_URL)
 pnpm test:e2e     # parcours dans Chromium (Playwright) contre l'API avec un modèle scénarisé
 pnpm contract     # régénère apps/web/lib/api/contract.ts après un changement du contrat de l'API (ADR-036)

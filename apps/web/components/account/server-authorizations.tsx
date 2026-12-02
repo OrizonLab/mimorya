@@ -65,11 +65,11 @@ export function ServerAuthorizations() {
           <Card className="flex max-w-2xl flex-col gap-3 p-4">
             <h2 className="font-medium">Serveurs que vous autorisez</h2>
             <p className="text-sm text-muted">
-              L’assistant utilise ces serveurs pour vous avec votre propre autorisation. Connectez-vous
-              chez leur serveur d’autorisation avec votre propre compte : un serveur marqué « Compte
-              vérifié » refuse tout autre compte ; pour les autres, la plateforme ne vérifie pas
-              lequel vous choisissez, et un compte partagé avec d’autres peut voir leur accord
-              retirer le vôtre.
+              L’assistant utilise ces serveurs pour vous avec votre propre autorisation.
+              Connectez-vous chez leur serveur d’autorisation avec votre propre compte : un serveur
+              marqué « Compte vérifié » refuse tout autre compte ; pour les autres, la plateforme ne
+              vérifie pas lequel vous choisissez, et un compte partagé avec d’autres peut voir leur
+              accord retirer le vôtre.
             </p>
             {outcome &&
               (OUTCOMES[outcome].failed ? (
@@ -132,8 +132,8 @@ function ServerRow({
         <p className="text-sm text-muted">{authorizationSummary(authorization)}</p>
       ) : (
         <p className="text-sm text-muted">
-          Autorisez ce serveur pour que l’assistant l’utilise pour vous, avec vos propres droits chez
-          lui : son serveur d’autorisation vous demande votre accord.
+          Autorisez ce serveur pour que l’assistant l’utilise pour vous, avec vos propres droits
+          chez lui : son serveur d’autorisation vous demande votre accord.
         </p>
       )}
       {authorization?.renewalFailure && (

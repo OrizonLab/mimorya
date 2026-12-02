@@ -40,15 +40,20 @@ Les mots du manuel, dans le sens qu'ils ont dans la plateforme. Classés par suj
 - **Niveau d'autonomie** : ce que l'assistant peut faire de lui-même avec un outil que la
   personne a le droit d'utiliser : « Lecture seule », « Proposition », « Exécution après
   validation » ou « Autonomie limitée ».
-- **Sous-agent** : un assistant auquel une demande confie une partie de son travail, avec
-  une part de son budget ; son travail apparaît dans « Opérations ».
+- **Assistant spécialisé** (« sous-agent » dans les décisions d'architecture) : un
+  assistant auquel une demande confie une partie de son travail, avec une part de son
+  budget ; son travail apparaît dans le détail de la demande, dans « Historique ».
 - **Mission** : un travail long que l'assistant mène en plusieurs étapes, dans des limites
   (nombre d'étapes, coût), jusqu'à un résultat relu.
 - **Tâche planifiée** : une demande que la plateforme lance d'elle-même à l'heure choisie.
 - **Déclencheur** : une adresse à laquelle un autre système envoie un contenu, avec un
-  jeton, pour lancer une demande au nom de son auteur.
+  jeton, pour lancer une demande au nom de son auteur. Le créer demande la permission
+  `hook:manage`.
+- **Automatisations** : l'écran qui réunit missions, tâches planifiées et déclencheurs.
+- **Historique** : l'écran des demandes faites pour vous et de ce que chacune a fait
+  (anciennement « Opérations »).
 - **Compétence** : une procédure de l'entreprise, écrite par ses administrateurs, que
-  l'assistant charge et suit quand une demande s'y prête. L'agent peut en proposer ;
+  l'assistant charge et suit quand une demande s'y prête. L'assistant peut en proposer ;
   seuls les administrateurs les activent.
 - **Mémoire** : ce que l'assistant retient d'une conversation à l'autre : pour vous
   (personnelle), pour votre unité, pour toute l'entreprise, et les **leçons** qu'il tire de
@@ -69,8 +74,8 @@ Les mots du manuel, dans le sens qu'ils ont dans la plateforme. Classés par suj
   `policy:manage`…).
 - **Permission non délégable** : une permission que l'assistant n'exerce jamais pour vous,
   même si vous la détenez : les permissions d'administration (sauf la lecture de la
-  consommation, `usage:read`), valider une action (`approval:decide`) et déposer un
-  document (`document:write`). Sans rapport avec le remplaçant désigné pendant une absence.
+  consommation, `usage:read`), valider une action (`approval:decide`), déposer un
+  document (`document:write`) et créer des déclencheurs (`hook:manage`). Sans rapport avec le remplaçant désigné pendant une absence.
 - **Politique d'accès** : une règle qui refuse ou accorde un accès au-delà des rôles. Un
   refus s'écrit aussitôt ; une autorisation, proposée par un administrateur, attend
   l'accord d'un autre.

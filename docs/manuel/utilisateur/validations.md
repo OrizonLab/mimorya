@@ -10,7 +10,7 @@ exécutés tels quels : rien ne peut les changer entre votre décision et l'exé
 
 - Tout le monde : chacun valide les actions faites pour lui, sans autre permission que
   celle d'utiliser l'assistant (`agent:use`). Sans elle, la carte dit « Vous n’avez plus
-  accès à l’agent : cette demande ne peut pas être décidée. »
+  accès à l’assistant : cette demande ne peut pas être décidée. »
 - `approval:decide` (« Valider les actions de son périmètre ») : quand votre entreprise
   confie certaines actions à un responsable (onglet « Circuit de validation » de
   l'administration), vous décidez celles des personnes de votre périmètre. Le responsable
@@ -36,7 +36,7 @@ Chaque outil a un risque, affiché sur la carte. Au niveau d'autonomie par défa
 | « Impact externe » | L'action attend une validation.    |
 | « Irréversible »   | L'action attend une validation.    |
 
-Le niveau appliqué à une demande se lit dans son détail, dans « Opérations »
+Le niveau appliqué à une demande se lit dans son détail, dans « Historique »
 (« Autonomie ») ; les autres niveaux sont décrits dans
 [Circuit de validation](../administration/circuit-validation.md).
 
@@ -53,8 +53,9 @@ La raison de la demande s'affiche sous la carte, par exemple :
   de décision : … » : là où l'entreprise a rendu cet usage actif, le service de décision a relevé un
   signal (destinataire externe, montant élevé, données personnelles, action
   irréversible) ;
-- « Validation demandée : le run a lu un contenu externe qui contient, ou peut contenir,
-  des instructions destinées à l’IA » ou « … · Contenu externe suspect lu par ce run » :
+- « Validation demandée : cette demande a lu un contenu externe qui contient, ou peut
+  contenir, des instructions destinées à l’IA » ou « … · Contenu externe suspect lu pendant
+  cette demande » :
   la demande a lu un contenu qui semble vouloir donner des ordres à l'assistant.
 
 Une demande dont une action attend une validation est en pause, et sa conversation reste
@@ -68,7 +69,7 @@ bloquée jusqu'à la décision.
    dépliant « Paramètres exacts qui seront exécutés », ce qui sera réellement envoyé.
 3. Sous la carte, la ligne « Demandée le … » donne la raison, l'échéance (« expire le
    … ») et, pour vos propres demandes, le lien « voir l’exécution » vers le détail de la
-   demande dans [Opérations](operations.md).
+   demande dans [Opérations](historique.md).
 4. Ajoutez au besoin un « Commentaire (facultatif) », 500 caractères au plus.
 5. Cliquez sur « Valider » ou sur « Refuser ».
 
@@ -93,7 +94,7 @@ votre responsable le peut. Vous pouvez en revanche :
 
 L'action n'est pas exécutée et l'assistant poursuit sans elle. C'est aussi le moyen de
 débloquer une conversation quand la carte dit « Plus personne ne peut valider cette
-demande : retirez-la pour que l’agent poursuive sans exécuter l’action. » Retirer
+demande : retirez-la pour que l’assistant poursuive sans exécuter l’action. » Retirer
 suppose que vous puissiez encore utiliser l'assistant.
 
 Si aucun responsable ne peut décider au moment où l'assistant demande l'action, elle est
@@ -177,7 +178,7 @@ la plus récente en haut : l'action, son risque, son état et la date de la déc
 ligne précise « Pour …, décidée par … » quand un responsable a décidé, ou « Retirée par
 … » quand la personne a retiré une demande confiée à son responsable.
 
-Les états d'une demande de validation, ici et dans [Opérations](operations.md) :
+Les états d'une demande de validation, ici et dans [Opérations](historique.md) :
 
 | État           | Signification                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -213,7 +214,7 @@ La page montre vos 100 demandes les plus récentes. Quand rien n'attend, elle af
 ## Voir aussi
 
 - [Conversations](conversations.md) : la carte de validation dans la conversation.
-- [Opérations](operations.md) : le détail d'une demande et de ses validations.
+- [Opérations](historique.md) : le détail d'une demande et de ses validations.
 - [Mon compte](mon-compte.md) : choisir les e-mails reçus.
 - [Circuit de validation (administration)](../administration/circuit-validation.md) :
   quels risques vont au responsable.

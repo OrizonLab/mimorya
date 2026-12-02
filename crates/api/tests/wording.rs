@@ -110,7 +110,7 @@ fn no_jargon_reaches_a_person() {
     // French: an accented letter, a typographic sign, or one of its
     // commonest words between spaces.
     let french = Regex::new(
-        r"[éèàçùâêîôûÉÈÀÇ’«»]|\s(le|la|les|des|du|une|est|pour|par|dans|avec|vous|votre|ce|aucun)\s",
+        r"[éèàçùâêîôûÉÈÀÇ’«»]|\s(le|la|les|de|des|du|un|une|et|est|au|aux|sur|pas|pour|par|dans|avec|vous|votre|ce|aucun)\s",
     )
     .unwrap();
     let continuation = Regex::new(r"\\\n\s*").unwrap();

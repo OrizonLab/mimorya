@@ -1,24 +1,25 @@
 # Missions
 
 Une mission est un travail plus long qu'une simple question, que l'assistant mène en
-arrière-plan, étape par étape, avec vos droits du moment. Vous lui donnez un objectif et
+arrière-plan, étape par étape, avec vos droits au moment de chaque étape. Vous lui donnez un objectif et
 des critères de réussite ; chaque étape a un budget limité et se termine par un point
 d'étape dont repart la suivante ; la réponse finale est relue au regard de vos critères.
-L'écran « Missions » sert à confier une mission, à suivre où elle en est et à l'arrêter.
+L'onglet « Missions » d'[Automatisations](automatisations.md) sert à confier une mission, à
+suivre où elle en est et à l'arrêter.
 
 ## Qui y a accès
 
-- Le menu « Missions » n'apparaît qu'avec la permission `mission:read` (« Suivre les
+- L'onglet « Missions » n'apparaît qu'avec la permission `mission:read` (« Suivre les
   missions »). Elle sert aussi à arrêter ses missions.
 - Confier une mission demande en plus `mission:create` (« Confier des missions ») et
-  `agent:use` (« Converser avec l'agent »). Sans l'une d'elles, la carte « Nouvelle
-  mission » affiche « Vous n’avez pas le droit de confier des missions à l’agent. »
+  `agent:use` (« Converser avec l’assistant »). Sans l'une d'elles, la carte « Nouvelle
+  mission » affiche « Vous n’avez pas le droit de confier des missions à l’assistant. »
 - Chacun ne voit que ses propres missions. La mission d'un autre est introuvable, même
   pour un administrateur.
 
 ## Confier une mission
 
-1. Ouvrez « Missions » dans le menu.
+1. Ouvrez « Automatisations » dans le menu, puis l'onglet « Missions ».
 2. Dans la carte « Nouvelle mission », remplissez « Intitulé » (une ligne, 120 caractères
    au plus, par exemple « Suivi des interventions de la semaine »).
 3. Décrivez dans « Objectif » ce que l'assistant doit accomplir (4 000 caractères au
@@ -110,7 +111,7 @@ l'exploitant de la plateforme n'a pas configuré l'envoi d'e-mails.
 2. Confirmez : « Arrêter « … » ? L’étape en cours est abandonnée. »
 
 L'étape en cours est annulée, avec ses demandes de validation en attente, et ses
-sous-agents s'arrêtent avec elle. Le badge devient « Arrêtée » et la carte dit « Mission
+assistants spécialisés s'arrêtent avec elle. Le badge devient « Arrêtée » et la carte dit « Mission
 arrêtée à la demande de son auteur. » ; la conversation le dit aussi quand une étape était
 en cours. Une mission terminée,
 inachevée ou déjà arrêtée ne s'arrête plus : la plateforme répond « Cette mission est déjà
@@ -131,7 +132,7 @@ terminée. »
 - **Coût réel** : le coût affiché est une estimation. Une mission peut dépasser
   légèrement ses limites : l'appel qui franchit le budget d'une étape, son point d'étape
   et la relecture finale s'y ajoutent.
-- **Vos droits du moment** : retirer `mission:create` empêche d'en confier de nouvelles,
+- **Vos droits à chaque étape** : retirer `mission:create` empêche d'en confier de nouvelles,
   pas de poursuivre celles en cours. Retirer `agent:use`, ou désactiver le compte, fait
   échouer l'étape en cours, donc la mission.
 - **Refus à la création** : la plateforme refuse une mission si aucun modèle n'est
@@ -154,7 +155,7 @@ terminée. »
 
 - [Conversations](conversations.md) : suivre les étapes d'une mission dans sa conversation.
 - [Validations](validations.md) : valider ce qu'une étape demande.
-- [Opérations](operations.md) : le détail de chaque exécution et son coût.
+- [Opérations](historique.md) : le détail de chaque exécution et son coût.
 - [Tâches planifiées](taches-planifiees.md) : une demande courte, répétée à heure fixe.
 - [Mon compte](mon-compte.md) : les e-mails que vous recevez.
 - [Modèle d'IA](../administration/modele-ia.md) : les limites des missions réglées par
@@ -164,4 +165,4 @@ terminée. »
 
 - ADR-089 (missions longues, étapes enchaînées), ADR-090 (page « Missions »), ADR-091
   (l'auteur prévenu par e-mail), ADR-092 (verdict de relecture), ADR-093 (limites réglées
-  par l'entreprise), ADR-094 (e-mails reçus), ADR-098 (sous-agents arrêtés avec l'étape).
+  par l'entreprise), ADR-094 (e-mails reçus), ADR-098 (sous-agents arrêtés avec l'étape), ADR-229 (onglet d'« Automatisations »).

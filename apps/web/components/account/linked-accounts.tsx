@@ -167,8 +167,8 @@ function LinkRow({ connector, onChanged }: { connector: AccountLinkView; onChang
       )}
       {linked && !connector.available && (
         <p className="text-sm text-muted">
-          L’application est désactivée, ou vous n’utilisez plus les connecteurs : l’assistant n’y lit
-          pas. Vous pouvez retirer la liaison.
+          L’application est désactivée, ou vous n’utilisez plus les connecteurs : l’assistant n’y
+          lit pas. Vous pouvez retirer la liaison.
         </p>
       )}
       {action.error && <ErrorNote message={action.error} />}

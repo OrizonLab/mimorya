@@ -91,11 +91,17 @@ function shown(source) {
   const texts = [];
   const add = (node, text) => {
     const trimmed = text.replace(/\s+/g, ' ').trim();
-    if (trimmed) texts.push({ text: trimmed, line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1 });
+    if (trimmed)
+      texts.push({
+        text: trimmed,
+        line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+      });
   };
   const isClassList = (node) => {
     const call = node.parent;
-    return ts.isCallExpression(call) && ts.isIdentifier(call.expression) && call.expression.text === 'cx';
+    return (
+      ts.isCallExpression(call) && ts.isIdentifier(call.expression) && call.expression.text === 'cx'
+    );
   };
   const visit = (node) => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
@@ -128,7 +134,12 @@ const used = new Set();
 for (const path of SCANNED.flatMap((dir) => files(join(ROOT, dir)))) {
   const file = relative(ROOT, path);
   if (SKIPPED.some((skip) => file.startsWith(skip))) continue;
-  const source = ts.createSourceFile(file, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(path, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
   for (const { text, line } of shown(source)) {
     const word = FORBIDDEN.find((pattern) => pattern.test(text));
     if (!word) continue;
@@ -149,4 +160,4 @@ if (found.length + stale.length > 0) {
   for (const line of [...found, ...stale]) console.error(`  ${line}`);
   process.exit(1);
 }
-console.log('Vocabulaire de l’interface : aucun terme interdit.');
+process.stdout.write('Vocabulaire de l’interface : aucun terme interdit.\n');

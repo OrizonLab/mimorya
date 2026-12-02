@@ -3,9 +3,10 @@
 //! else's answer as absent. Creating, resuming one or giving it a new token
 //! needs the right to use the assistant and the right to triggers
 //! (`hook:manage`, ADR-229); listing, pausing and deleting need none, so
-//! that one who lost them may still stop theirs. At most `MAX_HOOKS` each. The token is shown once, when made:
-//! only its digest is kept, never logged nor audited. Each change is
-//! audited, never the instruction's text.
+//! that one who lost them may still stop theirs. At most `MAX_HOOKS` each.
+//! The token is shown once, when made: only its digest is kept, never
+//! logged nor audited. Each change is audited, never the instruction's
+//! text.
 
 use mimorya_core::DomainError;
 use mimorya_db::Database;

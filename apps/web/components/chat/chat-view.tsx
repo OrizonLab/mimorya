@@ -4,7 +4,7 @@ import { PanelLeft } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ApprovalCard } from '@/components/approvals';
 import { ErrorNote, Failure, Spinner } from '@/components/ui';
-import { useMe } from '@/lib/me-context';
+import { useCan, useMe } from '@/lib/me-context';
 import { ActivityPanel } from './activity-panel';
 import { Composer } from './composer';
 import { ConversationList } from './conversation-list';
@@ -16,6 +16,8 @@ import { Welcome } from './welcome';
 
 export function ChatView({ conversationId }: { conversationId: string | null }) {
   const me = useMe();
+  // Without the right to converse, nothing is sent: the composer says so.
+  const mayConverse = useCan('agent:use');
   const chat = useConversation(conversationId);
   const { detail, activity, busy, pendingApprovals } = chat;
   const [input, setInput] = useState('');
@@ -110,7 +112,7 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
           onSend={() => void send()}
           busy={busy}
           sending={chat.sending}
-          disabled={!me.assistant.available}
+          disabled={!me.assistant.available || !mayConverse}
         />
       </section>
     </div>

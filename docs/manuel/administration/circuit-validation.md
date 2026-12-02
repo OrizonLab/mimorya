@@ -45,8 +45,8 @@ En pratique :
   déclarer un outil autonome. À ce niveau, toute action « Modification », « Impact
   externe » ou « Irréversible » attend une validation humaine.
 - Les sous-agents et les évaluations de compétences travaillent en « Lecture seule ».
-- Le niveau de chaque demande s'affiche dans « Opérations », sous « Autonomie » (voir
-  [Opérations](../utilisateur/operations.md)).
+- Le niveau de chaque demande s'affiche dans « Historique », sous « Autonomie » (voir
+  [Historique](../utilisateur/historique.md)).
 - Le risque des outils d'un serveur MCP ou d'une API REST se règle outil par outil dans
   « Connecteurs » (voir [Connecteurs](connecteurs.md)).
 - Le service de décision, s'il est réglé, peut ajouter une validation à une action ou en

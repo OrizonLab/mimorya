@@ -36,7 +36,7 @@ supprimez.
 4. Cliquez sur « Déposer ».
 
 Le fichier est lu aussitôt. S'il est accepté, la page affiche « « … » est déposé : …
-passage(s) pour l’agent. » : son texte est découpé en passages d'environ 1 200
+passage(s) pour l’assistant. » : son texte est découpé en passages d'environ 1 200
 caractères, que l'assistant pourra chercher. Son titre est le nom du fichier sans son
 extension. Sous le formulaire, « Documents de l’entreprise : … sur … » donne la place
 occupée par tous les documents de l'entreprise et son quota.
@@ -83,7 +83,7 @@ Pour télécharger le fichier tel qu'il a été déposé, cliquez sur l'icône d
 téléchargement (« Télécharger « … » »).
 
 La liste affiche les 500 documents les plus récents. S'il y en a davantage, elle le dit
-(« Les … documents les plus récents sont affichés ; l’agent consulte aussi les plus
+(« Les … documents les plus récents sont affichés ; l’assistant consulte aussi les plus
 anciens. »). Sans document, elle affiche « Aucun document ».
 
 ## Remplacer un document par une nouvelle version
@@ -93,7 +93,7 @@ anciens. »). Sans document, elle affiche « Aucun document ».
 2. Choisissez ou faites glisser le nouveau fichier.
 3. Cliquez sur « Remplacer » (ou sur « Annuler » pour fermer le cadre).
 
-La page affiche « « … » est remplacé par « … » : version …, … passage(s) pour l’agent. »
+La page affiche « « … » est remplacé par « … » : version …, … passage(s) pour l’assistant. »
 
 - Le document reste le même : son espace, sa sensibilité, son déposant et sa date de
   premier dépôt ne changent pas. Les conversations qui le citaient mènent à la nouvelle
@@ -110,7 +110,7 @@ La page affiche « « … » est remplacé par « … » : version …, … pass
 ## Supprimer un document
 
 1. Sur la ligne du document, cliquez sur l'icône de corbeille (« Supprimer « … » »).
-2. Confirmez : « Supprimer « … » ? L’agent ne le lira plus. »
+2. Confirmez : « Supprimer « … » ? L’assistant ne le lira plus. »
 
 Le document, son fichier et ses passages sont supprimés.
 

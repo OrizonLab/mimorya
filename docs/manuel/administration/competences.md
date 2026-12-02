@@ -208,7 +208,7 @@ droits, en lecture seule : seuls les outils qui lisent sans validation lui sont 
 aucune action n'est exécutée. Chaque cas a son propre budget (8 étapes, 0,50 USD, 3 minutes).
 Un modèle juge ensuite la réponse sur les critères du cas, puis sur les critères de qualité
 des deux versions comparées : la même barre pour l'une et l'autre. Une évaluation n'est pas une
-demande : elle n'apparaît pas dans « Opérations ».
+demande : elle n'apparaît pas dans « Historique ».
 
 **Une proposition de l'assistant** que personne n'a activée est jouée, comme la version active
 à côté d'elle, sans les connecteurs qui joignent l'extérieur (serveurs MCP, API REST, comptes

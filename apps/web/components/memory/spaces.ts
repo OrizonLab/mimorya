@@ -26,7 +26,7 @@ export const MEMORY_SPACES: MemorySpaceInfo[] = [
   {
     scope: 'experience',
     title: 'Expérience de l’assistant',
-    description: 'Leçons et procédures validées.',
+    description: 'Procédures et leçons valables pour toute l’entreprise.',
   },
 ];
 

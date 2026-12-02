@@ -14,7 +14,7 @@
     "build": "cargo build --release --bin mimorya-api --bin mimorya-admin --bin mimorya-seed --bin mimorya-extract && pnpm --filter @mimorya/web build",
     "check": "pnpm check:rust && pnpm check:web",
     "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo test --workspace",
-    "check:web": "pnpm --filter @mimorya/web typecheck && pnpm lint && pnpm format:check",
+    "check:web": "pnpm --filter @mimorya/web typecheck && pnpm --filter @mimorya/web wording && pnpm lint && pnpm format:check",
     "test:int": "cargo test-int",
     "test:e2e": "pnpm --filter @mimorya/web build && pnpm --filter @mimorya/web e2e",
     "contract": "MIMORYA_WRITE_CONTRACT=1 cargo test -p mimorya-api --lib contract::tests",

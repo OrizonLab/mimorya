@@ -133,7 +133,7 @@ impl IntoResponse for ApiError {
                 StatusCode::TOO_MANY_REQUESTS,
                 body(
                     ErrorKind::RateLimited,
-                    "Trop de requêtes : réessayez dans une minute.",
+                    "Trop d’essais en peu de temps : patientez quelques minutes, puis réessayez.",
                     None,
                 ),
             )
