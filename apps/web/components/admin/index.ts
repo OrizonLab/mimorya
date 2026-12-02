@@ -1,4 +1,5 @@
 export { ApprovalRoutingTab } from './approval-routing/approval-routing-tab';
+export { AdvancedAlerts } from './advanced-alerts';
 export { AuditTab } from './audit-tab';
 export { AUTHORIZATION_RETURN } from './connectors/authorization-outcome';
 export { ConnectorsTab } from './connectors/connectors-tab';

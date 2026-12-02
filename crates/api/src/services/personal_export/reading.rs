@@ -6,6 +6,7 @@
 use chrono::Utc;
 use mimorya_core::DomainError;
 use mimorya_db::TenantTx;
+use mimorya_db::repositories::interface_settings::advanced_administration;
 use mimorya_db::repositories::mail_accounts::exported_mail_accounts;
 use mimorya_db::repositories::notification_settings::notification_settings;
 use mimorya_db::repositories::personal_access::{
@@ -27,8 +28,8 @@ use mimorya_db::repositories::second_factors::second_factor_state;
 use uuid::Uuid;
 
 use crate::contract::{
-    AccountRows, ConversationRows, ExportAccount, NotificationSettings, PersonalExport,
-    conversation_exports, run_exports,
+    AccountRows, ConversationRows, ExportAccount, InterfaceSettings, NotificationSettings,
+    PersonalExport, conversation_exports, run_exports,
 };
 use crate::http::iso;
 
@@ -67,6 +68,9 @@ pub(super) async fn read_export(
             approvals: chosen.approvals,
             own_runs: chosen.own_runs,
             mission_ends: chosen.mission_ends,
+        },
+        interface: InterfaceSettings {
+            advanced_administration: advanced_administration(snapshot, user_id).await?,
         },
         sessions: into_all(exported_sessions(snapshot, user_id).await?),
         sign_ins: into_all(exported_sign_ins(snapshot, user_id).await?),

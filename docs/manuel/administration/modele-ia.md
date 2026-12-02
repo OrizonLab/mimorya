@@ -130,6 +130,10 @@ Bon à savoir sur les niveaux :
   fournit l’exploitant : aucune clé n’est à saisir. »).
 - **Chaque application** est inscrite au journal d'audit (« model_preset.applied »), avec le
   niveau d'avant et si la clé de l'entreprise a été remplacée ou effacée, jamais la clé.
+- **Une entreprise fournie qui a sa propre clé d'Anthropic pour le modèle de la
+  plateforme** lit ce niveau (« Qualité » si c'est Opus) sans bouton pour l'appliquer :
+  ses demandes passent déjà par sa clé. Pour revenir à la fourniture de l'exploitant,
+  passez par « Réglages avancés » : « Revenir au modèle de la plateforme ».
 - **« Personnalisé »** ne change rien de lui-même : il déplie « Réglages avancés », où chaque
   réglage reste tel qu'il est.
 

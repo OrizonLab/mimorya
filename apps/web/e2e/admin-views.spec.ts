@@ -1,0 +1,137 @@
+// The administration's two views (ADR-231). Paul opens the simple one, its
+// six tabs; the advanced one, kept for his account after a reload, shows
+// every tab. A shortening of the retention that waits is said in the simple
+// view, and its alert opens « Conservation des données ». A data protection
+// officer, who sees no tab of the simple view, sees theirs directly, without
+// a choice to make. On a phone, nothing is wider than the screen. Whatever
+// happens, the durations are back to the platform's, Paul in the simple
+// view, and the officer's account and role gone.
+import type { Page } from '@playwright/test';
+import type { Me, RetentionUpdate, RetentionView } from '../lib/api/contract';
+import {
+  activate,
+  grantCompanyWide,
+  makeAccount,
+  makeRole,
+  retire,
+  type MadeAccounts,
+} from './support/accounts';
+import { administrationView } from './support/admin';
+import { demo, expect, noError, signIn, test } from './support/fixtures';
+
+const WRITE = { 'X-Mimorya-Request': '1' };
+const SIMPLE = [
+  'Organisation',
+  'Utilisateurs',
+  'Consommation',
+  'Modèle d’IA',
+  'Connecteurs',
+  'Compétences',
+];
+const ADVANCED = 'Afficher l’administration avancée';
+const BACK = 'Revenir à l’administration simple';
+
+/** What the tests made or changed, for their cleanup. */
+const made: MadeAccounts & { paul?: Page; shortened?: boolean } = { roles: [] };
+
+test.afterEach(async () => {
+  const paul = made.paul;
+  if (!paul) return;
+  made.paul = undefined;
+  if (made.shortened) await durations(paul, 24);
+  made.shortened = false;
+  await administrationView(paul, false);
+  await retire(paul, made);
+});
+
+/** Sets the conversations' retention to `months`, the others the platform's. */
+async function durations(page: Page, months: number) {
+  const read = (await (await page.request.get('/api/admin/retention')).json()) as RetentionView;
+  const set = await page.request.put('/api/admin/retention', {
+    headers: WRITE,
+    data: {
+      conversationMonths: months,
+      episodeMonths: 12,
+      departedDays: 30,
+      replaces: read.version,
+    } satisfies RetentionUpdate,
+  });
+  expect(set.status()).toBe(200);
+}
+
+function tabs(page: Page) {
+  return page.getByRole('tablist').getByRole('tab');
+}
+
+async function openAdministration(page: Page) {
+  await page.goto('/admin');
+  await expect(page.getByText('Chargement…')).toHaveCount(0);
+}
+
+test('the simple view, the advanced one kept, and an alert leading to its tab', async ({
+  page,
+}) => {
+  await signIn(page, demo.paul);
+  made.paul = page;
+  await administrationView(page, false);
+  await openAdministration(page);
+  await expect(tabs(page)).toHaveText(SIMPLE);
+  await expect(page.getByRole('region', { name: 'Points à traiter' })).toHaveCount(0);
+
+  // The advanced view, as his account records it.
+  await page.getByRole('button', { name: ADVANCED }).click();
+  await expect(page.getByRole('tab', { name: 'Rôles' })).toBeVisible();
+  const me = (await (await page.request.get('/api/auth/me')).json()) as Me;
+  expect(me.advancedAdministration).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Journal d’audit' })).toBeVisible();
+  await page.getByRole('button', { name: BACK }).click();
+  await expect(tabs(page)).toHaveText(SIMPLE);
+
+  // A shortening waits: the simple view says it, and leads to it.
+  made.shortened = true;
+  await durations(page, 6);
+  await openAdministration(page);
+  const alerts = page.getByRole('region', { name: 'Points à traiter' });
+  await expect(alerts).toContainText('Conservation des données : Une durée raccourcie');
+  await alerts.getByRole('button', { name: 'Ouvrir « Conservation des données »' }).click();
+  const retention = page.getByRole('tab', { name: 'Conservation des données' });
+  await expect(retention).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Rôles' })).toHaveCount(0);
+  await noError(page);
+});
+
+test('a data protection officer sees their tab directly', async ({ page, newContext }) => {
+  await signIn(page, demo.paul);
+  made.paul = page;
+  const stamp = Date.now();
+  const officer = await makeRole(page, made, {
+    name: `Délégué ${stamp} (e2e)`,
+    description: 'Rôle du test des vues de l’administration',
+    permissions: ['compliance:read'],
+  });
+  const email = `delegue.vues.${stamp}@neo-maintenance.example`;
+  const account = await makeAccount(page, made, { email, displayName: 'Lina Perret' });
+  await grantCompanyWide(page, account, officer);
+  const lina = await (await newContext()).newPage();
+  await activate(lina, email, 'phrase-de-passe-vues-e2e');
+  await openAdministration(lina);
+  await expect(tabs(lina)).toHaveText(['Registre des traitements']);
+  await expect(lina.getByRole('button', { name: ADVANCED })).toHaveCount(0);
+  await noError(lina);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 740 } });
+
+  test('the simple view fits the screen', async ({ page }) => {
+    await signIn(page, demo.paul);
+    made.paul = page;
+    await administrationView(page, false);
+    await openAdministration(page);
+    await expect(page.getByRole('button', { name: ADVANCED })).toBeVisible();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(375);
+    await noError(page);
+  });
+});

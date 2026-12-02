@@ -30,6 +30,24 @@ mêmes.
 | « Connecteurs »              | `connector:manage`             | [Connecteurs](connecteurs.md)                        |
 | « Compétences »              | `skill:manage`                 | [Compétences](competences.md)                        |
 
+## Vue simple et vue avancée
+
+L'administration s'ouvre en **vue simple** : « Organisation », « Utilisateurs »,
+« Consommation », « Modèle d’IA », « Connecteurs » et « Compétences », parmi ceux que vos
+permissions vous ouvrent. Le bouton « Afficher l’administration avancée » montre aussi les
+autres onglets ; « Revenir à l’administration simple » les masque de nouveau. Votre choix
+est gardé pour votre compte, d'une connexion à l'autre et d'un appareil à l'autre ; il
+figure dans l'export de vos données.
+
+- **Qui ne voit aucun onglet de la vue simple** (un délégué à la protection des données qui
+  n'a que « Registre des traitements », par exemple) voit directement les siens, sans bouton.
+- **Ce qui ne doit pas attendre dans un onglet avancé** est signalé en vue simple, sous le
+  titre, par une alerte qui y mène (« Ouvrir « … » ») :
+  - « Politiques d’accès » : des autorisations proposées par un autre administrateur
+    attendent votre décision (elles expirent sinon) ;
+  - « Conservation des données » : une durée raccourcie s'appliquera à une date donnée, et
+    les données plus anciennes seront alors supprimées.
+
 À savoir :
 
 - **Les permissions d'administration ne valent que sur toute l'entreprise.** Détenues sur

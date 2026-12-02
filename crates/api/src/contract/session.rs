@@ -20,6 +20,9 @@ pub struct Me {
     /// Permissions of the catalog held somewhere.
     pub permissions: Vec<String>,
     pub assistant: AssistantStatus,
+    /// The administration opens in its advanced view (ADR-231).
+    #[serde(rename = "advancedAdministration")]
+    pub advanced_administration: bool,
 }
 
 #[derive(Debug, Serialize, TS)]

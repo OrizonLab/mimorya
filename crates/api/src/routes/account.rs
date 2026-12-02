@@ -5,17 +5,18 @@ use axum::extract::State;
 use axum::http::HeaderValue;
 use axum::http::header::{CONTENT_DISPOSITION, CONTENT_LENGTH, CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use mimorya_core::DomainError;
 use mimorya_core::brand::file_prefix;
 use mimorya_db::repositories::notification_settings::NotificationSettingsRow;
 
 use crate::app::AppState;
-use crate::contract::{Done, NotificationSettings, PasswordUpdate};
+use crate::contract::{Done, InterfaceSettings, NotificationSettings, PasswordUpdate};
 use crate::http::{ApiError, ApiResult, Body};
 use crate::plugins::{Auth, AuthPendingPasswordChange, RequestContext};
 use crate::services::account::{self, PasswordChange};
+use crate::services::interface_settings::set_own_advanced_administration;
 use crate::services::notification_settings::{
     own_notification_settings, set_own_notification_settings,
 };
@@ -28,6 +29,7 @@ pub fn routes() -> Router<AppState> {
             "/account/notifications",
             get(notifications).put(choose_notifications),
         )
+        .route("/account/interface", put(choose_interface))
         .route("/account/export", get(export))
 }
 
@@ -101,6 +103,17 @@ async fn notifications(
         own_runs: chosen.own_runs,
         mission_ends: chosen.mission_ends,
     }))
+}
+
+/// How the person opens the administration (ADR-231): read with `/auth/me`.
+async fn choose_interface(
+    State(state): State<AppState>,
+    Auth(identity): Auth,
+    Body(body): Body<InterfaceSettings>,
+) -> ApiResult<Json<Done>> {
+    let access = state.access.context(identity).await?;
+    set_own_advanced_administration(&state.db, &access, body.advanced_administration).await?;
+    Ok(Json(Done::OK))
 }
 
 async fn choose_notifications(

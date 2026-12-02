@@ -24,7 +24,7 @@ import type {
   NewAccount,
   NewIdentityProvider,
 } from '../lib/api/contract';
-import { cardWith, openAdmin } from './support/admin';
+import { administrationView, cardWith, openAdmin } from './support/admin';
 import { DEMO_PASSWORD, demo, expect, noError, signIn, test } from './support/fixtures';
 import { lastLink } from './support/mail';
 
@@ -199,6 +199,7 @@ test('a required provider leaves a password to its administrators alone', async 
 
   // Made required in « Connexion » (Paul is signed in), as the API records
   // it.
+  await administrationView(page, true);
   await page.goto('/admin');
   await page.getByRole('tab', { name: 'Connexion' }).click();
   await cardWith(page, PROVIDER, 'Modifier')
@@ -293,6 +294,7 @@ test('the company link creates the account of a newcomer at the first sign-in', 
   expect(proved.status()).toBe(200);
 
   // Told to create accounts in « Connexion », as the API records it.
+  await administrationView(page, true);
   await page.goto('/admin');
   await page.getByRole('tab', { name: 'Connexion' }).click();
   await cardWith(page, PROVIDER, 'Modifier')

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from 'react';
 import {
+  AdvancedAlerts,
   ApprovalRoutingTab,
   AuditTab,
   AUTHORIZATION_RETURN,
@@ -19,8 +20,13 @@ import {
   UsageTab,
   UsersTab,
 } from '@/components/admin';
-import { EmptyState, PageHeader } from '@/components/ui';
-import { visibleAdminSections, type AdminSectionKey } from '@/lib/admin-sections';
+import { Button, EmptyState, ErrorNote, PageHeader } from '@/components/ui';
+import {
+  shownAdminSections,
+  visibleAdminSections,
+  type AdminSectionKey,
+} from '@/lib/admin-sections';
+import { api, useAction, type InterfaceSettings } from '@/lib/api';
 import { useMe } from '@/lib/me-context';
 
 const SECTION_VIEWS: Record<AdminSectionKey, ComponentType> = {
@@ -42,8 +48,13 @@ const SECTION_VIEWS: Record<AdminSectionKey, ComponentType> = {
 
 export default function AdminPage() {
   const me = useMe();
-  const sections = visibleAdminSections(me.permissions);
+  const visible = visibleAdminSections(me.permissions);
+  // The simple view, unless the person chose the advanced one (ADR-231).
+  const [advanced, setAdvanced] = useState(me.advancedAdministration);
   const [active, setActive] = useState<AdminSectionKey | null>(null);
+  // An advanced tab an alert led to, shown beside the simple ones.
+  const [opened, setOpened] = useState<AdminSectionKey | null>(null);
+  const action = useAction();
   // Back from an MCP server's authorization server (ADR-171): its tab says
   // how it went.
   useEffect(() => {
@@ -51,15 +62,56 @@ export default function AdminPage() {
       setActive('connectors');
     }
   }, []);
+  const sections = shownAdminSections(visible, advanced, opened);
+  const hidden = visible.filter((s) => !sections.includes(s));
+  // Only someone who sees both kinds chooses between the two views.
+  const both = visible.some((s) => s.simple) && visible.some((s) => !s.simple);
   const current = sections.find((s) => s.key === active) ?? sections[0];
   const View = current ? SECTION_VIEWS[current.key] : null;
+
+  async function choose(next: boolean) {
+    const saved = await action.run(() =>
+      api.put('/account/interface', {
+        advancedAdministration: next,
+      } satisfies InterfaceSettings),
+    );
+    if (saved) {
+      setAdvanced(next);
+      setOpened(null);
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <PageHeader
         title="Administration"
-        description="Organisation, habilitations, traçabilité et consommation de votre espace. Les écrans affichés dépendent de vos permissions."
+        description={
+          advanced || !both
+            ? 'Tous les réglages de votre entreprise que vos permissions vous ouvrent.'
+            : 'L’essentiel pour régler votre entreprise : son organisation, ses comptes, son modèle d’IA, ses connecteurs, ses compétences et sa consommation.'
+        }
+        actions={
+          both && (
+            <Button
+              variant="secondary"
+              loading={action.pending}
+              onClick={() => void choose(!advanced)}
+            >
+              {advanced ? 'Revenir à l’administration simple' : 'Afficher l’administration avancée'}
+            </Button>
+          )
+        }
       />
+      {action.error && <ErrorNote message={action.error} />}
+      {hidden.length > 0 && (
+        <AdvancedAlerts
+          hidden={hidden}
+          onOpen={(section) => {
+            setOpened(section);
+            setActive(section);
+          }}
+        />
+      )}
       <TabBar tabs={sections} active={current?.key} onSelect={setActive} />
       {View ? <View /> : <EmptyState title="Aucun écran d’administration accessible" />}
     </div>

@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import type { Connectors } from '../../lib/api/contract';
+import type { Connectors, InterfaceSettings } from '../../lib/api/contract';
 import { demo, expect, FOREIGN_HOST, signIn } from './fixtures';
 
 const WRITE = { 'X-Mimorya-Request': '1' };
@@ -24,12 +24,26 @@ export async function deleteConnectorsNamed(page: Page, names: string[], skipped
 }
 
 /**
- * Signs in as the demo administrator and opens a tab of the administration;
+ * The administration as the signed-in person opens it (ADR-231): every tab
+ * when `advanced`, the simple view's otherwise; kept for their account.
+ */
+export async function administrationView(page: Page, advanced: boolean) {
+  const chosen = await page.request.put('/api/account/interface', {
+    headers: WRITE,
+    data: { advancedAdministration: advanced } satisfies InterfaceSettings,
+  });
+  expect(chosen.status()).toBe(200);
+}
+
+/**
+ * Signs in as the demo administrator, in the advanced view, and opens a tab
+ * of the administration;
  * the model's, its advanced settings unfolded too (ADR-230), which this
  * browser then keeps open, reloads included.
  */
 export async function openAdmin(page: Page, tab: string) {
   await signIn(page, demo.paul);
+  await administrationView(page, true);
   await page.goto('/admin');
   await page.getByRole('tab', { name: tab }).click();
   await expect(page.getByText('Chargement…')).toHaveCount(0);

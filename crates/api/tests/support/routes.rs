@@ -113,6 +113,7 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("DELETE", "/account/gateways/{id}/telegram-code"),
     ("POST", "/account/gateways/{id}/telegram-link"),
     ("PUT", "/account/notifications"),
+    ("PUT", "/account/interface"),
     ("GET", "/account/second-factor"),
     ("POST", "/account/second-factor/enrolment"),
     ("POST", "/account/second-factor/confirmation"),

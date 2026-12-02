@@ -6,6 +6,7 @@ import {
   api,
   useAction,
   useApiData,
+  type Action,
   type ModelPresetChoice,
   type ModelPresetView,
   type ModelPresetsView,
@@ -24,6 +25,9 @@ export function PresetSection({
   onCustom: () => void;
 }) {
   const state = useApiData<ModelPresetsView>(PRESETS);
+  // Held here, a refusal stays said when the level set changed meanwhile
+  // and the form starts over from it.
+  const action = useAction();
   return (
     <Loaded state={state}>
       {(data) => (
@@ -31,6 +35,7 @@ export function PresetSection({
           // Read again, the choice starts over from what is set.
           key={data.current}
           data={data}
+          action={action}
           onApplied={() => {
             state.reload();
             onApplied();
@@ -45,11 +50,13 @@ export function PresetSection({
 
 function PresetForm({
   data,
+  action,
   onApplied,
   onRefused,
   onCustom,
 }: {
   data: ModelPresetsView;
+  action: Action;
   onApplied: () => void;
   /** Refused, what is set may have changed: the question is read again. */
   onRefused: () => void;
@@ -58,7 +65,6 @@ function PresetForm({
   const initial = data.current === 'unset' ? data.suggested : data.current;
   const [chosen, setChosen] = useState(initial);
   const [apiKey, setApiKey] = useState('');
-  const action = useAction();
   const preset = data.presets.find((p) => p.key === chosen);
   const needsKey = preset !== undefined && !preset.onSupply;
   const changed = chosen !== data.current;

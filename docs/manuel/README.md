@@ -42,6 +42,9 @@ Installer ou exploiter le serveur relève d'autres guides : [installation](../IN
 
 ## Administrer une entreprise
 
+L'administration s'ouvre en vue simple (six onglets) ; « Afficher l’administration
+avancée » montre les autres. Voir [Premiers pas](administration/premiers-pas.md#vue-simple-et-vue-avancée).
+
 | Page                                                                | Sujet                                                                                         |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [Premiers pas](administration/premiers-pas.md)                      | Mettre en route une entreprise neuve, dans l'ordre                                            |

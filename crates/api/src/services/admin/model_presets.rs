@@ -213,13 +213,6 @@ pub async fn apply_model_preset(
         .as_deref()
         .map(str::trim)
         .filter(|key| !key.is_empty());
-    if let Some(problem) = api_key.and_then(api_key_problem) {
-        return Err(DomainError::validation(problem).into());
-    }
-    if api_key.is_some() {
-        // Says why a key cannot be kept, before anything is written.
-        llm.secrets().require()?;
-    }
     let tenant_id = access.subject.tenant_id;
     let mut tx = begin_change(db, access, PERMISSION).await?;
     let settings = Settings::read(&mut tx, llm, tenant_id).await?;
@@ -231,6 +224,13 @@ pub async fn apply_model_preset(
     let supply = on_supply(llm, &settings, preset);
     if supply && api_key.is_some() {
         return Err(DomainError::validation(NO_KEY_ON_SUPPLY).into());
+    }
+    if let Some(problem) = api_key.and_then(api_key_problem) {
+        return Err(DomainError::validation(problem).into());
+    }
+    if api_key.is_some() {
+        // Says why a key cannot be kept, before anything is written.
+        llm.secrets().require()?;
     }
     // The question accepted must be the one asked now, read under the lock.
     match (

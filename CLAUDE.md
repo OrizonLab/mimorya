@@ -281,7 +281,7 @@ Repères à l'intérieur des crates :
   `services/admin/teams_gateway.rs`, ADR-138),
   `api/src/services/mail_accounts/` (compte de chacun à la messagerie standard de l'entreprise : lu, relié une fois accepté par ses serveurs IMAP et SMTP, mot de passe scellé et gardé pour les seuls hôtes vérifiés, écrit sous le verrou d'administration (`link.rs`), ouvert pour un run de la personne servie et retiré quand le serveur le refuse (`opened.rs`), retiré, dix essais par heure (`mail_sign_ins`), route `routes/account_mail.rs`, ADR-205),
   `api/src/services/supply_alerts/` (fourniture du modèle près de sa fin dite aux administrateurs des réglages par e-mail, chaque minute, une fois par part, son texte : `mail.rs`, ADR-211),
-  `api/src/services/notification_settings.rs` (e-mails que chacun choisit de recevoir,
+  `api/src/services/interface_settings.rs` (vue de l'administration que chacun choisit, simple ou avancée, lue avec son profil, `db/src/repositories/interface_settings.rs`, ADR-231), `api/src/services/notification_settings.rs` (e-mails que chacun choisit de recevoir,
   lus au moment d'envoyer chaque avis, ADR-094),
   `api/src/services/audit_chain/` (journal d'audit chaîné par entreprise : sceau sous une
   clé dérivée de la clé maître, encodage épinglé (`digest.rs`), scellement chaque minute
@@ -445,7 +445,7 @@ Repères à l'intérieur des crates :
   `web/lib/brand.ts` et `web/lib/brand-server.ts` (marque lue à l'API par le serveur de
   l'interface pour chaque page, accents posés sous le nonce de la page,
   `components/shell/brand-context.tsx`, `brand-mark.tsx`, ADR-222),
-  `web/lib/input-patterns.ts` (ce qu'acceptent les champs, comme le serveur, ADR-139),
+  `web/lib/admin-sections.ts` (onglets de l'administration, ceux de la vue simple, ADR-231, et `components/admin/advanced-alerts.tsx`, alertes de la vue simple vers un onglet avancé), `web/lib/input-patterns.ts` (ce qu'acceptent les champs, comme le serveur, ADR-139),
   `web/proxy.ts` et
   `web/lib/security/` (CSP à nonce par page, ADR-030), `web/e2e/` (tests de bout en
   bout, un fichier par parcours, `support/`, dont les comptes qu'un test fait pour lui et retire, `support/accounts.ts`, et une application d'authentification, `support/totp.ts`) et `api/examples/e2e_server/` (l'API qu'ils
