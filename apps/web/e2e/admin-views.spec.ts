@@ -147,10 +147,11 @@ test('an authorisation another administrator proposes is said in the simple view
   await openAdministration(claire);
   await expect(claire.getByRole('tab', { name: 'Politiques d’accès' })).toBeVisible();
   await expect(claire.getByRole('button', { name: ADVANCED })).toHaveCount(0);
+  const description = `Interventions closes ${stamp} (e2e vues)`;
   const proposed = await claire.request.post('/api/admin/policy-proposals', {
     headers: WRITE,
     data: {
-      description: `Interventions closes ${stamp} (e2e vues)`,
+      description,
       permissions: ['intervention:read'],
       condition: {
         op: 'eq',
@@ -172,7 +173,8 @@ test('an authorisation another administrator proposes is said in the simple view
   const policies = page.getByRole('tab', { name: 'Politiques d’accès' });
   await expect(policies).toHaveAttribute('aria-selected', 'true');
   await expect(policies).toBeFocused();
-  await expect(page.getByText(`Interventions closes ${stamp} (e2e vues)`)).toBeVisible();
+  // The proposal is there for him to decide.
+  await expect(page.getByRole('button', { name: `Approuver « ${description} »` })).toBeVisible();
   await noError(page);
   await noError(claire);
 });
