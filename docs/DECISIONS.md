@@ -17194,31 +17194,44 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
 - **Décision** :
   - **le profil est relu à chaque navigation** (`useCurrentUser`, `pathname`) : ce qu'un
     administrateur vient de changer, le modèle de l'entreprise ou un rôle, vaut à l'écran
-    suivant. Une lecture qui échoue après la première garde le profil montré ; une lecture
-    identique ne change rien de ce que les écrans tiennent ;
+    suivant. Une lecture qui échoue après la première garde le profil montré, une session
+    finie mène à la page de connexion ; une lecture identique ne change rien de ce que les
+    écrans tiennent, et une lecture dépassée par une plus récente est laissée ;
   - **sans modèle, rien ne part** : le bouton d'envoi suit la saisie. Le bandeau dit que
     c'est l'entreprise qui n'a pas de modèle, et où un administrateur le configure ;
   - **les suggestions de la démonstration lui sont réservées** (`tenant.demo`). Une autre
     entreprise reçoit des demandes qui ne supposent ni connecteur, ni document, ni donnée
     à elle ;
-  - **un refus d'Anthropic dit lequel** : « Authentification refusée » pour 401, « Accès
-    refusé » pour 403, suivi du message d'Anthropic quand sa réponse est celle de son API
-    (`error.message`, 300 caractères au plus) ; une autre réponse, la page d'un
-    mandataire par exemple, n'en dit rien. Anthropic ne recopie pas la clé dans ses
-    messages. Le fournisseur compatible OpenAI garde son message : certains y recopient
-    une partie de la clé ;
+  - **un refus d'Anthropic dit lequel**, d'après son statut et le type de l'erreur, un mot
+    d'une liste fermée : clé inconnue ou révoquée (401), clé sans le droit d'utiliser ce
+    modèle ou cette fonction (403, `permission_error`), requête qui n'est pas permise
+    (tout autre 403, depuis un pays qu'Anthropic ne sert pas par exemple). Rien de ce
+    qu'a écrit le serveur n'est repris : le modèle de la plateforme peut joindre une
+    passerelle devant Anthropic (`ANTHROPIC_BASE_URL`), qui pourrait y recopier la clé, et
+    ce message va dans la conversation, dans `runs.error` et dans les journaux. Le
+    fournisseur compatible OpenAI garde son message fixe ;
   - **le guide** (§ 5) fait vérifier que le shell n'exporte aucune autre variable de la
-    pile, par une commande qui n'en affiche que les noms, et dit qu'un autre dossier que
-    `/srv/mimorya` convient. Au § 7, il dit reconnaître la base de développement et la
-    retirer.
+    pile, par une commande qui n'en affiche que les noms et couvre chaque variable que les
+    fichiers de la pile lisent du shell, et dit qu'un autre dossier que `/srv/mimorya`
+    convient. Au § 7, il dit reconnaître la base de développement, `<dossier>-db-1`, et la
+    retirer depuis le dossier du dépôt, sans nommer de projet : le sien est celui du
+    dossier.
 - **Conséquences** :
   - une navigation coûte une lecture de `/auth/me` de plus, comme celle des validations ;
   - `check-install --call-model` et les runs disent désormais ce qu'Anthropic reproche ;
+  - les statuts 400 et inattendus reprennent encore le message du serveur, comme avant
+    cette décision ;
   - tests :
     - `apps/web/e2e/welcome.spec.ts` : sans modèle, le bandeau, la saisie bloquée et une
       suggestion qu'on ne peut pas envoyer ; le modèle venu, l'écran suivant ouvre les
-      conversations sans recharger ; une entreprise autre que la démonstration ne voit
-      aucune suggestion sur les interventions ;
+      conversations sans recharger ; une relecture en échec garde l'écran, une session
+      finie mène à la connexion ; une entreprise autre que la démonstration ne voit aucune
+      suggestion sur les interventions ;
     - `crates/agent/tests/llm_anthropic.rs`,
-      `a_refusal_says_whether_the_key_or_the_request_was_refused` : 401 et 403, avec le
-      message d'Anthropic, et une page qui n'est pas la sienne.
+      `a_refusal_says_whether_the_key_or_the_request_was_refused` : 401, 403 selon le type
+      de l'erreur, et une page qui n'est pas celle d'Anthropic, sans que rien de ce que
+      le serveur a écrit, une clé recopiée comprise, ne passe ;
+    - `crates/api/tests/configuration_files/guide.rs` : la commande du guide couvre chaque
+      variable que `compose.production.yml` et `compose.behind-proxy.yml` lisent du shell,
+      et les trois qu'il fait exporter ; la base qu'il dit reconnaître est celle de
+      `docker-compose.yml`, sans nom de projet, que la production n'utilise pas.

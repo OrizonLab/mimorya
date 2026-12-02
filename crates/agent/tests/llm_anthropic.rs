@@ -366,19 +366,24 @@ async fn a_refusal_says_whether_the_key_or_the_request_was_refused() {
     let cases = [
         (
             StatusCode::UNAUTHORIZED,
-            r#"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"#,
-            "Authentification refusée par Anthropic : invalid x-api-key",
+            r#"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key sk-ant-echoed"}}"#,
+            "Authentification refusée par Anthropic : clé d’API inconnue ou révoquée (401)",
         ),
         (
             StatusCode::FORBIDDEN,
-            r#"{"type":"error","error":{"type":"forbidden","message":"Request not allowed"}}"#,
-            "Accès refusé par Anthropic : Request not allowed",
+            r#"{"type":"error","error":{"type":"permission_error","message":"sk-ant-echoed"}}"#,
+            "Accès refusé par Anthropic : la clé n’a pas le droit d’utiliser ce modèle ou cette fonction (403)",
         ),
-        // Not Anthropic's API (a proxy's page): nothing of it is said.
         (
             StatusCode::FORBIDDEN,
-            "<html>Forbidden</html>",
-            "Accès refusé par Anthropic",
+            r#"{"type":"error","error":{"type":"forbidden","message":"Request not allowed sk-ant-echoed"}}"#,
+            "Accès refusé par Anthropic : la requête n’est pas permise, depuis le pays du serveur par exemple (403)",
+        ),
+        // A page that is not Anthropic's API (a proxy's).
+        (
+            StatusCode::FORBIDDEN,
+            "<html>Forbidden sk-ant-echoed</html>",
+            "Accès refusé par Anthropic : la requête n’est pas permise, depuis le pays du serveur par exemple (403)",
         ),
     ];
     for (status, body, message) in cases {
@@ -388,6 +393,7 @@ async fn a_refusal_says_whether_the_key_or_the_request_was_refused() {
             .await
             .unwrap_err();
         assert_eq!(error.kind, LlmErrorKind::Auth, "{status}");
+        // Nothing the server wrote, a key it echoes included.
         assert_eq!(error.message, message, "{status}");
     }
 }

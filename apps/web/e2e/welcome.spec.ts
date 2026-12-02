@@ -1,10 +1,12 @@
 // The conversations' welcome (ADR-227). Whether the company has a model is
 // read again at the next screen: one set meanwhile, by an administrator in
 // another tab, opens the conversations without a reload. Without one, a
-// suggestion picked fills the message but nothing can be sent. A company
-// other than the demo one is suggested requests that name none of the
-// demo's data. Each test changes only what the browser is shown of the
-// API's /auth/me, nothing the API keeps.
+// suggestion picked fills the message but nothing can be sent. A reading
+// that fails keeps the profile shown; one that finds the session ended
+// leads to the sign-in page. A company other than the demo one is
+// suggested requests that name none of the demo's data. Each test changes
+// only what the browser is shown of the API's /auth/me, nothing the API
+// keeps.
 import type { Page } from '@playwright/test';
 import type { Me } from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
@@ -39,10 +41,7 @@ test('a model set meanwhile opens the conversations at the next screen', async (
 
   // The model set, the next screen reads it, then the conversations open.
   modelless = false;
-  await page.getByRole('link', { name: 'Mémoire' }).click();
-  await page.waitForURL('**/memory');
-  await page.getByRole('link', { name: 'Conversations' }).click();
-  await page.waitForURL('**/chat');
+  await twoScreens(page);
   await expect(message).toBeEnabled();
   await expect(page.getByText(DISABLED)).toHaveCount(0);
   await message.fill('Bonjour');
@@ -65,4 +64,38 @@ test('a company other than the demo one is suggested requests of its own', async
   await expect(page.getByRole('button', { name: /^Retiens que je préfère/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /interventions/ })).toHaveCount(0);
   await noError(page);
+});
+
+/** From the conversations to the memory, then back: two later readings. */
+async function twoScreens(page: Page) {
+  await page.getByRole('link', { name: 'Mémoire' }).click();
+  await page.waitForURL('**/memory');
+  await page.getByRole('link', { name: 'Conversations' }).click();
+  await page.waitForURL('**/chat');
+}
+
+test('a profile that cannot be read again keeps the screen as it was', async ({ page }) => {
+  await signIn(page, demo.marc);
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      status: 503,
+      json: { error: { code: 'unavailable', message: 'Service indisponible' } },
+    }),
+  );
+  await twoScreens(page);
+  await expect(page.getByRole('heading', { name: /^Bonjour Marc/ })).toBeVisible();
+  await expect(page.getByLabel('Votre message')).toBeEnabled();
+  await noError(page);
+});
+
+test('a session found ended at the next screen leads to the sign-in page', async ({ page }) => {
+  await signIn(page, demo.marc);
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      status: 401,
+      json: { error: { code: 'unauthenticated', message: 'Session expirée' } },
+    }),
+  );
+  await page.getByRole('link', { name: 'Mémoire' }).click();
+  await page.waitForURL('**/login');
 });

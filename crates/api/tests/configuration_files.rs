@@ -6,10 +6,13 @@
 //! and every one the stack reads is described there. The variables read are
 //! recorded as the configuration asks for them, not listed by hand. The
 //! stack itself, started from the example, is in `starts`; behind a reverse
-//! proxy already on the server, in `behind_proxy`.
+//! proxy already on the server, in `behind_proxy`; what the guide says of
+//! the shell and of the development database, in `guide`.
 
 #[path = "configuration_files/behind_proxy.rs"]
 mod behind_proxy;
+#[path = "configuration_files/guide.rs"]
+mod guide;
 #[path = "configuration_files/stack.rs"]
 mod stack;
 #[path = "configuration_files/starts.rs"]

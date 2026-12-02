@@ -107,8 +107,8 @@ export MIMORYA_BACKUP_RECIPIENTS_FILE=/srv/mimorya/destinataires.txt
 ```
 
 Toutes les commandes suivantes se lancent depuis `/srv/mimorya`, dans ce shell. Un autre
-dossier convient aussi (`/app/mimorya`…), nommé de même partout où ce guide et le plan de
-reprise disent `/srv/mimorya` : la pile n'en lit aucun chemin absolu.
+dossier convient aussi (`/app/mimorya`…), nommé de même partout où ce guide, le plan de
+reprise et la recette disent `/srv/mimorya` : la pile n'en lit aucun chemin absolu.
 
 Ce shell ne doit exporter aucune autre variable de la pile : quand elle démarre, une
 variable du shell l'emporte sur `.env.production`. Une `ANTHROPIC_API_KEY` exportée pour un
@@ -116,7 +116,7 @@ autre outil, par exemple, remplace la clé du fichier, et le modèle refuse la c
 commande, qui n'affiche que des noms, ne doit lister que les trois variables ci-dessus :
 
 ```bash
-env | grep -E '^(ANTHROPIC|LLM_|MIMORYA_|POSTGRES_|SMTP_|MAIL_|COMPOSE_)' | cut -d= -f1
+env | grep -E '^(ANTHROPIC|LLM_|LOG|MIMORYA_|POSTGRES_|SMTP_|MAIL_|COMPOSE_)' | cut -d= -f1
 ```
 
 ## 6. Secrets et `.env.production`
@@ -189,13 +189,14 @@ journaux, si un service ne démarre pas : `docker compose logs --tail 100 api` (
 `proxy`…).
 
 Les conteneurs s'appellent `mimorya-production-…`, leurs images
-`ghcr.io/orizonlab/mimorya-…`. Un conteneur `mimorya-db-1` seul, d'image
-`pgvector/pgvector`, est la base de développement : le shell n'avait pas `COMPOSE_FILE`
-(§ 5). Elle n'écoute que sur la machine et ne partage rien avec la production ; elle se
-retire, son volume vide avec elle, avant de démarrer depuis un nouveau shell :
+`ghcr.io/orizonlab/mimorya-…` (sauf Caddy, `caddy`). Un conteneur `<dossier>-db-1` seul
+(`mimorya-db-1` dans `/srv/mimorya`), d'image `pgvector/pgvector`, est la base de
+développement : le shell n'avait pas `COMPOSE_FILE` (§ 5). Elle n'écoute que sur la machine
+et ne partage rien avec la production ; elle se retire, depuis le dossier du dépôt, son
+volume vide avec elle, avant de démarrer depuis un nouveau shell :
 
 ```bash
-docker compose -p mimorya -f docker-compose.yml down -v
+docker compose -f docker-compose.yml down -v
 ```
 
 ## 8. Vérification

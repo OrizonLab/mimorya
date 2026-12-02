@@ -19,30 +19,32 @@ fn api_message(body: &str) -> String {
         .unwrap_or_else(|| body.chars().take(300).collect())
 }
 
-/// What Anthropic says of a refusal, when it says it as its API does: a
-/// key it does not know (401) and a request it does not allow (403, from a
-/// country it does not serve, for one) are told apart (ADR-227). Its
-/// message never holds the key.
-fn refused(what: &str, body: &str) -> String {
-    serde_json::from_str::<Value>(body)
+/// What a refusal says: a key refused (401), a key without the right
+/// (403, `permission_error`), or a request refused (403, from a country
+/// Anthropic does not serve, for one), told apart by the status and the
+/// error's type (ADR-227). Nothing the server wrote is repeated: a gateway
+/// in front of Anthropic (`ANTHROPIC_BASE_URL`) might echo a key in it.
+fn refusal(status: u16, body: &str) -> String {
+    let kind = serde_json::from_str::<Value>(body)
         .ok()
-        .and_then(|v| v["error"]["message"].as_str().map(str::to_string))
-        .map(|message| {
-            let message: String = message.chars().take(300).collect();
-            format!("{what} par Anthropic : {message}")
-        })
-        .unwrap_or_else(|| format!("{what} par Anthropic"))
+        .and_then(|v| v["error"]["type"].as_str().map(str::to_string));
+    match (status, kind.as_deref()) {
+        (401, _) => "Authentification refusée par Anthropic : clé d’API inconnue ou révoquée (401)",
+        (_, Some("permission_error")) => {
+            "Accès refusé par Anthropic : la clé n’a pas le droit d’utiliser ce modèle ou cette fonction (403)"
+        }
+        _ => {
+            "Accès refusé par Anthropic : la requête n’est pas permise, depuis le pays du serveur par exemple (403)"
+        }
+    }
+    .into()
 }
 
 /// An HTTP error response.
 pub fn from_status(status: u16, body: &str) -> LlmError {
     let error = |kind, message: String| LlmError::new(PROVIDER, kind, message);
     match status {
-        401 => error(
-            LlmErrorKind::Auth,
-            refused("Authentification refusée", body),
-        ),
-        403 => error(LlmErrorKind::Auth, refused("Accès refusé", body)),
+        401 | 403 => error(LlmErrorKind::Auth, refusal(status, body)),
         429 => error(
             LlmErrorKind::RateLimit,
             "Limite de débit Anthropic atteinte".into(),

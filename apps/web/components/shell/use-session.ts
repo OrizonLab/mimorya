@@ -27,18 +27,25 @@ export function useCurrentUser(pathname: string): {
   const loaded = useRef(false);
 
   useEffect(() => {
+    // A reading overtaken by a later one, slower to answer, is dropped.
+    let latest = true;
     const first = !loaded.current;
     if (first) setError(null);
     api
       .get<Me>('/auth/me')
       .then((read) => {
+        if (!latest) return;
         loaded.current = true;
         setMe((shown) => (shown && JSON.stringify(shown) === JSON.stringify(read) ? shown : read));
       })
       .catch((failure: unknown) => {
+        if (!latest) return;
         if (failure instanceof ApiError && failure.status === 401) router.replace('/login');
         else if (first) setError(loadFailure(failure));
       });
+    return () => {
+      latest = false;
+    };
   }, [router, attempt, pathname]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
