@@ -187,9 +187,10 @@ validation dans leur conversation, comme dans « Validations ».
   alors, par exemple, « Je n’ai pas pu terminer cette demande : Arrêt : nombre maximal
   d’étapes atteint (16) ». Découpez la demande, ou confiez-en une longue à une
   [mission](missions.md).
-- **Droits relus à chaque étape** : si votre compte est désactivé ou perd le droit de
-  converser pendant une demande, elle s'arrête (« Arrêt : l’utilisateur n’a plus le droit
-  d’utiliser l’assistant »).
+- **Droits relus à chaque étape** : une demande s'arrête si votre compte est désactivé
+  (« Arrêt : le compte de l’utilisateur n’est plus actif »), s'il perd le droit de converser
+  (« Arrêt : l’utilisateur n’a plus le droit d’utiliser l’assistant ») ou si l'entreprise
+  est suspendue (« Arrêt : l’entreprise est suspendue »).
 - **Mémoire** : à chaque demande, l'assistant reçoit les éléments de mémoire les plus
   utiles, et peut retenir ce que vous lui demandez de retenir (voir
   [Mémoire](memoire.md)).

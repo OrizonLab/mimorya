@@ -17273,12 +17273,12 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - un écran ou un onglet ajouté s'accompagne de sa page, ou la CI échoue ; un libellé
     renommé, de même pour les titres ;
   - le contenu des pages, lui, n'est pas comparé au code par un test : l'audit de chaque
-    PR qui change un écran relit sa page ;
+    PR qui change un écran relit sa page, comme le demande la grille (`REVIEW.md`, § 8) ;
   - le manuel pourra être donné à l'assistant de la plateforme, pour qu'il réponde aux
     questions sur son propre fonctionnement : à décider à part ;
   - en écrivant le manuel contre le code, ses rédacteurs ont relevé des textes de
     l'interface inexacts ou incomplets (en-tête des déclencheurs, effacement dans « Mes
     données », mot « run » montré, groupes de permissions sans libellé, espace
     « Expérience de l'agent »…) : le manuel décrit ce que fait le code, et ces textes
-    sont repris à part ;
+    sont repris à part (issue #304) ;
   - tests : `crates/api/tests/manual.rs`.

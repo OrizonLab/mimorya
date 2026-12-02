@@ -59,8 +59,11 @@ contenu et « Mis à jour le … · utilisé … fois ». Les natures possibles 
   une demande lancée par un [déclencheur](declencheurs.md), et, là où l'entreprise a réglé
   le service de décision, un contenu jugé sensible (santé, données bancaires, données
   personnelles sensibles).
-- L'assistant ne mémorise jamais de mot de passe, de secret ni de donnée personnelle
-  sensible.
+- L'assistant a pour consigne de ne jamais mémoriser de mot de passe, de secret ni de
+  donnée personnelle sensible, mais la plateforme ne le vérifie pas, sauf là où le service
+  de décision est réglé : il met alors en proposition à valider un contenu jugé sensible
+  (santé, données bancaires, données personnelles sensibles), pas un mot de passe. Relisez
+  « Ma mémoire » et supprimez ce qui ne doit pas y être.
 
 ## Ajouter une préférence à votre mémoire
 
@@ -78,8 +81,8 @@ conversation : « Retiens que je préfère des synthèses courtes, sous forme de
 
 Quand l'assistant propose une connaissance que vous pouvez valider, la carte
 « Propositions à valider » apparaît en haut de la page. Elle contient vos leçons et vos
-mémorisations en attente, et les propositions destinées à un espace partagé dont vous
-êtes responsable.
+mémorisations en attente, et les propositions destinées à un espace partagé où vous
+pouvez écrire (`memory:write`).
 
 1. Lisez la proposition : son titre, sa nature, l'espace où elle irait (« Ma mémoire »,
    le nom de l'unité, « Entreprise »…) et son contenu.

@@ -18,13 +18,20 @@ fn read(path: &Path) -> String {
     fs::read_to_string(path).unwrap_or_else(|_| panic!("{} unreadable", path.display()))
 }
 
-/// The `label: '…'` of each entry of a TypeScript list, in order.
+/// The `label` of each entry of a TypeScript list, in order, between single
+/// or double quotes; every entry's `label:` is read, or the test fails.
 fn labels(file: &str) -> Vec<String> {
-    let label = Regex::new(r"label: '([^']+)'").unwrap();
-    label
-        .captures_iter(&read(&root().join(file)))
-        .map(|found| found[1].to_string())
-        .collect()
+    let text = read(&root().join(file));
+    let label = Regex::new(r#"\blabel: (?:'([^']+)'|"([^"]+)")"#).unwrap();
+    let read: Vec<String> = label
+        .captures_iter(&text)
+        .map(|found| found.get(1).or(found.get(2)).unwrap().as_str().to_string())
+        .collect();
+    // Every `label:` but the type's own declaration (`label: string`).
+    let count = |pattern: &str| Regex::new(pattern).unwrap().find_iter(&text).count();
+    let entries = count(r"\blabel:") - count(r"\blabel: string\b");
+    assert_eq!(read.len(), entries, "{file}: a label was not read");
+    read
 }
 
 /// The pages of one part of the manual, by file name.
@@ -56,11 +63,15 @@ fn anchors(text: &str) -> BTreeSet<String> {
         if line.starts_with("```") {
             fenced = !fenced;
         }
-        let Some(heading) = line.strip_prefix('#').filter(|_| !fenced) else {
+        // A heading is one to six `#` and a space, outside a fenced block.
+        let Some(heading) = line
+            .strip_prefix('#')
+            .map(|rest| rest.trim_start_matches('#'))
+            .filter(|rest| !fenced && rest.starts_with(' '))
+        else {
             continue;
         };
         let slug: String = heading
-            .trim_start_matches('#')
             .trim()
             .chars()
             .flat_map(|c| match c {

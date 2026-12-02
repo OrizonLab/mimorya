@@ -43,11 +43,12 @@ Le niveau appliqué à une demande se lit dans son détail, dans « Opérations 
 La raison de la demande s'affiche sous la carte, par exemple :
 
 - « Action modifiant des données », « Action à impact externe », « Action irréversible » ;
-- « Cet outil exige une validation humaine » : l'administrateur a exigé une validation
-  pour cet outil, quel que soit son risque. C'est toujours le cas quand l'assistant
-  propose une compétence aux administrateurs (« Proposer aux administrateurs des
-  compétences la nouvelle compétence « … » ») : vous lisez son texte exact avant qu'il
-  parte ;
+- « Cet outil exige une validation humaine » : l'outil exige toujours une validation, quel
+  que soit le niveau d'autonomie, et personne ne peut lever cette exigence. C'est le cas
+  pour envoyer un e-mail ou créer un rendez-vous en votre nom (Microsoft 365, Google
+  Workspace, messagerie de l'entreprise) et pour proposer une compétence aux
+  administrateurs (« Proposer aux administrateurs des compétences la nouvelle compétence
+  « … » ») : vous lisez son texte exact avant qu'il parte ;
 - « Validation demandée par le service de décision : … » ou « … · Signalé par le service
   de décision : … » : là où l'entreprise l'a réglé, le service de décision a relevé un
   signal (destinataire externe, montant élevé, données personnelles, action
@@ -85,9 +86,8 @@ Ensuite :
 ## Suivre une action confiée à votre responsable
 
 Si votre entreprise confie certaines actions à un responsable, la carte de votre demande
-dit « En attente de la validation de … ». Vous ne pouvez pas l'approuver vous-même
-(« Cette demande attend la validation de votre responsable : vous pouvez seulement la
-retirer. »), mais vous pouvez :
+dit « En attente de la validation de … ». Elle ne vous propose pas de la valider : seul
+votre responsable le peut. Vous pouvez en revanche :
 
 1. cliquer sur « Retirer la demande ».
 
@@ -177,7 +177,7 @@ la plus récente en haut : l'action, son risque, son état et la date de la déc
 ligne précise « Pour …, décidée par … » quand un responsable a décidé, ou « Retirée par
 … » quand la personne a retiré une demande confiée à son responsable.
 
-Les états d'une demande, ici et dans [Opérations](operations.md) :
+Les états d'une demande de validation, ici et dans [Opérations](operations.md) :
 
 | État           | Signification                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------- |

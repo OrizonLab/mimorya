@@ -303,7 +303,9 @@ qu’il se termine. » ou « D’autres exports de données sont en cours : rée
 instant. »
 
 L'effacement de votre compte ne se demande pas ici : la page indique « L’effacement de
-votre compte n’est pas encore proposé : votre administrateur peut le désactiver. »
+votre compte n’est pas encore proposé : votre administrateur peut le désactiver. » En
+réalité, un administrateur qui détient `user:erase` peut aussi effacer un compte une fois
+désactivé (voir [Utilisateurs](../administration/utilisateurs.md)).
 
 ## Bon à savoir
 

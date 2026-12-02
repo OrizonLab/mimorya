@@ -12,8 +12,10 @@ Les mots du manuel, dans le sens qu'ils ont dans la plateforme. Classés par suj
 - **Entreprise** : un espace étanche de la plateforme, avec ses comptes, ses données et
   ses réglages. Aucune entreprise ne voit les données d'une autre.
 - **Démonstration** : l'entreprise fictive « Néo Maintenance », ses données et son
-  connecteur d'interventions, présents dans la pile de démonstration seulement. Tout ce
-  qui en vient porte la mention « Démonstration » ou « Données fictives ».
+  connecteur d'interventions, présents dans la pile de démonstration seulement. Le menu
+  porte « Données fictives » sous le nom de l'entreprise, et l'onglet « Connecteurs »
+  marque le connecteur « Démonstration » ; ses mémoires, documents et conversations ne
+  portent pas de marque à eux.
 
 ## L'assistant et son travail
 
@@ -25,6 +27,8 @@ Les mots du manuel, dans le sens qu'ils ont dans la plateforme. Classés par suj
   d'administration) : la réponse à un message, une tâche planifiée qui part, un envoi à un
   déclencheur, une étape d'une mission. Son état : « En file », « En cours », « Validation
   requise », « Terminée », « Échec » ou « Annulée ».
+- **Demande de validation** : ce qu'une demande soumet à une personne avant qu'une action
+  parte. Son état : « En attente », « Validée », « Refusée », « Expirée » ou « Annulée ».
 - **Outil** : une capacité que l'assistant peut appeler pendant une demande : chercher
   dans la mémoire, lire un document, lister des rendez-vous, envoyer un e-mail… Chaque
   outil exige des permissions et a un niveau de risque : « Lecture », « Brouillon »,
@@ -62,7 +66,11 @@ Les mots du manuel, dans le sens qu'ils ont dans la plateforme. Classés par suj
 - **Rôle** : un ensemble de permissions attribué à une personne, pour toute l'entreprise,
   pour une unité (avec ou sans ses sous-unités) ou pour ses seules ressources.
 - **Permission** : un droit précis, nommé dans le code (`document:read`,
-  `policy:manage`…). Les permissions d'administration ne se délèguent pas.
+  `policy:manage`…).
+- **Permission non délégable** : une permission que l'assistant n'exerce jamais pour vous,
+  même si vous la détenez : les permissions d'administration (sauf la lecture de la
+  consommation, `usage:read`), valider une action (`approval:decide`) et déposer un
+  document (`document:write`). Sans rapport avec le remplaçant désigné pendant une absence.
 - **Politique d'accès** : une règle qui refuse ou accorde un accès au-delà des rôles. Un
   refus s'écrit aussitôt ; une autorisation, proposée par un administrateur, attend
   l'accord d'un autre.
@@ -82,7 +90,8 @@ Les mots du manuel, dans le sens qu'ils ont dans la plateforme. Classés par suj
 - **Escalade de modèle** : le passage, pour une demande difficile, à un modèle plus
   capable, dans un budget mensuel.
 - **Service de décision** : de petites décisions prises par un moteur dédié ou par le
-  modèle (quel modèle pour une demande, quelles compétences proposer, si une mémoire est
+  modèle (quel modèle pour une demande, quelles compétences présenter à l'assistant au
+  départ d'une demande, si une mémoire est
   sensible, si un contenu externe cache des instructions…).
 
 ## La connexion et la conformité

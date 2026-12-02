@@ -3,7 +3,7 @@
 Ce manuel explique comment utiliser la plateforme, écran par écran : d'abord pour toute
 personne qui converse avec l'assistant, puis pour les administrateurs d'une entreprise.
 Il décrit la version du dépôt où vous le lisez : celle de votre installation si vous
-l'ouvrez à son étiquette (`v0.1.0-beta.2`…).
+l'ouvrez à son étiquette, à partir de la première version qui le contient.
 
 Installer ou exploiter le serveur relève d'autres guides : [installation](../INSTALLATION.md),
 [recette de la bêta](../RECETTE_BETA.md), [plan de reprise](../RECOVERY_PLAN.md).

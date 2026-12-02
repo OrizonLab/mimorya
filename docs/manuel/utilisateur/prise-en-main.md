@@ -263,10 +263,10 @@ telle que l'administration l'affiche :
 - Votre « Niveau d’habilitation aux données » (Public, Interne, Confidentiel ou
   Restreint ; Interne par défaut), réglé par l'administration, borne les documents et la
   mémoire que vous lisez.
-- L'assistant agit avec vos droits, jamais plus. Certaines permissions ne lui sont jamais
-  confiées, même si vous les détenez : par exemple valider une action
-  (`approval:decide`), déposer un document (`document:write`) ou toute permission
-  d'administration.
+- L'assistant agit avec vos droits, jamais plus. Certaines permissions, dites non
+  délégables, ne lui sont jamais confiées, même si vous les détenez : valider une action
+  (`approval:decide`), déposer un document (`document:write`) et les permissions
+  d'administration, sauf la lecture de la consommation (`usage:read`).
 - Ce qu'un administrateur change (un rôle, le modèle d'IA de l'entreprise) s'applique dès
   l'écran suivant, sans recharger la page.
 
