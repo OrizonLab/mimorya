@@ -23,7 +23,7 @@ const LINKS = '/account/links';
 const OUTCOMES = {
   ok: {
     failed: false,
-    text: 'Votre compte est relié : l’agent y agit avec vos propres droits, selon ce que vous avez accordé et ce que l’application permet, et n’y envoie rien sans validation.',
+    text: 'Votre compte est relié : l’assistant y agit avec vos propres droits, selon ce que vous avez accordé et ce que l’application permet, et n’y envoie rien sans validation.',
   },
   'autre-compte': {
     failed: true,
@@ -132,7 +132,7 @@ function LinkRow({ connector, onChanged }: { connector: AccountLinkView; onChang
     const grant = connector.revokesGrants
       ? `La plateforme demande à ${provider} de révoquer l’accord donné à l’application ; s’il ne le fait pas, retirez-le aussi dans votre compte ${provider}.`
       : `L’accord donné à l’application reste chez ${provider} : retirez-le aussi dans votre compte ${provider}.`;
-    const question = `Retirer la liaison de votre compte ${product} ? L’agent ne pourra plus y lire ni y écrire. ${grant}`;
+    const question = `Retirer la liaison de votre compte ${product} ? L’assistant ne pourra plus y lire ni y écrire. ${grant}`;
     if (!window.confirm(question)) return;
     if (await action.run(() => api.delete(path))) onChanged();
   }
@@ -147,11 +147,11 @@ function LinkRow({ connector, onChanged }: { connector: AccountLinkView; onChang
         <p className="text-sm text-muted">
           Relié à {linked.address} le {formatDate(linked.linkedAt)}.
           {/* What the tools may do now, as the server says it (ADR-120). */}
-          {linked.can.length > 0 && ` L’agent peut : ${inWords(linked.can).join(', ')}.`}
+          {linked.can.length > 0 && ` L’assistant peut : ${inWords(linked.can).join(', ')}.`}
         </p>
       ) : (
         <p className="text-sm text-muted">
-          Reliez votre compte pour que l’agent lise vos e-mails et votre agenda
+          Reliez votre compte pour que l’assistant lise vos e-mails et votre agenda
           {connector.writeTools
             ? ', et envoie des e-mails ou crée des rendez-vous en votre nom, chaque fois après validation'
             : ''}
@@ -167,7 +167,7 @@ function LinkRow({ connector, onChanged }: { connector: AccountLinkView; onChang
       )}
       {linked && !connector.available && (
         <p className="text-sm text-muted">
-          L’application est désactivée, ou vous n’utilisez plus les connecteurs : l’agent n’y lit
+          L’application est désactivée, ou vous n’utilisez plus les connecteurs : l’assistant n’y lit
           pas. Vous pouvez retirer la liaison.
         </p>
       )}

@@ -74,7 +74,7 @@ export function TelegramIdentityRow({
         <p className="text-sm text-muted">
           Votre compte Telegram {linked.name} (identifiant <code>{linked.externalId}</code>) est
           relié au bot @{gateway.workspaceName} depuis le {formatDate(linked.linkedAt)}. Écrivez-lui
-          dans Telegram : l’agent vous y répond, avec vos droits, et <code>/nouvelle</code> ouvre
+          dans Telegram : l’assistant vous y répond, avec vos droits, et <code>/nouvelle</code> ouvre
           une nouvelle conversation.
         </p>
       ) : !gateway.available ? (
@@ -116,7 +116,7 @@ export function TelegramIdentityRow({
       )}
       {linked && !gateway.available && (
         <p className="text-sm text-muted">
-          La passerelle est désactivée, ou vous n’utilisez plus l’agent. Vous pouvez retirer la
+          La passerelle est désactivée, ou vous n’utilisez plus l’assistant. Vous pouvez retirer la
           liaison.
         </p>
       )}

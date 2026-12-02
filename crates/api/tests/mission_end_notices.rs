@@ -68,7 +68,11 @@ async fn a_mission_done_is_told_to_its_author_once() {
             .text
             .contains("Sa réponse finale a été vérifiée au regard de ses critères de réussite.")
     );
-    assert!(sent[0].text.contains(&format!("{WEB_ORIGIN}/missions\n")));
+    assert!(
+        sent[0]
+            .text
+            .contains(&format!("{WEB_ORIGIN}/automations/missions\n"))
+    );
     assert!(!sent[0].text.contains(ANSWER));
     assert_eq!(end_notices(id).await, audited("done"));
 
@@ -191,7 +195,11 @@ async fn a_mission_unfinished_is_told_whichever_path_ended_it() {
             sent[0].subject,
             format!("Votre mission « {title} » s’est arrêtée inachevée")
         );
-        assert!(sent[0].text.contains(&format!("{WEB_ORIGIN}/missions\n")));
+        assert!(
+            sent[0]
+                .text
+                .contains(&format!("{WEB_ORIGIN}/automations/missions\n"))
+        );
         assert!(!sent[0].text.contains(NOTE));
         assert_eq!(end_notices(id).await, audited("failed"));
     }

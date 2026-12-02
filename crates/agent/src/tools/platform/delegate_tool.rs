@@ -41,9 +41,9 @@ impl TypedTool for DelegateTask {
     fn info(&self) -> ToolInfo {
         ToolInfo::new(
             DELEGATE_TASK,
-            "Délégation à un sous-agent",
+            "Délégation à un assistant spécialisé",
             &format!(
-                "Confie une tâche précise et autonome à un sous-agent spécialisé, qui rend un résumé avec ses sources. Profils : « research » (rassembler les faits et leurs sources), « analysis » (constats chiffrés sur des données), « planning » (plan ou découpage en étapes), « quality » (relecture d’un contenu au regard de critères). Le sous-agent ne fait que lire, avec tes droits au plus, sur une part de ton budget ; au plus trois par étape, exécutés en parallèle. La tâche tient en {MAX_TASK} caractères, le contexte transmis en {MAX_CONTEXT}."
+                "Confie une tâche précise et autonome à un assistant spécialisé, qui rend un résumé avec ses sources. Profils : « research » (rassembler les faits et leurs sources), « analysis » (constats chiffrés sur des données), « planning » (plan ou découpage en étapes), « quality » (relecture d’un contenu au regard de critères). L’assistant spécialisé ne fait que lire, avec tes droits au plus, sur une part de ton budget ; au plus trois par étape, exécutés en parallèle. La tâche tient en {MAX_TASK} caractères, le contexte transmis en {MAX_CONTEXT}."
             ),
             ToolRisk::Read,
         )
@@ -57,7 +57,7 @@ impl TypedTool for DelegateTask {
     ) -> anyhow::Result<ToolResult> {
         // The engine runs allowed calls itself; nothing else may.
         Ok(ToolResult::error(
-            "Une délégation n’est exécutée que par le moteur de l’agent.",
+            "Une délégation n’est exécutée que par le moteur de l’assistant.",
         ))
     }
 }

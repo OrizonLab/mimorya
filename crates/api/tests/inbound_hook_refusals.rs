@@ -160,7 +160,7 @@ async fn an_author_who_cannot_act_starts_nothing() {
     api.app.services.access.invalidate(tenant::ID);
     assert_eq!(
         kept(&marc, id, "refused").await,
-        "Votre entreprise est suspendue : l’agent n’agit plus pour elle."
+        "Votre entreprise est suspendue : l’assistant n’agit plus pour elle."
     );
 
     assert!(api.model.as_ref().unwrap().requests().is_empty());

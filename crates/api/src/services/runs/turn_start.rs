@@ -20,10 +20,14 @@ use super::conversation_turn::{BUSY, TurnSender, open_conversation_turn, tenant_
 use super::executor::ExecutionMode;
 use super::service::RunService;
 use crate::services::access::{AccessContext, AuthIdentity};
+use crate::services::inbound_hooks::HOOK_PERMISSION;
 use crate::services::llm::{Unusable, supply_stopped, trace_held_back};
 
+/// What a trigger receives once its author lost the right to triggers.
+pub const HOOK_REFUSED: &str =
+    "Vous n’avez plus le droit aux déclencheurs (hook:manage) : rien n’a été lancé.";
 pub const COMPANY_NOT_ACTIVE: &str =
-    "Votre entreprise est suspendue : l’agent n’agit plus pour elle.";
+    "Votre entreprise est suspendue : l’assistant n’agit plus pour elle.";
 pub struct StartedTurn {
     pub run_id: Uuid,
     pub message_id: Uuid,
@@ -130,6 +134,11 @@ impl RunService {
         sender: TurnSender,
     ) -> anyhow::Result<(Uuid, StartedTurn)> {
         let access = self.ready_to_run(identity).await?;
+        // What a trigger receives starts nothing once its author lost the
+        // right to triggers (ADR-229): taken away, it stops them all.
+        if matches!(sender, TurnSender::Hook { .. }) && !access.has(HOOK_PERMISSION) {
+            return Err(DomainError::forbidden(HOOK_REFUSED).into());
+        }
         let autonomy = match sender {
             // Led by what another system posted: what it writes is validated (ADR-109).
             TurnSender::Hook { .. } => match tenant_autonomy_level(&access) {

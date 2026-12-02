@@ -77,7 +77,7 @@ test('a mission keeps the limits its company set', async ({ page, newContext }) 
     } satisfies NewMission,
   });
   expect(entrusted.status()).toBe(201);
-  await emma.goto('/missions');
+  await emma.goto('/automations/missions');
   const mission = emma.getByRole('article', { name: TITLE });
   await expect(mission.getByText(/étape 1 sur 3 au plus/)).toBeVisible();
   const listed = (await (await emma.request.get('/api/missions')).json()) as MissionList;

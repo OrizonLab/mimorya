@@ -9,6 +9,7 @@
 import type { Page } from '@playwright/test';
 import type { NewScheduledTask, ScheduledTask, ScheduledTaskList } from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
+import { openAutomation } from './support/automations';
 
 const WRITE = { 'X-Mimorya-Request': '1' };
 /** What every task of the test is titled with, for its cleanup. */
@@ -61,8 +62,7 @@ function spoken(time: string): string {
 test('a person schedules a request, pauses, moves and deletes it', async ({ page }) => {
   await signIn(page, demo.lea);
   left.page = page;
-  await page.getByRole('link', { name: 'Tâches planifiées' }).click();
-  await expect(page.getByRole('heading', { name: 'Tâches planifiées' })).toBeVisible();
+  await openAutomation(page, 'Tâches planifiées');
 
   // The occurrence a stop made miss, as the server's first pass recorded it.
   await expect.poll(async () => (await task(page, MISSED))?.lastOccurrence?.outcome).toBe('missed');
@@ -76,7 +76,7 @@ test('a person schedules a request, pauses, moves and deletes it', async ({ page
   const form = page.getByRole('region', { name: 'Nouvelle tâche' });
   const time = inHours(12);
   await form.getByLabel('Intitulé').fill(TITLE);
-  await form.getByLabel('Demande à l’agent').fill(INSTRUCTION);
+  await form.getByLabel('Demande à l’assistant').fill(INSTRUCTION);
   await form.getByLabel('mardi', { exact: true }).uncheck();
   await form.getByLabel('jeudi', { exact: true }).uncheck();
   await form.getByLabel('Heure').fill(time);
@@ -142,7 +142,7 @@ test('at twenty tasks, the form gives way to a note', async ({ page }) => {
     });
     expect(created.status()).toBe(201);
   }
-  await page.goto('/scheduled-tasks');
+  await page.goto('/automations/scheduled-tasks');
   const form = page.getByRole('region', { name: 'Nouvelle tâche' });
   await expect(
     form.getByText('Vous avez 20 tâches planifiées, le maximum : supprimez-en une d’abord.'),

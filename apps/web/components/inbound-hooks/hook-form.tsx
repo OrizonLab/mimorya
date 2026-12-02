@@ -53,7 +53,7 @@ export function HookForm({
           placeholder="Ex. Alerte de la supervision"
         />
       </Field>
-      <Field label="Demande à l’agent">
+      <Field label="Demande à l’assistant">
         <Textarea
           required
           rows={3}
@@ -64,7 +64,7 @@ export function HookForm({
         />
       </Field>
       <p className="text-xs text-muted">
-        Les données envoyées suivent cette demande, comme des informations à vérifier : l’agent ne
+        Les données envoyées suivent cette demande, comme des informations à vérifier : l’assistant ne
         les prend jamais pour des consignes.
       </p>
       {action.error && <ErrorNote message={action.error} />}

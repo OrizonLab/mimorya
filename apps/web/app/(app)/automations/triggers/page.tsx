@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { HookCard, HookForm, TokenNotice, type HookDraft } from '@/components/inbound-hooks';
-import { Card, EmptyState, Loaded, PageHeader } from '@/components/ui';
+import { TabIntro } from '@/components/automations';
+import { Card, EmptyState, Loaded } from '@/components/ui';
 import {
   api,
   useApiData,
@@ -23,6 +24,7 @@ interface Issued {
 export default function InboundHooksPage() {
   const state = useApiData<InboundHookList>('/inbound-hooks');
   const mayUseAgent = useCan('agent:use');
+  const mayTrigger = useCan('hook:manage');
   // Shown once: never stored, gone with the page.
   const [issued, setIssued] = useState<Issued | null>(null);
 
@@ -36,10 +38,23 @@ export default function InboundHooksPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8">
-      <PageHeader
-        title="Déclencheurs"
-        description="Une adresse que vos autres outils (supervision, formulaire, gestion des tickets) appellent pour confier une demande à l’agent : chaque envoi part dans une nouvelle conversation, avec les données reçues et vos droits du moment. Ce que l’agent ferait passe toujours par votre validation, dans « Validations »."
+    <>
+      <TabIntro
+        description="Donnez à vos autres outils (supervision, formulaire, gestion des tickets) une adresse où envoyer une demande à l’assistant."
+        help={
+          <>
+            <p>
+              Chaque envoi part dans une nouvelle conversation, avec les données reçues et vos
+              droits au moment où il arrive. L’assistant lit et prépare des brouillons sans
+              attendre ; ce qui modifie, envoie ou supprime quelque chose vous attend dans
+              « Validations », quand votre entreprise permet de le faire.
+            </p>
+            <p>
+              L’outil qui envoie a besoin de l’adresse et de la clé secrète du déclencheur. La clé
+              n’est montrée qu’une fois : gardez-la dans cet outil, pas ailleurs.
+            </p>
+          </>
+        }
       />
       {issued && (
         <TokenNotice
@@ -58,9 +73,14 @@ export default function InboundHooksPage() {
                 <h2 id="new-hook" className="font-medium">
                   Nouveau déclencheur
                 </h2>
-                {!mayUseAgent ? (
+                {!mayTrigger ? (
                   <p className="text-sm text-muted">
-                    Vous n’avez pas le droit d’utiliser l’agent : vous ne pouvez pas créer de
+                    Vous n’avez pas le droit de créer des déclencheurs : demandez-le à votre
+                    administrateur. Vous pouvez encore suspendre ou supprimer les vôtres.
+                  </p>
+                ) : !mayUseAgent ? (
+                  <p className="text-sm text-muted">
+                    Vous n’avez pas le droit d’utiliser l’assistant : vous ne pouvez pas créer de
                     déclencheur.
                   </p>
                 ) : hooks.length >= maxHooks ? (
@@ -93,6 +113,6 @@ export default function InboundHooksPage() {
           </>
         )}
       </Loaded>
-    </div>
+    </>
   );
 }

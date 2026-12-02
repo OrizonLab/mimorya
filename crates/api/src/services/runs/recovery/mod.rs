@@ -50,7 +50,7 @@ const NOT_TAKEN_UP: &str =
 const MAX_INTERRUPTION: chrono::Duration = chrono::Duration::hours(1);
 
 /// Why a sub-agent running when its run's execution stopped ends.
-pub const SUB_AGENT_INTERRUPTED: &str = "Sous-agent interrompu par un arrêt du service : la demande qui l’avait lancé a repris sans lui.";
+pub const SUB_AGENT_INTERRUPTED: &str = "Assistant spécialisé interrompu par un arrêt du service : la demande qui l’avait lancé a repris sans lui.";
 
 impl RunService {
     /// Starts executing runs, then takes up those whose executor stopped,

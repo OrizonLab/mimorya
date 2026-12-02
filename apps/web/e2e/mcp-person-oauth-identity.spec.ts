@@ -73,7 +73,7 @@ test('each person must authorize with their own account', async ({ page, newCont
   await signIn(marc, demo.marc);
   await authorizeFromAccount(marc);
   await expect(
-    marc.getByText(/^Serveur autorisé : l’agent l’utilise désormais pour vous/),
+    marc.getByText(/^Serveur autorisé : l’assistant l’utilise désormais pour vous/),
   ).toBeVisible();
   const his = await listedFor(marc);
   expect(his?.verifiesIdentity).toBe(true);

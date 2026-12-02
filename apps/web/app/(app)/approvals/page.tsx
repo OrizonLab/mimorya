@@ -16,7 +16,7 @@ export default function ApprovalsPage() {
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <PageHeader
         title="Validations"
-        description="Les actions que l’agent souhaite réaliser pour vous, ou pour les personnes dont vous validez les actions, et qui attendent un accord. Les paramètres validés sont exécutés tels quels."
+        description="Les actions que l’assistant souhaite réaliser pour vous, ou pour les personnes dont vous validez les actions, et qui attendent un accord. Les paramètres validés sont exécutés tels quels."
       />
       <Loaded state={absence}>
         {(data) => <AbsenceSection data={data} onChanged={absence.reload} />}
@@ -42,7 +42,7 @@ export default function ApprovalsPage() {
                       {a.requestedFor.id === me && (
                         <>
                           {' · '}
-                          <Link className="underline" href={`/operations/${a.runId}`}>
+                          <Link className="underline" href={`/history/${a.runId}`}>
                             voir l’exécution
                           </Link>
                         </>

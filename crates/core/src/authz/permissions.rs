@@ -77,9 +77,13 @@ use Enforcement::{Holder, PerResource};
 /// Platform permission catalog. Connectors register their own domain
 /// permissions (e.g. `intervention:read`) through the connector registry.
 pub const PLATFORM_PERMISSIONS: &[PermissionInfo] = &[
-    info("agent:use", "Converser avec l'agent", true, Holder),
-    info("org:read", "Consulter l'organisation", true, Holder),
-    info("org:manage", "Gérer l'organisation", false, Holder),
+    info("agent:use", "Converser avec l’assistant", true, Holder),
+    // Another system starting the assistant for its author (ADR-109,
+    // ADR-229): given apart from conversing, and never to the assistant
+    // itself, which creates no trigger.
+    info("hook:manage", "Créer des déclencheurs", false, Holder),
+    info("org:read", "Consulter l’organisation", true, Holder),
+    info("org:manage", "Gérer l’organisation", false, Holder),
     info("user:read", "Consulter l’annuaire", true, Holder),
     info("user:manage", "Gérer les comptes", false, Holder),
     // Deleting a disabled account and what the platform keeps on the person

@@ -59,7 +59,7 @@ export function TaskForm({
           placeholder="Ex. Point du lundi"
         />
       </Field>
-      <Field label="Demande à l’agent">
+      <Field label="Demande à l’assistant">
         <Textarea
           required
           rows={3}

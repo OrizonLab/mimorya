@@ -126,7 +126,8 @@ export const UNIT_TYPES: Record<OrgUnitType, string> = {
 
 /** Permission groups, by the resource before the colon (`planning:apply`). */
 export const PERMISSION_GROUPS: Record<string, string> = {
-  agent: 'Agent',
+  agent: 'Assistant',
+  hook: 'Déclencheurs',
   org: 'Organisation',
   user: 'Comptes',
   role: 'Rôles',
@@ -140,6 +141,8 @@ export const PERMISSION_GROUPS: Record<string, string> = {
   audit: 'Audit',
   settings: 'Paramètres',
   usage: 'Consommation',
+  retention: 'Conservation des données',
+  compliance: 'Conformité',
   intervention: 'Interventions',
   planning: 'Planning',
 };
@@ -220,7 +223,7 @@ export const DOCUMENT_TYPES: Record<DocumentType, string> = {
 
 /** Who works a run: the agent, or one of its sub-agents (ADR-098). */
 export const AGENT_PROFILES: Record<AgentProfile, string> = {
-  main: 'Agent principal',
+  main: 'Assistant principal',
   research: 'Recherche',
   analysis: 'Analyse',
   planning: 'Planification',

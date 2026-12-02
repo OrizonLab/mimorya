@@ -92,7 +92,7 @@ async fn tell(
         return Ok(false);
     };
     let config = &services.config;
-    let link = format!("{}/missions", config.web_origin);
+    let link = format!("{}/automations/missions", config.web_origin);
     let end = end_of(&notice)?;
     let mail = end_mail(&EndMail {
         assistant_name: &config.brand.names.assistant,

@@ -118,7 +118,7 @@ mod tests {
         assert_eq!(
             text,
             format!(
-                "**Nadia \\*Benali\\*** : l’agent attend votre validation pour 2 actions, en \
+                "**Nadia \\*Benali\\*** : l’assistant attend votre validation pour 2 actions, en \
                  l’absence de Marc &lt;Dupont&gt;. Vous pouvez la valider ou la refuser \
                  ci-dessous, après en avoir lu les paramètres exacts, ou dans l’application \
                  ({LINK}). D’autres sont à valider dans l’application."

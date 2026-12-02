@@ -11,7 +11,7 @@ export default function DocumentsPage() {
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <PageHeader
         title="Documents"
-        description="Les procédures, notes et chartes de l’entreprise que l’agent consulte pour vous répondre, dans vos droits : il cite ceux dont il se sert."
+        description="Les procédures, notes et chartes de l’entreprise que l’assistant consulte pour vous répondre, dans vos droits : il cite ceux dont il se sert."
       />
       <Loaded state={state}>
         {({ documents, truncated, spaces, quota, maxFileBytes }) => (

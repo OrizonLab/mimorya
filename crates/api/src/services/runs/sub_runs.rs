@@ -17,7 +17,7 @@ use crate::services::event_bus::{BusEvent, RunEventBus};
 
 /// Why a sub-agent ends when its run crashes or is cancelled.
 pub const SUB_AGENT_STOPPED: &str =
-    "Sous-agent interrompu : la demande qui l’avait lancé s’est arrêtée.";
+    "Assistant spécialisé interrompu : la demande qui l’avait lancé s’est arrêtée.";
 
 /// Fails `run_id`'s sub-agents still running, for `error`, their end
 /// recorded in `tx`: the events to publish once it commits. Called before

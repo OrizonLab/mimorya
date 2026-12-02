@@ -194,7 +194,9 @@ impl AuthorizationEngine {
             return Decision::deny("Ressource d’une autre entreprise");
         }
         if agent_ceiling_denies(permission, actor) {
-            return Decision::deny(format!("Permission {permission} non délégable à l’agent"));
+            return Decision::deny(format!(
+                "Permission {permission} non délégable à l’assistant"
+            ));
         }
 
         let env = build_env(subject, resource, actor, context);

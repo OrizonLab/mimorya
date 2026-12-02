@@ -113,7 +113,7 @@ mod tests {
             email: "marc.lefevre@neo-maintenance.example",
             title: "Suivi de la semaine",
             end,
-            link: "https://mimorya.example/missions",
+            link: "https://mimorya.example/automations/missions",
         })
     }
 
@@ -132,7 +132,7 @@ mod tests {
         ));
         assert!(verified.text.contains(
             "Pour lire sa réponse, connectez-vous et ouvrez « Missions » :\n\
-             https://mimorya.example/missions\n"
+             https://mimorya.example/automations/missions\n"
         ));
         let unverified = mail(End::Done(Review::Unverified));
         assert!(unverified.text.contains("restent non vérifiés"));

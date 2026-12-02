@@ -1,6 +1,6 @@
 // Sub-agents (ADR-098, ADR-099): Lucas asks a question the agent hands to a
 // research sub-agent, which searches the documents; the answer comes from
-// its summary and cites the charter it read. In « Opérations », the request
+// its summary and cites the charter it read. In « Historique », the request
 // is listed alone, its detail names its sub-agent, whose own detail shows
 // what it read and leads back to the request.
 import { demo, expect, noError, signIn, test } from './support/fixtures';
@@ -25,7 +25,7 @@ test('a question handed to a sub-agent is traced with its sub-agent', async ({ p
   ).toBeVisible();
 
   // Listed alone: its sub-agent goes with it.
-  await page.getByRole('link', { name: 'Opérations' }).click();
+  await page.getByRole('link', { name: 'Historique' }).click();
   const request = page.getByRole('link', { name: new RegExp(ASKED) }).first();
   await expect(request).toBeVisible();
   await expect(page.getByText(TASK)).toHaveCount(0);
@@ -33,7 +33,7 @@ test('a question handed to a sub-agent is traced with its sub-agent', async ({ p
 
   await expect(page.getByRole('heading', { name: 'Détail de l’opération' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'delegate_task' })).toBeVisible();
-  const subAgents = page.getByRole('region', { name: 'Sous-agents' });
+  const subAgents = page.getByRole('region', { name: 'Assistants spécialisés' });
   await expect(subAgents).toContainText('leur coût est compris dans celui de la demande');
   const child = subAgents.getByRole('link', { name: new RegExp(TASK) });
   await expect(child).toContainText('Recherche');
@@ -41,7 +41,9 @@ test('a question handed to a sub-agent is traced with its sub-agent', async ({ p
   await child.click();
 
   // The sub-agent: what it read, and the request it worked for.
-  await expect(page.getByRole('heading', { name: 'Sous-agent « Recherche »' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Assistant spécialisé « Recherche »' }),
+  ).toBeVisible();
   await expect(page.getByText(TASK)).toBeVisible();
   await expect(page.getByRole('cell', { name: 'document_search' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ouvrir la conversation' })).toHaveCount(0);

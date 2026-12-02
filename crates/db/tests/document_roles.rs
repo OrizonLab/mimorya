@@ -34,7 +34,7 @@ async fn the_platform_s_roles_already_there_gain_the_documents() {
             "member",
             true,
             vec!["agent:use", "memory:read"],
-            "Accès de base : converser avec l’agent, consulter l’organisation et la mémoire.",
+            "Accès de base : converser avec l’assistant, consulter l’organisation et la mémoire.",
         ),
         (
             "knowledge_manager",

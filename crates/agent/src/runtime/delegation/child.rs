@@ -102,9 +102,9 @@ impl SubAgents {
         let label = input.profile.label();
         let Some(budget) = budget else {
             let result = ToolResult::error(format!(
-                "Le budget restant ne permet pas de confier cette tâche au sous-agent « {label} »."
+                "Le budget restant ne permet pas de confier cette tâche à l’assistant spécialisé « {label} »."
             ))
-            .with_summary(format!("Sous-agent « {label} » : budget épuisé"));
+            .with_summary(format!("Assistant spécialisé « {label} » : budget épuisé"));
             return Ok(SubAgentReport {
                 run_id: None,
                 result,
@@ -209,17 +209,17 @@ fn told(input: &DelegateTaskInput, outcome: &RunOutcome) -> ToolResult {
                 "resume": answer,
                 "sources": sources,
             }))
-            .with_summary(format!("Sous-agent « {label} » : résumé rendu"))
+            .with_summary(format!("Assistant spécialisé « {label} » : résumé rendu"))
             .with_citations(checkpoint.evidence.clone())
         }
         RunOutcome::Failed { error, .. } => ToolResult::error(format!(
-            "Le sous-agent « {label} » n’a pas abouti : {error}"
+            "L’assistant spécialisé « {label} » n’a pas abouti : {error}"
         ))
-        .with_summary(format!("Sous-agent « {label} » : échec")),
+        .with_summary(format!("Assistant spécialisé « {label} » : échec")),
         RunOutcome::AwaitingApproval { .. } | RunOutcome::Handoff { .. } => ToolResult::error(
-            format!("Le sous-agent « {label} » s’est arrêté sans rendre de résumé."),
+            format!("L’assistant spécialisé « {label} » s’est arrêté sans rendre de résumé."),
         )
-        .with_summary(format!("Sous-agent « {label} » : échec")),
+        .with_summary(format!("Assistant spécialisé « {label} » : échec")),
     }
 }
 

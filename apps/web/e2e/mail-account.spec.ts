@@ -82,7 +82,7 @@ test('an account is linked, refused with a wrong password, then removed', async 
   await form.getByRole('button', { name: 'Retirer mon compte' }).click();
   await expect(section.getByText('Non relié')).toBeVisible();
   expect(asked).toEqual([
-    `Retirer votre compte de « ${NAME} » ? Son mot de passe chiffré est effacé : l’agent ne lit plus votre boîte ni votre agenda.`,
+    `Retirer votre compte de « ${NAME} » ? Son mot de passe chiffré est effacé : l’assistant ne lit plus votre boîte ni votre agenda.`,
   ]);
   read = (await (await lea.request.get('/api/account/mail')).json()) as AccountMail;
   expect(read.mail?.linked).toBeNull();
@@ -236,7 +236,7 @@ test('a disabled mail is said, and only the account kept may be removed', async 
   // Nothing kept, nothing to show: the section goes.
   await expect(section).toHaveCount(0);
   expect(asked).toEqual([
-    `Retirer votre compte de « ${NAME} » ? Son mot de passe chiffré est effacé : l’agent ne lit plus votre boîte ni votre agenda.`,
+    `Retirer votre compte de « ${NAME} » ? Son mot de passe chiffré est effacé : l’assistant ne lit plus votre boîte ni votre agenda.`,
   ]);
   const read = (await (await lea.request.get('/api/account/mail')).json()) as AccountMail;
   expect(read.mail).toBeNull();

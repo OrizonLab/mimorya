@@ -120,7 +120,7 @@ mod tests {
         let (text, blocks) = approver_notice(&notice(&shown, 0));
         assert!(
             text.starts_with(
-                "*Nadia &lt;Benali&gt;* : l’agent attend votre validation pour une action."
+                "*Nadia &lt;Benali&gt;* : l’assistant attend votre validation pour une action."
             ),
             "{text}"
         );
@@ -147,7 +147,7 @@ mod tests {
         assert_eq!(
             one,
             format!(
-                "*Nadia &lt;Benali&gt;* : l’agent attend votre validation pour une action. Elle \
+                "*Nadia &lt;Benali&gt;* : l’assistant attend votre validation pour une action. Elle \
                  se valide dans l’application, qui en montre les paramètres exacts : {LINK}."
             )
         );

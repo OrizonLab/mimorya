@@ -126,7 +126,7 @@ test('a bot is declared, a Teams account linked from its link and removed, the b
     row.getByText(`Votre compte Teams (${demo.lea}) est relié depuis le`, { exact: false }),
   ).toBeVisible();
   // The bot available, she is told the agent answers her there.
-  await expect(row.getByText(/Vous y parlez à l’agent/)).toBeVisible();
+  await expect(row.getByText(/Vous y parlez à l’assistant/)).toBeVisible();
 
   // Linked, asked, the bot says whose account hers is linked to.
   const told = await botAnswer(request, endpoint, LEA_TEAMS, '/aide');
@@ -151,7 +151,7 @@ test('a bot is declared, a Teams account linked from its link and removed, the b
   await lea.goto('/account');
   await expect(row.getByText(/^La passerelle est désactivée/)).toBeVisible();
   // A disabled bot answers nobody: the agent is not said to answer there.
-  await expect(row.getByText(/Vous y parlez à l’agent/)).toHaveCount(0);
+  await expect(row.getByText(/Vous y parlez à l’assistant/)).toHaveCount(0);
   await row.getByRole('button', { name: 'Retirer la liaison' }).click();
   await expect(row.getByText('Non relié', { exact: true })).toBeVisible();
   await expect(row.getByText('La passerelle est indisponible pour l’instant.')).toBeVisible();

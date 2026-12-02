@@ -52,7 +52,7 @@ export default function MemoryPage() {
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <PageHeader
         title="Mémoire"
-        description="Ce que l’agent sait et peut utiliser pour vous aider. Vous pouvez consulter, ajouter et supprimer vos informations à tout moment."
+        description="Ce que l’assistant sait et peut utiliser pour vous aider. Vous pouvez consulter, ajouter et supprimer vos informations à tout moment."
       />
       {error && (
         <div className="mb-4">

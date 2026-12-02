@@ -71,9 +71,9 @@ async fn the_manager_is_told_in_telegram_and_validates_with_a_button() {
     let number = latest_number(&telegram);
     assert!(notice.html);
     assert!(
-        notice
-            .text
-            .starts_with("<b>Nadia Benali</b> : l’agent attend votre validation pour une action."),
+        notice.text.starts_with(
+            "<b>Nadia Benali</b> : l’assistant attend votre validation pour une action."
+        ),
         "{}",
         notice.text
     );

@@ -93,7 +93,7 @@ async fn active_a_suspect_result_is_marked_and_each_later_validation_says_so() {
     let (run_id, reason) = requested(&api, &marc, ("INT-2049", "11:00")).await;
     assert_eq!(
         reason,
-        format!("{policy_reason} · Contenu externe suspect lu par ce run")
+        format!("{policy_reason} · Contenu externe suspect lu pendant cette demande")
     );
     let marked = proposal_summary(&marc, &run_id).await;
     assert!(

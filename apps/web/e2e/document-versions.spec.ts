@@ -75,7 +75,7 @@ test('a dropped note is replaced by a new version, never over one made since', a
   await expect(deposit.getByText(`Fichier retenu : ${FIRST_FILE}`)).toBeVisible();
   await deposit.getByRole('button', { name: 'Déposer' }).click();
   await expect(deposit.getByRole('status')).toHaveText(
-    `« ${FIRST_FILE} » est déposé : 1 passage(s) pour l’agent.`,
+    `« ${FIRST_FILE} » est déposé : 1 passage(s) pour l’assistant.`,
   );
   const first = await note(julien);
   expect(first).toMatchObject({ fileName: FIRST_FILE, version: 1, replacedAt: null });
@@ -122,7 +122,7 @@ test('a dropped note is replaced by a new version, never over one made since', a
   await panel.getByRole('button', { name: 'Remplacer' }).click();
   const library = julien.getByRole('region', { name: 'Documents', exact: true });
   await expect(library.getByRole('status')).toHaveText(
-    `« ${NOTE} » est remplacé par « ${SECOND_FILE} » : version 2, 1 passage(s) pour l’agent.`,
+    `« ${NOTE} » est remplacé par « ${SECOND_FILE} » : version 2, 1 passage(s) pour l’assistant.`,
   );
   await expect(panel).toHaveCount(0);
   const reopen = julien.getByRole('button', { name: `Nouvelle version de « ${SECOND} »` });
@@ -166,7 +166,7 @@ test('a dropped note is replaced by a new version, never over one made since', a
   expect(await note(julien)).toMatchObject({ version: 3 });
   await stale.getByRole('button', { name: 'Remplacer' }).click();
   await expect(library.getByRole('status')).toHaveText(
-    `« ${SECOND} » est remplacé par « ${SECOND_FILE} » : version 4, 1 passage(s) pour l’agent.`,
+    `« ${SECOND} » est remplacé par « ${SECOND_FILE} » : version 4, 1 passage(s) pour l’assistant.`,
   );
   expect(await note(julien)).toMatchObject({ version: 4 });
   expect(await download(julien, link)).toBe(THIRD_TEXT);

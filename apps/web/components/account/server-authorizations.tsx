@@ -18,7 +18,7 @@ const SERVERS = '/account/connector-authorizations';
 const OUTCOMES = {
   ok: {
     failed: false,
-    text: 'Serveur autorisé : l’agent l’utilise désormais pour vous, avec votre propre autorisation.',
+    text: 'Serveur autorisé : l’assistant l’utilise désormais pour vous, avec votre propre autorisation.',
   },
   echec: {
     failed: true,
@@ -65,7 +65,7 @@ export function ServerAuthorizations() {
           <Card className="flex max-w-2xl flex-col gap-3 p-4">
             <h2 className="font-medium">Serveurs que vous autorisez</h2>
             <p className="text-sm text-muted">
-              L’agent utilise ces serveurs pour vous avec votre propre autorisation. Connectez-vous
+              L’assistant utilise ces serveurs pour vous avec votre propre autorisation. Connectez-vous
               chez leur serveur d’autorisation avec votre propre compte : un serveur marqué « Compte
               vérifié » refuse tout autre compte ; pour les autres, la plateforme ne vérifie pas
               lequel vous choisissez, et un compte partagé avec d’autres peut voir leur accord
@@ -114,7 +114,7 @@ function ServerRow({
   }
 
   async function withdraw() {
-    const question = `Retirer votre autorisation de « ${server.name} » ? L’agent ne l’utilisera plus pour vous ; la plateforme demande à son serveur d’autorisation de révoquer vos jetons, s’il le permet : sinon, retirez aussi l’accord chez lui.`;
+    const question = `Retirer votre autorisation de « ${server.name} » ? L’assistant ne l’utilisera plus pour vous ; la plateforme demande à son serveur d’autorisation de révoquer vos jetons, s’il le permet : sinon, retirez aussi l’accord chez lui.`;
     if (!window.confirm(question)) return;
     if (await action.run(() => api.delete(path))) onChanged();
   }
@@ -132,7 +132,7 @@ function ServerRow({
         <p className="text-sm text-muted">{authorizationSummary(authorization)}</p>
       ) : (
         <p className="text-sm text-muted">
-          Autorisez ce serveur pour que l’agent l’utilise pour vous, avec vos propres droits chez
+          Autorisez ce serveur pour que l’assistant l’utilise pour vous, avec vos propres droits chez
           lui : son serveur d’autorisation vous demande votre accord.
         </p>
       )}
@@ -142,7 +142,7 @@ function ServerRow({
       {authorization && !server.available && (
         <p className="text-sm text-muted">
           Ce serveur n’est plus disponible pour vous (désactivé, déclaré autrement, ou vous
-          n’utilisez plus les connecteurs) : l’agent ne l’utilise pas. Vous pouvez retirer votre
+          n’utilisez plus les connecteurs) : l’assistant ne l’utilise pas. Vous pouvez retirer votre
           autorisation.
         </p>
       )}

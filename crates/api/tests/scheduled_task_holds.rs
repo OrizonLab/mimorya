@@ -180,7 +180,7 @@ async fn nothing_runs_for_a_suspended_company() {
     assert_eq!(outcome, "refused");
     assert_eq!(
         problem,
-        "Votre entreprise est suspendue : l’agent n’agit plus pour elle."
+        "Votre entreprise est suspendue : l’assistant n’agit plus pour elle."
     );
     assert_eq!(opened(user::MARC).await, before);
     assert_eq!(

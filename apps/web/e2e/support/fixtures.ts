@@ -8,6 +8,7 @@ export const FOREIGN_HOST = 'exemple.invalid';
 
 export const demo = {
   paul: 'paul.renaud@neo-maintenance.example',
+  claire: 'claire.martin@neo-maintenance.example',
   marc: 'marc.lefevre@neo-maintenance.example',
   julien: 'julien.moreau@neo-maintenance.example',
   lucas: 'lucas.petit@neo-maintenance.example',

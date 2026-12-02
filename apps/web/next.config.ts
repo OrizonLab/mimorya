@@ -19,6 +19,21 @@ const nextConfig: NextConfig = {
   },
   // The browser only talks to this origin; /api/* is relayed to the API so
   // that session cookies stay first-party and no CORS is needed.
+  // Former addresses of the screens the menu gathered (ADR-229): links in
+  // e-mails already sent, bookmarks and history keep reaching them.
+  async redirects() {
+    return [
+      { source: '/operations', destination: '/history', permanent: false },
+      { source: '/operations/:id', destination: '/history/:id', permanent: false },
+      { source: '/missions', destination: '/automations/missions', permanent: false },
+      {
+        source: '/scheduled-tasks',
+        destination: '/automations/scheduled-tasks',
+        permanent: false,
+      },
+      { source: '/inbound-hooks', destination: '/automations/triggers', permanent: false },
+    ];
+  },
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${apiUrl}/:path*` }];
   },

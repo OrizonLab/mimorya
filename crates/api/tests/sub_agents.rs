@@ -109,7 +109,7 @@ async fn a_sub_agent_reads_for_its_run_whose_answer_cites_what_it_read() {
     assert_eq!(delegated["status"], "succeeded");
     assert_eq!(
         delegated["outputSummary"],
-        "Sous-agent « Recherche » : résumé rendu"
+        "Assistant spécialisé « Recherche » : résumé rendu"
     );
     let children = detail["subRuns"].as_array().unwrap();
     assert_eq!(children.len(), 1, "{detail}");

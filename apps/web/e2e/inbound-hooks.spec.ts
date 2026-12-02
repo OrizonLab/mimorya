@@ -14,6 +14,7 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import type { ConversationList, InboundHook, InboundHookList } from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
+import { openAutomation } from './support/automations';
 
 const WRITE = { 'X-Mimorya-Request': '1' };
 /** What every hook of the test is titled with, for its cleanup. */
@@ -82,12 +83,11 @@ test('a person makes a hook, another system posts to it, and she reads the run',
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await signIn(page, demo.lea);
   left.page = page;
-  await page.getByRole('link', { name: 'Déclencheurs' }).click();
-  await expect(page.getByRole('heading', { name: 'Déclencheurs' })).toBeVisible();
+  await openAutomation(page, 'Déclencheurs');
 
   const form = page.getByRole('region', { name: 'Nouveau déclencheur' });
   await form.getByLabel('Intitulé').fill(TITLE);
-  await form.getByLabel('Demande à l’agent').fill(INSTRUCTION);
+  await form.getByLabel('Demande à l’assistant').fill(INSTRUCTION);
   await form.getByRole('button', { name: 'Créer' }).click();
 
   // The token, shown this once, read first.
@@ -132,7 +132,7 @@ test('a person makes a hook, another system posts to it, and she reads the run',
   await noError(page);
 
   // Paused: a delivery answers as to an unknown hook.
-  await page.goto('/inbound-hooks');
+  await page.goto('/automations/triggers');
   await card.getByRole('button', { name: `Mettre en pause « ${TITLE} »` }).click();
   await expect(card.getByText('En pause', { exact: true })).toBeVisible();
   expect((await hook(page, TITLE))?.enabled).toBe(false);
@@ -169,7 +169,7 @@ test('a person makes a hook, another system posts to it, and she reads the run',
   // Changed, then deleted.
   const changed = 'Résume l’alerte et dis qui prévenir.';
   await card.getByRole('button', { name: `Modifier « ${TITLE} »` }).click();
-  await card.getByLabel('Demande à l’agent').fill(changed);
+  await card.getByLabel('Demande à l’assistant').fill(changed);
   await card.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(card.getByRole('button', { name: `Modifier « ${TITLE} »` })).toBeFocused();
   await expect(card.getByText(changed)).toBeVisible();

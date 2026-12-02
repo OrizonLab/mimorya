@@ -35,8 +35,8 @@ const DISABLED: &str = "Votre compte était désactivé à l’heure prévue : l
      pause. Reprenez-la une fois votre compte rétabli.";
 const TEMPORARY_PASSWORD: &str = "Votre mot de passe provisoire restait à remplacer à l’heure \
      prévue : cette occurrence n’a pas été lancée.";
-const STILL_RUNNING: &str = "Le run d’une précédente occurrence n’était pas terminé (en cours \
-     ou en attente de validation) : celle-ci n’a pas été lancée.";
+const STILL_RUNNING: &str = "La demande d’une précédente occurrence n’était pas terminée (en \
+     cours ou en attente de validation) : celle-ci n’a pas été lancée.";
 const NOT_STARTED: &str = "Le démarrage a échoué : la tâche reprendra à sa prochaine heure.";
 
 /// What became of a task listed due.

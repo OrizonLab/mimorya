@@ -10,6 +10,7 @@
 import type { Page } from '@playwright/test';
 import type { MissionList, NewMission } from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
+import { openAutomation } from './support/automations';
 
 const WRITE = { 'X-Mimorya-Request': '1' };
 const CARRIED_OUT = 'Suivi des interventions de la semaine';
@@ -55,7 +56,7 @@ async function entrust(page: Page, title: string, objective = OBJECTIVE) {
 test('a mission goes from stage to stage to its reviewed answer', async ({ page }) => {
   test.setTimeout(150_000);
   await signIn(page, demo.emma);
-  await page.getByRole('link', { name: 'Missions', exact: true }).click();
+  await openAutomation(page, 'Missions');
   const mission = await entrust(page, CARRIED_OUT);
   await expect(mission.getByText('Un suivi est proposé')).toBeVisible();
 
@@ -86,7 +87,7 @@ test('a mission goes from stage to stage to its reviewed answer', async ({ page 
 test('an answer its reviewer could not judge does not meet its criteria', async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, demo.emma);
-  await page.goto('/missions');
+  await page.goto('/automations/missions');
   const mission = await entrust(page, 'Relevé sans relecture', UNJUDGED_OBJECTIVE);
   await expect(mission.getByText('Terminée', { exact: true })).toBeVisible({ timeout: 60_000 });
   await page.reload();
@@ -99,7 +100,7 @@ test('an answer its reviewer could not judge does not meet its criteria', async 
 
 test('a mission under way is stopped by its author', async ({ page }) => {
   await signIn(page, demo.emma);
-  await page.goto('/missions');
+  await page.goto('/automations/missions');
   const mission = await entrust(page, STOPPED_TITLE);
   await expect(mission.getByText('En cours', { exact: true })).toBeVisible();
 

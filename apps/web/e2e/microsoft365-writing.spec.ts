@@ -61,7 +61,7 @@ test('writing is let, granted by linking again, and taken back', async ({ page, 
   await expect(section.getByText(/Reliez votre compte/)).toBeVisible();
   await expect(mayWrite).toHaveCount(0);
   await linkThrough(lea, section, 'Relier mon compte');
-  const reading = section.getByText(/L’agent peut : lire vos e-mails, lire votre agenda\.$/);
+  const reading = section.getByText(/L’assistant peut : lire vos e-mails, lire votre agenda\.$/);
   await expect(reading).toBeVisible();
 
   // Let again: she is asked to grant it.
@@ -79,7 +79,7 @@ test('writing is let, granted by linking again, and taken back', async ({ page, 
   await lea.reload();
   await expect(section.getByText(/L’application est désactivée/)).toBeVisible();
   await expect(asking).toHaveCount(0);
-  await expect(section.getByText(/L’agent peut/)).toHaveCount(0);
+  await expect(section.getByText(/L’assistant peut/)).toHaveCount(0);
   await expect(section.getByRole('button', { name: /^Relier/ })).toHaveCount(0);
   expect((await linkOf(lea))?.linked?.can).toEqual([]);
 
@@ -90,7 +90,7 @@ test('writing is let, granted by linking again, and taken back', async ({ page, 
   await linkThrough(lea, section, 'Relier de nouveau');
   await expect(
     section.getByText(
-      /L’agent peut : lire vos e-mails, lire votre agenda, envoyer des e-mails en votre nom, écrire dans votre agenda\./,
+      /L’assistant peut : lire vos e-mails, lire votre agenda, envoyer des e-mails en votre nom, écrire dans votre agenda\./,
     ),
   ).toBeVisible();
   await expect(asking).toHaveCount(0);

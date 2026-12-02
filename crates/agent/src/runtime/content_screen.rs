@@ -88,8 +88,8 @@ pub(super) fn after_suspect_content(evaluation: ToolCallEvaluation) -> ToolCallE
             ToolCallEvaluation::RequireApproval {
                 tool,
                 input,
-                reason: "Validation demandée : le run a lu un contenu externe qui contient, ou \
-                         peut contenir, des instructions destinées à l’IA"
+                reason: "Validation demandée : cette demande a lu un contenu externe qui \
+                         contient, ou peut contenir, des instructions destinées à l’IA"
                     .into(),
             }
         }
@@ -100,7 +100,7 @@ pub(super) fn after_suspect_content(evaluation: ToolCallEvaluation) -> ToolCallE
         } if tool.info.risk.has_side_effect() => ToolCallEvaluation::RequireApproval {
             tool,
             input,
-            reason: format!("{reason} · Contenu externe suspect lu par ce run"),
+            reason: format!("{reason} · Contenu externe suspect lu pendant cette demande"),
         },
         evaluation => evaluation,
     }

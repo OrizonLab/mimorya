@@ -22,7 +22,7 @@ use super::leases::{LeaseTiming, Leases};
 use crate::services::access::{AccessContext, AccessService, AuthIdentity};
 use crate::services::background::BackgroundTasks;
 
-const REQUESTER_INACTIVE: &str = "Le compte de la personne pour qui l’agent agit n’est plus \
+const REQUESTER_INACTIVE: &str = "Le compte de la personne pour qui l’assistant agit n’est plus \
     actif : la demande ne peut plus être traitée.";
 const NO_LONGER_ENTITLED: &str =
     "Vous n’avez plus le droit de valider les actions de cette personne.";

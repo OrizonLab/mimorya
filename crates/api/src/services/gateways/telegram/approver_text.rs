@@ -82,7 +82,7 @@ mod tests {
         let text = approver_notice(Markup::Html, &notice(&shown, 0));
         assert!(
             text.starts_with(&format!(
-                "<b>Nadia &lt;Benali&gt;</b> : l’agent attend votre validation pour une action. \
+                "<b>Nadia &lt;Benali&gt;</b> : l’assistant attend votre validation pour une action. \
                  Vous pouvez la valider ou la refuser ci-dessous, après en avoir lu les \
                  paramètres exacts, ou dans l’application ({LINK})."
             )),
@@ -97,7 +97,7 @@ mod tests {
         // In plain text, as written, with the address itself.
         let plain = approver_notice(Markup::Plain, &notice(&shown, 0));
         assert!(
-            plain.starts_with("Nadia <Benali> : l’agent attend votre validation"),
+            plain.starts_with("Nadia <Benali> : l’assistant attend votre validation"),
             "{plain}"
         );
         assert!(plain.contains(&format!("({URL})")), "{plain}");
@@ -137,7 +137,7 @@ mod tests {
         assert_eq!(
             one,
             format!(
-                "<b>Nadia &lt;Benali&gt;</b> : l’agent attend votre validation pour une action. \
+                "<b>Nadia &lt;Benali&gt;</b> : l’assistant attend votre validation pour une action. \
                  Elle se valide dans l’application, qui en montre les paramètres exacts : {LINK}."
             )
         );
@@ -145,7 +145,7 @@ mod tests {
         assert_eq!(
             two,
             format!(
-                "Nadia <Benali> : l’agent attend votre validation pour 2 actions. Elles se \
+                "Nadia <Benali> : l’assistant attend votre validation pour 2 actions. Elles se \
                  valident dans l’application, qui en montre les paramètres exacts : {URL}."
             )
         );
