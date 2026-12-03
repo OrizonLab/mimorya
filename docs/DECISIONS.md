@@ -17856,7 +17856,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   qu'elle se taise une fois l'entreprise prête.
 - **Décision** :
   - **les étapes** (`GettingStartedStep`, `crates/core/src/getting_started.rs`), dans
-    l'ordre de la page « Premiers pas » : un modèle que ses conversations peuvent utiliser
+    l'ordre de la section « Mettre en route une entreprise neuve » de la page « Premiers
+    pas » du manuel, où les compétences passent désormais avant les connecteurs (une
+    compétence du catalogue s'ajoute en un clic, un connecteur demande ses accès) : un modèle que ses conversations peuvent utiliser
     (`settings:manage`) ; une unité sous l'entreprise dans l'organigramme (`org:manage`) ; un
     autre compte que le premier, invité compris (`user:manage`) ; un second compte actif qui
     gère les comptes sur toute l'entreprise (`role:manage`, qui donne le rôle) ; une
@@ -17879,7 +17881,10 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     chaque étape à faire dit pourquoi et mène à son onglet (« Ouvrir « Utilisateurs » »), qui
     prend le focus. Elle est relue à chaque changement d'onglet. Son bouton « Masquer la mise
     en route » la cache ; « Afficher la mise en route », dans l'en-tête, la remontre. Qui ne
-    détient aucune des six permissions, même sur une unité, ne la demande pas ;
+    détient aucune des six permissions, même sur une unité, ne la demande pas : la liste de
+    l'interface (`STEP_PERMISSIONS`) est comparée à celle du cœur par un test. Une lecture
+    refusée (403) la laisse de côté ; un autre échec est dit, la mise en route déjà lue
+    gardée ;
   - **le choix de la masquer** est celui de chacun, gardé avec sa vue de l'administration
     (ADR-231) : une colonne `getting_started_hidden` de `user_interface_settings`
     (migration `0105`), lue avec son profil (`Me.gettingStartedHidden`), écrite par
@@ -17911,8 +17916,11 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     seulement certaines permissions, dans leur ordre ; refus d'un collaborateur, d'un
     administrateur d'une seule équipe et de qui ne détient que des lectures, sans rien de
     l'état ; refus sans session), `crates/api/tests/interface_settings.rs` (mise en route
-    masquée pour soi seul, l'autre choix inchangé, dans l'export et l'audit, corps vide,
+    masquée pour soi seul, dans l'export et l'audit ; la vue avancée gardée quand la mise en
+    route est masquée, et la mise en route masquée gardée quand la vue change ; corps vide,
     champ inconnu ou valeur illisible refusés), `apps/web/e2e/getting-started.spec.ts`
     (étapes de Paul telles que l'API les dit, lien vers « Utilisateurs » et son focus,
     masquée puis remontrée, relue après rechargement ; rien pour Marc ; lien de l'accueil
-    vers « Modèle d’IA » pour Paul, pas pour Marc).
+    vers « Modèle d’IA » pour Paul, pas pour Marc ; onglet avancé nommé par l'adresse montré
+    et choisi en vue simple, un onglet inconnu sans effet), et la comparaison des permissions
+    de l'interface à celles du cœur (`crates/api/tests/getting_started.rs`).

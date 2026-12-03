@@ -1,9 +1,9 @@
 // The administration's « Mise en route » (ADR-237). Paul, the demo company's
 // only administrator of the whole company, reads its six steps as the API
 // says them, the second administrator still to name; its link opens the
-// « Utilisateurs » tab. Hidden, it stays hidden after a reload, as the API
-// recorded it, until shown again from the header; whatever happens, it is
-// shown again afterwards. Marc, who takes no step, sees none of it. Without
+// « Utilisateurs » tab, as an address opens the tab it names. Hidden, it
+// stays hidden after a reload, as the API recorded it, until shown again
+// from the header; whatever happens, it is shown again afterwards. Marc, who takes no step, sees none of it. Without
 // a model, the welcome leads whoever may set one to its tab, the profile
 // changed only as the browser is shown it.
 import type { Page } from '@playwright/test';
@@ -83,6 +83,24 @@ test('the getting started leads to its steps’ tabs, hidden then shown again', 
   await expect(show).toHaveCount(0);
   await page.reload();
   await expect(start).toBeVisible();
+  await noError(page);
+});
+
+test('an address names the tab the administration opens', async ({ page }) => {
+  await signIn(page, demo.paul);
+  await administrationView(page, false);
+  // A tab of the advanced view, shown beside the simple ones and chosen.
+  await page.goto('/admin?tab=roles');
+  const roles = page.getByRole('tab', { name: 'Rôles' });
+  await expect(roles).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Politiques d’accès' })).toHaveCount(0);
+  // A name that is none of them: the first tab, as without one.
+  await page.goto('/admin?tab=inconnu');
+  await expect(page.getByRole('tab', { name: 'Organisation' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(roles).toHaveCount(0);
   await noError(page);
 });
 

@@ -140,6 +140,7 @@ export default function AdminPage() {
       />
       {action.error && <ErrorNote message={action.error} />}
       {start.error && <ErrorNote message={start.error} />}
+      {start.readError && <ErrorNote message={start.readError} />}
       {!start.hidden && start.steps && (
         <GettingStarted
           steps={start.steps}

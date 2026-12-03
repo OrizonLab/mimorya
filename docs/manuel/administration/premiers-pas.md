@@ -82,7 +82,8 @@ accessible ».
 ## La mise en route
 
 Au-dessus des onglets, la région « Mise en route » montre ce qui reste à faire pour que
-l'entreprise soit utilisable, en six étapes, dans l'ordre de la section suivante :
+l'entreprise soit utilisable, en six étapes, dans l'ordre de la section
+« [Mettre en route une entreprise neuve](#mettre-en-route-une-entreprise-neuve) » :
 
 | Étape                               | Faite quand…                                                        | Onglet           | Permission         |
 | ----------------------------------- | ------------------------------------------------------------------- | ---------------- | ------------------ |
@@ -110,7 +111,8 @@ l'entreprise soit utilisable, en six étapes, dans l'ordre de la section suivant
   dans l'export de vos données.
 
 Les réglages de la vue avancée (connexion, rôles métier, circuit de validation, conformité)
-n'y figurent pas : la section suivante les place dans l'ordre.
+n'y figurent pas : la section « [Mettre en route une entreprise neuve](#mettre-en-route-une-entreprise-neuve) »
+les place dans l'ordre.
 
 ## Ce que contient une entreprise neuve
 
@@ -168,14 +170,14 @@ avancée ».
 9. **Réglez le circuit de validation.** Dans « Circuit de validation », choisissez les
    risques dont les actions vont au responsable plutôt qu'à la personne elle-même. Voir
    [Circuit de validation](circuit-validation.md).
-10. **Branchez les connecteurs.** Dans « Connecteurs », ajoutez les serveurs MCP, les API
+10. **Ajoutez ou écrivez les premières compétences.** Dans « Compétences », ajoutez celles
+    du catalogue qui servent votre métier, en un clic, puis décrivez les procédures propres à
+    l'entreprise que l'assistant doit suivre. Voir [Compétences](competences.md).
+11. **Branchez les connecteurs.** Dans « Connecteurs », ajoutez les serveurs MCP, les API
     REST, la messagerie de l'entreprise et les passerelles Slack, Telegram ou Teams. Voir
     [Connecteurs](connecteurs.md), [Connecteurs : API REST](connecteurs-api-rest.md),
     [Connecteurs : messagerie et agendas](connecteurs-messagerie.md) et
     [Passerelles](passerelles.md).
-11. **Ajoutez ou écrivez les premières compétences.** Dans « Compétences », ajoutez celles
-    du catalogue qui servent votre métier, en un clic, puis décrivez les procédures propres à
-    l'entreprise que l'assistant doit suivre. Voir [Compétences](competences.md).
 12. **Affinez les accès, si besoin.** Dans « Politiques d’accès », écrivez des refus, ou
     proposez des autorisations qu'un autre administrateur approuve. Dans « Partage de
     connaissances », ouvrez la mémoire ou les documents d'une unité à une autre. Voir

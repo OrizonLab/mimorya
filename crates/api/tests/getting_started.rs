@@ -4,14 +4,18 @@
 //! taken: a unit, an account, a second company-wide administrator once
 //! active, a skill, a connector, a model. Each step is shown to whoever
 //! holds its permission on the whole company; whoever takes none, or holds
-//! them on a unit only, is refused.
+//! them on a unit only, is refused. The interface asks for them knowing the
+//! same permissions.
 
 mod support;
 
+use std::fs;
+use std::path::Path;
 use std::time::Duration;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;
+use mimorya_core::getting_started::GettingStartedStep;
 use serde_json::{Value, json};
 use support::accounts::{INVITED_PASSWORD, accept, create_partial_admin, holder_of};
 use support::companies::{create, supplied};
@@ -218,4 +222,26 @@ async fn whoever_takes_no_step_on_the_whole_company_is_refused() {
     }
     let anonymous = api.anonymous().get(START).await;
     assert_eq!(anonymous.status, StatusCode::UNAUTHORIZED);
+}
+
+/// The interface asks for the steps only of whoever holds one of their
+/// permissions somewhere (`STEP_PERMISSIONS`): the core's, in its order.
+#[test]
+fn the_interface_knows_the_steps_permissions() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../apps/web/components/admin/getting-started/steps.ts");
+    let text = fs::read_to_string(&path).expect("steps.ts");
+    let declared = &text[text.find("STEP_PERMISSIONS").expect("the list")..];
+    let list = &declared[declared.find("= [").expect("its values") + 3..];
+    let list = &list[..list.find(']').expect("its end")];
+    let read: Vec<&str> = list
+        .split(',')
+        .map(|item| item.trim().trim_matches('\''))
+        .filter(|item| !item.is_empty())
+        .collect();
+    let core: Vec<&str> = GettingStartedStep::ALL
+        .iter()
+        .map(|step| step.permission())
+        .collect();
+    assert_eq!(read, core);
 }
