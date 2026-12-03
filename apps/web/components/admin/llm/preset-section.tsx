@@ -131,6 +131,9 @@ function PresetForm({
           </span>
         </label>
       </div>
+      {/* Outside the choice: refused, the form may start over on the level
+          set meanwhile, and the refusal is still said. */}
+      {action.error && <ErrorNote message={action.error} />}
       {preset && changed && (
         <div className="flex flex-col gap-3">
           {needsKey && (
@@ -164,7 +167,6 @@ function PresetForm({
               )}
             </>
           )}
-          {action.error && <ErrorNote message={action.error} />}
           <Button
             className="w-fit"
             loading={action.pending}

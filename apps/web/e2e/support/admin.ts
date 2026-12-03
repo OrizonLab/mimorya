@@ -25,7 +25,8 @@ export async function deleteConnectorsNamed(page: Page, names: string[], skipped
 
 /**
  * The administration as the signed-in person opens it (ADR-231): every tab
- * when `advanced`, the simple view's otherwise; kept for their account.
+ * when `advanced`, the simple view's otherwise; kept for their account, from
+ * one test file to the next. A test that depends on the view sets it first.
  */
 export async function administrationView(page: Page, advanced: boolean) {
   const chosen = await page.request.put('/api/account/interface', {

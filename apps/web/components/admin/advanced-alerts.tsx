@@ -39,13 +39,15 @@ export function AdvancedAlerts({
           .get<PolicyProposals>('/admin/policy-proposals')
           .then(({ proposals }) => {
             const waiting = proposals.filter((p) => p.status === 'pending' && !p.mine).length;
-            return waiting === 0
-              ? null
-              : {
-                  section: policies.key,
-                  label: policies.label,
-                  text: `${waiting} autorisation(s) proposée(s) par un autre administrateur attendent votre décision.`,
-                };
+            if (waiting === 0) return null;
+            return {
+              section: policies.key,
+              label: policies.label,
+              text:
+                waiting === 1
+                  ? 'Une autorisation proposée par un autre administrateur attend votre décision.'
+                  : `${waiting} autorisations proposées par d’autres administrateurs attendent votre décision.`,
+            };
           })
           .catch(() => null),
       );

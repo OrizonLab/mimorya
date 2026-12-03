@@ -166,8 +166,9 @@ test('an authorisation another administrator proposes is said in the simple view
   // Paul, in the simple view, is told and led to the tab.
   await openAdministration(page);
   const alerts = page.getByRole('region', { name: 'Points à traiter' });
+  // One proposal, or more if another test left some: the sentence agrees.
   await expect(alerts).toContainText(
-    /Politiques d’accès : \d+ autorisation\(s\) proposée\(s\) par un autre administrateur/,
+    /Politiques d’accès : (Une autorisation proposée par un autre administrateur attend|\d+ autorisations proposées par d’autres administrateurs attendent) votre décision\./,
   );
   await alerts.getByRole('button', { name: 'Ouvrir « Politiques d’accès »' }).click();
   const policies = page.getByRole('tab', { name: 'Politiques d’accès' });
