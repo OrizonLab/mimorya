@@ -17999,8 +17999,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - **renommer et archiver** : la conversation ouverte montre son titre, « Renommer » et
     « Archiver » (ou « Désarchiver ») ; `GET /conversations?archived=true` liste les
     archivées, par la même coupe que les autres (ADR-238), et chaque conversation dit si
-    elle l'est (`archived`). Le bouton « Conversations archivées », en bas de la liste,
-    les montre ;
+    elle l'est (`archived`). Le bouton « Voir les archivées », en bas de la liste, les
+    montre. Renommer ou archiver ne relit que la conversation : la demande en cours et
+    les validations qu'elle attend restent affichées ;
   - **une conversation archivée ne prend pas de message dans l'application** : l'écran
     bloque la saisie et dit de la désarchiver. Le serveur ne refuse pas pour autant : un
     fil Slack qui la tient continue d'y écrire (ADR-127), et Telegram ou Teams la laissent
@@ -18010,26 +18011,31 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - **le catalogue montré** (`shown_catalog`, `services/permission_catalog.rs`) : les
     permissions de la plateforme, celles des types de connecteur dont l'entreprise a un
     connecteur, et toute autre qu'un de ses rôles, une de ses politiques, une
-    autorisation proposée en attente ou la règle d'un outil nomme encore
-    (`permission_uses.rs`), pour qu'aucune réglée ne soit cachée à qui la retirerait. Le
+    autorisation proposée en attente et pas échue ou la règle d'un outil nomme encore
+    (`permission_uses.rs`), pour qu'aucune réglée ne soit cachée à qui la retirerait ; un
+    domaine nommé (`intervention:*`) nomme chacune de ses permissions, `*` aucune en
+    particulier, et une règle d'outil mal formée ne nomme rien. Le
     formulaire des rôles, les permissions exigées par un outil et celles des politiques
     le suivent. La vérification d'un rôle ou d'une politique écrits reste faite sur le
     catalogue entier : rien d'enregistré ne devient invalide ;
   - **le badge des validations** dit « 100+ » (ou « N+ ») quand la liste est coupée.
 - **Conséquences** :
-  - un catalogue plus court pour une entreprise réelle ; un connecteur de démonstration
-    ajouté plus tard ramène ses permissions ;
+  - un catalogue plus court pour une entreprise réelle ; seul le seed ajoute le connecteur
+    de démonstration, qui ramène ses permissions ;
   - la coupe décidée page après page (ADR-238) relit les pages précédentes : son coût
     croît avec les lignes cachées au lecteur. Une pagination par clé la remplacera si les
     volumes l'exigent ;
   - tests : `crates/api/tests/permission_catalog.rs` (entreprise neuve sans les
     permissions du connecteur de démonstration, dans les rôles, les règles des outils, les
     politiques et leurs domaines ; l'entreprise de démonstration avec ; une permission
-    qu'un rôle accorde gardée seule, puis retirée avec lui),
+    qu'un rôle accorde gardée seule, puis retirée avec lui ; de même pour une politique
+    de refus, un domaine, une autorisation proposée jusqu'à son échéance et la règle d'un
+    outil, une règle mal formée ne cassant aucun écran),
     `crates/api/src/services/permission_catalog.rs` (unitaire),
     `crates/api/tests/conversation_runs.rs` (archivées listées à part, désarchivée de
     retour), `crates/api/tests/lists_cut.rs` (cinquante demandes en attente que Lucas ne
     peut pas décider ne comptent pour rien), `apps/web/e2e/conversation-changes.spec.ts`
     (renommée, relue après rechargement, archivée hors de la liste et sans saisie, parmi
-    les archivées, désarchivée de retour), `apps/web/e2e/manager-approvals.spec.ts`
+    les archivées, désarchivée de retour ; une validation en attente toujours montrée et
+    refusée après les changements, le focus rendu à « Renommer »), `apps/web/e2e/manager-approvals.spec.ts`
     (badge « 1+ » d'une liste coupée).

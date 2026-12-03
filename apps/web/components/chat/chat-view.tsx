@@ -80,7 +80,7 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
           </button>
           {detail && (
             <ConversationHeader
-              key={`${detail.conversation.id}-${detail.conversation.title}`}
+              key={detail.conversation.id}
               conversation={detail.conversation}
               onChanged={chat.changed}
             />

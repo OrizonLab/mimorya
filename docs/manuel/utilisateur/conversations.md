@@ -69,8 +69,9 @@ Le titre de la conversation ouverte s'affiche en haut, avec deux boutons :
   conversations, mais parmi les archivées. Désarchivez-la pour y écrire de nouveau. »,
   et le champ du bas est bloqué.
 
-Le bouton « Conversations archivées », en bas de la liste, montre les conversations
-archivées ; « Retour aux conversations » revient aux autres. Dans une conversation
+Le bouton « Voir les archivées », en bas de la liste, montre les conversations archivées,
+sous le titre « Conversations archivées » ; « Revenir aux conversations » revient aux
+autres. Dans une conversation
 archivée, « Désarchiver » la remet dans la liste, et vous pouvez de nouveau y écrire.
 
 - Archiver ne supprime rien : messages, demandes et sources restent.

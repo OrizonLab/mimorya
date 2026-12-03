@@ -165,11 +165,21 @@ export function useConversation(conversationId: string | null) {
     [],
   );
 
-  /** The open conversation renamed, archived or restored: read again. */
-  const changed = useCallback(() => {
-    void loadDetail();
+  /**
+   * The open conversation renamed, archived or restored: its title and
+   * state read again, and the list. Its messages, its request under way and
+   * the validations that request waits for are left as they are.
+   */
+  const changed = useCallback(async () => {
     loadConversations();
-  }, [loadDetail, loadConversations]);
+    if (!conversationId) return;
+    try {
+      const d = await api.get<ConversationDetail>(`/conversations/${conversationId}`);
+      setDetail((shown) => (shown ? { ...shown, conversation: d.conversation } : shown));
+    } catch (e) {
+      setError(loadFailure(e));
+    }
+  }, [conversationId, loadConversations]);
 
   return {
     conversations,

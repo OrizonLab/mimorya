@@ -42,7 +42,8 @@ Règles communes :
   aujourd'hui « Valider les actions de son périmètre » (`approval:decide`) et « Consulter
   les interventions » (`intervention:read`). Cette dernière vient du connecteur de
   démonstration : le formulaire ne l'offre que dans une entreprise qui a ce connecteur,
-  ou qui la nomme encore dans un rôle, une politique ou la règle d'un outil. Les autres
+  ou qui la nomme encore dans un rôle, une politique (ou son domaine, `intervention:*`),
+  une autorisation proposée en attente ou la règle d'un outil. Les autres
   s'accordent par un rôle.
 
 ## Écrire une politique de refus

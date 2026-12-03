@@ -1,7 +1,8 @@
-//! What a company's screens offer of the permission catalog (issue #304):
-//! the permissions of a connector type only where the company has one of
-//! its connectors, as the demo company does; a permission one of its roles
-//! still grants stays offered without it, so that it can be taken away.
+//! What a company's screens offer of the permission catalog (issue #304,
+//! ADR-239): the permissions of a connector type only where the company has
+//! one of its connectors, as the demo company does; a permission one of its
+//! roles, policies, pending proposals or tool rules still names stays
+//! offered without it, so that it can be taken away.
 
 mod support;
 
@@ -10,7 +11,9 @@ use mimorya_core::demo::user;
 use serde_json::{Value, json};
 use support::accounts::{INVITED_PASSWORD, accept};
 use support::companies::create;
+use support::owner::owner_runs;
 use support::{Client, TestApi};
+use uuid::Uuid;
 
 /// The permissions `client` reads at `path`, in `key`, by their `field`.
 async fn offered(client: &Client<'_>, path: &str, key: &str, field: Option<&str>) -> Vec<String> {
@@ -100,4 +103,113 @@ async fn a_connector_s_permissions_are_offered_where_the_company_has_it() {
         .await;
     assert_eq!(changed.status, StatusCode::OK, "{}", changed.text());
     assert_eq!(of_the_demo(&everywhere(&jeanne).await), Vec::<&str>::new());
+}
+
+/// The demo permissions `client` is offered among the access policies.
+async fn in_policies(client: &Client<'_>) -> Vec<String> {
+    let mut all = offered(client, "/admin/policies", "permissions", Some("permission")).await;
+    all.extend(offered(client, "/admin/policies", "domains", None).await);
+    let mut demo: Vec<String> = of_the_demo(&all).into_iter().map(str::to_owned).collect();
+    demo.sort();
+    demo
+}
+
+/// A condition the policies' rules accept.
+const CANCELLED: &str = r#"{"op": "eq", "left": {"attr": "resource.attributes.status"},
+  "right": {"value": "cancelled"}}"#;
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn policies_proposals_and_tool_rules_keep_a_permission_offered() {
+    let api = TestApi::start().await;
+    let acme = create(&api, "acme-regles", "jeanne.martin@acme-regles.example").await;
+    let accepted = accept(&api, &acme.invitation.link, INVITED_PASSWORD).await;
+    assert_eq!(accepted.status, StatusCode::OK, "{}", accepted.text());
+    let jeanne = api.session_from(&accepted);
+    let (tenant_id, admin) = (acme.tenant_id, acme.admin_id);
+    assert_eq!(in_policies(&jeanne).await, Vec::<String>::new());
+
+    // A deny policy keeps its permission offered; one on a domain, each
+    // permission of the domain; deleted, neither.
+    let mut policies = Vec::new();
+    for permissions in [json!(["planning:read"]), json!(["intervention:*"])] {
+        let created = jeanne
+            .post(
+                "/admin/policies",
+                json!({
+                    "description": "Règle d'un ancien connecteur",
+                    "permissions": permissions,
+                    "condition": serde_json::from_str::<Value>(CANCELLED).unwrap(),
+                }),
+            )
+            .await;
+        assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+        policies.push(created.json()["id"].as_str().unwrap().to_owned());
+    }
+    let offered_now = in_policies(&jeanne).await;
+    for permission in [
+        "planning:read",
+        "intervention:read",
+        "intervention:write",
+        "intervention",
+    ] {
+        assert!(offered_now.iter().any(|p| p == permission), "{permission}");
+    }
+    assert!(!offered_now.iter().any(|p| p == "planning:apply"));
+    for id in &policies {
+        let deleted = jeanne.delete(&format!("/admin/policies/{id}")).await;
+        assert_eq!(deleted.status, StatusCode::OK, "{}", deleted.text());
+    }
+    assert_eq!(in_policies(&jeanne).await, Vec::<String>::new());
+
+    // A proposal keeps it offered while it waits, not once expired.
+    owner_runs(
+        &format!(
+            "insert into policy_proposals (tenant_id, description, permissions, condition, \
+               enabled, proposed_by_user_id, proposed_at, expires_at) \
+             values ($1, 'Proposée', '{{planning:apply}}', '{CANCELLED}', true, $2, \
+               now() - interval '1 day', now() + interval '1 day')"
+        ),
+        &[tenant_id, admin],
+    )
+    .await;
+    assert_eq!(in_policies(&jeanne).await, ["planning", "planning:apply"]);
+    owner_runs(
+        "update policy_proposals set expires_at = now() - interval '1 hour' where tenant_id = $1",
+        &[tenant_id],
+    )
+    .await;
+    assert_eq!(in_policies(&jeanne).await, Vec::<String>::new());
+
+    // A tool rule of another connector keeps it offered among the tool
+    // rules; one stored askew names nothing and fails no screen.
+    let connector = Uuid::new_v4();
+    owner_runs(
+        "insert into connector_instances (id, tenant_id, type, name, config, tool_policies) \
+         values ($1, $2, 'mcp', 'Ancien outil', '{\"transport\": \"http\", \"prefix\": \"old\", \
+           \"url\": \"https://mcp.example.com/mcp\"}', \
+           '{\"old_read\": {\"permissions\": [\"intervention:read\"]}, \
+             \"old_odd\": {\"permissions\": \"planning:read\"}}')",
+        &[connector, tenant_id],
+    )
+    .await;
+    let tools = offered(
+        &jeanne,
+        "/admin/connectors",
+        "permissions",
+        Some("permission"),
+    )
+    .await;
+    assert_eq!(of_the_demo(&tools), ["intervention:read"]);
+    owner_runs(
+        "update connector_instances set tool_policies = '[\"intervention:read\"]' where id = $1",
+        &[connector],
+    )
+    .await;
+    assert_eq!(of_the_demo(&everywhere(&jeanne).await), Vec::<&str>::new());
+    owner_runs(
+        "delete from connector_instances where id = $1",
+        &[connector],
+    )
+    .await;
 }

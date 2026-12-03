@@ -104,7 +104,7 @@ export function ConversationList({
             ) : (
               <Archive className="size-4" aria-hidden />
             )}
-            {archived ? 'Retour aux conversations' : 'Conversations archivées'}
+            {archived ? 'Revenir aux conversations' : 'Voir les archivées'}
           </button>
         </div>
       </aside>

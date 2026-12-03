@@ -4,10 +4,8 @@
 //! the permissions of connector types it has none of, unless it names them
 //! (issue #304).
 
-use std::collections::HashSet;
-
 use mimorya_connectors::connector_types;
-use mimorya_core::authz::{PLATFORM_PERMISSIONS, PermissionInfo};
+use mimorya_core::authz::{PLATFORM_PERMISSIONS, PermissionInfo, matches_permission};
 use mimorya_db::repositories::permission_uses::PermissionUses;
 
 pub fn permission_catalog() -> Vec<PermissionInfo> {
@@ -25,16 +23,20 @@ pub fn permission_catalog() -> Vec<PermissionInfo> {
 /// The catalog as a company's screens offer it: the platform's
 /// permissions, those of the connector types it has, and any other its
 /// roles, policies or tool policies name, so that none it set is hidden.
+/// A policy that names a domain (`intervention:*`) names each permission
+/// of it; the pattern of every permission, `*`, names no connector's.
 pub fn shown_catalog(uses: &PermissionUses) -> Vec<PermissionInfo> {
-    let named: HashSet<&str> = uses.named.iter().map(String::as_str).collect();
+    let patterns: Vec<&str> = (uses.named.iter().map(String::as_str))
+        .filter(|p| *p != "*")
+        .collect();
+    let named = |permission: &str| patterns.iter().any(|p| matches_permission(p, permission));
     let has = |kind: &str| uses.connector_types.iter().any(|t| t == kind);
     let mut shown: Vec<PermissionInfo> = PLATFORM_PERMISSIONS.to_vec();
     for connector in connector_types() {
         let info = connector.info();
         let installed = has(info.connector_type);
         shown.extend(
-            (info.permissions.iter().copied())
-                .filter(|p| installed || named.contains(p.permission)),
+            (info.permissions.iter().copied()).filter(|p| installed || named(p.permission)),
         );
     }
     shown
@@ -71,5 +73,16 @@ mod tests {
         let kept = keys(&shown_catalog(&uses(&[], &["intervention:read"])));
         assert!(kept.contains(&"intervention:read"));
         assert!(!kept.contains(&"planning:read"));
+    }
+
+    #[test]
+    fn a_domain_named_keeps_each_of_its_permissions_shown() {
+        let kept = keys(&shown_catalog(&uses(&[], &["intervention:*"])));
+        assert!(kept.contains(&"intervention:read"));
+        assert!(kept.contains(&"intervention:write"));
+        assert!(!kept.contains(&"planning:read"));
+
+        let everything = keys(&shown_catalog(&uses(&[], &["*"])));
+        assert!(!everything.iter().any(|p| p.starts_with("intervention:")));
     }
 }
