@@ -6,7 +6,7 @@
 // (`crates/agent/tests/manual_tool.rs`). The conversation is archived
 // whatever happens.
 import type { Page } from '@playwright/test';
-import type { ConversationList } from '../lib/api/contract';
+import type { ConversationChanges, ConversationList } from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 
 const WRITE = { 'X-Mimorya-Request': '1' };
@@ -29,7 +29,7 @@ test.afterEach(async () => {
     if (conversation.title.length < 20 || !ASKED.startsWith(conversation.title)) continue;
     const archived = await page.request.patch(`/api/conversations/${conversation.id}`, {
       headers: WRITE,
-      data: { archived: true },
+      data: { archived: true } satisfies ConversationChanges,
     });
     expect(archived.status()).toBe(200);
   }

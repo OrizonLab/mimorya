@@ -149,6 +149,9 @@ La réponse s'affiche mise en forme (titres, listes, tableaux). Dessous :
   « Intervention » dans l'entreprise de démonstration) et son nom. Un clic sur un document
   télécharge son fichier.
 
+Une demande qui n'aboutit pas répond « Je n’ai pas pu terminer cette demande : » suivi de
+la raison, dans un cadre rouge.
+
 ## Poser une question sur la plateforme
 
 Demandez à l'assistant où se trouve un écran ou un réglage, comment faire une tâche ou
@@ -162,9 +165,6 @@ apparaît dans les sources, « Manuel » suivi de son titre.
   aucun droit.
 - Il décrit la plateforme en général, pas ce que votre entreprise y a réglé (ses
   connecteurs, ses compétences) : l'assistant connaît ceux-là par ses outils.
-
-Une demande qui n'aboutit pas répond « Je n’ai pas pu terminer cette demande : » suivi de
-la raison, dans un cadre rouge.
 
 ## Connecteurs indisponibles
 

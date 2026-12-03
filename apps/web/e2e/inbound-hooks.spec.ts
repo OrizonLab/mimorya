@@ -12,7 +12,12 @@
 // conversations archived, whatever happens. The rules themselves are tested
 // on the API (`crates/api/tests/inbound_hook*.rs`).
 import type { APIRequestContext, Page } from '@playwright/test';
-import type { ConversationList, InboundHook, InboundHookList } from '../lib/api/contract';
+import type {
+  ConversationChanges,
+  ConversationList,
+  InboundHook,
+  InboundHookList,
+} from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 import { openAutomation } from './support/automations';
 
@@ -50,7 +55,7 @@ test.afterEach(async () => {
     if (!conversation.title.endsWith(MARK)) continue;
     const archived = await page.request.patch(`/api/conversations/${conversation.id}`, {
       headers: WRITE,
-      data: { archived: true },
+      data: { archived: true } satisfies ConversationChanges,
     });
     expect(archived.status()).toBe(200);
   }

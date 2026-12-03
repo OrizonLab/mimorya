@@ -293,7 +293,7 @@ a fait pour vous et les validations qui vous concernent.
 
 1. Cliquez sur « Télécharger mes données ».
 2. Le navigateur enregistre le fichier, nommé d'après le produit et la date du jour (par
-   exemple `mimorya-mes-donnees-2026-12-02.json`). La page confirme « Vos données sont
+   exemple `<produit>-mes-donnees-2026-12-02.json`). La page confirme « Vos données sont
    téléchargées. ».
 
 Le fichier ne contient jamais un mot de passe ni un jeton, ni les données d'un collègue.

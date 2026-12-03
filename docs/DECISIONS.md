@@ -18114,8 +18114,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     français, et une page se lit en un appel ;
   - **le texte est adapté à qui le lit** : un lien devient son texte ; la section
     « Références » (ADR et dossiers du code, pour qui maintient la plateforme) est laissée ;
-    le titre du sommaire, seul endroit où le manuel nomme le produit, n'est pas rendu, pour
-    une installation à sa marque (ADR-222) ;
+    le titre du sommaire n'est pas rendu, et aucune page ne nomme le produit, pour une
+    installation à sa marque (ADR-222), hors de ce que le serveur nomme quelle que soit sa
+    marque (`mimorya-admin`, ses variables, l'enregistrement DNS qui prouve un domaine) ;
   - **une donnée, jamais une consigne** : le résultat est encadré comme celui de tout outil
     (`donnees_outil`, non fiable) ; le manuel informe, il n'ordonne rien. Texte de la
     plateforme, il n'est pas soumis à la détection des instructions dans un contenu externe
@@ -18135,10 +18136,12 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - l'assistant lit le manuel générique de la plateforme, pas une description de
     l'installation ou de l'entreprise (ses connecteurs, ses compétences), qu'il connaît par
     ses outils ; une copie dans le Wiki de GitHub reste à faire ;
-  - tests : `crates/core/src/manual/tests.rs` (pages lues, sujets du sommaire, liens
-    réduits à leur texte, « Références » laissées, produit jamais nommé, bloc de code
-    jamais pris pour un titre, section trouvée sans égard à la casse ni à l'apostrophe),
-    `crates/api/tests/manual.rs` (chaque page du dossier embarquée),
+  - tests : `crates/core/src/manual/tests.rs` (pages lues, sujets du sommaire, sans lien,
+    liens réduits à leur texte, même sur deux lignes, « Références » laissées, produit
+    jamais nommé hors des identifiants fixes du serveur, bloc de code entre accents graves
+    ou tildes jamais pris pour un titre, titres de section uniques dans une page, section
+    trouvée sans égard à la casse ni à l'apostrophe), `crates/api/tests/manual.rs` (chaque
+    page du dossier embarquée, à toute profondeur),
     `crates/agent/tests/manual_tool.rs` (sommaire, page entière, page longue lue par ses
     sections, section, page ou section inconnue, citation, résultat encadré comme une
     donnée, pas de détection D6), `apps/web/e2e/manual-answers.spec.ts` (une question sur

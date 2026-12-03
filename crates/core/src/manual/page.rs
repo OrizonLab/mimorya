@@ -2,8 +2,8 @@
 //! label of its screen), its introduction and its sections, each under its
 //! heading. A link is left as its text, which names the page or the screen
 //! it leads to; the « Références » section (ADRs and code, for whoever
-//! maintains the platform) is left out. A line of a code block is never
-//! taken for a heading.
+//! maintains the platform) is left out. A line of a code block, fenced by
+//! backticks or tildes, is never taken for a heading.
 
 use std::sync::LazyLock;
 
@@ -40,11 +40,16 @@ impl ManualPage {
         let mut title = None;
         let mut introduction = String::new();
         let mut sections: Vec<ManualSection> = Vec::new();
-        let mut fenced = false;
+        // The fence a code block opened with, until the same closes it.
+        let mut fenced: Option<&str> = None;
         for line in text.lines() {
-            if line.trim_start().starts_with("```") {
-                fenced = !fenced;
-            } else if !fenced {
+            if let Some(fence) = fence(line) {
+                match fenced {
+                    None => fenced = Some(fence),
+                    Some(open) if open == fence => fenced = None,
+                    Some(_) => {}
+                }
+            } else if fenced.is_none() {
                 if let Some(heading) = line.strip_prefix("# ").filter(|_| title.is_none()) {
                     title = Some(heading.trim().to_string());
                     continue;
@@ -76,7 +81,7 @@ impl ManualPage {
         Some(Self {
             key,
             title: title?,
-            subject,
+            subject: shown(&subject),
             introduction: shown(&introduction),
             sections,
         })
@@ -103,6 +108,14 @@ impl ManualPage {
     pub fn section_titles(&self) -> Vec<&str> {
         self.sections.iter().map(|s| s.title.as_str()).collect()
     }
+}
+
+/// The fence a line opens or closes a code block with, if it does.
+fn fence(line: &str) -> Option<&'static str> {
+    let line = line.trim_start();
+    ["```", "~~~"]
+        .into_iter()
+        .find(|fence| line.starts_with(fence))
 }
 
 /// A text as the assistant reads it: each link left as its text, trimmed.

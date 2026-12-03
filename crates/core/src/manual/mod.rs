@@ -2,9 +2,9 @@
 //! built into the server from `docs/manuel`, so that the assistant reads
 //! the manual of the version that runs, to answer a question on the
 //! platform itself. Each page is read once, with its subject from the
-//! manual's contents, in the contents' order. The contents' own title, the
-//! one place the manual names the product, is never given: an installation
-//! carries its own brand (ADR-222).
+//! manual's contents, in the contents' order. The contents' own title,
+//! which names the product, is never given, nor does any page name it: an
+//! installation carries its own brand (ADR-222).
 
 mod contents;
 mod files;

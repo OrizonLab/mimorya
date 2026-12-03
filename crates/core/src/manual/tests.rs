@@ -68,32 +68,63 @@ fn links_are_left_as_their_text_and_the_references_out() {
 
 #[test]
 fn the_product_is_never_named() {
-    // An installation carries its own brand (ADR-222): the commands and the
-    // variables of the server keep the platform's name, in their own case.
+    // An installation carries its own brand (ADR-222): only what the server
+    // names whatever the brand keeps the platform's name (its commands, its
+    // variables, the DNS record that proves a domain).
+    let fixed = [
+        "mimorya-admin",
+        "mimorya-verification=",
+        "_mimorya.",
+        "MIMORYA_",
+    ];
     for page in manual().pages() {
-        assert!(!page.title.contains("Mimorya"), "{}", page.key);
-        assert!(!page.text().contains("Mimorya"), "{}", page.key);
+        let mut said = format!("{}\n{}\n{}", page.title, page.subject, page.text());
+        for name in fixed {
+            said = said.replace(name, "");
+        }
+        assert!(!said.to_lowercase().contains("mimorya"), "{}", page.key);
+    }
+}
+
+#[test]
+fn every_section_of_a_page_has_its_own_title_and_every_subject_no_link() {
+    for page in manual().pages() {
+        let titles = page.section_titles();
+        let mut distinct = titles.clone();
+        distinct.sort_unstable();
+        distinct.dedup();
+        assert_eq!(
+            distinct.len(),
+            titles.len(),
+            "{}: a section title twice",
+            page.key
+        );
+        assert!(!page.subject.contains("]("), "{}", page.key);
     }
 }
 
 #[test]
 fn a_page_is_read_by_its_title_introduction_and_sections() {
-    let text = "Avant le titre.\n# Écran\n\nÀ quoi il sert, [voir](autre.md#ancre).\n\n\
+    // A link over two lines, a fence of tildes holding one of backticks.
+    let text = "Avant le titre.\n# Écran\n\nÀ quoi il sert, [voir la\npage](autre.md#ancre).\n\n\
                 ## Qui y a accès\n\nTous.\n\n### Détail\n\nGardé.\n\n```bash\n## pas un titre\n```\n\n\
+                ~~~\n```\n## toujours pas\n~~~\n\n\
                 ## Références\n\n- ADR-001\n\n## Voir aussi\n\n- [Autre](autre.md)\n";
-    let page = ManualPage::read("utilisateur/ecran", text, "Sujet".into()).unwrap();
+    let page = ManualPage::read("utilisateur/ecran", text, "Sujet, [lié](x.md)".into()).unwrap();
     assert_eq!(page.title, "Écran");
-    assert_eq!(page.introduction, "À quoi il sert, voir.");
+    assert_eq!(page.subject, "Sujet, lié");
+    assert_eq!(page.introduction, "À quoi il sert, voir la\npage.");
     assert_eq!(page.section_titles(), ["Qui y a accès", "Voir aussi"]);
     let access = &page.section("qui y a accès").unwrap().text;
     assert_eq!(
         access,
-        "Tous.\n\n### Détail\n\nGardé.\n\n```bash\n## pas un titre\n```"
+        "Tous.\n\n### Détail\n\nGardé.\n\n```bash\n## pas un titre\n```\n\n\
+         ~~~\n```\n## toujours pas\n~~~"
     );
     assert_eq!(page.section("Voir aussi").unwrap().text, "- Autre");
     assert!(
         page.text()
-            .starts_with("À quoi il sert, voir.\n\n## Qui y a accès\n\nTous.")
+            .starts_with("À quoi il sert, voir la\npage.\n\n## Qui y a accès\n\nTous.")
     );
     assert!(!page.text().contains("ADR-001"));
     assert!(ManualPage::read("x", "Sans titre.\n## Section\n", String::new()).is_none());
