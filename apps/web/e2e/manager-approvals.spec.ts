@@ -68,7 +68,7 @@ test('an administrator chooses the actions managers validate', async ({ page }) 
   const write = page.getByRole('checkbox', { name: 'Modification' });
   await expect(write).not.toBeChecked();
   await write.check();
-  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   // What the API saved...
   await expect
     .poll(async () => {
