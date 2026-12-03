@@ -118,7 +118,14 @@ async fn a_catalogue_skill_is_added_active_with_its_cases_and_audited() {
     let held = listed(&paul, "rapport-intervention").await["held"].clone();
     assert_eq!(
         held,
-        json!({ "skillId": id, "status": "active", "fromCatalog": true })
+        json!({
+            "skillId": id,
+            "status": "active",
+            "fromCatalog": true,
+            "catalogVersion": 1,
+            "preparedVersion": null,
+            "changedActive": false,
+        })
     );
     // Audited once, what was added and not what it says.
     let audit = entries_since(&api, since).await;
@@ -162,7 +169,14 @@ async fn a_name_the_company_uses_is_refused_and_said() {
     let held = listed(&paul, "relance-paiement").await["held"].clone();
     assert_eq!(
         held,
-        json!({ "skillId": id, "status": "draft", "fromCatalog": false })
+        json!({
+            "skillId": id,
+            "status": "draft",
+            "fromCatalog": false,
+            "catalogVersion": null,
+            "preparedVersion": null,
+            "changedActive": false,
+        })
     );
 
     let refused = add(&paul, "conseil-services", "relance-paiement").await;

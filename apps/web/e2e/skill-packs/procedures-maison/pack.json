@@ -1,0 +1,20 @@
+{
+  "title": "Procédures maison",
+  "description": "Un paquet de l’exploitant, pour les tests : sa compétence est à sa version 2.",
+  "skills": [
+    {
+      "name": "accueil-nouvel-arrivant",
+      "description": "Préparer l’arrivée d’un nouveau collaborateur.",
+      "version": 2,
+      "suggestion": "Prépare l’arrivée de notre nouvelle technicienne lundi.",
+      "qualityCriteria": ["Liste le matériel à préparer.", "Nomme un parrain."],
+      "cases": [
+        {
+          "name": "Arrivée d’une technicienne",
+          "request": "Prépare l’arrivée de notre nouvelle technicienne lundi.",
+          "criteria": ["Liste le matériel à préparer."]
+        }
+      ]
+    }
+  ]
+}

@@ -183,6 +183,7 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("GET", "/admin/skill-evaluations/{id}"),
     ("GET", "/admin/skill-catalog"),
     ("POST", "/admin/skill-catalog/additions"),
+    ("POST", "/admin/skill-catalog/updates"),
     ("GET", "/admin/audit"),
     ("POST", "/admin/audit/verifications"),
     ("GET", "/admin/audit/export-tokens"),

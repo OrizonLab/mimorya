@@ -38,6 +38,8 @@ test('a skill of the catalogue is added in one click, then retired and offered a
     'Tous métiers',
     'BTP et maintenance',
     'Conseil et services',
+    // The operator's own, after the platform's (ADR-234).
+    'Procédures maison',
   ]);
   const pack = catalog.getByRole('region', { name: 'Tous métiers' });
   const item = pack.getByRole('listitem').filter({ hasText: NAME });

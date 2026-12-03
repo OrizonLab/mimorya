@@ -347,11 +347,17 @@ paquet est refusé. Les fichiers doivent être lisibles par l'utilisateur du con
 l'API (`docker compose --env-file .env.production -f compose.production.yml restart api`) :
 `up -d` ne recrée pas un conteneur dont la configuration n'a pas changé, et l'API garde le
 catalogue lu à son démarrage. Après un changement de `MIMORYA_SKILL_PACKS_FOLDER`, c'est
-`up -d` qui recrée le conteneur avec le nouveau dossier. `mimorya-admin check-install` relit le dossier : il dit ce
-que l'API offrira à son prochain démarrage, et le refus éventuel avant de redémarrer. Un
-lien symbolique est suivi dans le conteneur, où un chemin de l'hôte n'existe pas : mettez
-les fichiers eux-mêmes dans le dossier. Retirer un paquet ne retire rien aux entreprises
-qui en ont ajouté une compétence : elle est la leur.
+`up -d` qui recrée le conteneur avec le nouveau dossier. `mimorya-admin check-install`
+relit le dossier : il dit ce que l'API offrira à son prochain démarrage, et le refus
+éventuel avant de redémarrer. Un lien symbolique est suivi dans le conteneur, où un chemin
+de l'hôte n'existe pas : mettez les fichiers eux-mêmes dans le dossier. Retirer un paquet
+ne retire rien aux entreprises qui en ont ajouté une compétence : elle est la leur.
+
+Pour faire évoluer une compétence, changez son fichier et montez sa `version` (2, puis 3…),
+puis redémarrez l'API. Les entreprises qui l'ont ajoutée ne sont pas changées : le
+catalogue leur propose la nouvelle version, que leur administrateur prépare en brouillon,
+évalue et active quand il le décide (ADR-235). Une version plus basse que celle qu'une
+entreprise a prise ne lui est jamais proposée.
 
 Une version de la plateforme peut ajouter des paquets intégrés : si l'un prend le nom d'un
 de vos paquets ou de vos compétences, l'API refuse de démarrer après la mise à jour et dit

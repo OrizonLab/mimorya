@@ -1,6 +1,7 @@
 //! The platform's catalogue of skills (`skill:manage`, ADR-233): its packs,
-//! each skill with what the company holds of it, and the body that adds one
-//! to the company.
+//! each skill with what the company holds of it and the catalogue's version
+//! it took last (ADR-235), and the bodies that add one to the company and
+//! prepare its newer version.
 
 use mimorya_core::skill_catalog::CatalogPack;
 use mimorya_db::repositories::skill_catalog::HeldSkill;
@@ -39,7 +40,7 @@ impl CatalogPackView {
                 let held = held
                     .iter()
                     .find(|h| h.name == skill.name)
-                    .map(|h| CatalogHeldSkill::of(h, pack))
+                    .map(|h| CatalogHeldSkill::of(h, pack, skill.version))
                     .transpose()?;
                 Ok(CatalogSkillView {
                     name: skill.name.clone(),
@@ -90,14 +91,31 @@ pub struct CatalogHeldSkill {
     /// Added from this pack; `false` when the company wrote a skill of
     /// that name itself.
     pub from_catalog: bool,
+    /// The newest version of the catalogue the company took (ADR-235); a
+    /// newer one is offered while it is below the catalogue's.
+    pub catalog_version: Option<i32>,
+    /// The company's version written from the catalogue's current one, a
+    /// draft still to activate.
+    pub prepared_version: Option<i32>,
+    /// Its active version is the company's own writing, not the
+    /// catalogue's: a newer version of the catalogue leaves its changes out.
+    pub changed_active: bool,
 }
 
 impl CatalogHeldSkill {
-    fn of(held: &HeldSkill, pack: &CatalogPack) -> anyhow::Result<Self> {
+    /// `held`, against the version `current` of the pack's skill.
+    fn of(held: &HeldSkill, pack: &CatalogPack, current: i32) -> anyhow::Result<Self> {
+        let from_catalog = held.catalog_pack.as_deref() == Some(pack.key.as_str());
+        let prepared = from_catalog
+            && held.catalog_version == Some(current)
+            && held.taken_status.as_deref() == Some("draft");
         Ok(Self {
             skill_id: held.id,
             status: stored_text("skill status", &held.status)?,
-            from_catalog: held.catalog_pack.as_deref() == Some(pack.key.as_str()),
+            from_catalog,
+            catalog_version: held.catalog_version.filter(|_| from_catalog),
+            prepared_version: held.taken_version.filter(|_| prepared),
+            changed_active: from_catalog && held.changed_active,
         })
     }
 }
@@ -107,6 +125,20 @@ impl CatalogHeldSkill {
 #[derive(Deserialize, Validate, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SkillCatalogAddition {
+    #[serde(deserialize_with = "trimmed")]
+    #[validate(length(min = 2, max = 64))]
+    pub pack: String,
+    #[serde(deserialize_with = "trimmed")]
+    #[validate(length(min = 2, max = 64))]
+    pub skill: String,
+}
+
+/// Body of `POST /admin/skill-catalog/updates`: the catalogue's current
+/// version of the skill `skill`, added from the pack `pack`, prepared as a
+/// draft version of the company's skill (ADR-235).
+#[derive(Deserialize, Validate, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SkillCatalogUpdate {
     #[serde(deserialize_with = "trimmed")]
     #[validate(length(min = 2, max = 64))]
     pub pack: String,
