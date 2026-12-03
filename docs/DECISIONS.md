@@ -17725,8 +17725,10 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     paquets de l'exploitant après ceux de la plateforme, clé ou nom déjà pris refusés,
     nombre de paquets), `crates/api/src/services/skill_packs/` (dossier lu dans l'ordre,
     fichiers cachés laissés, entrée qui n'est pas un dossier, fichier en trop, en latin-1,
-    trop lourd, paquet trop plein, paquet refusé, trop de paquets, dossier non lu par un
-    processus qui ne sert pas l'API), `crates/api/tests/skill_catalog_packs.rs` (paquet de
+    trop lourd, paquet trop plein, paquet refusé, trop de paquets, fichier égaré nommé avant
+    de compter les paquets, dossier au-delà de 8 Mio sur plusieurs paquets, dossier non lu
+    par un processus qui ne sert pas l'API ; liste arrêtée un nom après sa borne,
+    `local_files.rs`), `crates/api/tests/skill_catalog_packs.rs` (paquet de
     l'exploitant offert en dernier et ajouté, nom déjà pris, paquet refusé et dossier
     illisible empêchant le démarrage), `crates/api/tests/installation_check.rs` (catalogue
     dit prêt avec le paquet de l'exploitant, refusé sinon), `crates/api/tests/skill_catalog.rs`

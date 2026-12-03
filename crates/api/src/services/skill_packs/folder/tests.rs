@@ -129,15 +129,43 @@ fn a_pack_the_platform_refuses_or_too_many_packs_stop_the_start() {
 }
 
 #[test]
-fn the_folder_is_read_within_its_whole_weight() {
-    // Nine files of the most a file may weigh: past the folder's 8 Mio
-    // before any pack is read.
-    let heavy = vec![b'#'; usize::try_from(MAX_FILE_BYTES).unwrap()];
-    let names: Vec<String> = (0..9).map(|n| format!("essai-{n}.md")).collect();
-    let files: Vec<(&str, &[u8])> = names
-        .iter()
-        .map(|name| (name.as_str(), heavy.as_slice()))
+fn a_stray_file_among_the_packs_is_named_before_they_are_counted() {
+    let empty: [(&str, &[u8]); 0] = [];
+    let names: Vec<String> = (0..MAX_OPERATOR_PACKS)
+        .map(|n| format!("paquet-{n}"))
         .collect();
-    let said = refused(folder("weight", &[("maison", &files)]));
-    assert!(said.contains("plus de 8 Mio de fichiers en tout"), "{said}");
+    let packs: Vec<(&str, Files)> = names
+        .iter()
+        .map(|name| (name.as_str(), &empty[..]))
+        .collect();
+    let path = folder("stray-entry", &packs);
+    fs::write(path.join("lisez-moi.txt"), b"x").unwrap();
+    let said = refused(path);
+    assert!(
+        said.contains("« lisez-moi.txt » n’est pas un dossier"),
+        "{said}"
+    );
+}
+
+#[test]
+fn the_folder_is_read_within_its_whole_weight() {
+    // Nine valid packs of 1 Mio each, far below the folder's 8 Mio alone:
+    // the eight first spend the folder's budget, the ninth is refused.
+    let skill = b"# Procedure\n\n1. Suivre.";
+    let padding = usize::try_from(MAX_FILE_BYTES).unwrap() - skill.len() - MANIFEST_TEXT.len();
+    let manifest = format!("{MANIFEST_TEXT}{}", " ".repeat(padding));
+    let pack = [
+        (MANIFEST, manifest.as_bytes()),
+        ("procedure-maison.md", skill.as_slice()),
+    ];
+    let names: Vec<String> = ('a'..='i').map(|n| format!("maison-{n}")).collect();
+    let packs: Vec<(&str, Files)> = names
+        .iter()
+        .map(|name| (name.as_str(), &pack[..]))
+        .collect();
+    let said = refused(folder("weight", &packs));
+    assert!(
+        said.starts_with("MIMORYA_SKILL_PACKS_DIR : plus de 8 Mio de fichiers en tout"),
+        "{said}"
+    );
 }

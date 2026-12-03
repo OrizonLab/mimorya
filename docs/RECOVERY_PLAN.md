@@ -34,15 +34,15 @@ Tout ce que la plateforme garde (entreprises, comptes, conversations, mémoires,
 documents déposés, journal d'audit, secrets scellés) est dans la base PostgreSQL. Le
 reste, sur l'hôte, se refait ou se garde à part :
 
-| Élément                                                                        | Protection                                                                                                                                                              | Où le garder                                                |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Base                                                                           | dump et sauvegarde de base chaque nuit, archive continue des WAL, chiffrés par `age` pour des clés publiques                                                            | copie hors site, tirée par l'hôte de secours (§ 3)          |
-| Clé maître (`MIMORYA_MASTER_KEY`)                                              | aucune dans les sauvegardes : sans elle, les secrets de la base (jetons, mots de passe) sont illisibles                                                                 | hors du serveur, avec les identités `age`                   |
-| Identités `age` (clés privées)                                                 | deux destinataires au moins, l'un gardé à part : une identité perdue rend ses sauvegardes illisibles                                                                    | hors du serveur ; apportées le temps d'une restauration     |
-| `.env.production` (mots de passe, domaine, réglages)                           | les mots de passe de la base font partie d'une sauvegarde de base : la pile restaurée garde les mêmes                                                                   | hors du serveur, avec la clé maître                         |
-| Marque (`./brand`) et paquets de compétences de l'exploitant (`./skill-packs`) | fichiers de l'hôte, hors de toute sauvegarde ; sans eux, la pile démarre avec la marque et le catalogue de la plateforme, les compétences déjà ajoutées restant en base | hors du serveur, avec `.env.production`                     |
-| Version de l'installation (`MIMORYA_VERSION`)                                  | images publiées par version (ADR-051) ; le dépôt extrait à la même version                                                                                              | noter la version en service (§ 7)                           |
-| Certificats TLS (Caddy)                                                        | avec un certificat public (ACME), refaits au démarrage ; avec `MIMORYA_TLS=internal`, la racine locale que les postes ont adoptée est dans le volume `caddy-data`       | avec `internal`, une copie de sa racine, avec la clé maître |
+| Élément                                                                        | Protection                                                                                                                                                                                      | Où le garder                                                |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Base                                                                           | dump et sauvegarde de base chaque nuit, archive continue des WAL, chiffrés par `age` pour des clés publiques                                                                                    | copie hors site, tirée par l'hôte de secours (§ 3)          |
+| Clé maître (`MIMORYA_MASTER_KEY`)                                              | aucune dans les sauvegardes : sans elle, les secrets de la base (jetons, mots de passe) sont illisibles                                                                                         | hors du serveur, avec les identités `age`                   |
+| Identités `age` (clés privées)                                                 | deux destinataires au moins, l'un gardé à part : une identité perdue rend ses sauvegardes illisibles                                                                                            | hors du serveur ; apportées le temps d'une restauration     |
+| `.env.production` (mots de passe, domaine, réglages)                           | les mots de passe de la base font partie d'une sauvegarde de base : la pile restaurée garde les mêmes                                                                                           | hors du serveur, avec la clé maître                         |
+| Marque (`./brand`) et paquets de compétences de l'exploitant (`./skill-packs`) | fichiers de l'hôte, hors de toute sauvegarde ; sans eux, la pile démarre sans logo ni favicon propres et avec le seul catalogue de la plateforme, les compétences déjà ajoutées restant en base | hors du serveur, avec `.env.production`                     |
+| Version de l'installation (`MIMORYA_VERSION`)                                  | images publiées par version (ADR-051) ; le dépôt extrait à la même version                                                                                                                      | noter la version en service (§ 7)                           |
+| Certificats TLS (Caddy)                                                        | avec un certificat public (ACME), refaits au démarrage ; avec `MIMORYA_TLS=internal`, la racine locale que les postes ont adoptée est dans le volume `caddy-data`                               | avec `internal`, une copie de sa racine, avec la clé maître |
 
 ## 2. Objectifs
 
@@ -128,7 +128,8 @@ rejeu. `restore-base.sh` arrête une récupération qui dure plus de
 ### Sur l'hôte de secours
 
 - [ ] Docker, `age`, `rsync`, le dépôt extrait à la version de l'installation,
-      `.env.production` et la clé maître à portée.
+      `.env.production` et la clé maître à portée, et les dossiers `./brand` et
+      `./skill-packs` s'ils sont remplis.
 - [ ] Derrière un reverse proxy déjà installé (ADR-225) : le réseau
       (`docker network create mimorya-edge`), un reverse proxy dans un conteneur relié à
       lui et configuré comme celui de la production, et `COMPOSE_FILE` qui nomme
@@ -250,8 +251,9 @@ L'hôte est détruit, inaccessible ou son disque perdu :
    seulement éteint redémarre sa pile, connectée, quand on le rallume (ses services
    redémarrent d'eux-mêmes). Ne le reconnecter qu'après avoir arrêté sa pile
    (`docker compose stop`), démarré normalement mais isolé.
-2. Sur l'hôte de secours : `.env.production` et la clé maître repris de leur copie ;
-   l'archive placée (voir plus haut), depuis la copie ou son dernier instantané.
+2. Sur l'hôte de secours : `.env.production`, la clé maître et les dossiers `./brand`
+   et `./skill-packs` repris de leur copie ; l'archive placée (voir plus haut), depuis la
+   copie ou son dernier instantané.
 3. Rejouer toute l'archive, sans instant :
 
    ```bash

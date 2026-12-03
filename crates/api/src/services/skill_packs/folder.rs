@@ -26,20 +26,23 @@ pub fn read_folder(folder: &Path) -> anyhow::Result<Vec<CatalogPack>> {
     let shown = folder.display();
     let names = visible_names(folder, MAX_OPERATOR_PACKS)
         .map_err(|problem| anyhow::anyhow!("{KEY} : dossier {shown} {problem}"))?;
+    // What is not a pack's folder is said first: a stray file among
+    // twenty packs is not a twenty-first pack.
+    for name in &names {
+        if !fs::metadata(folder.join(name)).is_ok_and(|kind| kind.is_dir()) {
+            bail!(
+                "{KEY} : « {name} » n’est pas un dossier ; un paquet est un dossier qui \
+                 contient son {MANIFEST} et un fichier .md par compétence"
+            );
+        }
+    }
     if names.len() > MAX_OPERATOR_PACKS {
         bail!("{KEY} : plus de {MAX_OPERATOR_PACKS} paquets dans {shown}");
     }
     let mut budget = MAX_FOLDER_BYTES;
     let mut packs = Vec::with_capacity(names.len());
     for name in names {
-        let path = folder.join(&name);
-        if !fs::metadata(&path).is_ok_and(|kind| kind.is_dir()) {
-            bail!(
-                "{KEY} : « {name} » n’est pas un dossier ; un paquet est un dossier qui \
-                 contient son {MANIFEST} et un fichier .md par compétence"
-            );
-        }
-        let files = read_files(&path, &name, &mut budget)?;
+        let files = read_files(&folder.join(&name), &name, &mut budget)?;
         let files: Vec<(&str, &str)> = files
             .iter()
             .map(|(file, text)| (file.as_str(), text.as_str()))
