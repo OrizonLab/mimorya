@@ -402,6 +402,19 @@ export type AutonomyLevel = "read_only" | "propose" | "execute_with_approval" | 
 export type AutonomyUpdate = { level: AutonomyLevel, };
 
 /**
+ * `GET /admin/autonomy`.
+ */
+export type AutonomyView = {
+/**
+ * The level the company's requests start at.
+ */
+level: AutonomyLevel,
+/**
+ * The levels an administrator may choose, from the most restricted.
+ */
+offered: Array<AutonomyLevel>, };
+
+/**
  * A token made, and its secret, shown this once.
  */
 export type BearerTokenCreated = { token: BearerTokenView, secret: string, };
