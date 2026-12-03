@@ -26,7 +26,8 @@ export function PolicyCard({
   onChanged: () => void;
 }) {
   const action = useAction();
-  const permissionLabels = new Map(data.permissions.map((p) => [p.permission, p.label]));
+  // Every permission's label: one no longer offered may still be named.
+  const permissionLabels = new Map(data.labels.map((p) => [p.permission, p.label]));
   const attributeLabels = new Map(data.attributes.map((a) => [a.path, a.label]));
 
   async function toggle() {

@@ -15,11 +15,18 @@ import { MessageItem } from './message-item';
 import { useConversation } from './use-conversation';
 import { Welcome } from './welcome';
 
-export function ChatView({ conversationId }: { conversationId: string | null }) {
+export function ChatView({
+  conversationId,
+  archived,
+}: {
+  conversationId: string | null;
+  /** The archived conversations are listed instead of the others. */
+  archived: boolean;
+}) {
   const me = useMe();
   // Without the right to converse, nothing is sent: the composer says so.
   const mayConverse = useCan('agent:use');
-  const chat = useConversation(conversationId);
+  const chat = useConversation(conversationId, archived);
   const { detail, activity, busy, pendingApprovals } = chat;
   const [input, setInput] = useState('');
   const [listOpen, setListOpen] = useState(false);
@@ -54,7 +61,7 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
       <ConversationList
         conversations={chat.conversations}
         cutAt={chat.conversationsCut}
-        archived={chat.showArchived}
+        archived={archived}
         onArchived={chat.listArchived}
         error={chat.listError}
         onRetry={chat.reloadConversations}

@@ -180,6 +180,12 @@ async fn policies_proposals_and_tool_rules_keep_a_permission_offered() {
     )
     .await;
     assert_eq!(in_policies(&jeanne).await, Vec::<String>::new());
+    // Expired, it is still named by its label, as every permission is.
+    let listing = jeanne.get("/admin/policies").await.json();
+    let label = (listing["labels"].as_array().unwrap().iter())
+        .find(|l| l["permission"] == "planning:apply")
+        .map(|l| l["label"].as_str().unwrap().to_owned());
+    assert_eq!(label.as_deref(), Some("Appliquer des plannings"));
 
     // A tool rule of another connector keeps it offered among the tool
     // rules; one stored askew names nothing and fails no screen.

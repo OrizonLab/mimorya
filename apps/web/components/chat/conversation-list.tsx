@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { cx, Failure, ListCut, Spinner } from '@/components/ui';
 import type { ConversationSummary } from '@/lib/api';
 import { gatewayLabel } from '@/lib/labels';
+import { conversationHref } from './use-conversation';
 
 /** Conversation list: a column on large screens, a drawer on small ones. */
 export function ConversationList({
@@ -63,8 +64,9 @@ export function ConversationList({
           {conversations?.map((c) => (
             <li key={c.id}>
               <Link
-                href={`/chat/${c.id}`}
+                href={conversationHref(c.id, archived)}
                 onClick={onClose}
+                aria-current={c.id === activeId ? 'page' : undefined}
                 className={cx(
                   'flex items-center gap-2 rounded-lg px-3 py-2 text-sm',
                   c.id === activeId

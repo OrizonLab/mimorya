@@ -17,7 +17,8 @@ use mimorya_db::repositories::users::list_attribute_keys;
 
 use crate::app::AppState;
 use crate::contract::admin::{
-    ConditionAttribute, NewPolicy, Policies, PolicyUpdate, PolicyView, RestrictablePermission,
+    ConditionAttribute, NewPolicy, PermissionName, Policies, PolicyUpdate, PolicyView,
+    RestrictablePermission,
 };
 use crate::contract::{Created, Done};
 use crate::http::{ApiResult, Body, PathId};
@@ -80,6 +81,13 @@ pub async fn list(
         permissions,
         domains: domains.into_iter().map(String::from).collect(),
         attributes,
+        labels: permission_catalog()
+            .iter()
+            .map(|p| PermissionName {
+                permission: p.permission.into(),
+                label: p.label.into(),
+            })
+            .collect(),
     }))
 }
 

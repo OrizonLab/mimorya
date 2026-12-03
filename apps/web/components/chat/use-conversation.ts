@@ -28,13 +28,13 @@ const ACTIVE: ReadonlySet<RunStatus> = new Set<RunStatus>([
 
 /**
  * State of the chat screen: the conversation list, the open conversation,
- * its active run (streamed) and the approvals that run is waiting for.
+ * its active run (streamed) and the approvals that run is waiting for. The
+ * archived conversations are listed instead of the others while the address
+ * says so (`?archived=1`), kept from one conversation to the next.
  */
-export function useConversation(conversationId: string | null) {
+export function useConversation(conversationId: string | null, showArchived: boolean) {
   const router = useRouter();
   const [conversations, setConversations] = useState<ConversationSummary[] | null>(null);
-  // The archived conversations listed instead of the others.
-  const [showArchived, setShowArchived] = useState(false);
   // How many are listed at most, when older ones are left out (ADR-238).
   const [conversationsCut, setConversationsCut] = useState<number | null>(null);
   const [detail, setDetail] = useState<ConversationDetail | null>(null);
@@ -63,12 +63,15 @@ export function useConversation(conversationId: string | null) {
       });
   }, [showArchived]);
 
-  /** Lists the archived conversations, or the others. */
-  const listArchived = useCallback((archived: boolean) => {
-    setConversations(null);
-    setConversationsCut(null);
-    setShowArchived(archived);
-  }, []);
+  /** Lists the archived conversations, or the others, by the address. */
+  const listArchived = useCallback(
+    (archived: boolean) => {
+      setConversations(null);
+      setConversationsCut(null);
+      router.replace(conversationHref(conversationId, archived));
+    },
+    [conversationId, router],
+  );
 
   // A failure is kept apart: the run waits on these, which can be loaded
   // again. Loaded when the run's stream announces a wait, live or replayed
@@ -184,7 +187,6 @@ export function useConversation(conversationId: string | null) {
   return {
     conversations,
     conversationsCut,
-    showArchived,
     listArchived,
     changed,
     listError,
@@ -213,4 +215,10 @@ function localMessage(content: string, runId: string): Message {
     createdAt: new Date().toISOString(),
     metadata: {},
   };
+}
+
+/** The address of a conversation, or of a new one, with the archived listed or not. */
+export function conversationHref(id: string | null, archived: boolean): string {
+  const path = id ? `/chat/${id}` : '/chat';
+  return archived ? `${path}?archived=1` : path;
 }

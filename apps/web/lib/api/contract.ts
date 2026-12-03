@@ -2943,6 +2943,12 @@ export type ParameterType = "string" | "integer" | "number" | "boolean";
  */
 export type PasswordUpdate = { currentPassword: string, newPassword: string, };
 
+/**
+ * A permission and its label, to name it wherever a policy or a proposal
+ * does, offered or not (ADR-239).
+ */
+export type PermissionName = { permission: string, label: string, };
+
 export type PermissionView = { permission: string, label: string,
 /**
  * `false`: the agent can never exercise it.
@@ -3037,7 +3043,12 @@ export type Policies = { policies: Array<PolicyView>, permissions: Array<Restric
 /**
  * Domains a policy may restrict as a whole (`domain:*`).
  */
-domains: Array<string>, attributes: Array<ConditionAttribute>, };
+domains: Array<string>, attributes: Array<ConditionAttribute>,
+/**
+ * The label of every permission of the platform and its connector
+ * types: a decided proposal may name one no longer offered.
+ */
+labels: Array<PermissionName>, };
 
 export type PolicyEffect = "allow" | "deny";
 

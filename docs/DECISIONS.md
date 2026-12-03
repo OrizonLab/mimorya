@@ -18000,7 +18000,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     « Archiver » (ou « Désarchiver ») ; `GET /conversations?archived=true` liste les
     archivées, par la même coupe que les autres (ADR-238), et chaque conversation dit si
     elle l'est (`archived`). Le bouton « Voir les archivées », en bas de la liste, les
-    montre. Renommer ou archiver ne relit que la conversation : la demande en cours et
+    montre, et l'adresse le garde (`?archived=1`, porté par les liens de la liste) d'une
+    conversation ouverte à l'autre. Renommer ou archiver ne relit que la conversation : la demande en cours et
     les validations qu'elle attend restent affichées ;
   - **une conversation archivée ne prend pas de message dans l'application** : l'écran
     bloque la saisie et dit de la désarchiver. Le serveur ne refuse pas pour autant : un
@@ -18017,7 +18018,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     particulier, et une règle d'outil mal formée ne nomme rien. Le
     formulaire des rôles, les permissions exigées par un outil et celles des politiques
     le suivent. La vérification d'un rôle ou d'une politique écrits reste faite sur le
-    catalogue entier : rien d'enregistré ne devient invalide ;
+    catalogue entier : rien d'enregistré ne devient invalide ; l'écran des politiques
+    reçoit le libellé de chaque permission (`labels`), qu'une politique ou une proposition
+    décidée nomme une permission montrée ou non ;
   - **le badge des validations** dit « 100+ » (ou « N+ ») quand la liste est coupée.
 - **Conséquences** :
   - un catalogue plus court pour une entreprise réelle ; seul le seed ajoute le connecteur
@@ -18030,12 +18033,15 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     politiques et leurs domaines ; l'entreprise de démonstration avec ; une permission
     qu'un rôle accorde gardée seule, puis retirée avec lui ; de même pour une politique
     de refus, un domaine, une autorisation proposée jusqu'à son échéance et la règle d'un
-    outil, une règle mal formée ne cassant aucun écran),
+    outil, une règle mal formée ne cassant aucun écran ; le libellé d'une permission
+    qu'une proposition échue nomme encore donné),
     `crates/api/src/services/permission_catalog.rs` (unitaire),
     `crates/api/tests/conversation_runs.rs` (archivées listées à part, désarchivée de
     retour), `crates/api/tests/lists_cut.rs` (cinquante demandes en attente que Lucas ne
     peut pas décider ne comptent pour rien), `apps/web/e2e/conversation-changes.spec.ts`
     (renommée, relue après rechargement, archivée hors de la liste et sans saisie, parmi
-    les archivées, désarchivée de retour ; une validation en attente toujours montrée et
-    refusée après les changements, le focus rendu à « Renommer »), `apps/web/e2e/manager-approvals.spec.ts`
+    les archivées, une autre archivée ouverte sans quitter leur liste, désarchivée de
+    retour ; une validation en attente toujours montrée et refusée après les
+    changements, le focus rendu à « Renommer » ; seules les validations de ses propres
+    conversations refusées au nettoyage, `refuseWaitingIn`), `apps/web/e2e/manager-approvals.spec.ts`
     (badge « 1+ » d'une liste coupée).

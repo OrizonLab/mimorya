@@ -70,8 +70,8 @@ Le titre de la conversation ouverte s'affiche en haut, avec deux boutons :
   et le champ du bas est bloqué.
 
 Le bouton « Voir les archivées », en bas de la liste, montre les conversations archivées,
-sous le titre « Conversations archivées » ; « Revenir aux conversations » revient aux
-autres. Dans une conversation
+sous le titre « Conversations archivées » : elles restent listées quand vous en ouvrez une,
+puis une autre. « Revenir aux conversations » revient aux autres. Dans une conversation
 archivée, « Désarchiver » la remet dans la liste, et vous pouvez de nouveau y écrire.
 
 - Archiver ne supprime rien : messages, demandes et sources restent.

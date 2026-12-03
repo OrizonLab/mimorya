@@ -169,8 +169,8 @@ l'entreprise de démonstration, le formulaire liste aussi ses permissions, rang�
 « Modifier les interventions » (`intervention:write`), « Consulter les plannings »
 (`planning:read`), « Proposer des plannings » (`planning:propose`) et « Appliquer des
 plannings » (`planning:apply`). Ailleurs, il ne les montre pas, sauf celles qu'un rôle,
-une politique ou la règle d'un outil nomme encore : elles restent affichées pour pouvoir
-être retirées.
+une politique, une autorisation proposée en attente ou la règle d'un outil nomme encore :
+elles restent affichées pour pouvoir être retirées.
 
 ## Permissions non délégables
 
