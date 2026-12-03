@@ -2,7 +2,10 @@ import { ErrorNote } from '@/components/ui';
 import { useCan, useMe } from '@/lib/me-context';
 import { SuggestionButtons, WelcomeSuggestions } from './welcome-suggestions';
 
-/** The demo company's: they name its fictional interventions. */
+/**
+ * The demo company's: they name its fictional interventions. As many as the
+ * places the company's skills may take first (ADR-236).
+ */
 const DEMO_REQUESTS = [
   'Analyse les comptes rendus des interventions de cette semaine, identifie les interventions non terminées, prépare une synthèse et propose un planning de suivi pour mon équipe.',
   'Quelles interventions sont encore en cours et pourquoi ?',

@@ -27,8 +27,8 @@ l'écran qui s'ouvre après la connexion.
    toute action sensible. »
 3. Écrivez votre demande dans le champ du bas (« Écrivez votre demande… »), ou cliquez sur
    l'une des suggestions : elle remplit le champ sans l'envoyer, et vous pouvez la
-   modifier. Les premières viennent des compétences que votre entreprise a ajoutées du
-   catalogue, deux au plus (voir [Exemples](#exemples)).
+   modifier. Les premières, deux au plus, peuvent venir des compétences que votre
+   entreprise a ajoutées du catalogue (voir [Exemples](#exemples)).
 4. Appuyez sur Entrée, ou cliquez sur le bouton « Envoyer » (la flèche). Maj+Entrée ajoute
    un retour à la ligne sans envoyer.
 
@@ -219,11 +219,11 @@ validation dans leur conversation, comme dans « Validations ».
 ## Exemples
 
 L'accueil propose trois suggestions. Quand votre entreprise a ajouté des compétences du
-catalogue et qu'elles sont actives, les deux premières sont les leurs, dans l'ordre du
-catalogue : par exemple « Rédige le compte rendu de ma réunion à partir de ces notes : … »
-pour le compte rendu de réunion. Complétez la demande après les deux points. Une
-compétence écrite par votre entreprise n'en propose pas. Les suggestions des compétences
-n'apparaissent que si l'assistant peut lire les compétences pour vous.
+catalogue et qu'elles sont actives, les premières, deux au plus, sont les leurs, dans
+l'ordre du catalogue : par exemple « Rédige le compte rendu de ma réunion à partir de ces
+notes : … » pour le compte rendu de réunion. Complétez la demande après les deux points.
+Une compétence écrite par votre entreprise n'en propose pas. Les suggestions des
+compétences n'apparaissent que si l'assistant peut lire les compétences pour vous.
 
 Sans compétence du catalogue, les suggestions de l'accueil, dans une entreprise réelle :
 

@@ -3,6 +3,7 @@
 // suggests its request first, then the demo's first one, the memory's last;
 // picked, it fills the message. Retired, the skill suggests nothing more,
 // read again after a reload. Whatever happens, the skill is gone afterwards.
+// A welcome the API fails to answer suggests the platform's requests alone.
 import type { Created, SkillList } from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 
@@ -54,4 +55,18 @@ test('the company’s skills from the catalogue are suggested first', async ({
   await marc.reload();
   await expect(suggestions).toHaveText([ANALYSIS, SECOND, MEMORY]);
   await noError(marc);
+});
+
+test('a welcome the API fails to answer suggests the platform’s requests', async ({ page }) => {
+  await signIn(page, demo.marc);
+  await page.route('**/api/welcome', (route) =>
+    route.fulfill({
+      status: 503,
+      json: { error: { code: 'unavailable', message: 'Service indisponible' } },
+    }),
+  );
+  await page.reload();
+  const suggestions = page.getByRole('group', { name: 'Suggestions' }).getByRole('button');
+  await expect(suggestions).toHaveText([ANALYSIS, SECOND, MEMORY]);
+  await noError(page);
 });

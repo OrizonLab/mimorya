@@ -103,7 +103,7 @@ Repères à l'intérieur des crates :
   `document_embeddings.rs`, ADR-096 ; runs des sous-agents, ouverts sous leur parent :
   `sub_runs.rs`, ADR-098 ; compétences proposées par l'agent : `skill_proposals.rs`,
   ADR-100, et leur annonce aux administrateurs : `skill_proposal_notices.rs`, ADR-102 ;
-  cas d'évaluation des compétences : `skill_eval_cases.rs`, ADR-103, compétences de l'entreprise telles que le catalogue les lit, marque d'une compétence ajoutée du catalogue et version du catalogue prise par chacune : `skill_catalog.rs`, ADR-233, ADR-235, et leurs
+  cas d'évaluation des compétences : `skill_eval_cases.rs`, ADR-103, compétences de l'entreprise telles que le catalogue les lit, marque d'une compétence ajoutée du catalogue et version du catalogue prise par chacune, et celles, actives, dont l'accueil suggère la demande : `skill_catalog.rs`, ADR-233, ADR-235, ADR-236, et leurs
   évaluations : `skill_evaluations.rs`, ADR-104, ce qu'elles ont coûté jour par jour et
   leur limite : `evaluation_spending.rs`, `evaluation_settings.rs`, ADR-154 ; comptes reliés par chacun et leur
   jeton de renouvellement scellé, pris avec lui quand la plateforme les laisse : `account_links.rs`, ADR-116, ADR-194 ; compte de chacun à la messagerie standard, mot de passe scellé : `mail_accounts.rs`, ADR-205 ; autorisation OAuth d'un

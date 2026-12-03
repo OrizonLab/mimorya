@@ -3981,8 +3981,8 @@ export type VerificationEvent = { attempt: number, passed: boolean, issues: Arra
 export type Welcome = {
 /**
  * Those of the company's active skills added from the catalogue, in
- * the catalogue's order, 2 at most; none when the agent may not read
- * the skills for the person.
+ * the catalogue's order, `WELCOME_SUGGESTIONS` at most; none when the
+ * agent may not read the skills for the person on the web.
  */
 suggestions: Array<WelcomeSuggestion>, };
 

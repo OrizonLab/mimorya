@@ -4,9 +4,10 @@ import { useApiData, type Welcome } from '@/lib/api';
 
 /**
  * The welcome's suggestions for whoever may converse (ADR-236): those of the
- * company's active skills from the catalogue first, two at most as the API
- * gives them, then the platform's `requests` to make two, then `last`.
- * Shown once the API has answered; on a failure, the platform's alone.
+ * company's active skills from the catalogue first, then the platform's
+ * `requests`, in as many places as they fill (two, as many as the API gives
+ * the skills), then `last`; each text once. Shown once the API has
+ * answered; on a failure, the platform's alone.
  */
 export function WelcomeSuggestions({
   requests,
@@ -20,7 +21,9 @@ export function WelcomeSuggestions({
   const { data, error } = useApiData<Welcome>('/welcome');
   if (!data && !error) return null;
   const skills = data?.suggestions.map((s) => s.text) ?? [];
-  const first = [...skills, ...requests.filter((s) => !skills.includes(s))].slice(0, 2);
+  const first = [...new Set([...skills, ...requests])]
+    .filter((s) => s !== last)
+    .slice(0, requests.length);
   return <SuggestionButtons suggestions={[...first, last]} onPick={onPick} />;
 }
 

@@ -81,6 +81,12 @@ pub fn run_tools(
     })
 }
 
+/// Whether the agent, as `actor`, may read the skills for the person it
+/// serves; the welcome asks it too, for a run on the web (ADR-236).
+pub fn agent_reads_skills(access: &AccessContext, actor: &Actor) -> bool {
+    access.engine.has(&access.subject, "skill:read", actor)
+}
+
 /// The company's active skills, when the agent may read skills for the
 /// person it serves; none otherwise.
 pub async fn readable_skills(
@@ -88,7 +94,7 @@ pub async fn readable_skills(
     access: &AccessContext,
     actor: &Actor,
 ) -> anyhow::Result<Vec<SkillSummary>> {
-    if !access.engine.has(&access.subject, "skill:read", actor) {
+    if !agent_reads_skills(access, actor) {
         return Ok(Vec::new());
     }
     let mut tx = db.begin(access.subject.tenant_id).await?;

@@ -2,7 +2,8 @@
 //! the requests of the company's active skills added from the catalogue, in
 //! the catalogue's order. A skill the company wrote, or one not active,
 //! suggests nothing; neither does a skill the agent may not read for the
-//! person, nor another company's. Only who may converse reads the welcome.
+//! person on the web, though the person may, nor another company's. Only
+//! who may converse reads the welcome.
 
 mod support;
 
@@ -142,6 +143,34 @@ async fn no_skill_is_suggested_to_whom_the_agent_may_not_read_them_for() {
     assert_eq!(suggested(&newcomer).await, Vec::<String>::new());
     let marc = api.sign_in(user::MARC).await;
     assert_eq!(suggested(&marc).await, ["compte-rendu-reunion"]);
+    remove(&paul, &id).await;
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn the_agent_s_right_on_the_web_is_asked_not_the_person_s() {
+    let api = TestApi::start().await;
+    let paul = api.sign_in(user::PAUL).await;
+    let marc = api.sign_in(user::MARC).await;
+    let id = add(&paul, "tous-metiers", "synthese-document").await;
+    assert_eq!(suggested(&marc).await, ["synthese-document"]);
+    // Marc reads the skills himself; the refusal holds for his assistant
+    // alone, then for his assistant on the web alone.
+    for (attribute, value) in [("context.actorType", "agent"), ("context.channel", "web")] {
+        let refusal = json!({
+            "description": "Politique de test",
+            "permissions": ["skill:read"],
+            "condition": { "op": "eq", "left": { "attr": attribute },
+                           "right": { "value": value } },
+        });
+        let created = paul.post("/admin/policies", refusal).await;
+        assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+        let policy = created.json()["id"].as_str().unwrap().to_owned();
+        assert_eq!(suggested(&marc).await, Vec::<String>::new(), "{attribute}");
+        let removed = paul.delete(&format!("/admin/policies/{policy}")).await;
+        assert_eq!(removed.status, StatusCode::OK, "{}", removed.text());
+        assert_eq!(suggested(&marc).await, ["synthese-document"], "{attribute}");
+    }
     remove(&paul, &id).await;
 }
 
