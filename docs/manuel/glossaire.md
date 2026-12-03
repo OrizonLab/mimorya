@@ -23,8 +23,7 @@ Les mots du manuel, dans le sens qu'ils ont dans la plateforme. Classés par suj
   sert, jamais au-delà ; son nom est celui que l'exploitant donne à l'installation.
 - **Conversation** : un fil d'échanges avec l'assistant. Il garde un résumé des messages
   les plus anciens d'une longue conversation.
-- **Demande** : une exécution de l'assistant (« run » dans le code et les pages
-  d'administration) : la réponse à un message, une tâche planifiée qui part, un envoi à un
+- **Demande** : une exécution de l'assistant (« run » dans le code) : la réponse à un message, une tâche planifiée qui part, un envoi à un
   déclencheur, une étape d'une mission. Son état : « En file », « En cours », « Validation
   requise », « Terminée », « Échec » ou « Annulée ».
 - **Demande de validation** : ce qu'une demande soumet à une personne avant qu'une action

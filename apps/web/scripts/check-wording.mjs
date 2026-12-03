@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The words a person reads outside the advanced administration (ADR-229,
+// The words a person reads, the administration's included (ADR-229, ADR-232,
 // docs/REDACTION_INTERFACE.md): no technical jargon. Each .ts and .tsx file
 // of the interface is read by the TypeScript compiler, and only what may be
 // shown is checked: the text between JSX tags, the strings given to JSX
@@ -19,8 +19,8 @@ import ts from 'typescript';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SCANNED = ['app', 'components', 'lib'];
 
-/** Generated code and the tests' own files. */
-const SKIPPED = ['lib/api/contract.ts', 'lib/admin-sections.ts'];
+/** Generated code. */
+const SKIPPED = ['lib/api/contract.ts'];
 
 /** The tables of labels: each value is shown, even a single word. */
 const LABELS = 'lib/labels.ts';

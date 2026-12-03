@@ -10,7 +10,7 @@ l'activer.
 ## Qui y a accès
 
 - L'onglet s'affiche pour qui détient « Gérer et activer les compétences » (`skill:manage`),
-  une permission d'administration qui ne se délègue pas à l'agent. Elle ne vaut que **sur
+  une permission d'administration qui ne se délègue pas à l'assistant. Elle ne vaut que **sur
   toute l'entreprise** : détenue sur une seule unité, elle n'ouvre ni l'onglet ni l'API.
 - L'assistant de chaque collaborateur lit les compétences actives grâce à « Consulter les
   compétences » (`skill:read`).
@@ -36,7 +36,7 @@ l'activer.
   chargement. Ce qui est déjà chargé reste dans l'historique de la demande.
 - Une compétence ne donne aucun droit. Chaque outil qu'elle mentionne reste soumis aux
   permissions de la personne servie et aux validations ; elle ne peut ni étendre les droits de
-  l'agent, ni lui éviter une validation.
+  l'assistant, ni lui éviter une validation.
 - Une entreprise a 40 compétences actives au plus.
 - Si le service de décision de l'entreprise est réglé pour l'usage « Choix des compétences à
   charger » (voir [Modèle d'IA](modele-ia.md)), il ne liste avec chaque demande que les
@@ -264,7 +264,7 @@ Voir [Modèle d'IA](modele-ia.md).
 - Chaque création, version, activation, retrait, rejet, suppression et évaluation est inscrit
   au [journal d'audit](journal-audit.md), jamais le contenu d'une version ni la réponse d'un
   cas.
-- Une politique d'accès qui retire à l'agent la lecture des compétences lui retire aussi
+- Une politique d'accès qui retire à l'assistant la lecture des compétences lui retire aussi
   l'outil de proposition, pour les personnes qu'elle vise.
 
 ## Voir aussi
@@ -279,7 +279,7 @@ Voir [Modèle d'IA](modele-ia.md).
 ## Références
 
 - ADR-052 (compétences écrites et activées depuis l'administration), ADR-100 et ADR-101
-  (propositions de l'agent), ADR-102 (avis par e-mail), ADR-103 (cas d'évaluation), ADR-104 et
+  (propositions de l'assistant), ADR-102 (avis par e-mail), ADR-103 (cas d'évaluation), ADR-104 et
   ADR-105 (évaluations), ADR-106 et ADR-107 (critères de qualité), ADR-153 et ADR-156
   (proposition évaluée sans les connecteurs qui joignent l'extérieur), ADR-154 et ADR-155
   (coût des évaluations), ADR-207 (modèle d'escalade), ADR-213 (choix des compétences par le

@@ -47,6 +47,9 @@ manuel (`docs/manuel/`).
 | droits du moment          | vos droits au moment où elle part                              |
 | Opérations                | Historique                                                     |
 
+Dans « Consommation », « jetons » nomme aussi l'unité qu'un modèle d'IA compte et que ses
+fournisseurs facturent (ADR-232) : le contexte la distingue du secret.
+
 Un identifiant technique (route de l'API, nom de permission comme `hook:manage`, nom de
 table, variable `MIMORYA_*`) n'est pas renommé : quand un texte le montre, il le met entre
 parenthèses après les mots qui l'expliquent (« Vous n'avez pas le droit de créer des

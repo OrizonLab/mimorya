@@ -17565,11 +17565,17 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - les jetons d'un modèle d'IA, comptés dans « Consommation », s'appellent « jetons »,
     le mot français de la facturation des fournisseurs : « Jetons en entrée », « Jetons en
     sortie », « par million de jetons ». La charte réserve « jeton » au secret qu'un autre
-    outil garde ; le contexte de la consommation les distingue ;
+    outil garde ; un paragraphe qui suit son tableau dit que, dans « Consommation », le
+    contexte les distingue ;
   - les refus de l'API qui y menaient sont relus de même : permission non délégable « à
-    l’assistant », « escalades par demande », « Choix du modèle d’une demande », jeton
-    illisible d'un bot Telegram. Les e-mails d'alerte de la fourniture du modèle et la note
-    d'une évaluation jouée sans les connecteurs qui joignent l'extérieur aussi ;
+    l’assistant », « escalades par demande », « Choix du modèle d’une demande ». Les e-mails
+    d'alerte de la fourniture du modèle et la note d'une évaluation jouée sans les
+    connecteurs qui joignent l'extérieur aussi, comme la raison gardée au journal d'audit
+    quand le jeton d'un bot Telegram est illisible à son retrait (`TOKEN_UNREADABLE`,
+    `services/admin/gateway_withdrawal.rs`), que l'exploitant lit aussi à la libération
+    d'une entreprise (`bin/admin/release.rs`) ;
+  - la valeur d'une condition de politique sur l'acteur se lit « une personne (« user »)
+    ou l’assistant (« agent ») » ;
   - **les deux contrôles ne laissent plus l'administration de côté**. Le contrôle des écrans
     (`check-wording.mjs`) lit `components/admin/` et `app/(app)/admin/` ; il ne prend plus
     pour du texte la valeur d'un attribut `path`, une adresse de l'API ; le nom du champ
@@ -17585,8 +17591,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - un texte d'administration ajouté qui emploie un terme interdit fait échouer
     `pnpm check:web` ou `cargo test`, comme tout autre texte ;
   - le manuel cite les nouveaux libellés (`roles.md`, `competences.md`, `consommation.md`,
-    `connecteurs.md`, `passerelles.md`, `journal-audit.md`, `modele-ia.md`), et les parcours
-    de bout en bout qui les lisent suivent ;
+    `connecteurs.md`, `connecteurs-api-rest.md`, `passerelles.md`, `journal-audit.md`,
+    `modele-ia.md`, `politiques-acces.md`) et le glossaire dit que le code nomme « run »
+    une demande ; les parcours de bout en bout qui les lisent suivent ;
   - tests : `apps/web/scripts/check-wording.mjs` et `crates/api/tests/wording.rs`, qui
     lisent désormais l'administration, et les parcours de bout en bout des compétences, de
     l'escalade, du service de décision et des autorisations OAuth, qui lisent les nouveaux

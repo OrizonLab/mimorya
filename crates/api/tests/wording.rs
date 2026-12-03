@@ -1,5 +1,5 @@
-//! The words a person reads from the platform outside the advanced
-//! administration (ADR-229, docs/REDACTION_INTERFACE.md), as the API and the
+//! The words a person reads from the platform, the administration's included
+//! (ADR-229, ADR-232, docs/REDACTION_INTERFACE.md), as the API and the
 //! assistant write them: refusals, stop reasons, validations, e-mails and
 //! the messages of Slack, Telegram and Teams. Every string of the crates
 //! that reads as French (an accented letter, a typographic apostrophe or
@@ -44,7 +44,7 @@ const EXCEPTIONS: [(&str, &str, &str); 3] = [
     ),
     (
         "core/src/policy_rules/mod.rs",
-        "« user » ou « agent »",
+        "(« user ») ou l’assistant (« agent »)",
         "the values a policy's condition compares, typed as they are (docs/REDACTION_INTERFACE.md)",
     ),
     (

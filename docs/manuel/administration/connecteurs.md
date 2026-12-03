@@ -3,15 +3,14 @@
 L'onglet « Connecteurs » de l'administration rassemble ce que l'assistant peut atteindre hors
 de la plateforme : serveurs MCP, API REST, boîtes e-mail et agendas des collaborateurs, ainsi
 que les passerelles de conversation (Slack, Telegram, Teams). Chaque connecteur apporte des
-outils que l'assistant appelle pendant une demande (un « run » dans les écrans
-d'administration), toujours avec les droits de la personne servie et sous les validations de
+outils que l'assistant appelle pendant une demande, toujours avec les droits de la personne servie et sous les validations de
 l'entreprise. Cette page décrit l'onglet, les serveurs MCP et leur autorisation OAuth, l'essai
 d'un connecteur, sa suppression, les règles du réseau et le connecteur de démonstration.
 
 ## Qui y a accès
 
 - L'onglet s'affiche pour qui détient la permission « Configurer les connecteurs »
-  (`connector:manage`), une permission d'administration qui ne se délègue pas à l'agent.
+  (`connector:manage`), une permission d'administration qui ne se délègue pas à l'assistant.
 - Elle ne vaut que **sur toute l'entreprise**. Détenue sur une seule unité, elle n'ouvre
   rien : l'onglet n'apparaît pas, et l'API refuse (« Permission requise sur toute
   l’entreprise : connector:manage ») ; un rôle qui la contient ne s'attribue d'ailleurs que
@@ -93,7 +92,7 @@ une autorisation OAuth ». Ajoutez-le alors sans jeton, puis déclarez OAuth.
    - son risque : « Lecture », « Brouillon », « Modification », « Impact externe » ou
      « Irréversible » ;
    - les permissions qu'il exige. « Utiliser les connecteurs » est toujours cochée et ne se
-     retire pas. Seules les permissions que l'agent peut détenir sont proposées, 10 au plus
+     retire pas. Seules les permissions que l'assistant peut détenir sont proposées, 10 au plus
      par outil ;
    - pour un serveur MCP seulement, « Description lue par le modèle (vide : celle du
      serveur) » : 1 000 caractères au plus, du texte visible, des retours à la ligne et des

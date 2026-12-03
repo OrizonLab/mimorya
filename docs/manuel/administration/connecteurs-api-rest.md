@@ -83,7 +83,7 @@ les règles du réseau depuis.
 
 1. Sur la carte de l'API, cliquez sur « Vérifier la déclaration ». La plateforme n'appelle pas
    l'API : « Déclaration vérifiée : N outil(s). L’API n’est pas appelée ; le premier appel
-   d’un run dira si elle répond. »
+   d’une demande dira si elle répond. »
 2. Pour chaque outil listé, réglez son activation, son risque et les permissions qu'il exige,
    comme pour un serveur MCP (voir
    [Connecteurs](connecteurs.md#tester-un-connecteur-et-régler-ses-outils)).

@@ -44,7 +44,10 @@ pub const KNOWN_ATTRIBUTES: &[(&str, &str)] = &[
         "resource.sensitivityRank",
         "Sensibilité de la ressource (0 à 3)",
     ),
-    ("context.actorType", "Acteur : « user » ou « agent »"),
+    (
+        "context.actorType",
+        "Acteur : une personne (« user ») ou l’assistant (« agent »)",
+    ),
     (
         "context.channel",
         "Canal : « web », « hook » (déclencheur), « slack » (message écrit à l’application Slack \

@@ -8,9 +8,6 @@ décision. On y règle aussi la recherche par le sens dans la mémoire, les leç
 de coût des missions et des évaluations. Chaque réglage change ce que vivent les utilisateurs :
 cette page le dit section par section.
 
-Dans cette page, un « run » est une demande traitée par l'assistant : un tour de
-conversation, une étape de mission, le lancement d'une tâche planifiée ou d'un déclencheur.
-
 ## Qui y a accès
 
 L'onglet s'ouvre à qui détient `settings:manage` (« Paramétrer l’espace entreprise ») sur

@@ -2,7 +2,7 @@
 
 L'onglet « Consommation » de l'administration dit ce que les modèles d'IA ont coûté à votre
 entreprise sur les 30 derniers jours : par modèle, par rôle de chaque appel, en nombre
-d'appels et de tokens. Il montre aussi la dépense du mois de l'escalade de modèle et, là où il
+d'appels et de jetons. Il montre aussi la dépense du mois de l'escalade de modèle et, là où il
 sert, le tarif de Jev. Il s'adresse à qui suit le budget de la plateforme ; les réglages qui
 pèsent sur ces montants sont dans l'onglet « Modèle d’IA ».
 
