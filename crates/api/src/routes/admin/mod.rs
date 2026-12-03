@@ -18,6 +18,7 @@ mod decisions;
 mod embedding;
 mod evaluation_settings;
 mod gateways;
+mod getting_started;
 mod identity_providers;
 mod knowledge_shares;
 mod llm;
@@ -148,6 +149,7 @@ pub fn routes(state: &AppState) -> Router<AppState> {
                 .delete(evaluation_settings::reset),
         )
         .route("/admin/model-supply", get(model_supply::show))
+        .route("/admin/getting-started", get(getting_started::show))
         .route(
             "/admin/decisions",
             get(decisions::show)

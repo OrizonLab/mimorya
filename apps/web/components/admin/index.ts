@@ -3,6 +3,8 @@ export { AdvancedAlerts } from './advanced-alerts';
 export { AuditTab } from './audit-tab';
 export { AUTHORIZATION_RETURN } from './connectors/authorization-outcome';
 export { ConnectorsTab } from './connectors/connectors-tab';
+export { GettingStarted } from './getting-started/getting-started';
+export { useGettingStarted } from './getting-started/use-getting-started';
 export { IdentityProvidersTab } from './identity-providers/identity-providers-tab';
 export { KnowledgeSharesTab } from './knowledge-shares/knowledge-shares-tab';
 export { LlmTab } from './llm/llm-tab';

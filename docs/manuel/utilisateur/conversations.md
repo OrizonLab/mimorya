@@ -14,7 +14,8 @@ l'écran qui s'ouvre après la connexion.
 - Votre entreprise doit disposer d'un modèle d'IA. Sinon, l'accueil affiche « Aucun modèle
   d’IA n’est disponible pour votre entreprise : les conversations sont désactivées. Un
   administrateur le configure dans « Administration > Modèle d’IA ». » et la saisie est
-  bloquée.
+  bloquée. Si vous réglez vous-même le modèle (`settings:manage`), le lien « Choisir le
+  modèle d’IA » vous mène à cet onglet.
 - Une conversation n'est ouverte que par la personne qui l'a créée : ni un collègue, ni
   votre responsable, ni un administrateur ne la lisent dans l'application.
 

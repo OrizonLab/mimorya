@@ -34,6 +34,7 @@ mod evaluation_settings;
 mod gateway_check;
 mod gateway_withdrawal;
 mod gateways;
+mod getting_started;
 mod google_workspace;
 mod identity_providers;
 mod invitations;
@@ -115,6 +116,7 @@ pub(crate) use gateway_withdrawal::withdraw_gateway;
 pub use gateways::{
     GatewayChanges, NewSlackGatewayInput, change_gateway, declare_slack_gateway, remove_gateway,
 };
+pub use getting_started::getting_started;
 pub use google_workspace::{NewGoogleWorkspace, create_google_workspace_connector};
 pub use identity_providers::{
     ProviderChanges, ProviderDeclaration, change_identity_provider, declare_identity_provider,

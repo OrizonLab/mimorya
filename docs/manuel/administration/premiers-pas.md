@@ -79,6 +79,41 @@ figure dans l'export de vos données.
 Si aucun onglet ne vous est ouvert, la page affiche « Aucun écran d’administration
 accessible ».
 
+## La mise en route
+
+Au-dessus des onglets, la région « Mise en route » montre ce qui reste à faire pour que
+l'entreprise soit utilisable, en six étapes, dans l'ordre de la section
+« [Mettre en route une entreprise neuve](#mettre-en-route-une-entreprise-neuve) » :
+
+| Étape                               | Faite quand…                                                        | Onglet           | Permission         |
+| ----------------------------------- | ------------------------------------------------------------------- | ---------------- | ------------------ |
+| « Choisir le modèle d’IA »          | l'entreprise a un modèle que ses conversations peuvent utiliser     | « Modèle d’IA »  | `settings:manage`  |
+| « Décrire votre organisation »      | l'organigramme a une unité sous l'entreprise                        | « Organisation » | `org:manage`       |
+| « Inviter vos collaborateurs »      | un autre compte que le vôtre existe, même s'il est seulement invité | « Utilisateurs » | `user:manage`      |
+| « Nommer un second administrateur » | un second compte actif gère les comptes sur toute l'entreprise      | « Utilisateurs » | `role:manage`      |
+| « Ajouter une compétence »          | une compétence est active                                           | « Compétences »  | `skill:manage`     |
+| « Brancher un outil »               | un connecteur est activé                                            | « Connecteurs »  | `connector:manage` |
+
+- **Chaque étape se coche seule**, d'après l'état de l'entreprise, relu à chaque changement
+  d'onglet : rien n'est à cocher à la main. Elle se décoche de même : un connecteur
+  désactivé ou une compétence retirée défait son étape.
+- **Chaque étape à faire mène à son onglet** : son bouton « Ouvrir « … » » l'ouvre et y
+  porte le focus du clavier. La région dit combien d'étapes sont faites (« 4 étapes faites
+  sur 6. »), puis « Votre entreprise est prête : toutes les étapes sont faites. ».
+- **Un second administrateur ne compte qu'une fois actif.** Le rôle « Administrateur
+  technique » donné à un compte invité ne coche l'étape qu'une fois son invitation
+  acceptée.
+- **Vous ne voyez que vos étapes.** Chacune est montrée à qui détient sa permission sur
+  toute l'entreprise ; un administrateur des seules compétences ne voit que « Ajouter une
+  compétence ». Qui n'en prend aucune ne voit pas la région.
+- **« Masquer la mise en route »** la cache ; « Afficher la mise en route », en haut de la
+  page, la remontre. Ce choix est gardé pour votre compte, comme celui de la vue, et figure
+  dans l'export de vos données.
+
+Les réglages de la vue avancée (connexion, rôles métier, circuit de validation, conformité)
+n'y figurent pas : la section « [Mettre en route une entreprise neuve](#mettre-en-route-une-entreprise-neuve) »
+les place dans l'ordre.
+
 ## Ce que contient une entreprise neuve
 
 L'exploitant de la plateforme crée l'entreprise avec la commande
@@ -135,14 +170,14 @@ avancée ».
 9. **Réglez le circuit de validation.** Dans « Circuit de validation », choisissez les
    risques dont les actions vont au responsable plutôt qu'à la personne elle-même. Voir
    [Circuit de validation](circuit-validation.md).
-10. **Branchez les connecteurs.** Dans « Connecteurs », ajoutez les serveurs MCP, les API
+10. **Ajoutez ou écrivez les premières compétences.** Dans « Compétences », ajoutez celles
+    du catalogue qui servent votre métier, en un clic, puis décrivez les procédures propres à
+    l'entreprise que l'assistant doit suivre. Voir [Compétences](competences.md).
+11. **Branchez les connecteurs.** Dans « Connecteurs », ajoutez les serveurs MCP, les API
     REST, la messagerie de l'entreprise et les passerelles Slack, Telegram ou Teams. Voir
     [Connecteurs](connecteurs.md), [Connecteurs : API REST](connecteurs-api-rest.md),
     [Connecteurs : messagerie et agendas](connecteurs-messagerie.md) et
     [Passerelles](passerelles.md).
-11. **Ajoutez ou écrivez les premières compétences.** Dans « Compétences », ajoutez celles
-    du catalogue qui servent votre métier, en un clic, puis décrivez les procédures propres à
-    l'entreprise que l'assistant doit suivre. Voir [Compétences](competences.md).
 12. **Affinez les accès, si besoin.** Dans « Politiques d’accès », écrivez des refus, ou
     proposez des autorisations qu'un autre administrateur approuve. Dans « Partage de
     connaissances », ouvrez la mémoire ou les documents d'une unité à une autre. Voir
@@ -192,8 +227,10 @@ avancée ».
 - ADR-019 (périmètre entreprise, pas d'auto-administration), ADR-020 (changements
   sérialisés), ADR-033 (création d'une entreprise réelle), ADR-038 (changements refusés
   tracés), ADR-014 (permissions non délégables), ADR-202 (second facteur réinitialisé),
-  ADR-208 (formules de fourniture du modèle).
+  ADR-208 (formules de fourniture du modèle), ADR-237 (mise en route guidée).
 - `apps/web/lib/admin-sections.ts`, `apps/web/app/(app)/admin/page.tsx`,
+  `apps/web/components/admin/getting-started/`, `crates/core/src/getting_started.rs`,
+  `crates/api/src/services/admin/getting_started.rs`,
   `apps/web/components/shell/nav.ts`, `crates/core/src/roles.rs`,
   `crates/core/src/administration.rs`, `crates/api/src/services/provisioning/company.rs`,
   `crates/api/src/services/admin/mod.rs`.

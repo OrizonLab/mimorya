@@ -1482,6 +1482,23 @@ slackScopes: Array<string>,
 slackEvents: Array<string>, };
 
 /**
+ * `GET /admin/getting-started`: the steps its reader takes, at least one.
+ */
+export type GettingStarted = { steps: Array<GettingStartedItem>, };
+
+export type GettingStartedItem = { step: GettingStartedStepView,
+/**
+ * The company's state says it is done.
+ */
+done: boolean, };
+
+/**
+ * A step of the company's start, each taken by whoever holds its
+ * permission on the whole company.
+ */
+export type GettingStartedStepView = "model" | "organization" | "accounts" | "secondAdministrator" | "skills" | "connectors";
+
+/**
  * A company's Google Workspace client, as `ConnectorView` shows it.
  */
 export type GoogleWorkspaceApp = { clientId: string,
@@ -1643,14 +1660,24 @@ token: string, };
 export type InboundHookUpdate = { title?: string, instruction?: string, enabled?: boolean, };
 
 /**
- * `PUT /account/interface`, and what the personal export holds of it.
+ * Body of `PUT /account/interface`: what changes, one choice at least;
+ * one absent stays as chosen.
+ */
+export type InterfaceChange = { advancedAdministration?: boolean, gettingStartedHidden?: boolean, };
+
+/**
+ * What the personal export holds of how the person's interface opens.
  */
 export type InterfaceSettings = {
 /**
  * The administration opens in its advanced view, every tab shown;
  * otherwise in its simple one.
  */
-advancedAdministration: boolean, };
+advancedAdministration: boolean,
+/**
+ * The administration's « Mise en route » is hidden (ADR-237).
+ */
+gettingStartedHidden: boolean, };
 
 /**
  * `POST /auth/invitation`: who the invitation is for.
@@ -2046,7 +2073,11 @@ permissions: Array<string>, assistant: AssistantStatus,
 /**
  * The administration opens in its advanced view (ADR-231).
  */
-advancedAdministration: boolean, };
+advancedAdministration: boolean,
+/**
+ * The administration's « Mise en route » is hidden (ADR-237).
+ */
+gettingStartedHidden: boolean, };
 
 export type MeTenant = { id: string, name: string,
 /**

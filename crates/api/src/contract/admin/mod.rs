@@ -14,6 +14,7 @@ mod domain_proofs;
 mod embedding;
 mod evaluation_settings;
 mod gateways;
+mod getting_started;
 mod google_workspace;
 mod identity_providers;
 mod knowledge_shares;
@@ -73,6 +74,7 @@ pub use evaluation_settings::{EvaluationSettingsUpdate, EvaluationSettingsView};
 pub use gateways::{
     GatewayUpdate, GatewayView, Gateways, NewSlackGateway, NewTeamsGateway, NewTelegramGateway,
 };
+pub use getting_started::{GettingStarted, GettingStartedItem, GettingStartedStepView};
 pub use google_workspace::{GoogleWorkspaceApp, NewGoogleWorkspaceConnector};
 pub use identity_providers::{
     IdentityProviderUpdate, IdentityProviderView, IdentityProvidersView, NewIdentityProvider,

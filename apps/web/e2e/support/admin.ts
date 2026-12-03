@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import type { Connectors, InterfaceSettings } from '../../lib/api/contract';
+import type { Connectors, InterfaceChange } from '../../lib/api/contract';
 import { demo, expect, FOREIGN_HOST, signIn } from './fixtures';
 
 const WRITE = { 'X-Mimorya-Request': '1' };
@@ -31,7 +31,7 @@ export async function deleteConnectorsNamed(page: Page, names: string[], skipped
 export async function administrationView(page: Page, advanced: boolean) {
   const chosen = await page.request.put('/api/account/interface', {
     headers: WRITE,
-    data: { advancedAdministration: advanced } satisfies InterfaceSettings,
+    data: { advancedAdministration: advanced } satisfies InterfaceChange,
   });
   expect(chosen.status()).toBe(200);
 }

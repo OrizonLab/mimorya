@@ -23,6 +23,9 @@ pub struct Me {
     /// The administration opens in its advanced view (ADR-231).
     #[serde(rename = "advancedAdministration")]
     pub advanced_administration: bool,
+    /// The administration's « Mise en route » is hidden (ADR-237).
+    #[serde(rename = "gettingStartedHidden")]
+    pub getting_started_hidden: bool,
 }
 
 #[derive(Debug, Serialize, TS)]

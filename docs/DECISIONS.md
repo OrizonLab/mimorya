@@ -17845,3 +17845,82 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     ajoutée par Paul suggérée en premier à Marc, la mémoire en dernier, choisie dans le
     champ ; retirée, les suggestions de la démonstration revenues après rechargement ; API en
     échec, celles de la plateforme).
+
+## ADR-237 — Une plateforme simple pour une PME (étape 4) : la mise en route guidée
+
+- **Statut** : accepté (2026-12-03)
+- **Contexte** : le premier administrateur d'une entreprise neuve trouve une administration
+  vide : ni modèle, ni organigramme, ni collaborateur, ni compétence, ni connecteur. La page
+  « Premiers pas » du manuel dit dans quel ordre régler ; l'écran, lui, ne dit rien de ce qui
+  reste à faire. Une PME sans informaticien a besoin que l'application le lui montre, et
+  qu'elle se taise une fois l'entreprise prête.
+- **Décision** :
+  - **les étapes** (`GettingStartedStep`, `crates/core/src/getting_started.rs`), dans
+    l'ordre de la section « Mettre en route une entreprise neuve » de la page « Premiers
+    pas » du manuel, où les compétences passent désormais avant les connecteurs (une
+    compétence du catalogue s'ajoute en un clic, un connecteur demande ses accès) : un modèle que ses conversations peuvent utiliser
+    (`settings:manage`) ; une unité sous l'entreprise dans l'organigramme (`org:manage`) ; un
+    autre compte que le premier, invité compris (`user:manage`) ; un second compte actif qui
+    gère les comptes sur toute l'entreprise (`role:manage`, qui donne le rôle) ; une
+    compétence active (`skill:manage`) ; un connecteur activé (`connector:manage`). Chacune
+    est **faite** quand l'état de l'entreprise le dit, relu à chaque lecture : rien n'est
+    coché à la main ni gardé. Un connecteur désactivé, ou une compétence retirée, défait son
+    étape ;
+  - **pour qui** (`GET /admin/getting-started`) : chaque étape est montrée à qui détient sa
+    permission sur toute l'entreprise (`AccessContext::holds`) ; qui n'en prend aucune, ou ne
+    détient ces permissions que sur une unité, est refusé (403), sans rien apprendre de
+    l'état de l'entreprise. Le second administrateur est compté comme l'envoi des avis aux
+    administrateurs le compte (`company_wide_administrators`) : un compte actif dont les
+    règles enregistrées donnent `user:manage` sur toute l'entreprise, refus compris ; un
+    compte invité qui a reçu le rôle ne compte qu'une fois son invitation acceptée. Le modèle
+    est celui que les runs de l'entreprise chargeraient (`LlmService::available`), clé propre
+    ou fourniture de l'exploitant (ADR-208). Rien n'est écrit ni audité ;
+  - **l'écran** : au-dessus des onglets de l'administration, la région « Mise en route »
+    dit combien d'étapes sont faites (« 4 étapes faites sur 6. », puis « Votre entreprise
+    est prête : toutes les étapes sont faites. »), une barre de progression les montre, et
+    chaque étape à faire dit pourquoi et mène à son onglet (« Ouvrir « Utilisateurs » »), qui
+    prend le focus. Elle est relue à chaque changement d'onglet. Son bouton « Masquer la mise
+    en route » la cache ; « Afficher la mise en route », dans l'en-tête, la remontre. Qui ne
+    détient aucune des six permissions, même sur une unité, ne la demande pas : la liste de
+    l'interface (`STEP_PERMISSIONS`) est comparée à celle du cœur par un test. Une lecture
+    refusée (403) la laisse de côté ; un autre échec est dit, la mise en route déjà lue
+    gardée ;
+  - **le choix de la masquer** est celui de chacun, gardé avec sa vue de l'administration
+    (ADR-231) : une colonne `getting_started_hidden` de `user_interface_settings`
+    (migration `0105`), lue avec son profil (`Me.gettingStartedHidden`), écrite par
+    `PUT /account/interface`, dont le corps (`InterfaceChange`) change l'un ou l'autre
+    choix, ou les deux, sans toucher à celui qu'il ne nomme pas ; un corps vide est refusé.
+    Chaque changement est audité (`account.interface_configured`, les deux choix). Comme
+    l'autre choix, il figure dans l'export des données de la personne et part avec son
+    compte ;
+  - **l'accueil** : sans modèle, qui détient `settings:manage` lit, sous l'avis de son
+    absence, le lien « Choisir le modèle d’IA », vers `/admin?tab=llm`. L'administration
+    ouvre l'onglet qu'une adresse nomme (`tab`) s'il est l'un de ceux de la personne,
+    un onglet avancé à côté de ceux de la vue simple.
+- **Conséquences** :
+  - le premier administrateur voit, dès sa première connexion, les six réglages qui rendent
+    l'entreprise utilisable, dans l'ordre, et où les faire ;
+  - un administrateur partiel (des compétences seulement, par exemple) ne voit que ses
+    étapes ; un collaborateur, aucune ;
+  - l'état est relu à chaque lecture : quelques comptages bornés, et, pour qui gère les
+    rôles, la vérification des comptes qui pourraient gérer les comptes, un à un, comme pour
+    les avis aux administrateurs ;
+  - les étapes de la vue avancée (connexion, rôles métier, circuit de validation,
+    conformité) restent dans la page « Premiers pas » du manuel : la mise en route ne montre
+    que ce qui rend l'entreprise utilisable ;
+  - tests : `crates/core/src/getting_started.rs` (entreprise neuve et prête, étapes de qui
+    détient leur permission), `crates/api/tests/getting_started.rs` (entreprise neuve à côté
+    de celle de démonstration, aucune étape faite, puis chacune faite à mesure : unité,
+    compte invité, second administrateur une fois actif seulement, compétence, connecteur
+    défait en le désactivant, modèle fourni par l'exploitant ; étapes de qui détient
+    seulement certaines permissions, dans leur ordre ; refus d'un collaborateur, d'un
+    administrateur d'une seule équipe et de qui ne détient que des lectures, sans rien de
+    l'état ; refus sans session), `crates/api/tests/interface_settings.rs` (mise en route
+    masquée pour soi seul, dans l'export et l'audit ; la vue avancée gardée quand la mise en
+    route est masquée, et la mise en route masquée gardée quand la vue change ; corps vide,
+    champ inconnu ou valeur illisible refusés), `apps/web/e2e/getting-started.spec.ts`
+    (étapes de Paul telles que l'API les dit, lien vers « Utilisateurs » et son focus,
+    masquée puis remontrée, relue après rechargement ; rien pour Marc ; lien de l'accueil
+    vers « Modèle d’IA » pour Paul, pas pour Marc ; onglet avancé nommé par l'adresse montré
+    et choisi en vue simple, un onglet inconnu sans effet), et la comparaison des permissions
+    de l'interface à celles du cœur (`crates/api/tests/getting_started.rs`).

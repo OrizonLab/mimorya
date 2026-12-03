@@ -40,6 +40,7 @@ pub mod gateway_link_codes;
 pub mod gateway_replies;
 pub mod gateway_threads;
 pub mod gateways;
+pub mod getting_started;
 pub mod identity_providers;
 pub mod inbound_hooks;
 pub mod installation;
