@@ -200,8 +200,11 @@ test('requests awaiting someone else, or nobody, may be withdrawn', async ({ pag
   await expect(page.getByRole('button', { name: 'Refuser' })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'voir la demande' })).toHaveCount(2);
   // The sidebar counts what Marc may decide.
-  await expect(
-    page.getByRole('navigation', { name: 'Navigation principale' }).getByText('1', { exact: true }),
-  ).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Navigation principale' });
+  await expect(nav.getByText('1', { exact: true })).toBeVisible();
+  // Among a list cut (ADR-238), at least as many: it says so.
+  answer.cutAt = 100;
+  await page.reload();
+  await expect(nav.getByText('1+', { exact: true })).toBeVisible();
   await noError(page);
 });

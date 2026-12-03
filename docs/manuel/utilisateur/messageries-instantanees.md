@@ -290,9 +290,9 @@ Les conversations déjà tenues restent dans l'application.
   boutons dans Slack ; pressés, ils répondent « Cette demande a déjà été traitée ». Dans
   Telegram et Teams, ses boutons sont retirés à la pression suivante.
 - **Compte désactivé** : vos liaisons sont retirées aussitôt.
-- **Archivage** : une conversation Telegram ou Teams archivée cesse d'être celle du bot,
-  et votre message suivant en ouvre une autre. L'écran des conversations ne propose pas
-  d'archiver.
+- **Archivage** : une conversation Telegram ou Teams archivée depuis l'écran des
+  conversations (« Archiver ») cesse d'être celle du bot, et votre message suivant en
+  ouvre une autre.
 
 ## Questions fréquentes
 

@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="min-w-0 font-semibold">
               <BrandMark />
             </span>
-            {pending > 0 && (
+            {pending !== null && (
               <Link href="/approvals" className="ml-auto">
                 <Badge tone="warn">{pending} validation(s)</Badge>
               </Link>

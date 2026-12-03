@@ -723,7 +723,11 @@ export type ConversationSummary = { id: string, title: string, updatedAt: string
  * conversation is opened there, ADR-135): its author's messages there
  * follow it, and are answered there.
  */
-gateway: string | null, };
+gateway: string | null,
+/**
+ * Archived by its owner: listed apart, until restored.
+ */
+archived: boolean, };
 
 /**
  * A resource created (`201`): its identifier.

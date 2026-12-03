@@ -13,7 +13,8 @@ export function Sidebar({
 }: {
   me: Me;
   pathname: string;
-  pending: number;
+  /** Approvals to decide, as the badge says them; `null` when none. */
+  pending: string | null;
   onLogout: () => void;
 }) {
   const items = NAV_ITEMS.filter((item) => !item.visible || item.visible(me));
@@ -47,7 +48,7 @@ export function Sidebar({
           >
             <Icon className="size-4" aria-hidden />
             <span className="flex-1">{item.label}</span>
-            {item.href === '/approvals' && pending > 0 && <Badge tone="warn">{pending}</Badge>}
+            {item.href === '/approvals' && pending !== null && <Badge tone="warn">{pending}</Badge>}
           </Link>
         );
       })}

@@ -18,6 +18,7 @@ use mimorya_core::account_links::LinkKind;
 use mimorya_db::repositories::account_links::count_account_links;
 use mimorya_db::repositories::connectors::list_connector_instances;
 use mimorya_db::repositories::mail_accounts::count_mail_accounts;
+use mimorya_db::repositories::permission_uses::permission_uses;
 
 use crate::app::AppState;
 use crate::contract::admin::{
@@ -38,7 +39,7 @@ use crate::services::admin::{
     update_connector,
 };
 use crate::services::connectors::token_secret_name;
-use crate::services::permission_catalog::permission_catalog;
+use crate::services::permission_catalog::{permission_catalog, shown_catalog};
 
 const PERMISSION: &str = "connector:manage";
 pub async fn list(
@@ -111,13 +112,14 @@ pub async fn list(
         }
         views.push(ConnectorView::from_row(i, details)?);
     }
+    let uses = permission_uses(&mut tx).await?;
     tx.commit().await?;
     let types = connector_types()
         .iter()
         .map(|c| (&c.info()).into())
         .collect();
     // What a tool policy may require: permissions an agent can hold.
-    let permissions = permission_catalog()
+    let permissions = shown_catalog(&uses)
         .iter()
         .filter(|p| p.delegable)
         .map(|p| DelegablePermission {

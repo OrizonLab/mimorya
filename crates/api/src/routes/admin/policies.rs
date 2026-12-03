@@ -12,6 +12,7 @@ use axum::http::StatusCode;
 use mimorya_core::authz::Enforcement;
 use mimorya_core::policy_rules::{KNOWN_ATTRIBUTES, is_restrictable};
 use mimorya_db::repositories::access_policies::list_policies;
+use mimorya_db::repositories::permission_uses::permission_uses;
 use mimorya_db::repositories::users::list_attribute_keys;
 
 use crate::app::AppState;
@@ -24,7 +25,7 @@ use crate::plugins::Auth;
 use crate::services::admin::{
     PolicyChanges, PolicyInput, create_policy, delete_policy, update_policy,
 };
-use crate::services::permission_catalog::permission_catalog;
+use crate::services::permission_catalog::{permission_catalog, shown_catalog};
 
 const PERMISSION: &str = "policy:manage";
 
@@ -37,13 +38,15 @@ pub async fn list(
     let mut tx = state.db.begin(identity.tenant_id).await?;
     let policies = list_policies(&mut tx).await?;
     let attribute_keys = list_attribute_keys(&mut tx).await?;
+    let uses = permission_uses(&mut tx).await?;
     tx.commit().await?;
     let policies = policies
         .iter()
         .map(PolicyView::from_row)
         .collect::<anyhow::Result<_>>()?;
 
-    let catalog = permission_catalog();
+    // Those of the connector types the company has, or that it names.
+    let catalog = shown_catalog(&uses);
     // What a policy may restrict, and whether a condition on the resource
     // applies to it (checked resource by resource).
     let permissions = catalog

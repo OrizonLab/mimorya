@@ -33,6 +33,8 @@ const ACTIVE: ReadonlySet<RunStatus> = new Set<RunStatus>([
 export function useConversation(conversationId: string | null) {
   const router = useRouter();
   const [conversations, setConversations] = useState<ConversationSummary[] | null>(null);
+  // The archived conversations listed instead of the others.
+  const [showArchived, setShowArchived] = useState(false);
   // How many are listed at most, when older ones are left out (ADR-238).
   const [conversationsCut, setConversationsCut] = useState<number | null>(null);
   const [detail, setDetail] = useState<ConversationDetail | null>(null);
@@ -43,16 +45,29 @@ export function useConversation(conversationId: string | null) {
   const [listError, setListError] = useState<string | null>(null);
   const [approvalsError, setApprovalsError] = useState<string | null>(null);
 
+  // Only the latest load is shown: the list may be switched meanwhile.
+  const listLoad = useRef(0);
   const loadConversations = useCallback(() => {
+    const load = ++listLoad.current;
     setListError(null);
     api
-      .get<ConversationList>('/conversations')
+      .get<ConversationList>(showArchived ? '/conversations?archived=true' : '/conversations')
       .then((r) => {
+        if (load !== listLoad.current) return;
         setConversations(r.conversations);
         setConversationsCut(r.cutAt);
       })
       // Said as such: an empty list would claim there is no conversation.
-      .catch((e: unknown) => setListError(loadFailure(e)));
+      .catch((e: unknown) => {
+        if (load === listLoad.current) setListError(loadFailure(e));
+      });
+  }, [showArchived]);
+
+  /** Lists the archived conversations, or the others. */
+  const listArchived = useCallback((archived: boolean) => {
+    setConversations(null);
+    setConversationsCut(null);
+    setShowArchived(archived);
   }, []);
 
   // A failure is kept apart: the run waits on these, which can be loaded
@@ -150,9 +165,18 @@ export function useConversation(conversationId: string | null) {
     [],
   );
 
+  /** The open conversation renamed, archived or restored: read again. */
+  const changed = useCallback(() => {
+    void loadDetail();
+    loadConversations();
+  }, [loadDetail, loadConversations]);
+
   return {
     conversations,
     conversationsCut,
+    showArchived,
+    listArchived,
+    changed,
     listError,
     reloadConversations: loadConversations,
     detail,

@@ -7,6 +7,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use mimorya_core::authz::PermissionInfo;
+use mimorya_db::repositories::permission_uses::permission_uses;
 use mimorya_db::repositories::roles::list_roles;
 use uuid::Uuid;
 
@@ -16,13 +17,14 @@ use crate::contract::{Created, Done};
 use crate::http::{ApiResult, Body, PathId};
 use crate::plugins::Auth;
 use crate::services::admin::{RoleChanges, RoleInput, create_role, delete_role, update_role};
-use crate::services::permission_catalog::permission_catalog;
+use crate::services::permission_catalog::{permission_catalog, shown_catalog};
 
 pub async fn list(State(state): State<AppState>, Auth(identity): Auth) -> ApiResult<Json<Roles>> {
     let access = state.access.context(identity).await?;
     access.require_tenant_wide("role:manage")?;
     let mut tx = state.db.begin(identity.tenant_id).await?;
     let roles = list_roles(&mut tx).await?;
+    let uses = permission_uses(&mut tx).await?;
     tx.commit().await?;
     let held: HashSet<Uuid> = access
         .subject
@@ -35,7 +37,7 @@ pub async fn list(State(state): State<AppState>, Auth(identity): Auth) -> ApiRes
             .iter()
             .map(|r| RoleView::new(r, held.contains(&r.id)))
             .collect(),
-        catalog: permission_catalog().iter().map(Into::into).collect(),
+        catalog: shown_catalog(&uses).iter().map(Into::into).collect(),
     }))
 }
 
