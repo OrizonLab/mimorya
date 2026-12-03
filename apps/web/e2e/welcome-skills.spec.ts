@@ -16,8 +16,8 @@ const WRITE = { 'X-Mimorya-Request': '1' };
 
 test.afterEach(async ({ page }) => {
   const listed = await page.request.get('/api/admin/skills');
-  // 401: Paul never signed in, so nothing was added.
-  if (listed.status() === 401) return;
+  // Paul never signed in on this page (401, or 403 for Marc): nothing was added.
+  if (!listed.ok()) return;
   const { skills } = (await listed.json()) as SkillList;
   for (const skill of skills.filter((s) => s.name === NAME)) {
     if (skill.status === 'active') {
