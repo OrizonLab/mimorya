@@ -3,8 +3,9 @@
 // archived ones and takes no message, restored it comes back; a validation
 // it waits for stays shown and decidable all along. The conversations the
 // tests make are left archived, out of the way of the next tests, and a
-// validation left waiting is refused, even when a test fails.
-import { refuseWaiting } from './support/approvals';
+// validation they leave waiting is refused, even when a test fails; the
+// others Marc has, such as his interrupted run's, are left to their tests.
+import { refuseWaitingIn } from './support/approvals';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 import { REFERENCE_REQUEST } from './support/scenario';
 
@@ -13,8 +14,8 @@ const WRITE = { 'X-Mimorya-Request': '1' };
 let made: string | null = null;
 
 test.afterEach(async ({ page }) => {
-  await refuseWaiting(page);
   if (!made) return;
+  await refuseWaitingIn(page, made);
   await page.request.patch(`/api/conversations/${made}`, {
     headers: WRITE,
     data: { archived: true },
