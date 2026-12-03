@@ -25,6 +25,7 @@ pub fn urls(after_reset: fn(&TestDatabaseUrls)) -> &'static TestDatabaseUrls {
     })
 }
 
+#[allow(dead_code)] // not every test binary uses every helper
 pub async fn connect(url: &str) -> Database {
     Database::connect(
         url,
