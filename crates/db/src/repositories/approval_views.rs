@@ -34,9 +34,9 @@ fn named(filter: &str) -> String {
 }
 
 /// Those the user asked for, must decide or decided, and the pending ones
-/// of the managers they stand in for (ADR-071; never what these decided),
-/// newest first. At most `limit`: the pending ones first, so that none
-/// waiting for a decision is left out for decided ones (ADR-238).
+/// of the managers they stand in for (ADR-071; never what these decided):
+/// the pending ones first, so that none waiting for a decision is left out
+/// for decided ones past `limit` (ADR-238), then the newest first.
 pub async fn list_approval_views_for_user(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -49,13 +49,15 @@ pub async fn list_approval_views_for_user(
          or (approver_user_id = any($3) and status = 'pending')) and status = any($2) \
          order by status = 'pending' desc, created_at desc limit $4",
     );
-    sqlx::query_as(&format!("{query} order by a.created_at desc"))
-        .bind(user_id)
-        .bind(statuses)
-        .bind(standing_in_for)
-        .bind(limit)
-        .fetch_all(conn)
-        .await
+    sqlx::query_as(&format!(
+        "{query} order by a.status = 'pending' desc, a.created_at desc"
+    ))
+    .bind(user_id)
+    .bind(statuses)
+    .bind(standing_in_for)
+    .bind(limit)
+    .fetch_all(conn)
+    .await
 }
 
 pub async fn list_approval_views_for_run(

@@ -17948,7 +17948,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     espaces de la mémoire (l'assistant, lui, peut toujours se servir des éléments non
     affichés) et sous les validations. Rien n'est dit d'une liste complète ;
   - **les validations en attente d'abord** : la limite des cent prend d'abord celles qui
-    attendent une décision, puis les plus récentes ; l'écran les range ensuite comme avant ;
+    attendent une décision, puis les plus récentes, et la réponse les donne dans cet ordre ;
+    l'écran sépare comme avant celles qui attendent des autres ;
   - **la sorte « Outil » est retirée** de la base (migration `0106` : la contrainte
     `usage_records_kind_check` n'accepte plus que `llm` et `embedding`), du contrat
     (`UsageKind`) et des libellés. Une consommation d'outil serait une décision nouvelle, à

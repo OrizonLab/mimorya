@@ -31,7 +31,7 @@ async fn insert(statement: &str, tenant_id: Uuid, person: Uuid, count: i32) {
 /// The list `key` that `client` reads at `path`, and its `cutAt`.
 async fn listed(client: &Client<'_>, path: &str, key: &str) -> (Vec<Value>, Value) {
     let read = client.get(path).await;
-    assert_eq!(read.status, StatusCode::OK, "{}", read.text());
+    assert_eq!(read.status, StatusCode::OK, "{path}: {}", read.text());
     let body = read.json();
     (body[key].as_array().unwrap().clone(), body["cutAt"].clone())
 }
@@ -121,7 +121,7 @@ async fn memory_history_and_validations_say_older_ones_are_left_out() {
     // Two hundred personal memories.
     let memory = "insert into memory_items (tenant_id, scope, owner_user_id, kind, title, \
          content, source, updated_at) \
-         select $1, 'user', $2, 'preference', 'Mémoire ' || rank, 'contenu', '{}', \
+         select $1, 'user', $2, 'preference', 'Mémoire ' || rank, 'contenu', '{\"type\": \"manual\"}', \
          now() - make_interval(mins => rank) from generate_series(1, $3) as rank";
     insert(memory, tenant_id, jeanne, 200).await;
     let (whole, cut_at) = listed(&client, "/memory", "items").await;
