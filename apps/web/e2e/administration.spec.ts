@@ -82,7 +82,9 @@ test('an organisation unit is added, renamed and deleted', async ({ page }) => {
     ),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Supprimer Équipe Nord' }).click();
-  await expect(page.getByRole('alert')).toContainText('Unité encore utilisée :');
+  await expect(
+    page.getByRole('alert').filter({ hasText: /^Unité encore utilisée : .*membre/ }),
+  ).toBeVisible();
   await expect(page.getByText('Équipe Nord', { exact: true })).toBeVisible();
 });
 
