@@ -17549,7 +17549,7 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
 
 ## ADR-232 — Une plateforme simple pour une PME (étape 2c) : l'administration relue selon la charte
 
-- **Statut** : accepté (2026-12-03)
+- **Statut** : accepté (2026-12-03) · modifie ADR-229 et ADR-231
 - **Contexte** : l'ADR-229 laissait à l'administration ses mots techniques jusqu'à l'étape 2,
   et l'ADR-231 a reporté cette relecture à une étape 2c, avant l'étape 3. La vue simple fait
   de six onglets l'administration par défaut d'un gérant de PME, qui y lisait encore
@@ -17571,9 +17571,15 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     l’assistant », « escalades par demande », « Choix du modèle d’une demande ». Les e-mails
     d'alerte de la fourniture du modèle et la note d'une évaluation jouée sans les
     connecteurs qui joignent l'extérieur aussi, comme la raison gardée au journal d'audit
-    quand le jeton d'un bot Telegram est illisible à son retrait (`TOKEN_UNREADABLE`,
-    `services/admin/gateway_withdrawal.rs`), que l'exploitant lit aussi à la libération
-    d'une entreprise (`bin/admin/release.rs`) ;
+    quand, à la libération d'une entreprise, le jeton d'un bot Telegram est illisible
+    (`TOKEN_UNREADABLE`, `services/admin/gateway_withdrawal.rs`), que l'exploitant lit
+    aussi (`bin/admin/release.rs`) ;
+  - le registre des traitements, un onglet de l'administration et son CSV, est relu de
+    même : « Assistant d’IA des collaborateurs », « Mémoire de l’assistant », « épisodes des
+    demandes », « aucune demande ne l’utilise ». L'article 30 du RGPD ne demande aucun de
+    ces mots techniques, et le registre disait déjà « demandes » ailleurs ;
+  - une description d'outil que l'administrateur écrit pour un serveur MCP ou une API REST
+    est « lue par l’assistant », comme celle d'une compétence ;
   - la valeur d'une condition de politique sur l'acteur se lit « une personne (« user »)
     ou l’assistant (« agent ») » ;
   - **les deux contrôles ne laissent plus l'administration de côté**. Le contrôle des écrans
@@ -17583,18 +17589,18 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     exception justifiée, comme dans le contrôle du serveur. Le contrôle du serveur
     (`wording.rs`) lit `services/admin/`, `routes/admin/`, les réglages de l'escalade et du
     service de décision, les règles des politiques (sauf la valeur `agent` d'une
-    condition), les e-mails aux administrateurs et la note des évaluations. Ne restent de
-    côté que les commandes et la vérification de l'exploitant, le registre des traitements
-    (document du délégué à la protection des données, au vocabulaire de l'article 30 du
-    RGPD) et les consignes données au modèle.
+    condition), les e-mails aux administrateurs, la note des évaluations et le registre des
+    traitements. Ne restent de côté que les commandes et la vérification de l'exploitant,
+    que seul l'exploitant lit, et les consignes données au modèle.
 - **Conséquences** :
   - un texte d'administration ajouté qui emploie un terme interdit fait échouer
     `pnpm check:web` ou `cargo test`, comme tout autre texte ;
   - le manuel cite les nouveaux libellés (`roles.md`, `competences.md`, `consommation.md`,
     `connecteurs.md`, `connecteurs-api-rest.md`, `passerelles.md`, `journal-audit.md`,
-    `modele-ia.md`, `politiques-acces.md`) et le glossaire dit que le code nomme « run »
+    `modele-ia.md`, `politiques-acces.md`, `registre-traitements.md`) et le glossaire dit que le code nomme « run »
     une demande ; les parcours de bout en bout qui les lisent suivent ;
   - tests : `apps/web/scripts/check-wording.mjs` et `crates/api/tests/wording.rs`, qui
     lisent désormais l'administration, et les parcours de bout en bout des compétences, de
-    l'escalade, du service de décision et des autorisations OAuth, qui lisent les nouveaux
-    libellés.
+    l'escalade, du service de décision, des autorisations OAuth, des connecteurs et du
+    registre des traitements, qui lisent les nouveaux libellés ; le test du registre qui
+    lit la remarque d'un connecteur désactivé (`processing_register/tests/reach.rs`).

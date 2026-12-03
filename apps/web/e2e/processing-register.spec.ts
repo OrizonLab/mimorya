@@ -34,7 +34,7 @@ test('the administrator reads the register and downloads it', async ({ page }) =
   const day = `${parts.year}-${parts.month}-${parts.day}`;
   const head = page.getByRole('region', { name: TAB });
   await expect(head.getByText('Néo Maintenance (démo)')).toBeVisible();
-  const assistance = page.getByRole('region', { name: 'Assistance par l’agent' });
+  const assistance = page.getByRole('region', { name: 'Assistant d’IA des collaborateurs' });
   await expect(assistance.getByText(/^Conversations sans activité depuis \d+ mois/)).toBeVisible();
   await expect(assistance.getByText(/^Données sensibles :/)).toBeVisible();
   const connectors = page.getByRole('region', { name: 'Connecteurs et comptes reliés' });
@@ -56,7 +56,9 @@ test('the administrator reads the register and downloads it', async ({ page }) =
   expect(text.startsWith('\uFEFF"Responsable du traitement";"Traitement";"Finalité";')).toBe(true);
   const rows = text.trimEnd().split('\r\n');
   const company = '"Néo Maintenance (démo)";';
-  expect(rows.some((row) => row.startsWith(`${company}"Assistance par l’agent";`))).toBe(true);
+  expect(rows.some((row) => row.startsWith(`${company}"Assistant d’IA des collaborateurs";`))).toBe(
+    true,
+  );
   expect(rows.some((row) => row.startsWith(`${company}"Journal d’audit";`))).toBe(true);
   await noError(page);
 });

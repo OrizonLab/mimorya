@@ -94,7 +94,7 @@ une autorisation OAuth ». Ajoutez-le alors sans jeton, puis déclarez OAuth.
    - les permissions qu'il exige. « Utiliser les connecteurs » est toujours cochée et ne se
      retire pas. Seules les permissions que l'assistant peut détenir sont proposées, 10 au plus
      par outil ;
-   - pour un serveur MCP seulement, « Description lue par le modèle (vide : celle du
+   - pour un serveur MCP seulement, « Description lue par l’assistant (vide : celle du
      serveur) » : 1 000 caractères au plus, du texte visible, des retours à la ligne et des
      tabulations.
 3. Cliquez sur « Enregistrer les règles des outils ».

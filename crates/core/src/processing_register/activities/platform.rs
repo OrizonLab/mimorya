@@ -78,7 +78,7 @@ pub(super) fn usage() -> Activity {
         name: "Consommation",
         purpose: "Mesurer l’usage des modèles et le facturer.",
         subjects: vec![COLLABORATORS],
-        data: vec!["Appels de modèle : modèle, volumes, coût, personne servie et run"],
+        data: vec!["Appels de modèle : modèle, volumes, coût, personne servie et demande"],
         sensitive: None,
         recipients: Vec::new(),
         retention: vec!["5 ans, puis supprimée".into()],

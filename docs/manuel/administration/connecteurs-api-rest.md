@@ -36,7 +36,7 @@ pour préremplir le formulaire. Cette page s'adresse aux administrateurs des con
    - « Méthode » : `GET`, `POST`, `PUT`, `PATCH` ou `DELETE` ;
    - « Chemin (après l’adresse de l’API) » : il commence par `/`, par exemple
      `/tickets/{id}` ;
-   - « Description lue par le modèle » : ce que fait l'opération et ce qu'elle renvoie, 1 000
+   - « Description lue par l’assistant » : ce que fait l'opération et ce qu'elle renvoie, 1 000
      caractères au plus.
 
    Le formulaire affiche le nom de l'outil obtenu, par exemple `rest_crm_get_ticket`.
@@ -46,7 +46,7 @@ pour préremplir le formulaire. Cette page s'adresse aux administrateurs des con
    - « Emplacement » : « Chemin », « Requête » ou « Corps (JSON) » ;
    - « Type » : « Texte », « Entier », « Nombre » ou « Vrai ou faux » ;
    - « Requis » (toujours coché pour un paramètre de chemin) ;
-   - « Description (facultative) », lue par le modèle, 300 caractères au plus.
+   - « Description (facultative) », lue par l’assistant, 300 caractères au plus.
 
    Un paramètre de chemin s'écrit `{nom}` dans le chemin. La croix retire un paramètre.
 

@@ -136,7 +136,7 @@ test('a tool’s description is replaced from its rules, then given back to the 
   );
   await openAdmin(page, 'Connecteurs');
   const card = await addForeignServer(page, SERVER, 'doce');
-  const description = card.getByLabel('Description de mcp_doce_search lue par le modèle');
+  const description = card.getByLabel('Description de mcp_doce_search lue par l’assistant');
   const save = card.getByRole('button', { name: 'Enregistrer les règles des outils' });
   const stored = async () => {
     const listed = await page.request.get('/api/admin/connectors');

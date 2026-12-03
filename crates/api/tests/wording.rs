@@ -16,17 +16,13 @@ use regex::Regex;
 const CRATES: [&str; 4] = ["api", "agent", "core", "connectors"];
 
 /// Files and folders not read by the people this checks for, and why.
-const APART: [(&str, &str); 5] = [
+const APART: [(&str, &str); 4] = [
     ("api/src/bin/", "the operator's commands"),
     (
         "api/src/services/installation/",
         "the operator's installation check",
     ),
     ("api/src/services/provisioning/", "the operator's commands"),
-    (
-        "core/src/processing_register/",
-        "the register, read by the data protection officer",
-    ),
     (
         "agent/src/runtime/delegation/prompt.rs",
         "instructions to the model, not to a person",

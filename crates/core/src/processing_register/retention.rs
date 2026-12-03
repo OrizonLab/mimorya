@@ -7,7 +7,7 @@ use crate::time_zone::PLATFORM_TIME_ZONE;
 
 pub(super) fn conversations(facts: &[RetentionFact]) -> String {
     format!(
-        "Conversations sans activité depuis {} : supprimées entières (messages, runs, appels \
+        "Conversations sans activité depuis {} : supprimées entières (messages, demandes, appels \
          d’outils, validations) ; une conversation encore active est gardée entière",
         duration(facts, RetentionKind::Conversations)
     )
