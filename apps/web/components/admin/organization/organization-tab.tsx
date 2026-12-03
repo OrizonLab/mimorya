@@ -26,7 +26,7 @@ export function OrganizationTab() {
             Le responsable d’une unité est une information organisationnelle : il n’accorde aucun
             droit d’accès. Les accès proviennent uniquement des rôles attribués sur un périmètre.
             {data.canManage &&
-              ' Une unité qui a encore des membres, des habilitations ou de la mémoire ne peut pas être supprimée.'}
+              ' Une unité qui a encore des sous-unités, des membres, des habilitations, de la mémoire, des documents ou des partages de connaissances ne peut pas être supprimée.'}
           </p>
         </Card>
       )}

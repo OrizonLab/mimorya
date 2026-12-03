@@ -16,7 +16,12 @@ use crate::app::AppState;
 use crate::contract::{Approval, ApprovalDecided, ApprovalList, ApprovalVerdict};
 use crate::http::{ApiResult, Body, PathId, Query};
 use crate::plugins::Auth;
+use crate::services::listing::ShownPages;
 use crate::services::runs::{DecisionInput, can_decide, can_withdraw, shown_to};
+
+/// The requests listed, those awaiting a decision first, then the latest
+/// (ADR-238).
+const APPROVAL_PAGE: u32 = 100;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -48,19 +53,31 @@ async fn list(
         StatusFilter::All => &APPROVAL_STATUSES,
     };
     let viewer = state.access.context(identity).await?;
-    let mut tx = state.db.begin(identity.tenant_id).await?;
+    // Pages read on one snapshot: none shifts between them.
+    let mut tx = state.db.begin_snapshot(identity.tenant_id).await?;
     let absent = standing_in_for(&mut tx, identity.user_id, Utc::now()).await?;
-    let views = list_approval_views_for_user(&mut tx, identity.user_id, &absent, statuses).await?;
+    let mut pages = ShownPages::new(APPROVAL_PAGE);
+    while let Some((offset, count)) = pages.next() {
+        let user = identity.user_id;
+        let views =
+            list_approval_views_for_user(&mut tx, user, &absent, statuses, count, offset).await?;
+        // Those the user may no longer see count neither in the cut nor in
+        // what is listed.
+        pages.take(views, |v| {
+            shown_to(&viewer, &absent, &v.approval, v.requested_for_unit_id)
+        });
+    }
     tx.commit().await?;
+    let (views, cut_at) = pages.listed();
     Ok(Json(ApprovalList {
         approvals: views
             .iter()
-            .filter(|v| shown_to(&viewer, &absent, &v.approval, v.requested_for_unit_id))
             .map(|v| {
                 let decides = can_decide(&viewer, &absent, &v.approval, v.requested_for_unit_id);
                 Approval::from_view(v, decides, can_withdraw(&viewer, &v.approval))
             })
             .collect::<anyhow::Result<_>>()?,
+        cut_at,
     }))
 }
 

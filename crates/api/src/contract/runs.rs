@@ -171,8 +171,12 @@ impl RunListItem {
 
 /// `GET /runs`.
 #[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub struct RunList {
     pub runs: Vec<RunListItem>,
+    /// When older ones were left out, how many are listed at most: the
+    /// most recent ones (ADR-238).
+    pub cut_at: Option<u32>,
 }
 
 /// A run of a conversation, listed with its messages.

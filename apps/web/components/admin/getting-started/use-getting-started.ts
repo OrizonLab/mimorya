@@ -19,8 +19,9 @@ import { STEP_PERMISSIONS } from './steps';
  * when the page opens and again whenever the tab shown changes while the
  * panel is shown, and the reader's choice to hide it or show it again,
  * kept by the API. `steps` is null until read, or when the reader takes
- * none of them (a refusal): the panel is then left out. Another failure is
- * said in `readError`, what was read before kept.
+ * none of them (a refusal): the panel is then left out, and nothing said.
+ * Another failure is said in `readError`, what was read before kept; the
+ * panel hidden, it may still be shown again, which reads it anew.
  */
 export function useGettingStarted(me: Me, section: AdminSectionKey | undefined) {
   const takes = STEP_PERMISSIONS.some((p) => me.permissions.includes(p));
@@ -44,8 +45,12 @@ export function useGettingStarted(me: Me, section: AdminSectionKey | undefined) 
       })
       .catch((e: unknown) => {
         if (!current) return;
-        if (e instanceof ApiError && e.status === 403) setSteps(null);
-        else setReadError(loadFailure(e));
+        if (e instanceof ApiError && e.status === 403) {
+          setSteps(null);
+          setReadError(null);
+        } else {
+          setReadError(loadFailure(e));
+        }
       });
     return () => {
       current = false;
@@ -64,6 +69,8 @@ export function useGettingStarted(me: Me, section: AdminSectionKey | undefined) 
   return {
     steps: takes ? steps : null,
     readError: takes && !hidden ? readError : null,
+    /** Hidden, whether « Afficher la mise en route » is offered. */
+    showable: takes && (steps !== null || readError !== null),
     hidden,
     hide: () => void choose(true),
     show: () => void choose(false),

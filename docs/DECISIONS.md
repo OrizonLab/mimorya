@@ -17924,3 +17924,65 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     vers « Modèle d’IA » pour Paul, pas pour Marc ; onglet avancé nommé par l'adresse montré
     et choisi en vue simple, un onglet inconnu sans effet), et la comparaison des permissions
     de l'interface à celles du cœur (`crates/api/tests/getting_started.rs`).
+
+## ADR-238 — Listes coupées dites, sorte de consommation jamais enregistrée retirée (issue #304)
+
+- **Statut** : accepté (2026-12-03) · complète ADR-146, ADR-237
+- **Contexte** : en écrivant le manuel, l'issue #304 a relevé des listes coupées sans le
+  dire : les conversations (100), les messages d'une conversation (200), la mémoire (200),
+  l'« Historique » (50) et les validations (100). Une liste coupée passait pour complète.
+  Les validations, lues toutes sortes confondues, pouvaient même laisser de côté une demande
+  en attente derrière cent demandes décidées plus récentes. La sorte de consommation
+  « Outil » était permise par la base, le contrat et l'interface, mais rien ne l'a jamais
+  enregistrée. La note de l'organigramme ne citait que trois des six raisons pour lesquelles
+  le serveur refuse de supprimer une unité.
+- **Décision** :
+  - **une ligne de plus** : chaque liste lit une entrée de plus qu'elle n'en montre
+    (`services/listing.rs`) ; sa présence dit que de plus anciennes existent. La réponse
+    porte alors `cutAt`, le nombre au plus listé ; `null` quand la liste est complète
+    (`ConversationList`, `MemoryList`, `RunList`, `ApprovalList`). Le détail d'une
+    conversation porte `messagesLeftOut`, le nombre de ses messages plus anciens que ceux
+    montrés, comptés sur le même instantané que ceux listés ;
+  - **sur ce que le lecteur voit** : la mémoire et les validations ne montrent pas tout ce
+    qu'elles lisent (une proposition à qui ne peut pas la valider, une demande à qui ne la
+    voit plus). Elles lisent page après page, sur un même instantané, jusqu'à trouver une
+    entrée montrée de plus que la limite, ou plus rien (`ShownPages`) : ce que le lecteur
+    ne voit pas ne compte ni dans la coupe ni dans ce qui est listé, et rien n'en transparaît ;
+  - **l'écran le dit**, par une note (`ListCut`, `components/ui/feedback.tsx`) : sous la
+    liste des conversations, en tête d'une conversation, sous l'« Historique », sous les
+    espaces de la mémoire (l'assistant, lui, peut toujours se servir des éléments non
+    affichés) et sous les validations. Rien n'est dit d'une liste complète ;
+  - **les validations en attente d'abord** : la limite des cent prend d'abord celles qui
+    attendent une décision, puis les plus récentes, et la réponse les donne dans cet ordre ;
+    l'écran sépare comme avant celles qui attendent des autres ;
+  - **la sorte « Outil » est retirée** de la base (migration `0106` : la contrainte
+    `usage_records_kind_check` n'accepte plus que `llm` et `embedding`), du contrat
+    (`UsageKind`) et des libellés. Une consommation d'outil serait une décision nouvelle, à
+    prendre avec ce qu'elle compterait ;
+  - **la note de l'organigramme** cite les sous-unités, les membres, les habilitations, la
+    mémoire, les documents et les partages de connaissances, comme le refus du serveur ;
+  - **la mise en route** (ADR-237) : un refus de sa lecture efface l'erreur d'une lecture
+    précédente ; masquée, elle reste offerte à l'affichage quand sa lecture a échoué
+    autrement que par un refus.
+- **Conséquences** :
+  - les limites ne changent pas ; seules les listes qui les atteignent le disent. Lire une
+    ligne de plus ne coûte presque rien ;
+  - une liste plus longue, page par page, reste à faire si le besoin s'en montre ;
+  - tests : `crates/api/src/services/listing.rs` (une ligne de plus, exactement autant,
+    aucune ; pages lues tant qu'il manque des entrées montrées, celles qui ne le sont pas
+    jamais comptées), `crates/api/tests/lists_cut.rs` (entreprise neuve : chaque liste remplie à sa
+    limite, complète, puis coupée d'une entrée plus ancienne, celle-ci laissée de côté et la
+    limite dite ; une validation en attente plus ancienne que cent décidées listée, la plus
+    ancienne décidée laissée ; cinquante propositions d'équipe plus récentes que Lucas ne
+    peut pas valider ne comptent pour rien, sa liste complète à deux cents puis coupée d'une
+    entrée), `crates/db/tests/check_constraints.rs` (la contrainte des
+    sortes de consommation égale à `USAGE_KINDS`), `apps/web/e2e/lists-cut.spec.ts` (chaque
+    écran dit la liste coupée quand l'API le dit, rien quand elle est complète),
+    `apps/web/e2e/conversation-summary.spec.ts` (les dix premiers des 210 messages d'une
+    conversation dits non affichés), `apps/web/e2e/administration.spec.ts` (note de
+    l'organigramme, unité encore utilisée gardée et son refus),
+    `apps/web/e2e/getting-started.spec.ts` (lecture en échec dite, les étapes gardées ;
+    refus qui retire la mise en route et l'erreur ; masquée, une lecture en échec laisse
+    « Afficher la mise en route », un refus non) ;
+  - la bibliothèque des documents dit déjà sa coupe à sa façon (`truncated`) : elle pourra
+    passer par `services/listing.rs`.

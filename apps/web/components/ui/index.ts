@@ -5,7 +5,7 @@ export { Checkbox } from './checkbox';
 export { Radio } from './radio';
 export { cx } from './cx';
 export { Failure } from './failure';
-export { EmptyState, ErrorNote, Spinner } from './feedback';
+export { EmptyState, ErrorNote, ListCut, Spinner } from './feedback';
 export { DISABLED_LOOK, Field, Input, Select, Textarea } from './field';
 export { Help } from './help';
 export { Loaded } from './loaded';

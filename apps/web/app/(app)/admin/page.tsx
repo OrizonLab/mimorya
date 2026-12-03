@@ -119,7 +119,7 @@ export default function AdminPage() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            {start.hidden && start.steps && (
+            {start.hidden && start.showable && (
               <Button variant="secondary" loading={start.pending} onClick={start.show}>
                 Afficher la mise en route
               </Button>

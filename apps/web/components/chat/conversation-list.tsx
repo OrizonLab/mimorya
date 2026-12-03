@@ -1,12 +1,13 @@
 import { MessageSquarePlus } from 'lucide-react';
 import Link from 'next/link';
-import { cx, Failure, Spinner } from '@/components/ui';
+import { cx, Failure, ListCut, Spinner } from '@/components/ui';
 import type { ConversationSummary } from '@/lib/api';
 import { gatewayLabel } from '@/lib/labels';
 
 /** Conversation list: a column on large screens, a drawer on small ones. */
 export function ConversationList({
   conversations,
+  cutAt,
   error,
   onRetry,
   activeId,
@@ -14,6 +15,8 @@ export function ConversationList({
   onClose,
 }: {
   conversations: ConversationSummary[] | null;
+  /** How many are listed at most, when older ones are left out (ADR-238). */
+  cutAt: number | null;
   error: string | null;
   onRetry: () => void;
   activeId: string | null;
@@ -71,6 +74,13 @@ export function ConversationList({
               </Link>
             </li>
           ))}
+          {conversations && cutAt !== null && (
+            <li className="px-3 py-2">
+              <ListCut>
+                Seules les {cutAt} conversations modifiées le plus récemment sont listées.
+              </ListCut>
+            </li>
+          )}
         </ul>
       </aside>
       {open && (

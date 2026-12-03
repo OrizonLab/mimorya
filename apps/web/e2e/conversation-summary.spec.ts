@@ -69,6 +69,13 @@ test('summarised messages no longer shown are said so first, or counted', async 
     'Les 8 premiers messages de cette conversation sont résumés pour l’assistant',
   );
   await expect(message(page, 'Réponse 5', 'Horizon')).toHaveCount(0);
+  // The ten earliest of its 210 messages are not shown, and said so (ADR-238).
+  await expect(
+    page.getByRole('note').filter({
+      hasText:
+        'Les 10 premiers messages de cette conversation ne sont pas affichés : seuls les 200 derniers le sont.',
+    }),
+  ).toBeVisible();
   const opening = await inOrder(first, message(page, 'Question 6', 'Horizon'));
   expect(opening).toHaveLength(2);
   expect(opening[0]).toContain('Les 8 premiers messages');

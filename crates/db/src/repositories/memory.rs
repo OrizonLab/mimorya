@@ -80,6 +80,7 @@ pub async fn list_visible_memory(
     clearance: Sensitivity,
     include_proposed: bool,
     limit: i64,
+    offset: i64,
 ) -> sqlx::Result<Vec<MemoryRow>> {
     let status = if include_proposed {
         "status in ('active', 'proposed')"
@@ -88,10 +89,11 @@ pub async fn list_visible_memory(
     };
     let sql = format!(
         "select {MEMORY_COLUMNS} from memory_items where {status} and {VISIBLE} \
-         order by updated_at desc limit $8"
+         order by updated_at desc, id limit $8 offset $9"
     );
     bind_visibility(sqlx::query_as(&sql), filter, clearance)
         .bind(limit)
+        .bind(offset)
         .fetch_all(conn)
         .await
 }

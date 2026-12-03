@@ -181,6 +181,7 @@ test('requests awaiting someone else, or nobody, may be withdrawn', async ({ pag
         requestedFor: NADIA,
       }),
     ],
+    cutAt: null,
   };
   await page.route('**/api/approvals?**', (route) => route.fulfill({ json: answer }));
   await page.route('**/api/approvals', (route) => route.fulfill({ json: answer }));

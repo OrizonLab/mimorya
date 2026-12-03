@@ -21,7 +21,9 @@ la dépense de vos demandes. Il s'appelait « Opérations » : ses anciennes adr
    nombre d'outils appelés (« … outil(s) »), son coût estimé et sa date.
 3. Cliquez sur une ligne pour ouvrir son détail.
 
-La liste montre vos 50 demandes les plus récentes. Les assistants spécialisés n'y figurent
+La liste montre vos 50 demandes les plus récentes ; quand il y en a de plus anciennes, elle
+le dit dessous : « Seules vos 50 demandes les plus récentes sont listées ; les plus anciennes
+ne le sont pas. » Les assistants spécialisés n'y figurent
 pas : ils se retrouvent dans le détail de la demande qui les a lancés. Sans aucune demande,
 la page affiche « Rien pour le moment ».
 

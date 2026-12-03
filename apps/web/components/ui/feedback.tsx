@@ -20,6 +20,18 @@ export function Spinner({ label = 'Chargement…' }: { label?: string }) {
   );
 }
 
+/**
+ * Says that a list shows only its most recent entries, older ones left out
+ * (ADR-238): a cut list never passes for a complete one.
+ */
+export function ListCut({ children }: { children: ReactNode }) {
+  return (
+    <p role="note" className="text-xs text-muted">
+      {children}
+    </p>
+  );
+}
+
 export function ErrorNote({ message }: { message: string }) {
   return (
     <div role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">

@@ -93,6 +93,10 @@ exemple « Unité encore utilisée : 2 membre(s), 1 habilitation(s) ». Sont com
 - les documents qui y sont déposés ;
 - les partages de connaissances qui la nomment.
 
+La note sous l'organigramme le rappelle : « Une unité qui a encore des sous-unités, des
+membres, des habilitations, de la mémoire, des documents ou des partages de connaissances ne
+peut pas être supprimée. »
+
 Déplacez ou retirez d'abord ce qui la retient. Une suppression réussie est inscrite au
 journal d'audit (`org_unit.deleted`, avec le nom de l'unité).
 

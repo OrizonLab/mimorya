@@ -72,7 +72,7 @@ pub struct ExportDecision {
 pub struct ExportUsage {
     /// The month's first instant.
     pub month: String,
-    /// `llm`, `embedding` or `tool`.
+    /// `llm` or `embedding`.
     pub kind: String,
     pub input_tokens: i64,
     pub output_tokens: i64,

@@ -33,6 +33,8 @@ const ACTIVE: ReadonlySet<RunStatus> = new Set<RunStatus>([
 export function useConversation(conversationId: string | null) {
   const router = useRouter();
   const [conversations, setConversations] = useState<ConversationSummary[] | null>(null);
+  // How many are listed at most, when older ones are left out (ADR-238).
+  const [conversationsCut, setConversationsCut] = useState<number | null>(null);
   const [detail, setDetail] = useState<ConversationDetail | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [approvals, setApprovals] = useState<Approval[]>([]);
@@ -45,7 +47,10 @@ export function useConversation(conversationId: string | null) {
     setListError(null);
     api
       .get<ConversationList>('/conversations')
-      .then((r) => setConversations(r.conversations))
+      .then((r) => {
+        setConversations(r.conversations);
+        setConversationsCut(r.cutAt);
+      })
       // Said as such: an empty list would claim there is no conversation.
       .catch((e: unknown) => setListError(loadFailure(e)));
   }, []);
@@ -147,6 +152,7 @@ export function useConversation(conversationId: string | null) {
 
   return {
     conversations,
+    conversationsCut,
     listError,
     reloadConversations: loadConversations,
     detail,

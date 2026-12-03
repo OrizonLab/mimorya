@@ -78,7 +78,6 @@ pub struct AuditLog {
 pub enum UsageKind {
     Llm,
     Embedding,
-    Tool,
 }
 
 /// The role of a model call (ADR-207); other uses are the main model's.
