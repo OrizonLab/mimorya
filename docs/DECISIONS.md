@@ -17667,3 +17667,69 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     administrateur d'une seule unité refusés, compétences d'une autre entreprise sans effet,
     limite des compétences actives), `apps/web/e2e/skill-catalog.spec.ts` (ajout en un clic,
     relu après rechargement, retrait et suppression).
+
+## ADR-234 — Une plateforme simple pour une PME (étape 3b) : les paquets de compétences de l'exploitant
+
+- **Statut** : accepté (2026-12-03)
+- **Contexte** : le catalogue de l'étape 3a (ADR-233) ne contient que les paquets livrés avec
+  la plateforme. L'exploitant qui installe la plateforme pour des PME d'un même métier, ou
+  pour une seule entreprise, a ses propres procédures et voudrait les offrir de la même
+  façon, sans les écrire compétence par compétence dans l'administration de chaque
+  entreprise ni attendre une version de la plateforme. ADR-233 prévoyait un découpage de
+  l'étape 3 en trois temps ; il en compte désormais quatre, chacun fusionné seul : 3b les
+  paquets de l'exploitant (cette décision), 3c une nouvelle version du catalogue proposée aux
+  entreprises qui ont ajouté une compétence (ADR-235), qu'un paquet de l'exploitant en
+  version 2 rend vérifiable de bout en bout, 3d les suggestions de l'accueil tirées des
+  compétences actives (ADR-236).
+- **Décision** :
+  - **un dossier lu au démarrage**, `MIMORYA_SKILL_PACKS_DIR`, comme la marque (ADR-222) :
+    un sous-dossier par paquet, nommé comme sa clé (minuscules, chiffres et tirets), au
+    format même des paquets de la plateforme (`pack.json` et un `<compétence>.md` par
+    compétence). Les fichiers cachés (`.DS_Store`…) sont laissés. La pile de production fixe
+    le dossier à `/etc/mimorya/skill-packs` et y monte en lecture seule
+    `${MIMORYA_SKILL_PACKS_FOLDER:-./skill-packs}` sur le service `api` ; vide, le catalogue
+    est celui de la plateforme. Seul le processus qui sert l'API lit le dossier : il est seul
+    à offrir le catalogue et à y ajouter une compétence, le worker n'en lit rien ;
+  - **les mêmes règles que la plateforme**, lues par `read_pack` du cœur : un paquet de
+    l'exploitant n'ajoute rien que l'administration refuserait. Les bornes d'une compétence
+    écrite à la main (description de 10 à 300 caractères, contenu de 20 000 au plus) passent
+    dans `skill_rules` du cœur, que lisent le corps de la requête de l'administration et le
+    paquet ; un paquet a de 1 à 20 compétences, chacune de 1 à 10 cas d'évaluation
+    (`MAX_CASES_PER_SKILL`) ;
+  - **un catalogue entier** (`SkillCatalog`) : les paquets de la plateforme puis ceux de
+    l'exploitant, dans l'ordre de leurs noms, 20 au plus. Un paquet qui prend la clé d'un
+    autre, ou une compétence qui prend le nom d'une autre du catalogue, est refusé : un nom
+    désigne une compétence dans une entreprise, et l'ajout se fait par paquet et par nom ;
+  - **des bornes de lecture** : un fichier de 1 Mio au plus, 8 Mio pour tout le dossier, un
+    paquet de 21 fichiers au plus (son `pack.json` et un fichier par compétence), en UTF-8.
+    La lecture d'un fichier borné (`local_files`) est partagée avec la marque ;
+  - **un refus empêche le démarrage**, dit en français et préfixé de la variable, comme une
+    marque refusée : un catalogue à moitié chargé laisserait l'exploitant croire ses paquets
+    offerts. `mimorya-admin check-install` (ADR-223) dit le catalogue : « 3 paquets de la
+    plateforme ; aucun de l'exploitant », ou les siens avec leur nombre de compétences, ou
+    pourquoi il est refusé ;
+  - **pas de contrôle du vocabulaire** sur les paquets de l'exploitant : leurs textes sont les
+    siens. Ceux de la plateforme sont relus ligne par ligne par `crates/api/tests/wording.rs`,
+    avec la liste même des mots que la charte refuse (le test du cœur, qui en gardait une
+    copie, est retiré) ;
+  - **rien ne change pour une entreprise** : une compétence ajoutée d'un paquet de
+    l'exploitant est la sienne, marquée de son paquet et de la version du catalogue, comme
+    une compétence de la plateforme. Un paquet retiré du dossier ne retire rien à une
+    entreprise qui en a ajouté une compétence.
+- **Conséquences** :
+  - l'exploitant offre ses procédures à toutes les entreprises d'une installation, sans
+    reconstruire les images, en redémarrant le service `api` ;
+  - une erreur d'un paquet se voit au démarrage ou à `check-install`, jamais au moment où un
+    administrateur clique ;
+  - tests : `crates/core/src/skill_catalog/tests.rs` (bornes d'un paquet et d'une compétence,
+    paquets de l'exploitant après ceux de la plateforme, clé ou nom déjà pris refusés,
+    nombre de paquets), `crates/api/src/services/skill_packs/` (dossier lu dans l'ordre,
+    fichiers cachés laissés, entrée qui n'est pas un dossier, fichier en trop, en latin-1,
+    trop lourd, paquet trop plein, paquet refusé, trop de paquets, dossier non lu par un
+    processus qui ne sert pas l'API), `crates/api/tests/skill_catalog_packs.rs` (paquet de
+    l'exploitant offert en dernier et ajouté, nom déjà pris, paquet refusé et dossier
+    illisible empêchant le démarrage), `crates/api/tests/installation_check.rs` (catalogue
+    dit prêt avec le paquet de l'exploitant, refusé sinon), `crates/api/tests/skill_catalog.rs`
+    (paquet et version du catalogue enregistrés), `crates/api/tests/wording.rs` (paquets de
+    la plateforme), `infra/docker/production-test.sh` (catalogue dit par `check-install` dans
+    la pile de production).

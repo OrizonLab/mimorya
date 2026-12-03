@@ -4,8 +4,8 @@
 //! the messages of Slack, Telegram and Teams. Every string of the crates
 //! that reads as French (an accented letter, a typographic apostrophe or
 //! quote) is checked, but those of the files listed apart, each with its
-//! reason, and the tests'. The interface's own texts are checked by
-//! `apps/web/scripts/check-wording.mjs`.
+//! reason, and the tests'; and every line of the catalogue's packs. The
+//! interface's own texts are checked by `apps/web/scripts/check-wording.mjs`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -250,6 +250,40 @@ fn no_jargon_reaches_a_person() {
     assert!(
         found.is_empty(),
         "jargon in what a person reads (docs/REDACTION_INTERFACE.md):\n{}",
+        found.join("\n")
+    );
+}
+
+/// The catalogue's packs (ADR-233): the administration shows their texts,
+/// and the assistant follows their contents as the company's procedures.
+const PACKS: &str = "core/src/skill_catalog/packs";
+
+#[test]
+fn no_jargon_in_the_catalogue_s_packs() {
+    let forbidden = Regex::new(FORBIDDEN).unwrap();
+    let mut found = Vec::new();
+    let mut read = 0;
+    for pack in fs::read_dir(root().join(PACKS)).unwrap() {
+        for file in fs::read_dir(pack.unwrap().path()).unwrap() {
+            let path = file.unwrap().path();
+            let text = fs::read_to_string(&path).unwrap();
+            read += 1;
+            for (index, line) in text.lines().enumerate() {
+                if let Some(word) = forbidden.find(line) {
+                    let shown = path.strip_prefix(root()).unwrap_or(&path).display();
+                    found.push(format!(
+                        "{shown}:{}: « {line} » ({})",
+                        index + 1,
+                        word.as_str()
+                    ));
+                }
+            }
+        }
+    }
+    assert!(read >= 12, "the packs' files were read ({read})");
+    assert!(
+        found.is_empty(),
+        "jargon in the catalogue's packs (docs/REDACTION_INTERFACE.md):\n{}",
         found.join("\n")
     );
 }

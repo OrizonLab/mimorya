@@ -32,7 +32,8 @@ export function CatalogSkillItem({
           <p className="mt-1 text-xs text-muted">Par exemple : « {skill.suggestion} »</p>
           <p className="mt-1 text-xs text-muted">
             <span className="font-mono">{skill.name}</span> · {skill.cases} cas d’évaluation ·{' '}
-            {skill.qualityCriteria.length} critère(s) de qualité
+            {skill.qualityCriteria.length} critère{skill.qualityCriteria.length > 1 ? 's' : ''} de
+            qualité
           </p>
         </div>
         <Held skill={skill} />

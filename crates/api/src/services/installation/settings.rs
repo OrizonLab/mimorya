@@ -1,8 +1,12 @@
-//! What the configuration itself holds: the master key, the brand.
+//! What the configuration itself holds: the master key, the brand, the
+//! skill catalogue.
+
+use mimorya_core::skill_catalog::builtin_packs;
 
 use super::{Finding, State};
 use crate::config::AppConfig;
 use crate::services::brand::{Brand, BrandImage};
+use crate::services::skill_packs::load_catalog;
 
 pub(super) fn master_key(config: &AppConfig) -> Finding {
     const TOPIC: &str = "Clé maître";
@@ -56,4 +60,32 @@ pub(super) fn brand(config: &AppConfig) -> Finding {
             image(&brand.favicon)
         ),
     )
+}
+
+/// The skill catalogue the API offers, the operator's packs read from their
+/// folder (ADR-234).
+pub(super) fn skill_packs(config: &AppConfig) -> Finding {
+    const TOPIC: &str = "Catalogue de compétences";
+    let catalog = match load_catalog(config.skill_packs_folder.as_deref(), true) {
+        Ok(catalog) => catalog,
+        Err(error) => return Finding::new(TOPIC, State::Failed, format!("{error:#}")),
+    };
+    let platform = builtin_packs().len();
+    let operator: Vec<String> = catalog.packs()[platform..]
+        .iter()
+        .map(|pack| {
+            let skills = pack.skills.len();
+            let plural = if skills > 1 { "s" } else { "" };
+            format!("« {} » ({skills} compétence{plural})", pack.title)
+        })
+        .collect();
+    let said = if operator.is_empty() {
+        format!("{platform} paquets de la plateforme ; aucun de l’exploitant")
+    } else {
+        format!(
+            "{platform} paquets de la plateforme ; de l’exploitant : {}",
+            operator.join(", ")
+        )
+    };
+    Finding::new(TOPIC, State::Ready, said)
 }

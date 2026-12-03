@@ -11,6 +11,13 @@ use crate::plain_text::{is_hidden, shows_all_it_holds};
 /// Active skills of one company: each is a line of every run's system prompt.
 pub const MAX_ACTIVE_SKILLS: i64 = 40;
 
+/// Characters of a skill's description, a line of the skills index: long
+/// enough to say what the skill is for (ADR-052).
+pub const MIN_DESCRIPTION_CHARS: u64 = 10;
+pub const MAX_DESCRIPTION_CHARS: u64 = 300;
+/// Characters of a version's content.
+pub const MAX_CONTENT_CHARS: u64 = 20_000;
+
 /// A skill name as a JSON schema writes it, for the model (2 to 64
 /// characters besides); `name_problem` is the rule.
 pub const NAME_PATTERN: &str = r"^[a-z0-9]+(-[a-z0-9]+)*$";

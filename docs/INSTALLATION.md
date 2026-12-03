@@ -173,7 +173,8 @@ passe sans elle (ADR-221) :
 Copiez la clé maître et `.env.production` entier dans votre gestionnaire de secrets :
 perdue, la clé maître rend illisibles les clés de modèle et les jetons des entreprises, et
 le journal d'audit ne se vérifie plus. Pour la marque de l'installation (nom, couleurs,
-logo), voir le README, « Marque de l'installation » (ADR-222).
+logo), voir le README, « Marque de l'installation » (ADR-222) ; pour offrir vos propres
+compétences aux entreprises, « Paquets de compétences de l'exploitant » (ADR-234).
 
 ## 7. Démarrage
 
@@ -208,17 +209,18 @@ docker compose exec api mimorya-admin check-install --mail-to vous@example.com
 La commande dit chaque point `OK`, `À FAIRE` ou `ÉCHEC`, avec ce qu'il faut faire
 (ADR-223) :
 
-| Point                   | Attendu                                                    |
-| ----------------------- | ---------------------------------------------------------- |
-| Base de données         | `OK`, joignable par le rôle applicatif                     |
-| Migrations              | `OK`, à jour                                               |
-| Clé maître              | `OK`, présente                                             |
-| Domaine et certificat   | `OK`, le domaine répond, son certificat est reconnu        |
-| Relais SMTP             | `OK`, l'e-mail d'essai est accepté ; vérifiez qu'il arrive |
-| Sauvegardes             | `OK`, WAL archivés pour vos destinataires                  |
-| Workers                 | `OK`, 1 worker à l'écoute (ou `MIMORYA_WORKERS`)           |
-| Marque                  | `OK`, « Mimorya » ou la vôtre                              |
-| Modèle de la plateforme | `À FAIRE` tant qu'il n'est pas appelé                      |
+| Point                    | Attendu                                                    |
+| ------------------------ | ---------------------------------------------------------- |
+| Base de données          | `OK`, joignable par le rôle applicatif                     |
+| Migrations               | `OK`, à jour                                               |
+| Clé maître               | `OK`, présente                                             |
+| Domaine et certificat    | `OK`, le domaine répond, son certificat est reconnu        |
+| Relais SMTP              | `OK`, l'e-mail d'essai est accepté ; vérifiez qu'il arrive |
+| Sauvegardes              | `OK`, WAL archivés pour vos destinataires                  |
+| Workers                  | `OK`, 1 worker à l'écoute (ou `MIMORYA_WORKERS`)           |
+| Marque                   | `OK`, « Mimorya » ou la vôtre                              |
+| Catalogue de compétences | `OK`, 3 paquets de la plateforme, et les vôtres            |
+| Modèle de la plateforme  | `À FAIRE` tant qu'il n'est pas appelé                      |
 
 Une fois, vérifiez la clé d'Anthropic par un vrai appel (facturé, quelques jetons) :
 

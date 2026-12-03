@@ -2,32 +2,24 @@
 //! a file of each at most, each read within its weight and checked from
 //! its content. Hidden files (`.DS_Store`…) are left alone.
 
-use std::fs;
 use std::path::Path;
 
 use anyhow::bail;
 use mimorya_core::brand::{ImageRole, named, refusal};
 
 use super::BrandImage;
+use crate::services::local_files::{read_within, visible_names};
 
 const KEY: &str = "MIMORYA_BRAND_DIR";
+/// Names read before the folder is refused: it holds two images, a logo
+/// and a favicon, and nothing else.
+const MAX_NAMES: usize = 8;
 
 /// The images the folder holds, or why it is refused.
 pub fn read_folder(folder: &Path) -> anyhow::Result<Vec<(ImageRole, BrandImage)>> {
     let shown = folder.display();
-    let entries = match fs::read_dir(folder) {
-        Ok(entries) => entries,
-        Err(error) => bail!("{KEY} : dossier {shown} illisible ({error})"),
-    };
-    let mut names = Vec::new();
-    for entry in entries {
-        let entry = entry.map_err(|error| anyhow::anyhow!("{KEY} : dossier {shown} ({error})"))?;
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if !name.starts_with('.') {
-            names.push(name);
-        }
-    }
-    names.sort();
+    let names = visible_names(folder, MAX_NAMES)
+        .map_err(|problem| anyhow::anyhow!("{KEY} : dossier {shown} {problem}"))?;
     let mut images: Vec<(ImageRole, BrandImage, String)> = Vec::new();
     for name in names {
         let Some((role, kind)) = named(&name) else {
@@ -57,23 +49,6 @@ pub fn read_folder(folder: &Path) -> anyhow::Result<Vec<(ImageRole, BrandImage)>
         .collect())
 }
 
-/// The file's bytes, one more than `most` at most: never a huge file read
-/// whole to be refused. What it is, read before it is opened: a named pipe
-/// would hold the start forever.
-fn read_within(path: &Path, most: u64) -> Result<Vec<u8>, String> {
-    use std::io::Read;
-    let kind = fs::metadata(path).map_err(|error| format!("illisible ({error})"))?;
-    if !kind.is_file() {
-        return Err("ce n’est pas un fichier".into());
-    }
-    let file = fs::File::open(path).map_err(|error| format!("illisible ({error})"))?;
-    let mut bytes = Vec::new();
-    file.take(most + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|error| format!("illisible ({error})"))?;
-    Ok(bytes)
-}
-
 fn known_names() -> String {
     ImageRole::ALL
         .iter()
@@ -84,6 +59,7 @@ fn known_names() -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
     use std::path::PathBuf;
 
     use mimorya_core::brand::ImageKind;

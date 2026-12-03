@@ -59,6 +59,10 @@ l'emploi, écrites par la plateforme pour un métier et rangées en paquets :
 - « Conseil et services » : proposition commerciale, relance d'une facture impayée, note de
   synthèse pour un client.
 
+L'exploitant de la plateforme peut y ajouter ses propres paquets, montrés après ceux-ci et
+ajoutés de la même façon (« Paquets de compétences de l'exploitant » dans le README,
+ADR-234).
+
 Chaque compétence dit ce qu'elle fait, une demande qu'elle couvre (« Par exemple : … »), son
 nom, le nombre de ses cas d'évaluation et de ses critères de qualité.
 
@@ -76,8 +80,8 @@ d'audit (`skill.added_from_catalog`), sans le contenu de la compétence.
 Le catalogue n'ajoute pas une compétence :
 
 - dont le nom est déjà celui d'une compétence de l'entreprise : il le dit sous la compétence,
-  sans bouton (« Une compétence de votre entreprise porte déjà ce nom. ») ; supprimez la vôtre
-  d'abord pour ajouter celle du catalogue ;
+  sans bouton (« Une compétence de votre entreprise porte déjà ce nom. ») ; retirez puis
+  supprimez la vôtre pour ajouter celle du catalogue ;
 - au-delà de 40 compétences actives : « Au plus 40 compétences actives : retirez-en une
   d’abord ».
 

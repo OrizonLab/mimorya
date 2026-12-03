@@ -284,7 +284,8 @@ docker compose --env-file .env.production -f compose.production.yml exec api \
 
 Elle passe en revue la base et ses migrations, la clé maître, le domaine et son
 certificat, le relais SMTP (avec `--mail-to`, un e-mail d'essai part à cette adresse),
-l'archive des WAL, les workers, la marque et le modèle de la plateforme. Chaque point est
+l'archive des WAL, les workers, la marque, le catalogue de compétences et le modèle de la
+plateforme. Chaque point est
 `OK`, `À FAIRE` (la plateforme sert, mais il manque quelque chose) ou `ÉCHEC` (à corriger
 avant d'ouvrir : elle ne peut pas servir, ou ne protège plus ses données), avec ce qu'il
 faut faire. La commande échoue tant qu'un point est en `ÉCHEC`. `--call-model` ajoute un
@@ -312,9 +313,49 @@ n'est pas le type que dit son nom ou pèse trop (512 Kio pour le logo, 128 Kio p
 favicon), ou si un SVG contient un script, un gestionnaire d'événement, un élément hors
 de l'espace de noms de SVG, une référence externe ou un encodage autre qu'UTF-8 (ADR-222
 pour la liste). Les fichiers doivent être lisibles par l'utilisateur du conteneur `api`
-(uid 10001) : `chmod a+r brand/*`. Après un changement, relancez l'API (`… up -d`) :
-l'interface la relit dans la minute. Pensez aussi au nom de l'expéditeur des e-mails,
+(uid 10001) : `chmod a+r brand/*`. Après un changement de fichier, redémarrez l'API
+(`docker compose --env-file .env.production -f compose.production.yml restart api` ;
+`up -d` ne recrée pas un conteneur dont la configuration n'a pas changé) : l'interface la
+relit dans la minute. Pensez aussi au nom de l'expéditeur des e-mails,
 `MAIL_FROM`.
+
+#### Paquets de compétences de l'exploitant
+
+Le catalogue de compétences (onglet « Compétences » de l'administration, ADR-233) offre
+trois paquets de la plateforme. L'exploitant y ajoute les siens, sans reconstruire les
+images (ADR-234), dans le dossier `./skill-packs` de l'hôte (`MIMORYA_SKILL_PACKS_FOLDER`),
+monté en lecture seule dans le service `api`. Un sous-dossier par paquet, nommé en
+minuscules, chiffres et tirets (`procedures-maison`), contient :
+
+- `pack.json` : le titre du paquet (`title`, 60 caractères au plus), sa description
+  (`description`) et ses compétences (`skills`, de 1 à 20). Chaque compétence a un nom
+  (`name`, celui de son fichier), une description d'une ligne (`description`, de 10 à 300
+  caractères), une version (`version`, 1 puis 2…), une demande qu'elle couvre, montrée en
+  exemple (`suggestion`), ses critères de qualité (`qualityCriteria`), ses cas d'évaluation
+  (`cases`, de 1 à 10 : `name`, `request` et ses `criteria`) et, si elle en a besoin, le
+  modèle d'escalade (`modelEscalation`, `true`). Les paquets de la plateforme,
+  `crates/core/src/skill_catalog/packs/`, en sont des exemples ;
+- un fichier `<nom>.md` par compétence : la procédure que suit l'assistant, 20 000
+  caractères au plus.
+
+Les fichiers sont en UTF-8, 1 Mio au plus chacun, 8 Mio pour tout le dossier, 20 paquets
+au plus. Un paquet suit les règles d'une compétence écrite dans l'administration, et ne
+prend ni le nom d'un autre paquet ni celui d'une compétence du catalogue. L'API lit le
+dossier à son démarrage et refuse de démarrer, en disant pourquoi dans ses journaux, si un
+paquet est refusé. Les fichiers doivent être lisibles par l'utilisateur du conteneur `api`
+(uid 10001) : `chmod -R a+rX skill-packs`. Après un changement, redémarrez l'API
+(`docker compose --env-file .env.production -f compose.production.yml restart api`) :
+`up -d` ne recrée pas un conteneur dont la configuration n'a pas changé, et l'API garde le
+catalogue lu à son démarrage. `mimorya-admin check-install` relit le dossier : il dit ce
+que l'API offrira à son prochain démarrage, et le refus éventuel avant de redémarrer. Un
+lien symbolique est suivi dans le conteneur, où un chemin de l'hôte n'existe pas : mettez
+les fichiers eux-mêmes dans le dossier. Retirer un paquet ne retire rien aux entreprises
+qui en ont ajouté une compétence : elle est la leur.
+
+Une version de la plateforme peut ajouter des paquets intégrés : si l'un prend le nom d'un
+de vos paquets ou de vos compétences, l'API refuse de démarrer après la mise à jour et dit
+lequel. Donnez à vos noms un préfixe qui vous est propre (`maison-…`, le sigle de votre
+société) ; les noms de la plateforme n'en ont pas.
 
 ### Sauvegardes
 

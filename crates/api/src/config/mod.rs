@@ -76,6 +76,9 @@ pub struct AppConfig {
     /// The names people read, the interface's accents and the folder of its
     /// images (ADR-222).
     pub brand: BrandSettings,
+    /// Where the operator's skill packs are (`MIMORYA_SKILL_PACKS_DIR`,
+    /// ADR-234); none, the platform's alone.
+    pub skill_packs_folder: Option<PathBuf>,
     pub llm: Option<ProviderConfig>,
     /// Seals the companies' secrets (`MIMORYA_MASTER_KEY`); without it, none
     /// can be stored.
@@ -146,6 +149,7 @@ impl std::fmt::Debug for AppConfig {
             .field("secure_cookies", &self.secure_cookies)
             .field("trust_proxy", &self.trust_proxy)
             .field("brand", &self.brand)
+            .field("skill_packs_folder", &self.skill_packs_folder)
             .field("llm", &self.llm)
             .field("secrets", &self.secrets)
             .field("tenant_llm_endpoints", &self.tenant_llm_endpoints)
@@ -216,6 +220,7 @@ impl AppConfig {
             reader.boolean("SESSION_SECURE_COOKIE", env == Environment::Production);
         let trust_proxy = reader.boolean("TRUST_PROXY", false);
         let brand = reader.brand();
+        let skill_packs_folder = reader.value("MIMORYA_SKILL_PACKS_DIR").map(PathBuf::from);
         let llm = reader.llm();
         let secrets = reader.master_key(env);
         let tenant_llm_endpoints = reader.endpoints("MIMORYA_TENANT_LLM_ENDPOINTS");
@@ -271,6 +276,7 @@ impl AppConfig {
             secure_cookies,
             trust_proxy,
             brand,
+            skill_packs_folder,
             llm,
             secrets,
             tenant_llm_endpoints,
