@@ -32,6 +32,7 @@ export function ConversationList({
   return (
     <>
       <aside
+        aria-label="Liste des conversations"
         className={cx(
           'w-72 shrink-0 flex-col border-r border-line bg-surface',
           open ? 'fixed inset-y-0 left-0 z-40 flex shadow-xl' : 'hidden md:flex',

@@ -8,7 +8,7 @@ use mimorya_core::DomainError;
 use mimorya_core::authz::{
     HOOK_CHANNEL, SLACK_CHANNEL, TEAMS_CHANNEL, TELEGRAM_CHANNEL, WEB_CHANNEL,
 };
-use mimorya_core::autonomy::AutonomyLevel;
+use mimorya_core::autonomy::{AutonomyLevel, COMPANY_LEVEL_KEY, company_level};
 use mimorya_core::gateways::GatewayKind;
 use mimorya_db::TenantTx;
 use mimorya_db::repositories::audit::{AuditEntry, append_audit};
@@ -200,13 +200,9 @@ pub async fn open_conversation_turn(
     })
 }
 
-/// Autonomy level configured for the tenant, `execute_with_approval` by default.
+/// Autonomy level configured for the tenant, `execute_with_approval` by
+/// default (ADR-240).
 pub fn tenant_autonomy_level(access: &AccessContext) -> AutonomyLevel {
-    access
-        .tenant
-        .settings
-        .get("defaultAutonomyLevel")
-        .and_then(|v| v.as_str())
-        .and_then(AutonomyLevel::parse)
-        .unwrap_or(AutonomyLevel::ExecuteWithApproval)
+    let stored = access.tenant.settings.get(COMPANY_LEVEL_KEY);
+    company_level(stored.and_then(|v| v.as_str()))
 }

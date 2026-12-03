@@ -11,6 +11,7 @@ mod approval_routing;
 mod assignments;
 mod audit_chain;
 mod audit_export;
+mod autonomy;
 mod connector_applications;
 mod connector_oauth;
 pub(crate) mod connectors;
@@ -115,6 +116,7 @@ pub fn routes(state: &AppState) -> Router<AppState> {
             "/admin/approval-routing",
             get(approval_routing::show).put(approval_routing::update),
         )
+        .route("/admin/autonomy", get(autonomy::show).put(autonomy::update))
         .route(
             "/admin/llm",
             get(llm::show).put(llm::configure).delete(llm::reset),

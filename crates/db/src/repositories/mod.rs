@@ -94,6 +94,7 @@ pub mod sso_assertions;
 pub mod sub_runs;
 pub mod supply_alerts;
 pub mod tenant_deletion;
+pub mod tenant_settings;
 pub mod tenants;
 pub mod tool_invocations;
 pub mod usage;

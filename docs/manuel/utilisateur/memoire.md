@@ -25,7 +25,7 @@ n'est utilisé avant d'être validé.
 
 ## Les espaces de la mémoire
 
-La page présente quatre espaces :
+La page présente trois espaces, et un quatrième quand il contient quelque chose :
 
 | Espace                        | Description affichée                                                         | Qui écrit                                                                        |
 | ----------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -37,7 +37,9 @@ La page présente quatre espaces :
 Chaque élément affiche son titre, sa nature, son unité s'il appartient à une équipe, son
 contenu et « Mis à jour le … · utilisé … fois ». Les natures possibles : « Préférence »,
 « Fait », « Procédure », « Décision », « Leçon », « Épisode ». Un espace vide affiche
-« Rien pour le moment ».
+« Rien pour le moment ». « Expérience de l’assistant » n'apparaît que s'il contient un
+élément : rien n'y écrit aujourd'hui, et les leçons que l'assistant propose vont dans votre
+mémoire personnelle.
 
 ## Ce que l'assistant retient et utilise
 

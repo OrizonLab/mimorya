@@ -391,6 +391,30 @@ export type AuthOptions = {
 passwordReset: boolean, };
 
 /**
+ * What the agent may do on its own in a request: what the autonomy
+ * policy decides once the rights allow a tool.
+ */
+export type AutonomyLevel = "read_only" | "propose" | "execute_with_approval" | "autonomous_limited";
+
+/**
+ * Body of `PUT /admin/autonomy`: one of the offered levels.
+ */
+export type AutonomyUpdate = { level: AutonomyLevel, };
+
+/**
+ * `GET /admin/autonomy`.
+ */
+export type AutonomyView = {
+/**
+ * The level the company's requests start at.
+ */
+level: AutonomyLevel,
+/**
+ * The levels an administrator may choose, from the most restricted.
+ */
+offered: Array<AutonomyLevel>, };
+
+/**
  * A token made, and its secret, shown this once.
  */
 export type BearerTokenCreated = { token: BearerTokenView, secret: string, };

@@ -18045,3 +18045,50 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     changements, le focus rendu à « Renommer » ; seules les validations de ses propres
     conversations refusées au nettoyage, `refuseWaitingIn`), `apps/web/e2e/manager-approvals.spec.ts`
     (badge « 1+ » d'une liste coupée).
+
+## ADR-240 — Niveau d'autonomie choisi par l'entreprise, espace « Expérience de l'assistant » montré s'il contient quelque chose (issue #304)
+
+- **Statut** : accepté (2026-12-03) · complète ADR-059, ADR-238 et ADR-239
+- **Contexte** : chaque demande partait au niveau d'autonomie lu dans les réglages de
+  l'entreprise (`tenants.settings`), « Exécution après validation » à défaut, mais aucun
+  écran ni aucune route ne le réglait : seul le seed pouvait l'écrire. Le niveau
+  « Autonomie limitée » ne laisse partir sans validation que les outils déclarés
+  autonomes, et rien ne les déclare : ce niveau agit comme « Exécution après validation »
+  en disant autre chose. La page « Mémoire » montrait l'espace « Expérience de
+  l'assistant » à chacun, vide pour une entreprise qui n'a gardé aucune leçon.
+- **Décision** :
+  - **le niveau de l'entreprise** se règle dans l'onglet « Circuit de validation », par
+    qui détient `policy:manage` sur toute l'entreprise (`/admin/autonomy`, GET et PUT,
+    `services/admin/autonomy.rs`). Il est gardé dans `tenants.settings`, clé
+    `defaultAutonomyLevel` (`COMPANY_LEVEL_KEY`, `db/src/repositories/tenant_settings.rs`) ;
+    un niveau absent ou inconnu vaut « Exécution après validation » (`company_level`) ;
+  - **trois niveaux proposés** (`OFFERED_LEVELS`) : « Lecture seule », « Proposition »,
+    « Exécution après validation ». « Autonomie limitée » est refusé (400, en français)
+    tant qu'aucun outil ne peut être déclaré autonome ; l'écran dit qu'un niveau stocké
+    hors de ceux-là n'est plus proposé ;
+  - **le niveau vaut pour les demandes qui partent ensuite**, d'une conversation, d'une
+    tâche planifiée, d'une mission, d'une messagerie ou d'un déclencheur : chaque run et
+    chaque mission gardent le leur. Le contexte d'accès de l'entreprise, qui porte ses
+    réglages, est relu dans chaque processus (`AccessService::invalidate`, ADR-085) ;
+  - **le changement est audité** (`autonomy.updated`) avec le niveau précédent ;
+  - **aucune compétence, mémoire ni consigne ne le change** : seule cette route
+    d'administration l'écrit, sous une permission non délégable ;
+  - **« Expérience de l'assistant »** n'apparaît dans « Mémoire » que si l'espace contient
+    un élément actif : rien ne l'écrit encore, les leçons tirées des runs allant à la mémoire
+    personnelle (ADR-076). « Ma mémoire », « Équipes et services » et
+    « Entreprise » restent toujours montrés.
+- **Conséquences** :
+  - « Autonomie limitée » reviendra avec un moyen de déclarer un outil autonome, et son
+    propre ADR ;
+  - le niveau d'un run déjà parti ne change pas : abaisser le niveau n'arrête pas une
+    mission en cours, que son auteur peut arrêter ;
+  - tests : `crates/api/tests/admin_autonomy.rs` (niveau lu, réglé, audité avec le
+    précédent, pris par la demande suivante et pas par celle déjà partie, pris par une
+    mission confiée ensuite et par son étape ; « Autonomie limitée » et un niveau inconnu
+    refusés ; un niveau stocké qui n'est plus proposé lu tel quel, puis remplacé ; Marc et
+    un administrateur d'une seule équipe refusés ; aucun champ de plus accepté ; une autre
+    entreprise règle le sien seule), `crates/db/tests/isolation.rs` (le réglage d'une autre
+    entreprise ni écrit ni lu), `crates/core/tests/autonomy.rs` (niveau de l'entreprise,
+    défaut et niveaux proposés), `apps/web/e2e/default-autonomy.spec.ts` (trois niveaux,
+    « Proposition » choisi et relu après rechargement ; un niveau qui n'est plus proposé
+    dit, aucun coché), `apps/web/e2e/memory.spec.ts` (espace vide caché).

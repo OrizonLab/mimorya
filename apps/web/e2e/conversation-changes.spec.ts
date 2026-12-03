@@ -55,7 +55,7 @@ test('a conversation is renamed, archived and restored', async ({ page }) => {
   expect(archived.status()).toBe(200);
   await page.goto(`/chat/${id}`);
 
-  const list = page.locator('aside');
+  const list = page.getByRole('complementary', { name: 'Liste des conversations' });
   const title = (name: string) => page.getByRole('heading', { level: 1, name });
   await expect(title('Essai à renommer')).toBeVisible();
   await page.getByRole('button', { name: 'Renommer' }).click();

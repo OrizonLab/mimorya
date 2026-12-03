@@ -7,6 +7,7 @@ mod approval_routing;
 mod assignments;
 mod audit_chain;
 mod audit_export;
+mod autonomy;
 mod bearer_tokens;
 mod connectors;
 mod decisions;
@@ -56,6 +57,7 @@ pub use audit_chain::{
     AuditChainVerification,
 };
 pub use audit_export::AuditExportTokens;
+pub use autonomy::{AutonomyLevel, AutonomyUpdate, AutonomyView};
 pub use bearer_tokens::{BearerTokenCreated, BearerTokenView, NewBearerToken};
 pub use connectors::{
     ConnectorDetails, ConnectorStatus, ConnectorTest, ConnectorTrial, ConnectorType,

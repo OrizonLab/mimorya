@@ -48,6 +48,13 @@ async fn throttles_failed_logins_per_account_whatever_the_address() {
         .try_login_from(&isabelle, PASSWORD, Some("10.1.1.1"))
         .await;
     assert_eq!(throttled.status, StatusCode::TOO_MANY_REQUESTS);
+    // The refusal says what to do, in the words the interface charter asks for.
+    let refusal = throttled.json();
+    assert_eq!(refusal["error"]["code"], "rate_limited");
+    assert_eq!(
+        refusal["error"]["message"],
+        "Trop d’essais en peu de temps : patientez quelques minutes, puis réessayez."
+    );
     // Unknown accounts are treated the same way, and other accounts still sign in.
     for _ in 0..10 {
         api.try_login("personne@inconnu.example", "incorrect").await;

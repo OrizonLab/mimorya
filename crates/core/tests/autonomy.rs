@@ -1,7 +1,8 @@
 //! Autonomy matrix: what the agent may run alone, with approval, or never.
 
 use mimorya_core::autonomy::{
-    AutonomyLevel, AutonomyPolicy, ExecutionDecision, ToolRisk, ToolRiskProfile, decide_execution,
+    AutonomyLevel, AutonomyPolicy, ExecutionDecision, OFFERED_LEVELS, ToolRisk, ToolRiskProfile,
+    company_level, decide_execution,
 };
 
 fn kind(decision: ExecutionDecision) -> &'static str {
@@ -77,4 +78,17 @@ fn honours_tools_that_always_require_approval() {
         )),
         "require_approval"
     );
+}
+
+/// The level a company's requests start at (ADR-240): the one it chose
+/// among those offered, never one no tool could reach.
+#[test]
+fn a_company_starts_at_its_level_or_after_validation() {
+    assert_eq!(company_level(Some("read_only")), AutonomyLevel::ReadOnly);
+    assert_eq!(company_level(Some("propose")), AutonomyLevel::Propose);
+    for unset in [None, Some(""), Some("autonome")] {
+        assert_eq!(company_level(unset), AutonomyLevel::ExecuteWithApproval);
+    }
+    assert!(!OFFERED_LEVELS.contains(&AutonomyLevel::AutonomousLimited));
+    assert_eq!(OFFERED_LEVELS[0], AutonomyLevel::ReadOnly);
 }

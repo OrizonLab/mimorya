@@ -83,6 +83,29 @@ impl AutonomyLevel {
     }
 }
 
+/// The key of a company's settings holding the level its requests start
+/// at (`tenants.settings`).
+pub const COMPANY_LEVEL_KEY: &str = "defaultAutonomyLevel";
+
+/// The levels an administrator chooses for the company's requests (issue
+/// #304, ADR-240), from the most restricted: not `autonomous_limited`, for
+/// which nothing yet declares a tool autonomous, so that it would act as
+/// "execute after validation" while saying otherwise.
+pub const OFFERED_LEVELS: [AutonomyLevel; 3] = [
+    AutonomyLevel::ReadOnly,
+    AutonomyLevel::Propose,
+    AutonomyLevel::ExecuteWithApproval,
+];
+
+/// The level a company's requests start at: the one stored in its
+/// settings, or "execute after validation" when there is none, or an
+/// unknown one.
+pub fn company_level(stored: Option<&str>) -> AutonomyLevel {
+    stored
+        .and_then(AutonomyLevel::parse)
+        .unwrap_or(AutonomyLevel::ExecuteWithApproval)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AutonomyPolicy {
     pub level: AutonomyLevel,

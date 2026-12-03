@@ -78,16 +78,17 @@ export default function MemoryPage() {
           return (
             <>
               {proposals.length > 0 && <MemoryProposals items={proposals} onReview={review} />}
-              {MEMORY_SPACES.map((space) => (
-                <MemorySpace
-                  key={space.scope}
-                  space={space}
-                  items={items.filter((m) => m.scope === space.scope && m.status === 'active')}
-                  onDelete={remove}
-                >
-                  {space.scope === 'user' && <PersonalMemoryForm onAdd={add} />}
-                </MemorySpace>
-              ))}
+              {MEMORY_SPACES.map((space) => {
+                const held = items.filter((m) => m.scope === space.scope && m.status === 'active');
+                // Nothing writes the assistant's experience yet (issue #304): shown
+                // only when it holds something, not as a space waiting to be filled.
+                if (space.scope === 'experience' && held.length === 0) return null;
+                return (
+                  <MemorySpace key={space.scope} space={space} items={held} onDelete={remove}>
+                    {space.scope === 'user' && <PersonalMemoryForm onAdd={add} />}
+                  </MemorySpace>
+                );
+              })}
               {cutAt !== null && (
                 <ListCut>
                   Seuls les {cutAt} éléments de mémoire modifiés le plus récemment sont affichés.

@@ -4,6 +4,7 @@ mod support;
 
 use mimorya_core::demo::{tenant, user};
 use mimorya_db::Database;
+use mimorya_db::repositories::tenant_settings::{set_tenant_setting, tenant_setting};
 use mimorya_db::repositories::tenants::{NewTenant, create_tenant};
 use mimorya_db::testing::OTHER_TENANT_ID;
 use serde_json::json;
@@ -133,6 +134,33 @@ async fn writes_no_company_but_the_transaction_s_own() {
         .unwrap();
     assert_eq!(renamed.rows_affected(), 0);
     drop(tx);
+
+    // Nor its settings, such as the level its requests start at (ADR-240):
+    // the other company holds one, which only its own transaction reads.
+    let key = "defaultAutonomyLevel";
+    let mut other = db.begin(OTHER_TENANT_ID).await.unwrap();
+    set_tenant_setting(&mut other, OTHER_TENANT_ID, key, &json!("propose"))
+        .await
+        .unwrap();
+    other.commit().await.unwrap();
+    let mut tx = db.begin(tenant::ID).await.unwrap();
+    let set = set_tenant_setting(&mut tx, OTHER_TENANT_ID, key, &json!("read_only")).await;
+    assert!(matches!(set, Err(sqlx::Error::RowNotFound)), "{set:?}");
+    let read = tenant_setting(&mut tx, OTHER_TENANT_ID, key).await.unwrap();
+    assert_eq!(read, None);
+    drop(tx);
+    let mut other = db.begin(OTHER_TENANT_ID).await.unwrap();
+    let kept = tenant_setting(&mut other, OTHER_TENANT_ID, key)
+        .await
+        .unwrap();
+    assert_eq!(kept, Some(json!("propose")));
+    sqlx::query("update tenants set settings = settings - $2 where id = $1")
+        .bind(OTHER_TENANT_ID)
+        .bind(key)
+        .execute(&mut *other)
+        .await
+        .unwrap();
+    other.commit().await.unwrap();
 
     // Outside any company's transaction, no company can be written either.
     let mut conn = db.pool().acquire().await.unwrap();

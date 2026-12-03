@@ -180,6 +180,7 @@ pub fn typescript() -> String {
     declarations.add::<admin::PolicyProposals>();
     declarations.add::<admin::KnowledgeShares>();
     declarations.add::<admin::ApprovalRoutingView>();
+    declarations.add::<admin::AutonomyView>();
     declarations.add::<admin::LlmView>();
     declarations.add::<admin::LlmTestResult>();
     declarations.add::<admin::EmbeddingView>();
@@ -307,6 +308,7 @@ macro_rules! request_bodies {
             admin::IdentityProviderUpdate,
             admin::DomainProofRequest,
             admin::ApprovalRoutingUpdate,
+            admin::AutonomyUpdate,
             admin::AuditChainCheck,
             admin::NewBearerToken
         )
