@@ -25,12 +25,13 @@ pub async fn leave(app: &App) -> anyhow::Result<()> {
         created_by: user::PAUL,
     };
     let id = insert_skill(&mut tx, skill).await?;
+    let criteria = ["Liste le matériel à préparer.".to_owned()];
     let first = NewSkillVersion {
         tenant_id: tenant::ID,
         skill_id: id,
         content: "# Accueil d’un nouvel arrivant\n\n1. Préparer son matériel.",
         changelog: "Version 1 du catalogue « Procédures maison »",
-        quality_criteria: Some(&["Liste le matériel à préparer.".to_owned()]),
+        quality_criteria: Some(&criteria),
         model_escalation: Some(false),
         created_by: user::PAUL,
         proposed_by_run: None,
