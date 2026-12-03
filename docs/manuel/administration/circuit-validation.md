@@ -202,11 +202,11 @@ lui-même ne le peut pas (maladie, accident), l'administrateur des comptes le fa
 
 ## Références
 
-- ADR-059 (validation par un responsable), ADR-240 (niveau d'autonomie de l'entreprise), ADR-060 (avis par e-mail), ADR-061
+- ADR-059 (validation par un responsable), ADR-060 (avis par e-mail), ADR-061
   (expiration), ADR-062 (relance), ADR-071 à ADR-073 (absence et remplaçant), ADR-078
   et ADR-079 (absence déclarée par l'administrateur), ADR-094 (e-mails choisis par
   chacun), ADR-130, ADR-137 et ADR-142 (avis dans Slack, Telegram et Teams), ADR-213
-  (service de décision, D5 et D6).
+  (service de décision, D5 et D6), ADR-240 (niveau d'autonomie de l'entreprise).
 - `apps/web/components/admin/approval-routing/`,
   `crates/api/src/routes/admin/approval_routing.rs`, `crates/api/src/routes/admin/autonomy.rs`,
   `crates/api/src/services/admin/autonomy.rs`,

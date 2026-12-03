@@ -45,9 +45,10 @@ export default function InboundHooksPage() {
           <>
             <p>
               Chaque envoi part dans une nouvelle conversation, avec les données reçues et vos
-              droits au moment où il arrive. L’assistant lit et prépare des brouillons sans attendre
-              ; ce qui modifie, envoie ou supprime quelque chose vous attend dans « Validations »,
-              quand votre entreprise permet de le faire.
+              droits au moment où il arrive. L’assistant lit sans attendre, et prépare des
+              brouillons si le niveau d’autonomie de votre entreprise le permet ; ce qui modifie,
+              envoie ou supprime quelque chose vous attend dans « Validations », quand votre
+              entreprise permet de le faire.
             </p>
             <p>
               L’outil qui envoie a besoin de l’adresse et du jeton du déclencheur, son secret. Le

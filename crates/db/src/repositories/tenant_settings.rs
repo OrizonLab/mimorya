@@ -23,13 +23,15 @@ pub async fn tenant_setting(
 }
 
 /// Sets `key` among the company's settings, the others kept as they are.
+/// A company the transaction does not reach is `RowNotFound`, never a
+/// change written nowhere.
 pub async fn set_tenant_setting(
     conn: &mut PgConnection,
     tenant_id: Uuid,
     key: &str,
     value: &Value,
 ) -> sqlx::Result<()> {
-    sqlx::query(
+    let written = sqlx::query(
         "update tenants set settings = jsonb_set(settings, array[$2], $3), \
          updated_at = now() where id = $1",
     )
@@ -38,5 +40,8 @@ pub async fn set_tenant_setting(
     .bind(value)
     .execute(conn)
     .await?;
+    if written.rows_affected() == 0 {
+        return Err(sqlx::Error::RowNotFound);
+    }
     Ok(())
 }

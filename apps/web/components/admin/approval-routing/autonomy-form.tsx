@@ -15,7 +15,7 @@ import { useSyncedState } from '@/lib/use-synced-state';
 const EFFECTS: Partial<Record<AutonomyLevel, string>> = {
   read_only: 'L’assistant lit, sans rien préparer ni modifier : tout le reste est refusé.',
   propose:
-    'L’assistant lit et prépare des brouillons ; une action qui modifierait des données ou partirait hors de l’entreprise est refusée.',
+    'L’assistant lit et prépare des brouillons ; une action qui modifierait des données, partirait hors de l’entreprise ou ne se déferait pas est refusée.',
   execute_with_approval:
     'L’assistant lit et prépare seul ; chaque action qui modifie des données, part hors de l’entreprise ou ne se défait pas attend une validation.',
 };
@@ -65,7 +65,8 @@ export function AutonomyForm({ data, onSaved }: { data: AutonomyView; onSaved: (
       )}
       <p className="text-xs text-muted">
         Quel que soit le niveau, les droits de la personne pour qui l’assistant agit s’appliquent
-        d’abord, et un outil qui exige toujours une validation la demande.
+        d’abord. Un outil qui exige toujours une validation la demande, dès que le niveau le laisse
+        s’exécuter.
       </p>
       {action.error && <ErrorNote message={action.error} />}
       <Button

@@ -1,7 +1,8 @@
 //! The level a company's requests start at (issue #304, ADR-240): read and
 //! set by those who manage its access policies company-wide, among the
 //! offered levels only; each change audited with what it replaced, the
-//! next request started at it, those of another company untouched.
+//! next request and the next mission started at it, those of another
+//! company untouched; a level stored no longer offered read as it is.
 
 mod support;
 
@@ -9,6 +10,8 @@ use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};
 use serde_json::{Value, json};
 use support::accounts::{INVITED_PASSWORD, accept, activate, create_partial_admin};
+use support::missions::{entrust, stages, stop};
+use support::owner::owner_runs;
 use support::refusals::{entries_since, latest_entry};
 use support::runs::start_run;
 use support::{Client, TestApi, companies};
@@ -75,6 +78,20 @@ async fn the_level_set_is_audited_and_the_next_request_starts_at_it() {
     let after = start_run(&lucas).await;
     assert_eq!(run_level(&api, after).await, "read_only");
     assert_eq!(run_level(&api, before).await, "execute_with_approval");
+    // So does a mission entrusted now, and the stage it opens.
+    let marc = api.sign_in(user::MARC).await;
+    let mission = entrust(&marc, "Suivi en lecture seule").await;
+    let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
+    let kept: String = sqlx::query_scalar("select autonomy_level from missions where id = $1")
+        .bind(mission)
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(kept, "read_only");
+    let (first, _) = stages(mission).await[0].clone();
+    assert_eq!(run_level(&api, first).await, "read_only");
+    assert_eq!(stop(&marc, mission).await, StatusCode::OK);
 
     // A level no tool could reach is refused, in words, and changes nothing.
     let refused = paul
@@ -143,4 +160,29 @@ async fn a_company_sets_its_own_level_alone() {
     assert_eq!(set(&paul, "read_only").await, StatusCode::OK);
     assert_eq!(level(&jeanne).await, "propose");
     assert_eq!(set(&paul, "execute_with_approval").await, StatusCode::OK);
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn a_level_stored_but_no_longer_offered_is_read_as_it_is() {
+    let api = TestApi::start().await;
+    let paul = api.sign_in(user::PAUL).await;
+    // Written before the levels offered were bounded, or by hand.
+    owner_runs(
+        "update tenants set settings = settings || \
+         '{\"defaultAutonomyLevel\": \"autonomous_limited\"}' where id = $1",
+        &[tenant::ID],
+    )
+    .await;
+    api.app.services.access.invalidate(tenant::ID);
+
+    let view = paul.get(AUTONOMY).await.json();
+    assert_eq!(view["level"], "autonomous_limited", "{view}");
+    assert_eq!(
+        view["offered"],
+        json!(["read_only", "propose", "execute_with_approval"])
+    );
+    // One of the offered levels replaces it.
+    assert_eq!(set(&paul, "execute_with_approval").await, StatusCode::OK);
+    assert_eq!(level(&paul).await, "execute_with_approval");
 }

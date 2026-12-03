@@ -80,6 +80,8 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("DELETE", "/admin/knowledge-shares/{id}"),
     ("GET", "/admin/approval-routing"),
     ("PUT", "/admin/approval-routing"),
+    ("GET", "/admin/autonomy"),
+    ("PUT", "/admin/autonomy"),
     ("GET", "/admin/llm"),
     ("PUT", "/admin/llm"),
     ("DELETE", "/admin/llm"),

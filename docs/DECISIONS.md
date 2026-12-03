@@ -18083,8 +18083,12 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - le niveau d'un run déjà parti ne change pas : abaisser le niveau n'arrête pas une
     mission en cours, que son auteur peut arrêter ;
   - tests : `crates/api/tests/admin_autonomy.rs` (niveau lu, réglé, audité avec le
-    précédent, pris par la demande suivante et pas par celle déjà partie ; « Autonomie
-    limitée » et un niveau inconnu refusés ; Marc et un administrateur d'une seule équipe
-    refusés ; aucun champ de plus accepté ; une autre entreprise règle le sien seule),
-    `apps/web/e2e/default-autonomy.spec.ts` (trois niveaux, « Proposition » choisi et
-    relu après rechargement), `apps/web/e2e/memory.spec.ts` (espace vide caché).
+    précédent, pris par la demande suivante et pas par celle déjà partie, pris par une
+    mission confiée ensuite et par son étape ; « Autonomie limitée » et un niveau inconnu
+    refusés ; un niveau stocké qui n'est plus proposé lu tel quel, puis remplacé ; Marc et
+    un administrateur d'une seule équipe refusés ; aucun champ de plus accepté ; une autre
+    entreprise règle le sien seule), `crates/db/tests/isolation.rs` (le réglage d'une autre
+    entreprise ni écrit ni lu), `crates/core/tests/autonomy.rs` (niveau de l'entreprise,
+    défaut et niveaux proposés), `apps/web/e2e/default-autonomy.spec.ts` (trois niveaux,
+    « Proposition » choisi et relu après rechargement ; un niveau qui n'est plus proposé
+    dit, aucun coché), `apps/web/e2e/memory.spec.ts` (espace vide caché).

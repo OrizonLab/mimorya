@@ -116,7 +116,8 @@ Trois protections s'appliquent à chaque envoi :
   rien sans votre accord : toute action qui modifie des données, envoie quelque chose
   hors de l'entreprise ou ne peut pas être défaite attend au mieux votre validation dans
   « Validations » (un niveau d'autonomie plus strict de l'entreprise peut l'interdire
-  tout à fait). Lire et préparer un brouillon restent possibles sans validation.
+  tout à fait). Lire reste possible sans validation, et préparer un brouillon aussi, sauf
+  si l'entreprise a choisi le niveau « Lecture seule ».
 - **L'assistant ne retient rien seul.** Ce qu'il voudrait mémoriser pendant une telle
   demande, même dans votre mémoire personnelle, devient une proposition que vous gardez
   ou non (voir [Mémoire](memoire.md)).
