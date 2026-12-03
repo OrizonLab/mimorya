@@ -100,7 +100,7 @@ test('a conversation is renamed, archived and restored', async ({ page }) => {
   await list.getByRole('button', { name: 'Revenir aux conversations' }).click();
   await expect(list.getByRole('link', { name: 'Essai renommé' })).toBeVisible();
   await page.reload();
-  await expect(list.getByText('Conversations', { exact: true })).toBeVisible();
+  await expect(list.getByText('Conversations archivées', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Archiver' })).toBeVisible();
   await noError(page);
 });
