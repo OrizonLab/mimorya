@@ -11,11 +11,14 @@ use super::BrandImage;
 use crate::services::local_files::{read_within, visible_names};
 
 const KEY: &str = "MIMORYA_BRAND_DIR";
+/// Names read before the folder is refused: it holds two images, a logo
+/// and a favicon, and nothing else.
+const MAX_NAMES: usize = 8;
 
 /// The images the folder holds, or why it is refused.
 pub fn read_folder(folder: &Path) -> anyhow::Result<Vec<(ImageRole, BrandImage)>> {
     let shown = folder.display();
-    let names = visible_names(folder)
+    let names = visible_names(folder, MAX_NAMES)
         .map_err(|problem| anyhow::anyhow!("{KEY} : dossier {shown} {problem}"))?;
     let mut images: Vec<(ImageRole, BrandImage, String)> = Vec::new();
     for name in names {

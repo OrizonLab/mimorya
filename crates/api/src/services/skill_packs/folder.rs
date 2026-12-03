@@ -24,13 +24,10 @@ const MAX_FOLDER_BYTES: u64 = 8 * 1024 * 1024;
 /// refused.
 pub fn read_folder(folder: &Path) -> anyhow::Result<Vec<CatalogPack>> {
     let shown = folder.display();
-    let names = visible_names(folder)
+    let names = visible_names(folder, MAX_OPERATOR_PACKS)
         .map_err(|problem| anyhow::anyhow!("{KEY} : dossier {shown} {problem}"))?;
     if names.len() > MAX_OPERATOR_PACKS {
-        bail!(
-            "{KEY} : {} paquets dans {shown} ; au plus {MAX_OPERATOR_PACKS}",
-            names.len()
-        );
+        bail!("{KEY} : plus de {MAX_OPERATOR_PACKS} paquets dans {shown}");
     }
     let mut budget = MAX_FOLDER_BYTES;
     let mut packs = Vec::with_capacity(names.len());
@@ -56,14 +53,13 @@ pub fn read_folder(folder: &Path) -> anyhow::Result<Vec<CatalogPack>> {
 
 /// The pack `name`'s files, each as text, taken from `budget`.
 fn read_files(path: &Path, name: &str, budget: &mut u64) -> anyhow::Result<Vec<(String, String)>> {
-    let names = visible_names(path)
-        .map_err(|problem| anyhow::anyhow!("{KEY} : dossier {name} {problem}"))?;
     let most = MAX_SKILLS_PER_PACK + 1;
+    let names = visible_names(path, most)
+        .map_err(|problem| anyhow::anyhow!("{KEY} : dossier {name} {problem}"))?;
     if names.len() > most {
         bail!(
-            "{KEY} : {name} : {} fichiers ; au plus {most}, son {MANIFEST} et un fichier par \
-             compétence",
-            names.len()
+            "{KEY} : {name} : plus de {most} fichiers ; un paquet tient son {MANIFEST} et un \
+             fichier par compétence, {MAX_SKILLS_PER_PACK} au plus"
         );
     }
     let mut files = Vec::with_capacity(names.len());

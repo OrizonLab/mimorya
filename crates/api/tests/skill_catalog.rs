@@ -91,7 +91,7 @@ async fn a_catalogue_skill_is_added_active_with_its_cases_and_audited() {
     );
     assert_eq!(version["qualityCriteria"], json!(skill.quality_criteria));
     // Its pack and the catalogue's version, kept for the versions to come
-    // (ADR-235).
+    // (ADR-233).
     let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
     let kept: (Option<String>, Option<i32>) = sqlx::query_as(
         "select s.catalog_pack, v.catalog_version from skills s \

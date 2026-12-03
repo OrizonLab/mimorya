@@ -23,8 +23,9 @@ pub fn read_within(path: &Path, most: u64) -> Result<Vec<u8>, String> {
 }
 
 /// The names a folder holds, hidden ones (`.DS_Store`…) left alone, in
-/// order; why it is not read, in French.
-pub fn visible_names(folder: &Path) -> Result<Vec<String>, String> {
+/// order: one more than `most` at most, the listing stopped there, never a
+/// huge folder read whole to be refused. Why it is not read, in French.
+pub fn visible_names(folder: &Path, most: usize) -> Result<Vec<String>, String> {
     let entries = fs::read_dir(folder).map_err(|error| format!("illisible ({error})"))?;
     let mut names = Vec::new();
     for entry in entries {
@@ -32,6 +33,9 @@ pub fn visible_names(folder: &Path) -> Result<Vec<String>, String> {
         let name = entry.file_name().to_string_lossy().into_owned();
         if !name.starts_with('.') {
             names.push(name);
+            if names.len() > most {
+                break;
+            }
         }
     }
     names.sort();
