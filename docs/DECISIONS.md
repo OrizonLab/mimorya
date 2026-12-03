@@ -17533,11 +17533,12 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     gardée après rechargement, alertes de la conservation et d'une autorisation proposée par
     un autre administrateur, chacune menant à son onglet qui prend le focus, administrateur
     des seules politiques et délégué à la protection des données qui voient leurs onglets
-    sans choix, téléphone), `apps/web/e2e/model-presets.spec.ts` (un niveau refusé parce
-    qu'un réglage a changé entre-temps : le formulaire repart du niveau lu et dit encore le
-    refus, montré hors du choix), `crates/api/tests/model_presets.rs` (une clé, même mal
-    formée, refusée sur la fourniture), et les tests d'isolation et de suppression des tables, qui
-    lisent la nouvelle ;
+    sans choix, gestionnaire des seuls comptes, qui choisit, téléphone),
+    `apps/web/e2e/model-presets.spec.ts` (un niveau refusé parce qu'un réglage a changé
+    entre-temps : le formulaire repart du niveau lu et dit encore le refus, montré hors du
+    choix), `crates/api/tests/model_presets.rs` (une clé, même mal formée, refusée sur la
+    fourniture), et les tests d'isolation et de suppression des tables, qui lisent la
+    nouvelle ;
   - chaque page du manuel d'un onglet avancé dit qu'il apparaît avec « Afficher
     l’administration avancée », et « Premiers pas » dit la vue de chaque onglet ;
   - **la relecture des textes de l'administration**, que l'ADR-229 renvoyait à l'étape 2,

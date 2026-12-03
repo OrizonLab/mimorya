@@ -53,11 +53,11 @@ const APART: [(&str, &str); 14] = [
     ),
     (
         "agent/src/llm/escalation.rs",
-        "the model's settings, read again at step 2",
+        "the « Modèle d’IA » tab's escalation, read again at step 2c (ADR-231)",
     ),
     (
         "agent/src/decision/usage.rs",
-        "the decision service's settings, read again at step 2",
+        "the decision service's settings (« Modèle d’IA »), read again at step 2c (ADR-231)",
     ),
     (
         "agent/src/runtime/delegation/prompt.rs",
