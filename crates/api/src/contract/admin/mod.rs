@@ -36,6 +36,7 @@ mod retention;
 mod roles;
 mod scim;
 mod second_factor_policy;
+mod skill_catalog;
 mod skill_eval_cases;
 mod skill_evaluations;
 mod skills;
@@ -122,6 +123,9 @@ pub use organization::{
     NewOrgUnit, OrgPerson, OrgUnitType, OrgUnitUpdate, OrgUnitView, Organization,
 };
 pub use roles::{Enforcement, NewRole, PermissionView, RoleUpdate, RoleView, Roles};
+pub use skill_catalog::{
+    CatalogHeldSkill, CatalogPackView, CatalogSkillView, SkillCatalog, SkillCatalogAddition,
+};
 pub use skill_eval_cases::{SkillEvalCaseInput, SkillEvalCaseView};
 pub use skill_evaluations::{
     CaseOutcomeView, CaseResultView, EvaluatedCaseView, EvaluationRequest, EvaluationStatus,

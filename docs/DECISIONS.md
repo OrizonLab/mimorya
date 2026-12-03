@@ -17604,3 +17604,66 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     l'escalade, du service de décision, des autorisations OAuth, des connecteurs et du
     registre des traitements, qui lisent les nouveaux libellés ; le test du registre qui
     lit la remarque d'un connecteur désactivé (`processing_register/tests/reach.rs`).
+
+## ADR-233 — Une plateforme simple pour une PME (étape 3a) : un catalogue de compétences par métier
+
+- **Statut** : accepté (2026-12-03)
+- **Contexte** : une PME qui installe la plateforme n'a aucune compétence. Les écrire demande
+  de savoir ce qu'est une procédure lue par l'assistant, ses critères de qualité et ses cas
+  d'évaluation : le gérant d'une PME ne le sait pas, et l'assistant reste alors générique.
+  L'étape 3 du chantier lui donne des compétences prêtes à l'emploi, choisies selon son
+  métier. Elle se fait en trois temps : 3a le catalogue intégré et son ajout en un clic, 3b
+  une nouvelle version du catalogue proposée aux entreprises qui l'ont ajoutée et les
+  paquets de l'exploitant, 3c les suggestions de l'accueil tirées des compétences actives.
+- **Décision** :
+  - **un paquet est un dossier** : `pack.json` (titre, description et, pour chaque
+    compétence, sa description, sa suggestion d'accueil, ses critères de qualité, ses cas
+    d'évaluation, la demande du modèle d'escalade et la version du catalogue) et un fichier
+    Markdown par compétence, son contenu. JSON pour ce qui est court, Markdown pour la
+    procédure : le format se lit sans dépendance nouvelle, et l'exploitant pourra écrire les
+    siens au même format (étape 3b). Le module `skill_catalog` du cœur le lit et le vérifie
+    sans E/S, champ par champ (`deny_unknown_fields`), avec les règles mêmes d'une compétence
+    écrite par un administrateur (nom, description d'une ligne, contenu sans caractère caché,
+    critères, cas) : un paquet n'ajoute rien que l'administration refuserait ;
+  - **trois paquets sont intégrés à la plateforme** (`include_str!`), lus une fois :
+    « Tous métiers » (compte rendu de réunion, réponse à l'e-mail d'un client, synthèse d'un
+    document), « BTP et maintenance » (rapport d'intervention, préparation d'un chantier,
+    trame d'un devis de travaux), « Conseil et services » (proposition commerciale, relance
+    d'une facture impayée, note de synthèse pour un client). Chaque compétence a au moins un
+    critère de qualité et trois cas d'évaluation, dont un où la demande manque de ce qu'il
+    faut : la compétence demande au lieu d'inventer. Aucune ne nomme un outil, aucune
+    n'invente un prix, une date ou une référence ; un nom de compétence est unique dans tout
+    le catalogue, puisqu'il l'est dans une entreprise ;
+  - **une compétence ajoutée est celle de l'entreprise**, écrite comme si un administrateur
+    l'avait écrite : la compétence, sa version 1 active (note « Version 1 du catalogue
+    « … » ») et ses cas d'évaluation, en une transaction sous le verrou d'administration,
+    tracée (`skill.added_from_catalog` : nom, paquet, versions, nombre de cas et de critères,
+    jamais le contenu). Elle vit ensuite comme toute autre : nouvelle version, évaluation,
+    retrait, suppression. Active aussitôt, parce qu'elle est écrite et relue par la
+    plateforme et que l'en ajouter est déjà le choix de l'administrateur : un brouillon à
+    activer ensuite serait un second geste sans décision nouvelle ;
+  - **la marque du catalogue** : `skills.catalog_pack` (le paquet d'où vient la compétence) et
+    `skill_versions.catalog_version` (la version du catalogue d'où vient une version), que
+    l'étape 3b compare à la version du catalogue pour en proposer une plus récente. Aucune
+    donnée personnelle ;
+  - **refus** : un nom déjà pris dans l'entreprise (le catalogue le dit, sans bouton, et
+    l'API refuse en 409 : la compétence de l'entreprise n'est jamais remplacée), une
+    compétence absente du paquet nommé (404), la limite des compétences actives
+    (`MAX_ACTIVE_SKILLS`). Le catalogue et l'ajout demandent `skill:manage` sur toute
+    l'entreprise, comme l'onglet ;
+  - **écran** : une section « Catalogue » sous la liste des compétences de l'onglet
+    « Compétences » (vue simple, ADR-231), un paquet par carte, chaque compétence avec sa
+    description, une demande qu'elle couvre, son nom et ce qui l'accompagne, et « Ajouter »,
+    ou « Ajoutée », « Ajoutée, retirée », ou le nom déjà pris.
+- **Conséquences** :
+  - une PME a des compétences de son métier en quelques clics, et des cas pour les évaluer ;
+  - le catalogue est livré avec la plateforme : une version nouvelle d'une compétence arrive
+    avec une mise à jour, et ne change pas celle qu'une entreprise a déjà ajoutée (3b la lui
+    proposera) ;
+  - tests : `crates/core/src/skill_catalog/tests.rs` (paquets intégrés lus et vérifiés, trois
+    cas au moins, noms uniques, refus d'un paquet, textes des paquets tenus à la charte de
+    rédaction, que lit l'administration), `crates/api/tests/skill_catalog.rs`
+    (ajout actif avec ses cas et audité, nom déjà pris, compétence absente, membre et
+    administrateur d'une seule unité refusés, compétences d'une autre entreprise sans effet,
+    limite des compétences actives), `apps/web/e2e/skill-catalog.spec.ts` (ajout en un clic,
+    relu après rechargement, retrait et suppression).

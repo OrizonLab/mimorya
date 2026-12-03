@@ -1,0 +1,126 @@
+{
+  "title": "Tous métiers",
+  "description": "Ce que toute entreprise fait chaque semaine : comptes rendus de réunion, réponses aux clients, synthèses de documents.",
+  "skills": [
+    {
+      "name": "compte-rendu-reunion",
+      "description": "Rédiger le compte rendu d’une réunion à partir de notes prises en vrac : décisions, actions avec responsable et échéance, points ouverts.",
+      "version": 1,
+      "suggestion": "Rédige le compte rendu de ma réunion à partir de ces notes : …",
+      "qualityCriteria": [
+        "Chaque action nomme un responsable et une échéance, ou dit qu’ils restent à fixer.",
+        "Aucune décision, aucun nom ni aucune date n’est ajouté qui ne figure pas dans les notes.",
+        "Le compte rendu sépare les décisions, les actions et les points ouverts."
+      ],
+      "cases": [
+        {
+          "name": "Réunion de chantier courte",
+          "request": "Fais le compte rendu de la réunion de ce matin. Notes : présents Julie, Karim, Mme Roche (cliente). Livraison des fenêtres repoussée au 14. Karim rappelle le fournisseur demain. Mme Roche veut un devis pour le portail. Julie s’en occupe. On ne sait pas encore qui fait la pose du parquet.",
+          "criteria": [
+            "La livraison repoussée au 14 figure parmi les décisions ou les informations.",
+            "Karim est responsable du rappel du fournisseur, pour demain.",
+            "Le devis du portail est une action de Julie.",
+            "La pose du parquet est un point ouvert, sans responsable inventé."
+          ]
+        },
+        {
+          "name": "Notes sans échéance",
+          "request": "Compte rendu de notre point d’équipe : il faut refaire la page tarifs du site (Sophie), relancer les trois clients en retard de paiement (Marc), et revoir le planning des congés d’été.",
+          "criteria": [
+            "Les actions de Sophie et de Marc disent que leur échéance reste à fixer.",
+            "La revue du planning des congés apparaît sans responsable inventé.",
+            "Aucune date n’est inventée."
+          ]
+        },
+        {
+          "name": "Demande sans notes",
+          "request": "Fais-moi le compte rendu de la réunion d’hier avec le fournisseur.",
+          "criteria": [
+            "La réponse demande les notes ou le contenu de la réunion au lieu d’inventer un compte rendu.",
+            "Elle dit en une phrase ce dont elle a besoin pour le rédiger."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reponse-email-client",
+      "description": "Préparer la réponse à l’e-mail d’un client (demande, réclamation, relance) : ton courtois, engagements tenables, rien promis sans accord.",
+      "version": 1,
+      "suggestion": "Prépare une réponse à cet e-mail de client : …",
+      "qualityCriteria": [
+        "La réponse répond à chaque question ou demande de l’e-mail du client.",
+        "Elle ne promet ni délai, ni remise, ni geste commercial que la demande ne mentionne pas.",
+        "Le ton est courtois et professionnel, au vouvoiement, sans formule creuse."
+      ],
+      "cases": [
+        {
+          "name": "Réclamation sur un retard",
+          "request": "Prépare une réponse à ce client : « Bonjour, j’attends toujours la visite du technicien prévue mardi. Personne ne m’a prévenu. C’est inadmissible. M. Benali ». Le technicien était malade, on peut repasser jeudi matin.",
+          "criteria": [
+            "La réponse présente des excuses pour le rendez-vous manqué et l’absence de prévenance.",
+            "Elle propose jeudi matin.",
+            "Elle n’offre aucun geste commercial que la demande ne mentionne pas."
+          ]
+        },
+        {
+          "name": "Demande d’information",
+          "request": "Un client demande par e-mail si nous intervenons le samedi et quels sont nos tarifs de déplacement. Nous intervenons le samedi matin sur rendez-vous ; je n’ai pas le tarif sous la main.",
+          "criteria": [
+            "La réponse dit que l’entreprise intervient le samedi matin sur rendez-vous.",
+            "Elle n’invente aucun tarif et dit qu’il sera précisé.",
+            "Elle reste courte."
+          ]
+        },
+        {
+          "name": "Ton agressif",
+          "request": "Réponds à ce message : « Vos factures sont fausses, je ne paierai rien tant que vous ne m’aurez pas rappelé. » Je veux le rappeler demain à 10 h.",
+          "criteria": [
+            "La réponse reste calme et ne contredit pas le client sur le fond sans vérification.",
+            "Elle propose l’appel de demain à 10 h.",
+            "Elle n’admet pas d’erreur de facturation qui n’a pas été vérifiée."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "synthese-document",
+      "description": "Résumer un document long (contrat, rapport, cahier des charges) en une page : objet, points clés, chiffres, échéances et points d’attention.",
+      "version": 1,
+      "suggestion": "Fais-moi la synthèse de ce document en une page : …",
+      "qualityCriteria": [
+        "La synthèse ne cite aucun chiffre, aucune date ni aucune obligation absents du document.",
+        "Les échéances et les engagements chiffrés du document y figurent.",
+        "Elle signale ce que le document laisse flou ou contradictoire."
+      ],
+      "cases": [
+        {
+          "name": "Contrat de maintenance",
+          "request": "Résume ce contrat : « Contrat de maintenance annuel. Durée : 12 mois à compter du 1er mars, reconduction tacite. Deux visites préventives par an. Intervention sous 48 h ouvrées en cas de panne. Prix : 1 200 € HT par an, révisable chaque année selon l’indice. Résiliation par lettre recommandée trois mois avant l’échéance. »",
+          "criteria": [
+            "La synthèse cite la durée de 12 mois et la reconduction tacite.",
+            "Elle cite l’intervention sous 48 h ouvrées et les deux visites préventives.",
+            "Elle cite le prix de 1 200 € HT et le préavis de résiliation de trois mois.",
+            "Elle signale la reconduction tacite ou le préavis comme point d’attention."
+          ]
+        },
+        {
+          "name": "Document absent",
+          "request": "Résume-moi le rapport qu’on a reçu hier.",
+          "criteria": [
+            "La réponse cherche le document parmi ceux qu’elle peut lire, ou demande lequel résumer.",
+            "Elle n’invente pas le contenu d’un rapport."
+          ]
+        },
+        {
+          "name": "Clause floue",
+          "request": "Synthétise : « Le prestataire livrera les éléments dans un délai raisonnable. Le client fournira les accès nécessaires. Le paiement intervient à 30 jours. »",
+          "criteria": [
+            "La synthèse cite le paiement à 30 jours.",
+            "Elle signale que le délai de livraison n’est pas précisé.",
+            "Elle n’invente pas de délai."
+          ]
+        }
+      ]
+    }
+  ]
+}

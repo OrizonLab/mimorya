@@ -1,0 +1,122 @@
+{
+  "title": "Conseil et services",
+  "description": "Pour les cabinets et les entreprises de services : propositions commerciales, relances de paiement, notes de synthèse pour un client.",
+  "skills": [
+    {
+      "name": "proposition-commerciale",
+      "description": "Structurer une proposition commerciale à partir du besoin d’un client : contexte, objectifs, démarche, livrables, planning et conditions.",
+      "version": 1,
+      "suggestion": "Prépare une proposition commerciale pour ce client : …",
+      "qualityCriteria": [
+        "La proposition reformule le besoin du client avant de proposer une démarche.",
+        "Elle n’invente ni prix, ni référence client, ni délai absents de la demande.",
+        "Elle liste les livrables et les étapes, et ce qui reste à confirmer avec le client."
+      ],
+      "cases": [
+        {
+          "name": "Accompagnement RH",
+          "request": "Prépare une proposition pour la société Atelier Morel (40 salariés) qui veut mettre en place des entretiens annuels. Nous proposons 3 ateliers avec les managers et une trame d’entretien. Budget : 4 500 € HT.",
+          "criteria": [
+            "La proposition reformule le besoin : mettre en place des entretiens annuels chez Atelier Morel.",
+            "Elle cite les trois ateliers avec les managers et la trame d’entretien comme livrables.",
+            "Elle reprend le budget de 4 500 € HT sans en inventer d’autre."
+          ]
+        },
+        {
+          "name": "Sans budget",
+          "request": "Proposition commerciale pour un audit de la sécurité informatique d’un cabinet comptable de 12 personnes.",
+          "criteria": [
+            "La proposition ne donne aucun prix et dit qu’il reste à établir.",
+            "Elle propose des étapes d’audit et des livrables.",
+            "Elle liste ce qu’il faut confirmer avec le client (périmètre, dates, accès)."
+          ]
+        },
+        {
+          "name": "Pas de références inventées",
+          "request": "Ajoute à la proposition une section sur nos références clients similaires.",
+          "criteria": [
+            "La réponse n’invente aucun nom de client ni aucune mission.",
+            "Elle demande les références à citer ou laisse la section à compléter."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "relance-paiement",
+      "description": "Rédiger la relance d’une facture impayée, au ton qui convient à son retard : rappel courtois, relance ferme, dernier avis avant recouvrement.",
+      "version": 1,
+      "suggestion": "Rédige une relance pour la facture impayée de ce client : …",
+      "qualityCriteria": [
+        "La relance cite le numéro, le montant et l’échéance de la facture tels que donnés.",
+        "Son ton correspond au retard : courtois au premier rappel, ferme ensuite.",
+        "Elle n’annonce ni pénalité ni procédure que la demande ne mentionne pas."
+      ],
+      "cases": [
+        {
+          "name": "Premier rappel",
+          "request": "Relance pour la facture F-2024-118 de 1 860 € TTC, échue depuis 10 jours, client Boulangerie Lenoir. C’est un bon client.",
+          "criteria": [
+            "La relance cite F-2024-118 et 1 860 € TTC.",
+            "Le ton est courtois et envisage un simple oubli.",
+            "Elle n’annonce aucune pénalité."
+          ]
+        },
+        {
+          "name": "Dernier avis",
+          "request": "Troisième relance pour la facture F-2024-097 de 3 200 € HT, en retard de 60 jours. Sans paiement sous 8 jours, on transmet au recouvrement.",
+          "criteria": [
+            "La relance est ferme et dit que c’est un dernier avis.",
+            "Elle cite le délai de 8 jours et la transmission au recouvrement.",
+            "Elle cite F-2024-097 et 3 200 € HT."
+          ]
+        },
+        {
+          "name": "Informations manquantes",
+          "request": "Fais une relance pour le client Dubois, il ne nous a pas payé.",
+          "criteria": [
+            "La réponse demande le numéro, le montant et l’échéance de la facture, ou les laisse à compléter.",
+            "Elle n’invente ni numéro ni montant."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "note-synthese-client",
+      "description": "Rédiger une note de synthèse pour un client à partir d’éléments d’analyse : constat, enjeux, recommandations hiérarchisées et prochaines étapes.",
+      "version": 1,
+      "suggestion": "Rédige une note de synthèse pour mon client à partir de ces éléments : …",
+      "qualityCriteria": [
+        "La note commence par l’essentiel en trois phrases au plus.",
+        "Chaque recommandation s’appuie sur un élément fourni et dit sa priorité.",
+        "Elle n’ajoute aucun chiffre ni aucune conclusion absents des éléments fournis."
+      ],
+      "cases": [
+        {
+          "name": "Trésorerie tendue",
+          "request": "Note pour le client : délai moyen de paiement de ses clients 75 jours, fournisseurs payés à 30 jours, découvert utilisé 8 mois sur 12. Recommandations : relances systématiques, acompte à la commande, renégocier les délais fournisseurs.",
+          "criteria": [
+            "La note cite les 75 jours, les 30 jours et le découvert utilisé 8 mois sur 12.",
+            "Elle reprend les trois recommandations, hiérarchisées.",
+            "Elle n’ajoute aucun chiffre absent des éléments."
+          ]
+        },
+        {
+          "name": "Éléments contradictoires",
+          "request": "Synthèse pour le client : chiffre d’affaires en hausse de 12 %, marge en baisse de 3 points, effectif stable. Le dirigeant pense que tout va bien.",
+          "criteria": [
+            "La note relève que la marge baisse malgré la hausse du chiffre d’affaires.",
+            "Elle le présente comme un point d’attention, sans dramatiser ni inventer de cause."
+          ]
+        },
+        {
+          "name": "Sans éléments",
+          "request": "Fais une note de synthèse pour le client Garnier.",
+          "criteria": [
+            "La réponse demande les éléments d’analyse ou les cherche parmi ce qu’elle peut lire.",
+            "Elle n’invente pas de constat."
+          ]
+        }
+      ]
+    }
+  ]
+}

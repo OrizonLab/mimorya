@@ -82,6 +82,7 @@ pub mod scim_users;
 pub mod second_factor_settings;
 pub mod second_factors;
 pub mod secrets;
+pub mod skill_catalog;
 pub mod skill_eval_cases;
 pub mod skill_evaluations;
 pub mod skill_proposal_notices;

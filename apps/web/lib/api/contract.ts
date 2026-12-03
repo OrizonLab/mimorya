@@ -456,6 +456,46 @@ error: string | null,
 answer: string | null, issues: Array<string> | null, tools: Array<ToolCallView> | null, };
 
 /**
+ * The company's skill bearing a catalogue skill's name.
+ */
+export type CatalogHeldSkill = { skillId: string, status: SkillStatus,
+/**
+ * Added from this pack; `false` when the company wrote a skill of
+ * that name itself.
+ */
+fromCatalog: boolean, };
+
+/**
+ * A pack of the catalogue: skills written for a trade.
+ */
+export type CatalogPackView = { key: string, title: string, description: string, skills: Array<CatalogSkillView>, };
+
+/**
+ * A skill of a pack, as the company would get it.
+ */
+export type CatalogSkillView = { name: string, description: string,
+/**
+ * The catalogue's version of the skill.
+ */
+version: number,
+/**
+ * A request it covers, as a person would make it.
+ */
+suggestion: string, qualityCriteria: Array<string>,
+/**
+ * How many evaluation cases come with it.
+ */
+cases: number,
+/**
+ * Whether it asks for the company's escalation model (ADR-207).
+ */
+modelEscalation: boolean,
+/**
+ * The company's skill of that name, when it has one.
+ */
+held: CatalogHeldSkill | null, };
+
+/**
  * A source the agent's answer relies on: an identifier returned by a tool.
  */
 export type Citation = { type: string, id: string, label?: string, };
@@ -3560,6 +3600,17 @@ export type SkillActivation = { version: number,
  * (ADR-104). Absent: not confirmed.
  */
 confirmed?: boolean, };
+
+/**
+ * `GET /admin/skill-catalog`.
+ */
+export type SkillCatalog = { packs: Array<CatalogPackView>, };
+
+/**
+ * Body of `POST /admin/skill-catalog/additions`: the skill `skill` of the
+ * pack `pack`, added to the company, its version active.
+ */
+export type SkillCatalogAddition = { pack: string, skill: string, };
 
 /**
  * `GET /admin/skills/{id}`: the skill and its versions, the latest first,

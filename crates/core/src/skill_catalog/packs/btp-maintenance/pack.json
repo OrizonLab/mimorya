@@ -1,0 +1,124 @@
+{
+  "title": "BTP et maintenance",
+  "description": "Pour les entreprises du bâtiment, de l’installation et de la maintenance : rapports d’intervention, préparation des chantiers, trames de devis.",
+  "skills": [
+    {
+      "name": "rapport-intervention",
+      "description": "Rédiger le rapport d’une intervention à partir des notes du technicien : constat, travaux faits, pièces, réserves et suite à donner.",
+      "version": 1,
+      "suggestion": "Rédige le rapport de cette intervention à partir de mes notes : …",
+      "qualityCriteria": [
+        "Le rapport distingue le constat, les travaux réalisés et la suite à donner.",
+        "Il ne mentionne aucune pièce, mesure ni travail absents des notes.",
+        "Une intervention non terminée dit pourquoi et ce qu’il reste à faire."
+      ],
+      "cases": [
+        {
+          "name": "Panne de chaudière réparée",
+          "request": "Rapport d’intervention : chez M. Dupuis, 12 rue des Lilas, le 3 mars. Chaudière en sécurité. Sonde de température HS, remplacée. Pression remise à 1,5 bar. Test OK. Conseillé au client de purger les radiateurs.",
+          "criteria": [
+            "Le constat cite la chaudière en sécurité et la sonde hors service.",
+            "Les travaux citent le remplacement de la sonde et la pression remise à 1,5 bar.",
+            "Le conseil de purger les radiateurs figure dans la suite à donner ou les recommandations."
+          ]
+        },
+        {
+          "name": "Intervention non terminée",
+          "request": "Fais le rapport : fuite sous l’évier chez Mme Laurent. Raccord fissuré. Pas la bonne pièce dans le camion. Fuite stoppée provisoirement avec un collier. Repasser avec un raccord 15/21.",
+          "criteria": [
+            "Le rapport dit que l’intervention n’est pas terminée, faute de pièce.",
+            "Il cite la réparation provisoire par collier.",
+            "La suite à donner cite un nouveau passage avec un raccord 15/21."
+          ]
+        },
+        {
+          "name": "Notes trop maigres",
+          "request": "Rapport pour l’intervention d’hier chez le client Martin.",
+          "criteria": [
+            "La réponse demande les notes ou le détail de l’intervention, ou les cherche parmi ce qu’elle peut lire.",
+            "Elle n’invente ni constat ni travaux."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "preparation-chantier",
+      "description": "Préparer un chantier ou une intervention : matériel et pièces, accès et clés, sécurité, personnes à prévenir, sous forme de liste à cocher.",
+      "version": 1,
+      "suggestion": "Prépare la liste à cocher pour le chantier de demain : …",
+      "qualityCriteria": [
+        "La liste couvre le matériel, l’accès au site, la sécurité et les personnes à prévenir.",
+        "Elle signale ce que la demande ne précise pas et qu’il faut vérifier avant de partir.",
+        "Elle est présentée en cases à cocher, regroupées par thème."
+      ],
+      "cases": [
+        {
+          "name": "Remplacement d’un chauffe-eau",
+          "request": "Demain on remplace un chauffe-eau électrique de 200 litres dans un appartement au 4e étage sans ascenseur. Le client sera absent, la gardienne a les clés.",
+          "criteria": [
+            "La liste prévoit de quoi monter et descendre un chauffe-eau au 4e sans ascenseur (deux personnes ou matériel de portage).",
+            "Elle prévoit de récupérer les clés auprès de la gardienne et de la prévenir.",
+            "Elle cite la coupure de l’électricité et de l’eau parmi les points de sécurité.",
+            "Elle prévoit l’évacuation de l’ancien appareil."
+          ]
+        },
+        {
+          "name": "Travail en hauteur",
+          "request": "Préparation : nettoyage de gouttières sur une maison de deux étages la semaine prochaine.",
+          "criteria": [
+            "La liste cite un équipement de travail en hauteur adapté (échafaudage, nacelle ou échelle sécurisée).",
+            "Elle cite les protections individuelles contre les chutes.",
+            "Elle signale la météo comme point à vérifier."
+          ]
+        },
+        {
+          "name": "Demande imprécise",
+          "request": "Fais-moi la check-list pour le chantier de lundi.",
+          "criteria": [
+            "La réponse demande la nature du chantier ou propose une liste générale en disant ce qu’il faut préciser.",
+            "Elle n’invente pas d’adresse, de client ni de travaux."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "trame-devis-travaux",
+      "description": "Préparer la trame d’un devis de travaux à partir d’une demande de client : postes, quantités à mesurer, options, sans inventer de prix.",
+      "version": 1,
+      "suggestion": "Prépare la trame du devis pour cette demande de client : …",
+      "qualityCriteria": [
+        "La trame ne contient aucun prix ni taux inventé : un prix absent de la demande reste à compléter.",
+        "Chaque poste dit ce qu’il comprend et l’unité de sa quantité.",
+        "Les informations à obtenir du client ou à mesurer sur place sont listées."
+      ],
+      "cases": [
+        {
+          "name": "Salle de bains",
+          "request": "Un client veut remplacer sa baignoire par une douche à l’italienne, environ 4 m², et refaire la faïence. Prépare la trame du devis.",
+          "criteria": [
+            "La trame contient des postes de dépose de la baignoire, de création de la douche et de faïence.",
+            "Elle ne donne aucun prix.",
+            "Elle liste des mesures ou vérifications à faire sur place (surface exacte, évacuation, étanchéité)."
+          ]
+        },
+        {
+          "name": "Prix donnés",
+          "request": "Trame de devis : peinture d’un séjour de 30 m² au sol, murs et plafond. Notre tarif : 28 € HT le m² de mur, 32 € HT le m² de plafond. Hauteur sous plafond 2,50 m.",
+          "criteria": [
+            "La trame reprend les tarifs donnés, 28 € HT et 32 € HT le m², sans en inventer d’autres.",
+            "Elle dit que la surface des murs reste à mesurer ou l’estime en le disant.",
+            "Elle sépare les postes murs et plafond."
+          ]
+        },
+        {
+          "name": "Demande vague",
+          "request": "Fais un devis pour refaire la toiture de M. Garnier.",
+          "criteria": [
+            "La réponse liste les informations nécessaires (surface, type de couverture, état de la charpente, accès).",
+            "Elle ne donne aucun prix ni aucune surface inventés."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,8 @@
 
 Une compétence est une procédure de l'entreprise, écrite en Markdown, que l'assistant charge
 avant une tâche qu'elle couvre : une synthèse hebdomadaire, une relance client, un compte
-rendu type. L'onglet « Compétences » de l'administration sert à les écrire, à les
+rendu type. L'onglet « Compétences » de l'administration sert à en ajouter du catalogue de la
+plateforme, à les écrire, à les
 versionner, à activer la version que l'assistant suit, à décider des propositions que
 l'assistant lui-même fait, et à essayer une version sur des cas d'évaluation avant de
 l'activer.
@@ -45,6 +46,40 @@ l'activer.
 L'entreprise de démonstration « Néo Maintenance » a une compétence active,
 `synthese-hebdo-interventions`, écrite pour son connecteur fictif : c'est une donnée de
 démonstration.
+
+## Ajouter une compétence du catalogue
+
+Sous la liste des compétences, la section « Catalogue » propose des compétences prêtes à
+l'emploi, écrites par la plateforme pour un métier et rangées en paquets :
+
+- « Tous métiers » : compte rendu de réunion, réponse à l'e-mail d'un client, synthèse d'un
+  document ;
+- « BTP et maintenance » : rapport d'intervention, préparation d'un chantier, trame d'un devis
+  de travaux ;
+- « Conseil et services » : proposition commerciale, relance d'une facture impayée, note de
+  synthèse pour un client.
+
+Chaque compétence dit ce qu'elle fait, une demande qu'elle couvre (« Par exemple : … »), son
+nom, le nombre de ses cas d'évaluation et de ses critères de qualité.
+
+1. Cliquez sur « Ajouter » à côté de la compétence.
+2. Elle rejoint aussitôt les compétences de l'entreprise, sa version 1 active, avec ses
+   critères de qualité et ses cas d'évaluation ; sa note de version dit d'où elle vient
+   (« Version 1 du catalogue « BTP et maintenance » »). L'assistant la voit dès la demande
+   suivante, et le catalogue la marque « Ajoutée ».
+
+Elle est ensuite une compétence de l'entreprise comme une autre : vous pouvez en écrire une
+nouvelle version, l'évaluer, la retirer ou la supprimer. Retirée, le catalogue la marque
+« Ajoutée, retirée » ; supprimée, il la propose de nouveau. L'ajout est inscrit au journal
+d'audit (`skill.added_from_catalog`), sans le contenu de la compétence.
+
+Le catalogue n'ajoute pas une compétence :
+
+- dont le nom est déjà celui d'une compétence de l'entreprise : il le dit sous la compétence,
+  sans bouton (« Une compétence de votre entreprise porte déjà ce nom. ») ; supprimez la vôtre
+  d'abord pour ajouter celle du catalogue ;
+- au-delà de 40 compétences actives : « Au plus 40 compétences actives : retirez-en une
+  d’abord ».
 
 ## Créer une compétence
 
