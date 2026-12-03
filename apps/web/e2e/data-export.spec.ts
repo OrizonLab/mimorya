@@ -14,6 +14,12 @@ test('one downloads one’s own data', async ({ page, newContext }) => {
   await signIn(page, demo.marc);
   await page.goto('/account');
   const section = page.getByRole('region', { name: 'Mes données' });
+  // Erasing one's account is asked of an administrator, and the section says how.
+  await expect(
+    section.getByText(
+      'Pour faire effacer votre compte, demandez-le à votre administrateur : il le désactive, puis l’efface.',
+    ),
+  ).toBeVisible();
   const downloading = page.waitForEvent('download');
   await section.getByRole('button', { name: 'Télécharger mes données' }).click();
   const download = await downloading;

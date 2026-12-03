@@ -18,6 +18,7 @@ mod account_erasure;
 mod added_connectors;
 mod approval_routing;
 mod assignments;
+mod autonomy;
 mod connector_authorization;
 mod connector_config;
 mod connector_identity;
@@ -80,6 +81,7 @@ pub(crate) use account_access::{TakenAccess, let_go, take_access};
 pub use account_erasure::erase_account;
 pub use approval_routing::{manager_risks, set_manager_risks};
 pub use assignments::{grant_role, revoke_role};
+pub use autonomy::{default_autonomy, set_default_autonomy};
 pub use connector_authorization::{
     AUTHORIZATION_COOKIE, AuthorizationFailure, AuthorizationStart, OAuthReturn, PERSON_AUTHORIZED,
     PersonServer, attempt_holder, authorization_cookie, cleared_authorization_cookie,

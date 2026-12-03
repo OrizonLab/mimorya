@@ -1,7 +1,8 @@
 # Circuit de validation
 
-L'onglet « Circuit de validation » décide qui valide les actions de l'assistant. Par
-défaut, chacun valide les actions faites pour lui. L'entreprise peut confier certaines
+L'onglet « Circuit de validation » règle le niveau d'autonomie auquel partent les
+demandes, et qui valide les actions de l'assistant. Par défaut, chacun valide les actions
+faites pour lui. L'entreprise peut confier certaines
 actions, selon leur risque, au responsable de la personne. Cette page explique aussi
 quelles actions demandent une validation, les niveaux d'autonomie, les échéances et les
 relances.
@@ -13,7 +14,7 @@ il apparaît avec le bouton « Afficher l’administration avancée » (voir
 [Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
 
 - `policy:manage` (« Gérer les politiques d’accès »), sur toute l'entreprise, ouvre
-  l'onglet et son réglage. Le rôle « Administrateur technique » la contient.
+  l'onglet et ses deux réglages. Le rôle « Administrateur technique » la contient.
 - Valider pour les autres demande la permission « Valider les actions de son périmètre »
   (`approval:decide`) sur la personne. Aucun rôle de la plateforme ne la contient : il faut
   la mettre dans un rôle de l'entreprise (voir [Rôles](roles.md)).
@@ -44,10 +45,13 @@ niveau d'autonomie le laisse s'exécuter.
 
 En pratique :
 
-- Les demandes partent au niveau d'autonomie de l'entreprise : « Exécution après
-  validation » par défaut. L'administration n'offre ni réglage de ce niveau, ni moyen de
-  déclarer un outil autonome. À ce niveau, toute action « Modification », « Impact
-  externe » ou « Irréversible » attend une validation humaine.
+- Les demandes partent au niveau d'autonomie de l'entreprise, « Exécution après
+  validation » tant qu'aucun autre n'est choisi (voir
+  [Choisir le niveau d'autonomie](#choisir-le-niveau-dautonomie)). À ce niveau, toute
+  action « Modification », « Impact externe » ou « Irréversible » attend une validation
+  humaine.
+- L'administration n'offre pas encore de moyen de déclarer un outil autonome : pour cette
+  raison, « Autonomie limitée » n'est pas proposé.
 - Les sous-agents et les évaluations de compétences travaillent en « Lecture seule ».
 - Le niveau de chaque demande s'affiche dans « Historique », sous « Autonomie » (voir
   [Historique](../utilisateur/historique.md)).
@@ -76,10 +80,26 @@ Les paramètres validés par une personne sont exécutés tels quels.
 La position seule n'accorde rien : un responsable d'unité qui ne détient pas la permission
 est passé, et l'on cherche au-dessus.
 
+## Choisir le niveau d'autonomie
+
+1. Ouvrez l'onglet « Circuit de validation ». La première carte s'intitule « Niveau
+   d’autonomie de l’assistant ».
+2. Choisissez « Lecture seule », « Proposition » ou « Exécution après validation ». Chaque
+   choix dit ce que l'assistant peut alors faire.
+3. Cliquez sur « Enregistrer le niveau ». Le bouton reste grisé tant que rien n'a changé.
+
+Le niveau vaut pour les demandes qui partent ensuite, qu'elles viennent d'une conversation,
+d'une tâche planifiée, d'une mission, d'une messagerie ou d'un déclencheur. Une demande déjà
+partie garde le sien, de même que chaque étape d'une mission déjà confiée. Le changement est
+inscrit au journal d'audit, avec le niveau précédent (`autonomy.updated`).
+
+Quel que soit le niveau, les droits de la personne pour qui l'assistant agit s'appliquent
+d'abord : un niveau plus large n'accorde aucun droit.
+
 ## Choisir les actions validées par un responsable
 
-1. Ouvrez l'onglet « Circuit de validation ». La carte s'intitule « Actions validées par un
-   responsable ».
+1. Ouvrez l'onglet « Circuit de validation ». La seconde carte s'intitule « Actions
+   validées par un responsable ».
 2. Cochez les risques à confier aux responsables : « Lecture », « Brouillon »,
    « Modification », « Impact externe », « Irréversible ». Aucune case cochée : chacun
    valide ses propres actions.
@@ -182,13 +202,14 @@ lui-même ne le peut pas (maladie, accident), l'administrateur des comptes le fa
 
 ## Références
 
-- ADR-059 (validation par un responsable), ADR-060 (avis par e-mail), ADR-061
+- ADR-059 (validation par un responsable), ADR-240 (niveau d'autonomie de l'entreprise), ADR-060 (avis par e-mail), ADR-061
   (expiration), ADR-062 (relance), ADR-071 à ADR-073 (absence et remplaçant), ADR-078
   et ADR-079 (absence déclarée par l'administrateur), ADR-094 (e-mails choisis par
   chacun), ADR-130, ADR-137 et ADR-142 (avis dans Slack, Telegram et Teams), ADR-213
   (service de décision, D5 et D6).
 - `apps/web/components/admin/approval-routing/`,
-  `crates/api/src/routes/admin/approval_routing.rs`,
+  `crates/api/src/routes/admin/approval_routing.rs`, `crates/api/src/routes/admin/autonomy.rs`,
+  `crates/api/src/services/admin/autonomy.rs`,
   `crates/api/src/services/admin/approval_routing.rs`,
   `crates/api/src/services/runs/approval_routing.rs`, `crates/core/src/approval_routing.rs`,
   `crates/core/src/autonomy.rs`.

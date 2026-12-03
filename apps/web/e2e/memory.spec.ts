@@ -1,5 +1,6 @@
 // A user's own memory: what they add is kept, shown in their personal space,
-// and deleted on request (right to erasure), once the deletion is confirmed.
+// and deleted on request (right to erasure), once the deletion is confirmed;
+// the assistant’s experience, which nothing writes yet, is not shown empty.
 import { demo, expect, signIn, test } from './support/fixtures';
 
 test('a user adds a personal memory, then deletes it', async ({ page }) => {
@@ -26,4 +27,15 @@ test('a user adds a personal memory, then deletes it', async ({ page }) => {
   await page.reload();
   await expect(page.getByText('Chargement…')).toHaveCount(0);
   await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+});
+
+test('the assistant’s experience is shown only when it holds something', async ({ page }) => {
+  // Nothing writes it in the demonstration company (issue #304).
+  await signIn(page, demo.marc);
+  await page.goto('/memory');
+  await expect(page.getByText('Chargement…')).toHaveCount(0);
+  for (const space of ['Ma mémoire', 'Équipes et services', 'Entreprise']) {
+    await expect(page.getByRole('heading', { name: space, exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole('heading', { name: 'Expérience de l’assistant' })).toHaveCount(0);
 });

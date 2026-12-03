@@ -68,6 +68,19 @@ mod tests {
         assert_eq!(demo, keys(&permission_catalog()));
     }
 
+    /// The labels are read on the roles and policies screens: their
+    /// apostrophes are typographic, as the interface charter writes them
+    /// (docs/REDACTION_INTERFACE.md, issue #305).
+    #[test]
+    fn every_label_writes_its_apostrophes_as_the_charter_does() {
+        let catalog = permission_catalog();
+        let straight: Vec<&str> = (catalog.iter().map(|p| p.label))
+            .filter(|label| label.contains('\''))
+            .collect();
+        assert!(straight.is_empty(), "straight apostrophes in {straight:?}");
+        assert!(catalog.iter().any(|p| p.label.contains('’')));
+    }
+
     #[test]
     fn a_permission_named_stays_shown_without_its_connector() {
         let kept = keys(&shown_catalog(&uses(&[], &["intervention:read"])));

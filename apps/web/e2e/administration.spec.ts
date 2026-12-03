@@ -15,6 +15,17 @@ test.beforeEach(({ page }) => {
 test('a custom role is created, changed and deleted', async ({ page }) => {
   await openAdmin(page, 'Rôles');
   await page.getByRole('button', { name: 'Nouveau rôle' }).click();
+  // The permissions come grouped, each group named in the interface's words.
+  await expect(
+    page
+      .getByRole('group', { name: 'Conservation des données' })
+      .getByRole('checkbox', { name: 'Régler la conservation des données' }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('group', { name: 'Conformité' })
+      .getByRole('checkbox', { name: 'Consulter le registre des traitements' }),
+  ).toBeVisible();
   await page.getByLabel('Nom').fill('Planificateur e2e');
   await page.getByLabel('Description').fill('Prépare les plannings');
   await page.getByRole('checkbox', { name: 'Consulter les plannings' }).check();

@@ -84,6 +84,16 @@ test('a person makes a hook, another system posts to it, and she reads the run',
   await signIn(page, demo.lea);
   left.page = page;
   await openAutomation(page, 'Déclencheurs');
+  // What the tab is for, in one sentence; what an action waits for, under its help.
+  await expect(
+    page.getByText(
+      'Donnez à vos autres outils (supervision, formulaire, gestion des tickets) une adresse où envoyer une demande à l’assistant.',
+    ),
+  ).toBeVisible();
+  await page.getByText('Comment ça marche ?').click();
+  await expect(
+    page.getByText(/vous attend dans « Validations », quand votre entreprise permet de le faire\./),
+  ).toBeVisible();
 
   const form = page.getByRole('region', { name: 'Nouveau déclencheur' });
   await form.getByLabel('Intitulé').fill(TITLE);
