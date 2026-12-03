@@ -169,6 +169,7 @@ pub fn typescript() -> String {
     declarations.add::<admin::Roles>();
     declarations.add::<admin::SkillList>();
     declarations.add::<admin::SkillDetail>();
+    declarations.add::<admin::SkillCatalog>();
     declarations.add::<admin::SkillVersionCreated>();
     declarations.add::<admin::SkillEvaluations>();
     declarations.add::<admin::SkillEvaluationDetail>();
@@ -270,6 +271,7 @@ macro_rules! request_bodies {
             admin::NewSkillVersion,
             admin::SkillActivation,
             admin::SkillRejection,
+            admin::SkillCatalogAddition,
             admin::SkillEvalCaseInput,
             admin::EvaluationRequest,
             admin::NewConnector,

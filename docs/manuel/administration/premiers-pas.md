@@ -140,7 +140,8 @@ avancée ».
     [Connecteurs](connecteurs.md), [Connecteurs : API REST](connecteurs-api-rest.md),
     [Connecteurs : messagerie et agendas](connecteurs-messagerie.md) et
     [Passerelles](passerelles.md).
-11. **Écrivez les premières compétences.** Dans « Compétences », décrivez les procédures de
+11. **Ajoutez ou écrivez les premières compétences.** Dans « Compétences », ajoutez celles
+    du catalogue qui servent votre métier, en un clic, puis décrivez les procédures propres à
     l'entreprise que l'assistant doit suivre. Voir [Compétences](competences.md).
 12. **Affinez les accès, si besoin.** Dans « Politiques d’accès », écrivez des refus, ou
     proposez des autorisations qu'un autre administrateur approuve. Dans « Partage de

@@ -3,7 +3,8 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Card, EmptyState, Loaded } from '@/components/ui';
-import { useApiData, type SkillList } from '@/lib/api';
+import { useApiData, type SkillCatalog, type SkillList } from '@/lib/api';
+import { CatalogSection } from './catalog-section';
 import { ProposalsWaiting } from './proposals-waiting';
 import { SkillCard } from './skill-card';
 import { SkillForm } from './skill-form';
@@ -14,6 +15,12 @@ import { SkillForm } from './skill-form';
  */
 export function SkillsTab() {
   const state = useApiData<SkillList>('/admin/skills');
+  const catalog = useApiData<SkillCatalog>('/admin/skill-catalog');
+  // A skill added, retired or deleted changes what the catalogue says of it.
+  const reload = () => {
+    state.reload();
+    catalog.reload();
+  };
   const [creating, setCreating] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   return (
@@ -27,7 +34,7 @@ export function SkillsTab() {
               <SkillForm
                 onDone={(changed) => {
                   setCreating(false);
-                  if (changed) state.reload();
+                  if (changed) reload();
                 }}
               />
             </Card>
@@ -39,7 +46,9 @@ export function SkillsTab() {
             </div>
           )}
           {data.skills.length === 0 ? (
-            <EmptyState title="Aucune compétence" />
+            <EmptyState title="Aucune compétence">
+              Ajoutez-en une du catalogue ci-dessous, ou écrivez la vôtre.
+            </EmptyState>
           ) : (
             data.skills.map((skill) => (
               <SkillCard
@@ -47,10 +56,11 @@ export function SkillsTab() {
                 skill={skill}
                 open={open === skill.id}
                 onOpen={(on) => setOpen(on ? skill.id : null)}
-                onChanged={state.reload}
+                onChanged={reload}
               />
             ))
           )}
+          <CatalogSection state={catalog} onAdded={reload} />
           <p className="text-xs text-muted">
             Une compétence est une procédure que l’assistant charge avant une tâche qu’elle couvre.
             Elle n’atteint aucun échange tant qu’aucune de ses versions n’est active ; une version

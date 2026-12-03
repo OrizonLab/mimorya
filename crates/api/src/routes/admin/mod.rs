@@ -34,6 +34,7 @@ mod retention;
 mod roles;
 mod scim;
 mod second_factor_policy;
+mod skill_catalog;
 mod skill_eval_cases;
 mod skill_evaluations;
 mod skills;
@@ -235,6 +236,8 @@ pub fn routes(state: &AppState) -> Router<AppState> {
             "/admin/connectors/oauth/callback",
             get(connector_oauth::callback),
         )
+        .route("/admin/skill-catalog", get(skill_catalog::show))
+        .route("/admin/skill-catalog/additions", post(skill_catalog::add))
         .route("/admin/skills", get(skills::list).post(skills::create))
         .route(
             "/admin/skills/{id}",
