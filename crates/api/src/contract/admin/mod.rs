@@ -125,6 +125,7 @@ pub use organization::{
 pub use roles::{Enforcement, NewRole, PermissionView, RoleUpdate, RoleView, Roles};
 pub use skill_catalog::{
     CatalogHeldSkill, CatalogPackView, CatalogSkillView, SkillCatalog, SkillCatalogAddition,
+    SkillCatalogUpdate,
 };
 pub use skill_eval_cases::{SkillEvalCaseInput, SkillEvalCaseView};
 pub use skill_evaluations::{

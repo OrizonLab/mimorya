@@ -3,25 +3,27 @@
 import { Plus } from 'lucide-react';
 import { Badge, Button, ErrorNote } from '@/components/ui';
 import { api, useAction, type CatalogSkillView, type SkillCatalogAddition } from '@/lib/api';
+import { CatalogUpdate } from './catalog-update';
 
 /**
  * One skill of the catalogue (ADR-233): what it does, a request it covers,
- * and either the button that adds it or what the company holds of its name.
+ * and either the button that adds it or what the company holds of its name,
+ * with the catalogue's newer version when there is one (ADR-235).
  */
 export function CatalogSkillItem({
   pack,
   skill,
-  onAdded,
+  onChanged,
 }: {
   pack: string;
   skill: CatalogSkillView;
-  onAdded: () => void;
+  onChanged: () => void;
 }) {
   const action = useAction();
 
   async function add() {
     const body = { pack, skill: skill.name } satisfies SkillCatalogAddition;
-    if (await action.run(() => api.post('/admin/skill-catalog/additions', body))) onAdded();
+    if (await action.run(() => api.post('/admin/skill-catalog/additions', body))) onChanged();
   }
 
   return (
@@ -49,6 +51,7 @@ export function CatalogSkillItem({
           </Button>
         )}
       </div>
+      <CatalogUpdate pack={pack} skill={skill} onPrepared={onChanged} />
       {action.error && <ErrorNote message={action.error} />}
     </li>
   );

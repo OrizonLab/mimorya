@@ -60,7 +60,7 @@ export function SkillsTab() {
               />
             ))
           )}
-          <CatalogSection state={catalog} onAdded={reload} />
+          <CatalogSection state={catalog} onChanged={reload} />
           <p className="text-xs text-muted">
             Une compétence est une procédure que l’assistant charge avant une tâche qu’elle couvre.
             Elle n’atteint aucun échange tant qu’aucune de ses versions n’est active ; une version

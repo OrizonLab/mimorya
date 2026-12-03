@@ -41,3 +41,24 @@ pub fn visible_names(folder: &Path, most: usize) -> Result<Vec<String>, String> 
     names.sort();
     Ok(names)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_listing_stops_one_name_past_its_bound() {
+        let path = std::env::temp_dir().join(format!("mimorya-names-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).unwrap();
+        for name in ["e", "c", "a", "d", "b", ".cache"] {
+            fs::write(path.join(name), b"").unwrap();
+        }
+        let few = visible_names(&path, 2).unwrap();
+        let all = visible_names(&path, 10).unwrap();
+        let _ = fs::remove_dir_all(&path);
+        assert_eq!(few.len(), 3, "{few:?}");
+        assert!(few.iter().all(|name| !name.starts_with('.')), "{few:?}");
+        assert_eq!(all, ["a", "b", "c", "d", "e"]);
+    }
+}

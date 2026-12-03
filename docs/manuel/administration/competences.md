@@ -61,7 +61,9 @@ l'emploi, écrites par la plateforme pour un métier et rangées en paquets :
 
 L'exploitant de la plateforme peut y ajouter ses propres paquets, montrés après ceux-ci et
 ajoutés de la même façon (« Paquets de compétences de l'exploitant » dans le README,
-ADR-234).
+ADR-234). Une compétence que vous avez ajoutée garde sa version : la plus récente du catalogue
+vous est proposée (voir [Reprendre la nouvelle version d'une compétence du
+catalogue](#reprendre-la-nouvelle-version-dune-compétence-du-catalogue)).
 
 Chaque compétence dit ce qu'elle fait, une demande qu'elle couvre (« Par exemple : … »), son
 nom, le nombre de ses cas d'évaluation et de ses critères de qualité.
@@ -84,6 +86,39 @@ Le catalogue n'ajoute pas une compétence :
   supprimez la vôtre pour ajouter celle du catalogue ;
 - au-delà de 40 compétences actives : « Au plus 40 compétences actives : retirez-en une
   d’abord ».
+
+## Reprendre la nouvelle version d'une compétence du catalogue
+
+Le catalogue évolue avec les mises à jour de la plateforme, et avec les paquets de
+l'exploitant. Une compétence que vous avez ajoutée ne change jamais d'elle-même : sa nouvelle
+version vous est proposée, et vous décidez quand la reprendre (ADR-235).
+
+Quand le catalogue a une version plus récente d'une compétence que vous avez ajoutée, la
+section « Catalogue » le dit en tête (« 1 compétence que vous avez ajoutée a une nouvelle
+version dans le catalogue. »), et sous la compétence : « Le catalogue a une version 2 de cette
+compétence. »
+
+1. Cliquez sur « Préparer la version 2 ».
+2. La version du catalogue s'ajoute en brouillon à votre compétence, sa note de version dit
+   d'où elle vient (« Version 2 du catalogue « … » »), avec ses critères de qualité. Les cas
+   d'évaluation du catalogue que vous n'avez pas, d'après leur nom, sont ajoutés, jusqu'à 10 par
+   compétence ; les vôtres ne sont jamais changés. La version active et la description ne
+   changent pas : l'assistant suit toujours la même procédure.
+3. Le catalogue dit alors quelle version activer (« Version 2 du catalogue préparée : évaluez
+   puis activez la version 2 de la compétence, plus haut. »). Ouvrez la compétence, évaluez le
+   brouillon contre la version active, puis activez-le comme toute autre version : c'est à
+   partir de là que l'assistant le suit.
+
+Si la version active est une version écrite par votre entreprise, le catalogue le dit : sa
+nouvelle version ne reprend pas vos changements. Comparez-les avant d'activer, ou gardez la
+vôtre. La préparation est inscrite au journal d'audit (`skill.catalog_version_prepared`), sans
+le contenu.
+
+Le catalogue ne prépare pas une version :
+
+- déjà prise par la compétence : « La version 2 du catalogue est déjà dans cette compétence » ;
+- d'une compétence du même nom écrite par votre entreprise : « Cette compétence a été écrite
+  par votre entreprise, pas ajoutée du catalogue ».
 
 ## Créer une compétence
 

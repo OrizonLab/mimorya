@@ -272,6 +272,7 @@ macro_rules! request_bodies {
             admin::SkillActivation,
             admin::SkillRejection,
             admin::SkillCatalogAddition,
+            admin::SkillCatalogUpdate,
             admin::SkillEvalCaseInput,
             admin::EvaluationRequest,
             admin::NewConnector,

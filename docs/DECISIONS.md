@@ -17725,11 +17725,73 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     paquets de l'exploitant après ceux de la plateforme, clé ou nom déjà pris refusés,
     nombre de paquets), `crates/api/src/services/skill_packs/` (dossier lu dans l'ordre,
     fichiers cachés laissés, entrée qui n'est pas un dossier, fichier en trop, en latin-1,
-    trop lourd, paquet trop plein, paquet refusé, trop de paquets, dossier non lu par un
-    processus qui ne sert pas l'API), `crates/api/tests/skill_catalog_packs.rs` (paquet de
+    trop lourd, paquet trop plein, paquet refusé, trop de paquets, fichier égaré nommé avant
+    de compter les paquets, dossier au-delà de 8 Mio sur plusieurs paquets, dossier non lu
+    par un processus qui ne sert pas l'API ; liste arrêtée un nom après sa borne,
+    `local_files.rs`), `crates/api/tests/skill_catalog_packs.rs` (paquet de
     l'exploitant offert en dernier et ajouté, nom déjà pris, paquet refusé et dossier
     illisible empêchant le démarrage), `crates/api/tests/installation_check.rs` (catalogue
     dit prêt avec le paquet de l'exploitant, refusé sinon), `crates/api/tests/skill_catalog.rs`
     (paquet et version du catalogue enregistrés), `crates/api/tests/wording.rs` (paquets de
     la plateforme), `infra/docker/production-test.sh` (catalogue dit par `check-install` dans
     la pile de production).
+
+## ADR-235 — Une plateforme simple pour une PME (étape 3c) : la nouvelle version du catalogue proposée
+
+- **Statut** : accepté (2026-12-03)
+- **Contexte** : une compétence ajoutée du catalogue devient celle de l'entreprise (ADR-233).
+  Quand le catalogue en livre une version plus récente, avec une mise à jour de la plateforme
+  ou un paquet de l'exploitant changé (ADR-234), l'entreprise garde la sienne et n'en sait
+  rien. Lui imposer la nouvelle version changerait ce que fait son assistant sans qu'aucun
+  administrateur l'ait décidé, et effacerait les changements qu'elle a pu faire. La marque
+  du catalogue (`skills.catalog_pack`, `skill_versions.catalog_version`, migration 0104)
+  existe pour cette étape.
+- **Décision** :
+  - **la version du catalogue prise par l'entreprise** : la plus haute
+    `catalog_version` parmi les versions de sa compétence. Le catalogue la donne pour chaque
+    compétence ajoutée de ce paquet (`catalogVersion`), avec la version de l'entreprise
+    écrite de la version courante du catalogue tant qu'elle reste un brouillon
+    (`preparedVersion`), et si la version active de l'entreprise est la sienne plutôt que
+    celle du catalogue (`changedActive`). Rien n'est écrit au démarrage : la proposition se
+    lit quand l'administrateur ouvre le catalogue ;
+  - **proposée, jamais imposée** : l'onglet « Compétences » dit combien de compétences
+    ajoutées ont une nouvelle version, et chacune propose « Préparer la version N ». Si la
+    version active a été écrite par l'entreprise, il le dit : la version du catalogue ne
+    reprend pas ses changements ;
+  - **préparée en brouillon** (`POST /admin/skill-catalog/updates`, `skill:manage` sur
+    toute l'entreprise, sous le verrou d'administration) : une version nouvelle de la
+    compétence de l'entreprise, au contenu, aux critères de qualité et à la demande du
+    modèle d'escalade de la version du catalogue, note « Version N du catalogue « … » »,
+    marquée de sa `catalog_version`. La version active ne change pas, la description non
+    plus. L'administrateur évalue le brouillon contre la version active (ADR-104) et
+    l'active comme toute autre version : c'est son activation, pas sa préparation, qui
+    change ce que fait l'assistant ;
+  - **les cas de l'entreprise ne sont jamais changés** : ceux du catalogue qu'elle n'a pas, par
+    leur nom, sont ajoutés dans la limite de 10 par compétence (`MAX_CASES_PER_SKILL`), pour
+    évaluer ce que la nouvelle version ajoute ; ceux que la limite laisse sont comptés ;
+  - **refus** : une compétence absente du catalogue ou que l'entreprise n'a pas (404), une
+    compétence du même nom écrite par l'entreprise (409 : elle n'a pas été ajoutée du
+    catalogue), une version du catalogue déjà prise (409), qui n'est pas administrateur des
+    compétences sur toute l'entreprise (403, audité) ;
+  - **trace** : `skill.catalog_version_prepared` (nom, paquet, versions du catalogue avant et
+    après, version écrite, cas ajoutés et laissés, nombre de critères, escalade), jamais le
+    contenu. Aucune donnée personnelle nouvelle.
+- **Conséquences** :
+  - une entreprise sait qu'une compétence ajoutée a évolué et la reprend à son rythme, après
+    l'avoir évaluée ; une mise à jour de la plateforme ne change jamais l'assistant d'une
+    entreprise à son insu ;
+  - un exploitant fait évoluer ses procédures en montant la version d'une compétence de son
+    paquet puis en redémarrant l'API ;
+  - une version du catalogue plus ancienne que celle prise n'est jamais proposée : le
+    catalogue ne revient pas en arrière ;
+  - tests : `crates/api/tests/skill_catalog_updates.rs` (paquet de l'exploitant passé en
+    version 2 au redémarrage, brouillon préparé à côté de la version active, cas manquant
+    ajouté, audité sans le contenu, version déjà prise refusée, puis activée ; version active
+    écrite par l'entreprise dite et gardée, cas laissés par la limite ; compétence absente,
+    inconnue ou écrite par l'entreprise refusée ; membre et administrateur d'une seule unité
+    refusés et audités ; compétence d'une autre entreprise jamais atteinte),
+    `crates/api/tests/skill_catalog.rs` (ce que le catalogue dit d'une compétence ajoutée et
+    d'une compétence du même nom), `apps/web/e2e/skill-catalog-updates.spec.ts` (paquet
+    « Procédures maison » de `apps/web/e2e/skill-packs` en version 2, compétence ajoutée en
+    version 1 et retirée laissée au démarrage par `e2e_server/catalog_updates.rs`, version
+    préparée, relue après rechargement).

@@ -463,7 +463,22 @@ export type CatalogHeldSkill = { skillId: string, status: SkillStatus,
  * Added from this pack; `false` when the company wrote a skill of
  * that name itself.
  */
-fromCatalog: boolean, };
+fromCatalog: boolean,
+/**
+ * The newest version of the catalogue the company took (ADR-235); a
+ * newer one is offered while it is below the catalogue's.
+ */
+catalogVersion: number | null,
+/**
+ * The company's version written from the catalogue's current one, a
+ * draft still to activate.
+ */
+preparedVersion: number | null,
+/**
+ * Its active version is the company's own writing, not the
+ * catalogue's: a newer version of the catalogue leaves its changes out.
+ */
+changedActive: boolean, };
 
 /**
  * A pack of the catalogue: skills written for a trade.
@@ -3611,6 +3626,13 @@ export type SkillCatalog = { packs: Array<CatalogPackView>, };
  * pack `pack`, added to the company, its version active.
  */
 export type SkillCatalogAddition = { pack: string, skill: string, };
+
+/**
+ * Body of `POST /admin/skill-catalog/updates`: the catalogue's current
+ * version of the skill `skill`, added from the pack `pack`, prepared as a
+ * draft version of the company's skill (ADR-235).
+ */
+export type SkillCatalogUpdate = { pack: string, skill: string, };
 
 /**
  * `GET /admin/skills/{id}`: the skill and its versions, the latest first,

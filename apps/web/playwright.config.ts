@@ -75,6 +75,9 @@ export default defineConfig({
         MIMORYA_ACCENT_LIGHT: '#6b2fa3',
         MIMORYA_ACCENT_DARK: '#c4a3e8',
         MIMORYA_BRAND_DIR: path.join(root, 'apps/web/e2e/brand'),
+        // An operator's pack at its version 2, of a skill the demo company added
+        // at its version 1 (`catalog_updates`, ADR-235).
+        MIMORYA_SKILL_PACKS_DIR: path.join(root, 'apps/web/e2e/skill-packs'),
         LOG_LEVEL: 'warn',
         E2E_MAIL_DIR: MAIL_DIR,
         // Beside the API's binaries, not the example's (`target/debug/examples`).

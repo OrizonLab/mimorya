@@ -238,6 +238,7 @@ pub fn routes(state: &AppState) -> Router<AppState> {
         )
         .route("/admin/skill-catalog", get(skill_catalog::show))
         .route("/admin/skill-catalog/additions", post(skill_catalog::add))
+        .route("/admin/skill-catalog/updates", post(skill_catalog::prepare))
         .route("/admin/skills", get(skills::list).post(skills::create))
         .route(
             "/admin/skills/{id}",
