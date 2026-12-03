@@ -43,7 +43,7 @@ Repères à l'intérieur des crates :
   (contrat d'outil, outils typés, comptes reliés de la personne servie : `accounts.rs`,
   ADR-117, et son compte à la messagerie standard, ouvert pour un appel, le serveur qui le refuse nommé (`MailServerRole` : IMAP, SMTP ou CalDAV), ADR-205), `core/src/brand/` (marque de l'installation : noms du produit et de l'assistant, accents et contraste WCAG AA contre les fonds de `globals.css`, images aux noms fixes lues de leur contenu, SVG refusé s'il peut exécuter ou joindre quoi que ce soit, ADR-222), `core/src/time_zone.rs` (fuseau de la plateforme : date donnée au modèle,
   jours des outils, début du mois d'un budget mensuel, ADR-207), `core/src/model_supply/` (formules de fourniture du modèle, bornes du plafond, du coefficient et des crédits, montant refacturé, montants en USD lus et écrits, quand la fourniture est épuisée et ce qui en est dit (`limits.rs`), ADR-208, parts du plafond ou du dernier versement qui alertent les administrateurs (`alerts.rs`), ADR-211), `core/src/skill_rules.rs` (ce qu'une compétence peut
-  contenir, ADR-052), `core/src/skill_catalog/` (catalogue de compétences par métier : paquet lu de son `pack.json` et de ses fichiers Markdown, vérifié aux règles d'une compétence, paquets intégrés à la plateforme, ADR-233 ; catalogue entier, ceux de la plateforme puis ceux de l'exploitant, sans clé ni nom pris deux fois, `catalog.rs`, ADR-234), `core/src/account_links/` (comptes que chacun relie :
+  contenir, ADR-052), `core/src/skill_catalog/` (catalogue de compétences par métier : paquet lu de son `pack.json` et de ses fichiers Markdown, vérifié aux règles d'une compétence, paquets intégrés à la plateforme, ADR-233 ; catalogue entier, ceux de la plateforme puis ceux de l'exploitant, sans clé ni nom pris deux fois, `catalog.rs`, ADR-234 ; compétences tenues dont l'accueil suggère la demande, dans l'ordre du catalogue, deux au plus, `SkillCatalog::suggested`, ADR-236), `core/src/account_links/` (comptes que chacun relie :
   application Microsoft 365 ou client Google Workspace déclaré, permissions déléguées,
   identité qui prouve que le compte est le sien, `microsoft365.rs`, `google.rs` ; ce qui
   change d'un fournisseur à l'autre, `LinkKind`, `kind.rs`, ADR-116, ADR-121 ; compte avec lequel chacun autorise un serveur MCP, le sien ou non, `authorized.rs`, ADR-175), `core/src/skill_proposals.rs` (où va une compétence que
@@ -209,7 +209,7 @@ Repères à l'intérieur des crates :
   dans Slack, dans Telegram et dans Teams toutes les trois secondes, et demandes
   annoncées aux responsables, `gateway_replies.rs`, ADR-127, ADR-130, ADR-135, ADR-137,
   ADR-140),
-  `api/src/routes/` (un module par ressource, `admin/`), `api/src/contract/` (réponses
+  `api/src/routes/` (un module par ressource, `admin/` ; accueil des conversations, demandes des compétences actives ajoutées du catalogue, `welcome.rs`, ADR-236), `api/src/contract/` (réponses
   et corps de requêtes typés, un fichier par ressource, dont sont générés les types
   TypeScript, ADR-036, ADR-039),
   `api/src/services/admin/` (fourniture du modèle telle que l'entreprise la lit, formule, plafond ou crédit, versements, où vont ses runs, sans le coût réel ni le coefficient (`model_supply.rs`, ADR-210), registre des traitements tiré de ses réglages à chaque lecture, `compliance:read` (`processing_register/`, ADR-217), durées de rétention de l'entreprise, un raccourcissement attendant une semaine, un changement nommant la version lue (`retention.rs`, ADR-195, ADR-196), comptes, ce qu'un compte désactivé perd aussitôt, par l'administration ou par SCIM (`account_access.rs`, ADR-183), son effacement (`account_erasure.rs`, ADR-189), et absence d'un collaborateur empêché
@@ -427,7 +427,7 @@ Repères à l'intérieur des crates :
   ADR-105, critères de qualité, ADR-107, dépense et limite des évaluations, ADR-155, catalogue de compétences par métier (`catalog-section.tsx`), ADR-233, et la nouvelle version d'une compétence ajoutée (`catalog-update.tsx`), ADR-235 —, approvals — dont la
   section « Absence » et son formulaire, commun, ADR-073 —, chat — dont la conversation tenue
   dans Slack, marquée et annoncée par une note, ADR-128, ou dans Telegram, ADR-135, ou dans
-  Teams, ADR-140, et le résumé de ses premiers messages, ADR-146, et les connecteurs indisponibles, ceux à autoriser soi-même menant à « Mon compte » (`unavailable-notices.tsx`), ADR-174, et l'accueil, ses suggestions propres à la démonstration (`welcome.tsx`), ADR-227 —, documents — dépôt, liste
+  Teams, ADR-140, et le résumé de ses premiers messages, ADR-146, et les connecteurs indisponibles, ceux à autoriser soi-même menant à « Mon compte » (`unavailable-notices.tsx`), ADR-174, et l'accueil, ses suggestions propres à la démonstration (`welcome.tsx`), ADR-227, et celles des compétences de l'entreprise d'abord, la mémoire en dernier (`welcome-suggestions.tsx`), ADR-236 —, documents — dépôt, liste
   et téléchargement, ADR-097, nouvelle version et fichier glissé-déposé, ADR-151, type
   du document et ce que son classement propose (`label-proposal.tsx`), ADR-213, D4 —, memory, automations —
   onglets d'« Automatisations » (`app/(app)/automations/`), chacun à son adresse et montré

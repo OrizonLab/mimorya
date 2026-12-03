@@ -11,7 +11,7 @@ mod catalog;
 mod pack;
 
 pub use builtin::builtin_packs;
-pub use catalog::{MAX_OPERATOR_PACKS, SkillCatalog};
+pub use catalog::{MAX_OPERATOR_PACKS, SkillCatalog, WELCOME_SUGGESTIONS};
 pub use pack::{
     CatalogPack, CatalogSkill, MANIFEST, MAX_PACK_DESCRIPTION_CHARS, MAX_SKILLS_PER_PACK,
     MAX_SUGGESTION_CHARS, MAX_TITLE_CHARS, read_pack,

@@ -3974,3 +3974,23 @@ judged: boolean, };
  * Checks of a candidate answer; a failed attempt may be followed by another.
  */
 export type VerificationEvent = { attempt: number, passed: boolean, issues: Array<string>, };
+
+/**
+ * `GET /welcome`.
+ */
+export type Welcome = {
+/**
+ * Those of the company's active skills added from the catalogue, in
+ * the catalogue's order, 3 at most; none when the agent may not read
+ * the skills for the person.
+ */
+suggestions: Array<WelcomeSuggestion>, };
+
+/**
+ * A request a skill covers, as a person would make it.
+ */
+export type WelcomeSuggestion = {
+/**
+ * The skill's name.
+ */
+skill: string, text: string, };
