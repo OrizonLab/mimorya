@@ -5,10 +5,10 @@
 // tab. An authorisation Claire proposes is said to Paul likewise; Claire, who
 // administers only the policies, sees her tabs directly, as does a data
 // protection officer: neither administers anything of the simple view (the
-// directory every collaborator reads aside). On a phone, nothing is wider
-// than the screen. Whatever happens, the durations are back to the
-// platform's, no proposal waits, Paul is in the simple view, and the
-// account and role a test made are gone.
+// directory every collaborator reads aside). Who manages the accounts does,
+// and chooses. On a phone, nothing is wider than the screen. Whatever
+// happens, the durations are back to the platform's, no proposal waits, Paul
+// is in the simple view, and the account and role a test made are gone.
 import type { Page } from '@playwright/test';
 import type {
   Created,
@@ -168,7 +168,7 @@ test('an authorisation another administrator proposes is said in the simple view
   const alerts = page.getByRole('region', { name: 'Points à traiter' });
   // One proposal, or more if another test left some: the sentence agrees.
   await expect(alerts).toContainText(
-    /Politiques d’accès : (Une autorisation proposée par un autre administrateur attend|\d+ autorisations proposées par d’autres administrateurs attendent) votre décision\./,
+    /Politiques d’accès : (Une autorisation proposée attend|\d+ autorisations proposées attendent) votre décision\./,
   );
   await alerts.getByRole('button', { name: 'Ouvrir « Politiques d’accès »' }).click();
   const policies = page.getByRole('tab', { name: 'Politiques d’accès' });
@@ -178,6 +178,31 @@ test('an authorisation another administrator proposes is said in the simple view
   await expect(page.getByRole('button', { name: `Approuver « ${description} »` })).toBeVisible();
   await noError(page);
   await noError(claire);
+});
+
+test('who manages the accounts chooses the view, without any other simple tab', async ({
+  page,
+  newContext,
+}) => {
+  await signIn(page, demo.paul);
+  made.paul = page;
+  const stamp = Date.now();
+  const role = await makeRole(page, made, {
+    name: `Comptes et rôles ${stamp} (e2e vues)`,
+    description: 'Rôle du test des vues de l’administration',
+    permissions: ['user:manage', 'role:manage'],
+  });
+  const email = `comptes.vues.${stamp}@neo-maintenance.example`;
+  const account = await makeAccount(page, made, { email, displayName: 'Hélène Roux' });
+  await grantCompanyWide(page, account, role);
+  const helene = await (await newContext()).newPage();
+  await activate(helene, email, 'phrase-de-passe-vues-e2e');
+  await openAdministration(helene);
+  // Her new account opens on the simple view: the directory, managed.
+  await expect(tabs(helene)).toHaveText(['Organisation', 'Utilisateurs']);
+  await helene.getByRole('button', { name: ADVANCED }).click();
+  await expect(tabs(helene)).toHaveText(['Organisation', 'Utilisateurs', 'Rôles']);
+  await noError(helene);
 });
 
 test('a data protection officer sees their tab directly', async ({ page, newContext }) => {

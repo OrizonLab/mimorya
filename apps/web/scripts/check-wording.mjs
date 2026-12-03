@@ -19,7 +19,11 @@ import ts from 'typescript';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SCANNED = ['app', 'components', 'lib'];
 
-/** The advanced administration, generated code and the tests' own files. */
+/**
+ * The administration (its simple view's tabs read again at step 2c, ADR-231;
+ * the advanced ones may stay technical), generated code and the tests' own
+ * files.
+ */
 const SKIPPED = [
   'app/(app)/admin/',
   'components/admin/',

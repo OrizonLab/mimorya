@@ -43,10 +43,11 @@ export function AdvancedAlerts({
             return {
               section: policies.key,
               label: policies.label,
+              // Proposed by others than the reader, by one or several.
               text:
                 waiting === 1
-                  ? 'Une autorisation proposée par un autre administrateur attend votre décision.'
-                  : `${waiting} autorisations proposées par d’autres administrateurs attendent votre décision.`,
+                  ? 'Une autorisation proposée attend votre décision.'
+                  : `${waiting} autorisations proposées attendent votre décision.`,
             };
           })
           .catch(() => null),

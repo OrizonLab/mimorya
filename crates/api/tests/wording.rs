@@ -19,11 +19,11 @@ const CRATES: [&str; 4] = ["api", "agent", "core", "connectors"];
 const APART: [(&str, &str); 14] = [
     (
         "api/src/services/admin/",
-        "the administration, read again at step 2 (ADR-229)",
+        "the administration, its simple view read again at step 2c (ADR-231)",
     ),
     (
         "api/src/routes/admin/",
-        "the administration, read again at step 2",
+        "the administration, its simple view read again at step 2c",
     ),
     ("api/src/bin/", "the operator's commands"),
     (

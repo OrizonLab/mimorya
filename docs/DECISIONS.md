@@ -17539,4 +17539,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     formée, refusée sur la fourniture), et les tests d'isolation et de suppression des tables, qui
     lisent la nouvelle ;
   - chaque page du manuel d'un onglet avancé dit qu'il apparaît avec « Afficher
-    l’administration avancée », et « Premiers pas » dit la vue de chaque onglet.
+    l’administration avancée », et « Premiers pas » dit la vue de chaque onglet ;
+  - **la relecture des textes de l'administration**, que l'ADR-229 renvoyait à l'étape 2,
+    devient l'**étape 2c**, avant l'étape 3 : les six onglets de la vue simple et les refus
+    de leurs routes suivent la charte (`docs/REDACTION_INTERFACE.md`), et les deux contrôles
+    du vocabulaire ne laissent plus de côté que les onglets avancés, qui peuvent rester
+    techniques. Jusque-là, ils laissent toute l'administration de côté, leur raison le dit.

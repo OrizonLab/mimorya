@@ -29,6 +29,7 @@ import {
 } from '@/lib/admin-sections';
 import { api, useAction, type InterfaceSettings } from '@/lib/api';
 import { useMe } from '@/lib/me-context';
+import { useSyncedState } from '@/lib/use-synced-state';
 
 const SECTION_VIEWS: Record<AdminSectionKey, ComponentType> = {
   org: OrganizationTab,
@@ -51,7 +52,8 @@ export default function AdminPage() {
   const me = useMe();
   const visible = visibleAdminSections(me.permissions);
   // The simple view, unless the person chose the advanced one (ADR-231).
-  const [advanced, setAdvanced] = useState(me.advancedAdministration);
+  // Taken again when the profile, read anew at each navigation, says otherwise.
+  const [advanced, setAdvanced] = useSyncedState(me.advancedAdministration);
   const [active, setActive] = useState<AdminSectionKey | null>(null);
   // An advanced tab an alert led to, shown beside the simple ones.
   const [opened, setOpened] = useState<AdminSectionKey | null>(null);
