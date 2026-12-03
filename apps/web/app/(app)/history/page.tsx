@@ -1,7 +1,7 @@
 'use client';
 
 import { RecentRuns } from '@/components/operations';
-import { EmptyState, Loaded, PageHeader } from '@/components/ui';
+import { EmptyState, ListCut, Loaded, PageHeader } from '@/components/ui';
 import { useApiData, type RunList } from '@/lib/api';
 
 export default function HistoryPage() {
@@ -23,11 +23,19 @@ export default function HistoryPage() {
         }
       />
       <Loaded state={state}>
-        {({ runs }) =>
+        {({ runs, cutAt }) =>
           runs.length === 0 ? (
             <EmptyState title="Rien pour le moment" />
           ) : (
-            <RecentRuns runs={runs} />
+            <div className="flex flex-col gap-2">
+              <RecentRuns runs={runs} />
+              {cutAt !== null && (
+                <ListCut>
+                  Seules vos {cutAt} demandes les plus récentes sont listées ; les plus anciennes ne
+                  le sont pas.
+                </ListCut>
+              )}
+            </div>
           )
         }
       </Loaded>

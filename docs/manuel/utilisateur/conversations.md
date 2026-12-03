@@ -47,8 +47,11 @@ L'assistant relit la conversation avant de répondre : ses derniers messages mot
 « Résumé des anciens messages »).
 
 - La liste montre vos 100 conversations les plus récemment actives, la plus récente en
-  haut.
-- Une conversation affiche ses 200 derniers messages.
+  haut. Quand il y en a davantage, elle le dit en bas : « Seules les 100 conversations
+  modifiées le plus récemment sont listées. »
+- Une conversation affiche ses 200 derniers messages. Au-delà, une note le dit en tête :
+  « Les 10 premiers messages de cette conversation ne sont pas affichés : seuls les 200
+  derniers le sont. »
 - Une conversation traite une demande à la fois : tant que la précédente est en cours ou
   attend une validation, le champ affiche « Traitement en cours… » et reste bloqué. Pour
   autre chose en attendant, ouvrez une nouvelle conversation.

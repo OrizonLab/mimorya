@@ -113,8 +113,12 @@ impl MemoryItem {
 
 /// `GET /memory`.
 #[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub struct MemoryList {
     pub items: Vec<MemoryItem>,
+    /// When older ones were left out, how many are listed at most: the
+    /// most recent ones (ADR-238).
+    pub cut_at: Option<u32>,
 }
 
 /// Where a user adds a memory: their own, their team's, the company's.

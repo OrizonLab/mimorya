@@ -196,7 +196,12 @@ candidates: Array<ApprovalPerson>, };
 /**
  * `GET /approvals`.
  */
-export type ApprovalList = { approvals: Array<Approval>, };
+export type ApprovalList = { approvals: Array<Approval>,
+/**
+ * When older ones were left out, how many are listed at most: the
+ * most recent ones (ADR-238).
+ */
+cutAt: number | null, };
 
 /**
  * Someone a request names.
@@ -687,7 +692,15 @@ export type ConversationCreated = { conversation: ConversationSummary, };
 /**
  * `GET /conversations/{id}`.
  */
-export type ConversationDetail = { conversation: ConversationSummary, messages: Array<Message>, runs: Array<RunRef>,
+export type ConversationDetail = { conversation: ConversationSummary,
+/**
+ * Its most recent messages, oldest first.
+ */
+messages: Array<Message>,
+/**
+ * How many earlier messages are not among them (ADR-238).
+ */
+messagesLeftOut: number, runs: Array<RunRef>,
 /**
  * The summary of its earlier messages, once there is one (ADR-145).
  */
@@ -696,7 +709,12 @@ historySummary: HistorySummary | null, };
 /**
  * `GET /conversations`.
  */
-export type ConversationList = { conversations: Array<ConversationSummary>, };
+export type ConversationList = { conversations: Array<ConversationSummary>,
+/**
+ * When older ones were left out, how many are listed at most: the
+ * most recent ones (ADR-238).
+ */
+cutAt: number | null, };
 
 export type ConversationSummary = { id: string, title: string, updatedAt: string,
 /**
@@ -2121,7 +2139,12 @@ export type MemoryKind = "preference" | "fact" | "procedure" | "decision" | "les
 /**
  * `GET /memory`.
  */
-export type MemoryList = { items: Array<MemoryItem>, };
+export type MemoryList = { items: Array<MemoryItem>,
+/**
+ * When older ones were left out, how many are listed at most: the
+ * most recent ones (ADR-238).
+ */
+cutAt: number | null, };
 
 /**
  * Body of `POST /memory/{id}/review`: the decision on a proposed memory.
@@ -3379,7 +3402,12 @@ export type RunFinished = { status: RunStatus, error?: string, };
 /**
  * `GET /runs`.
  */
-export type RunList = { runs: Array<RunListItem>, };
+export type RunList = { runs: Array<RunListItem>,
+/**
+ * When older ones were left out, how many are listed at most: the
+ * most recent ones (ADR-238).
+ */
+cutAt: number | null, };
 
 /**
  * A run in the list of the user's runs, or of a run's sub-agents.
@@ -3946,7 +3974,7 @@ export type UsageEvent = { inputTokens: number, outputTokens: number,
  */
 costMicros: number | null, };
 
-export type UsageKind = "llm" | "embedding" | "tool";
+export type UsageKind = "llm" | "embedding";
 
 /**
  * The role of a model call (ADR-207); other uses are the main model's.

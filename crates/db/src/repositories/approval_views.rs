@@ -35,22 +35,25 @@ fn named(filter: &str) -> String {
 
 /// Those the user asked for, must decide or decided, and the pending ones
 /// of the managers they stand in for (ADR-071; never what these decided),
-/// newest first.
+/// newest first. At most `limit`: the pending ones first, so that none
+/// waiting for a decision is left out for decided ones (ADR-238).
 pub async fn list_approval_views_for_user(
     conn: &mut PgConnection,
     user_id: Uuid,
     standing_in_for: &[Uuid],
     statuses: &[&str],
+    limit: i64,
 ) -> sqlx::Result<Vec<ApprovalView>> {
     let query = named(
         "(requested_for_user_id = $1 or approver_user_id = $1 or decided_by_user_id = $1 \
          or (approver_user_id = any($3) and status = 'pending')) and status = any($2) \
-         order by created_at desc limit 100",
+         order by status = 'pending' desc, created_at desc limit $4",
     );
     sqlx::query_as(&format!("{query} order by a.created_at desc"))
         .bind(user_id)
         .bind(statuses)
         .bind(standing_in_for)
+        .bind(limit)
         .fetch_all(conn)
         .await
 }

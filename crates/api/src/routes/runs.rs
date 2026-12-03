@@ -15,9 +15,11 @@ use crate::app::AppState;
 use crate::contract::{Approval, RunDetail, RunList, RunListItem, RunView, ToolInvocation};
 use crate::http::{ApiResult, PathId};
 use crate::plugins::Auth;
+use crate::services::listing::{most_recent, read_limit};
 use crate::services::runs::{can_decide, can_withdraw};
 
-const RUN_PAGE: i64 = 50;
+/// The requests listed in the history, the latest first (ADR-238).
+const RUN_PAGE: u32 = 50;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -27,13 +29,14 @@ pub fn routes() -> Router<AppState> {
 
 async fn list(State(state): State<AppState>, Auth(identity): Auth) -> ApiResult<Json<RunList>> {
     let mut tx = state.db.begin(identity.tenant_id).await?;
-    let rows = list_runs(&mut tx, identity.user_id, RUN_PAGE).await?;
+    let rows = list_runs(&mut tx, identity.user_id, read_limit(RUN_PAGE)).await?;
     tx.commit().await?;
+    let (rows, cut_at) = most_recent(rows, RUN_PAGE);
     let runs = rows
         .iter()
         .map(RunListItem::from_row)
         .collect::<anyhow::Result<_>>()?;
-    Ok(Json(RunList { runs }))
+    Ok(Json(RunList { runs, cut_at }))
 }
 
 async fn detail(

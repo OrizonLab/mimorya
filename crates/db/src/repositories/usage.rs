@@ -1,4 +1,4 @@
-//! Usage metering (model calls, embeddings, tools) and summaries.
+//! Usage metering (model calls and embeddings) and summaries.
 
 use chrono::{DateTime, Utc};
 use mimorya_core::model_supply::SupplyFormula;
@@ -6,7 +6,7 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 /// What was used (`usage_records_kind_check`).
-pub const USAGE_KINDS: [&str; 3] = ["llm", "embedding", "tool"];
+pub const USAGE_KINDS: [&str; 2] = ["llm", "embedding"];
 
 /// The role of a model call (`usage_records_role_check`, ADR-207): the main
 /// model, the escalation model, a classification, the advisor, or the
@@ -25,7 +25,7 @@ pub struct NewUsage {
     pub tenant_id: Uuid,
     pub user_id: Option<Uuid>,
     pub run_id: Option<Uuid>,
-    /// `llm`, `embedding` or `tool`.
+    /// `llm` or `embedding`.
     pub kind: &'static str,
     /// One of `USAGE_ROLES`.
     pub role: &'static str,

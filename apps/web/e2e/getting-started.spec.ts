@@ -3,9 +3,11 @@
 // says them, the second administrator still to name; its link opens the
 // « Utilisateurs » tab, as an address opens the tab it names. Hidden, it
 // stays hidden after a reload, as the API recorded it, until shown again
-// from the header; whatever happens, it is shown again afterwards. Marc, who takes no step, sees none of it. Without
-// a model, the welcome leads whoever may set one to its tab, the profile
-// changed only as the browser is shown it.
+// from the header; whatever happens, it is shown again afterwards. A
+// reading that fails is said, the steps read before kept; a refusal leaves
+// the panel out, saying nothing. Marc, who takes no step, sees none of it.
+// Without a model, the welcome leads whoever may set one to its tab, the
+// profile changed only as the browser is shown it.
 import type { Page } from '@playwright/test';
 import type { GettingStarted, InterfaceChange, Me } from '../lib/api/contract';
 import { administrationView } from './support/admin';
@@ -82,6 +84,40 @@ test('the getting started leads to its steps’ tabs, hidden then shown again', 
   await expect(start).toBeVisible();
   await expect(show).toHaveCount(0);
   await page.reload();
+  await expect(start).toBeVisible();
+  await noError(page);
+});
+
+test('a reading that fails is said, a refusal leaves the getting started out', async ({ page }) => {
+  await signIn(page, demo.paul);
+  await administrationView(page, false);
+  await hideGettingStarted(page, false);
+  await page.goto('/admin');
+  const start = page.getByRole('region', { name: 'Mise en route' });
+  await expect(start).toBeVisible();
+  const failure = page.getByRole('alert').filter({ hasText: 'Service indisponible' });
+
+  // The API unavailable: said, the steps read before kept.
+  let answer = 503;
+  await page.route('**/api/admin/getting-started', (route) =>
+    route.fulfill({
+      status: answer,
+      json: { error: { code: 'unavailable', message: 'Service indisponible' } },
+    }),
+  );
+  await page.getByRole('tab', { name: 'Utilisateurs' }).click();
+  await expect(failure).toBeVisible();
+  await expect(start).toBeVisible();
+
+  // Refused: left out, and the former failure no longer said.
+  answer = 403;
+  await page.getByRole('tab', { name: 'Organisation' }).click();
+  await expect(start).toHaveCount(0);
+  await expect(failure).toHaveCount(0);
+
+  // Read again: shown again.
+  await page.unroute('**/api/admin/getting-started');
+  await page.getByRole('tab', { name: 'Utilisateurs' }).click();
   await expect(start).toBeVisible();
   await noError(page);
 });

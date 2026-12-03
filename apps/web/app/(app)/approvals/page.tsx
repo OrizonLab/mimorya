@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { AbsenceSection, ApprovalCard, ApprovalHistory } from '@/components/approvals';
-import { EmptyState, Loaded, PageHeader } from '@/components/ui';
+import { EmptyState, ListCut, Loaded, PageHeader } from '@/components/ui';
 import { useApiData, type ApprovalDelegations, type ApprovalList } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useMe } from '@/lib/me-context';
@@ -35,7 +35,7 @@ export default function ApprovalsPage() {
         {(data) => <AbsenceSection data={data} onChanged={absence.reload} />}
       </Loaded>
       <Loaded state={state}>
-        {({ approvals }) => {
+        {({ approvals, cutAt }) => {
           const pending = approvals.filter((a) => a.status === 'pending');
           const history = approvals.filter((a) => a.status !== 'pending');
           return (
@@ -65,6 +65,12 @@ export default function ApprovalsPage() {
                 ))}
               </div>
               {history.length > 0 && <ApprovalHistory approvals={history} />}
+              {cutAt !== null && (
+                <ListCut>
+                  Seules les {cutAt} validations les plus récentes sont listées, celles qui
+                  attendent une décision d’abord ; les plus anciennes ne le sont pas.
+                </ListCut>
+              )}
             </>
           );
         }}

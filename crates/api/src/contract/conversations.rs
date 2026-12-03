@@ -48,8 +48,12 @@ impl From<&ConversationRow> for ConversationSummary {
 
 /// `GET /conversations`.
 #[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub struct ConversationList {
     pub conversations: Vec<ConversationSummary>,
+    /// When older ones were left out, how many are listed at most: the
+    /// most recent ones (ADR-238).
+    pub cut_at: Option<u32>,
 }
 
 /// `POST /conversations`.
@@ -193,7 +197,10 @@ impl HistorySummary {
 #[serde(rename_all = "camelCase")]
 pub struct ConversationDetail {
     pub conversation: ConversationSummary,
+    /// Its most recent messages, oldest first.
     pub messages: Vec<Message>,
+    /// How many earlier messages are not among them (ADR-238).
+    pub messages_left_out: i64,
     pub runs: Vec<RunRef>,
     /// The summary of its earlier messages, once there is one (ADR-145).
     pub history_summary: Option<HistorySummary>,

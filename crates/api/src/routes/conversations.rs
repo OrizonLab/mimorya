@@ -25,8 +25,11 @@ use crate::contract::{
 use crate::http::{ApiResult, Body, PathId};
 use crate::plugins::Auth;
 use crate::services::AuthIdentity;
+use crate::services::listing::{most_recent, read_limit};
 use crate::services::runs::TurnSender;
 
+/// The conversations listed, the latest updated first (ADR-238).
+const CONVERSATION_PAGE: u32 = 100;
 const MESSAGE_PAGE: i64 = 200;
 const RUN_PAGE: i64 = 20;
 
@@ -42,7 +45,8 @@ async fn list(
     Auth(identity): Auth,
 ) -> ApiResult<Json<ConversationList>> {
     let mut tx = state.db.begin(identity.tenant_id).await?;
-    let rows = list_conversations(&mut tx, identity.user_id).await?;
+    let rows = list_conversations(&mut tx, identity.user_id, read_limit(CONVERSATION_PAGE)).await?;
+    let (rows, cut_at) = most_recent(rows, CONVERSATION_PAGE);
     let ids: Vec<_> = rows.iter().map(|c| c.id).collect();
     let mut held = conversations_held(&mut tx, &ids).await?;
     tx.commit().await?;
@@ -51,6 +55,7 @@ async fn list(
             .iter()
             .map(|c| ConversationSummary::held(c, held.remove(&c.id)))
             .collect(),
+        cut_at,
     }))
 }
 
@@ -96,6 +101,8 @@ async fn detail(
 ) -> ApiResult<Json<ConversationDetail>> {
     let mut tx = state.db.begin(identity.tenant_id).await?;
     let conversation = owned(&mut tx, identity, id).await?;
+    // Counted first: a message written meanwhile is never said left out.
+    let all_messages = count_messages_after(&mut tx, id, None).await?;
     let messages = list_messages(&mut tx, id, MESSAGE_PAGE).await?;
     let runs = list_runs_for_conversation(&mut tx, id, RUN_PAGE).await?;
     let gateway = conversations_held(&mut tx, &[id]).await?.remove(&id);
@@ -114,6 +121,8 @@ async fn detail(
             .iter()
             .map(Message::from_row)
             .collect::<anyhow::Result<_>>()?,
+        messages_left_out: all_messages
+            .saturating_sub(i64::try_from(messages.len()).unwrap_or(i64::MAX)),
         runs: runs.iter().map(Into::into).collect(),
         history_summary: summary,
     }))

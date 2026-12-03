@@ -188,7 +188,11 @@ Les états d'une demande de validation, ici et dans [Historique](historique.md) 
 | « Expirée »    | Personne n'a décidé avant l'échéance.                                                                            |
 | « Annulée »    | La demande s'est arrêtée avant la décision (arrêt d'une mission, étape perdue lors d'un redémarrage du serveur). |
 
-La page montre vos 100 demandes les plus récentes. Quand rien n'attend, elle affiche
+La page montre vos 100 demandes les plus récentes, celles qui attendent une décision
+d'abord : une demande en attente n'est jamais laissée de côté pour une demande décidée.
+Quand il y en a davantage, elle le dit en bas : « Seules les 100 validations les plus
+récentes sont listées, celles qui attendent une décision d'abord ; les plus anciennes ne le
+sont pas. » Quand rien n'attend, elle affiche
 « Aucune action en attente de validation ».
 
 ## Bon à savoir

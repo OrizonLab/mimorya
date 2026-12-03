@@ -301,5 +301,4 @@ export const RUN_KIND_LABELS: Record<keyof RouterRoutes, string> = {
 /** What a use that is not a model call was. */
 export const USAGE_KIND_LABELS: Record<Exclude<UsageKind, 'llm'>, string> = {
   embedding: 'Recherche par le sens',
-  tool: 'Outil',
 };

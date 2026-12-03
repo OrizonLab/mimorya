@@ -42,15 +42,18 @@ pub struct MessageRow {
 pub(crate) const MESSAGE_COLUMNS: &str =
     "id, tenant_id, conversation_id, role, author_user_id, content, run_id, metadata, created_at";
 
+/// The owner's conversations not archived, the latest updated first.
 pub async fn list_conversations(
     conn: &mut PgConnection,
     owner_user_id: Uuid,
+    limit: i64,
 ) -> sqlx::Result<Vec<ConversationRow>> {
     sqlx::query_as(&format!(
         "select {CONVERSATION_COLUMNS} from conversations \
-         where owner_user_id = $1 and archived_at is null order by updated_at desc limit 100"
+         where owner_user_id = $1 and archived_at is null order by updated_at desc limit $2"
     ))
     .bind(owner_user_id)
+    .bind(limit)
     .fetch_all(conn)
     .await
 }

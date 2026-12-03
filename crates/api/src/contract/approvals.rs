@@ -103,8 +103,12 @@ impl Approval {
 
 /// `GET /approvals`.
 #[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub struct ApprovalList {
     pub approvals: Vec<Approval>,
+    /// When older ones were left out, how many are listed at most: the
+    /// most recent ones (ADR-238).
+    pub cut_at: Option<u32>,
 }
 
 /// `POST /approvals/{id}/decision`.

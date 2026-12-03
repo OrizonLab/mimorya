@@ -20,6 +20,7 @@ pub mod installation;
 pub mod interface_settings;
 pub mod invalidations;
 pub mod invitations;
+pub mod listing;
 pub mod llm;
 pub mod local_files;
 pub mod mail_accounts;

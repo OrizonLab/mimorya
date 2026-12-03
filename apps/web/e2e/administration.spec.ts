@@ -1,7 +1,7 @@
 // The administration's forms, submitted to the API (whose request bodies are
 // strict, ADR-040), and what they changed read back from it: a custom role, a
-// deny policy, an organisation unit and an account's profile, attributes and
-// rights. What a test creates it deletes, except the account (the API deletes
+// deny policy, an organisation unit (one still used kept, as its note says)
+// and an account's profile, attributes and rights. What a test creates it deletes, except the account (the API deletes
 // none), whose address is its own and which keeps no business role.
 import type { Directory } from '../lib/api/contract';
 import { cardWith, openAdmin, selectContaining } from './support/admin';
@@ -73,6 +73,17 @@ test('an organisation unit is added, renamed and deleted', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Supprimer Cellule e2e renommée' }).click();
   await expect(page.getByText('Cellule e2e renommée', { exact: true })).toHaveCount(0);
+
+  // A unit still used is kept, as the note says, the refusal naming why.
+  await expect(
+    page.getByText(
+      'des sous-unités, des membres, des habilitations, de la mémoire, des documents ou des partages de connaissances',
+      { exact: false },
+    ),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Supprimer Équipe Nord' }).click();
+  await expect(page.getByRole('alert')).toContainText('Unité encore utilisée :');
+  await expect(page.getByText('Équipe Nord', { exact: true })).toBeVisible();
 });
 
 test('an account’s profile, attributes and rights are changed', async ({ page }) => {

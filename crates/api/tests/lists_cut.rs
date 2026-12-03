@@ -1,0 +1,185 @@
+//! Lists showing only their most recent entries say so (ADR-238): the
+//! conversations, a conversation's messages, the memory, the history and
+//! the validations, each filled to its limit, are listed whole; with one
+//! older entry more, they are cut, that entry left out and the limit said.
+//! Among validations, one still waiting for a decision is listed before
+//! decided ones, however old.
+
+mod support;
+
+use axum::http::StatusCode;
+use serde_json::{Value, json};
+use support::accounts::{INVITED_PASSWORD, accept};
+use support::companies::create;
+use support::{Client, TestApi, owner_url};
+use uuid::Uuid;
+
+/// Runs `statement` as the database's owner, bound to the company, the
+/// person and a count, in that order.
+async fn insert(statement: &str, tenant_id: Uuid, person: Uuid, count: i32) {
+    let owner = sqlx::PgPool::connect(owner_url()).await.unwrap();
+    sqlx::query(statement)
+        .bind(tenant_id)
+        .bind(person)
+        .bind(count)
+        .execute(&owner)
+        .await
+        .unwrap();
+    owner.close().await;
+}
+
+/// The list `key` that `client` reads at `path`, and its `cutAt`.
+async fn listed(client: &Client<'_>, path: &str, key: &str) -> (Vec<Value>, Value) {
+    let read = client.get(path).await;
+    assert_eq!(read.status, StatusCode::OK, "{}", read.text());
+    let body = read.json();
+    (body[key].as_array().unwrap().clone(), body["cutAt"].clone())
+}
+
+fn has(list: &[Value], field: &str, text: &str) -> bool {
+    list.iter().any(|entry| entry[field] == text)
+}
+
+/// A new company, so that what it lists is only what the test writes, and
+/// its first administrator, signed in.
+async fn company<'a>(api: &'a TestApi, slug: &str) -> (Uuid, Uuid, Client<'a>) {
+    let acme = create(api, slug, &format!("jeanne.martin@{slug}.example")).await;
+    let accepted = accept(api, &acme.invitation.link, INVITED_PASSWORD).await;
+    assert_eq!(accepted.status, StatusCode::OK, "{}", accepted.text());
+    (acme.tenant_id, acme.admin_id, api.session_from(&accepted))
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn conversations_and_messages_say_older_ones_are_left_out() {
+    let api = TestApi::start().await;
+    let (tenant_id, jeanne, client) = company(&api, "acme-listes").await;
+
+    // A hundred conversations, each updated a minute before the previous.
+    insert(
+        "insert into conversations (tenant_id, owner_user_id, title, updated_at) \
+         select $1, $2, 'Conversation ' || rank, now() - make_interval(mins => rank) \
+         from generate_series(1, $3) as rank",
+        tenant_id,
+        jeanne,
+        100,
+    )
+    .await;
+    let (whole, cut_at) = listed(&client, "/conversations", "conversations").await;
+    assert_eq!((whole.len(), cut_at), (100, Value::Null));
+    insert(
+        "insert into conversations (tenant_id, owner_user_id, title, updated_at) \
+         select $1, $2, 'La plus ancienne', now() - interval '1 day' \
+         from generate_series(1, $3)",
+        tenant_id,
+        jeanne,
+        1,
+    )
+    .await;
+    let (cut, cut_at) = listed(&client, "/conversations", "conversations").await;
+    assert_eq!((cut.len(), cut_at), (100, Value::from(100)));
+    assert!(!has(&cut, "title", "La plus ancienne"));
+
+    // Two hundred messages, each a second after the previous.
+    let created = client.post("/conversations", json!({})).await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+    let id = created.json()["conversation"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let conversation: Uuid = id.parse().unwrap();
+    let messages = "insert into messages (tenant_id, conversation_id, role, content, created_at) \
+         select $1, $2, 'user', 'Message ' || rank, now() - make_interval(secs => $3 - rank) \
+         from generate_series(1, $3) as rank";
+    insert(messages, tenant_id, conversation, 200).await;
+    let detail = client.get(&format!("/conversations/{id}")).await.json();
+    assert_eq!(detail["messages"].as_array().unwrap().len(), 200);
+    assert_eq!(detail["messagesLeftOut"], 0);
+    insert(
+        "insert into messages (tenant_id, conversation_id, role, content, created_at) \
+         select $1, $2, 'user', 'Le tout premier', now() - interval '1 day' \
+         from generate_series(1, $3)",
+        tenant_id,
+        conversation,
+        1,
+    )
+    .await;
+    let detail = client.get(&format!("/conversations/{id}")).await.json();
+    let shown = detail["messages"].as_array().unwrap();
+    assert_eq!(shown.len(), 200);
+    assert_eq!(detail["messagesLeftOut"], 1);
+    assert!(!has(shown, "content", "Le tout premier"));
+    assert_eq!(shown[0]["content"], "Message 1");
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn memory_history_and_validations_say_older_ones_are_left_out() {
+    let api = TestApi::start().await;
+    let (tenant_id, jeanne, client) = company(&api, "acme-listes-bis").await;
+
+    // Two hundred personal memories.
+    let memory = "insert into memory_items (tenant_id, scope, owner_user_id, kind, title, \
+         content, source, updated_at) \
+         select $1, 'user', $2, 'preference', 'Mémoire ' || rank, 'contenu', '{}', \
+         now() - make_interval(mins => rank) from generate_series(1, $3) as rank";
+    insert(memory, tenant_id, jeanne, 200).await;
+    let (whole, cut_at) = listed(&client, "/memory", "items").await;
+    assert_eq!((whole.len(), cut_at), (200, Value::Null));
+    insert(
+        &memory
+            .replace("'Mémoire ' || rank", "'La plus ancienne'")
+            .replace("mins => rank", "days => 1"),
+        tenant_id,
+        jeanne,
+        1,
+    )
+    .await;
+    let (cut, cut_at) = listed(&client, "/memory", "items").await;
+    assert_eq!((cut.len(), cut_at), (200, Value::from(200)));
+    assert!(!has(&cut, "title", "La plus ancienne"));
+
+    // Fifty requests in the history.
+    let runs = "insert into agent_runs (tenant_id, initiated_by_user_id, on_behalf_of_user_id, \
+         objective, budget, status, created_at) \
+         select $1, $2, $2, 'Demande ' || rank, '{}', 'completed', \
+         now() - make_interval(mins => rank) from generate_series(1, $3) as rank";
+    insert(runs, tenant_id, jeanne, 50).await;
+    let (whole, cut_at) = listed(&client, "/runs", "runs").await;
+    assert_eq!((whole.len(), cut_at), (50, Value::Null));
+    let oldest = runs
+        .replace("'Demande ' || rank", "'La plus ancienne'")
+        .replace("mins => rank", "days => 1");
+    insert(&oldest, tenant_id, jeanne, 1).await;
+    let (cut, cut_at) = listed(&client, "/runs", "runs").await;
+    assert_eq!((cut.len(), cut_at), (50, Value::from(50)));
+    assert!(!has(&cut, "objective", "La plus ancienne"));
+
+    // A hundred decided validations, of the latest request.
+    let run: Uuid = whole[0]["id"].as_str().unwrap().parse().unwrap();
+    let approvals = "insert into approvals (tenant_id, run_id, requested_for_user_id, tool_name, \
+         tool_call_id, action_summary, payload, risk, reason, status, created_at) \
+         select $1, (select id from agent_runs where objective = 'Demande 1' and tenant_id = $1), \
+         $2, 'demo_tool', 'appel-' || rank, 'Action ' || rank, '{}', 'write', 'raison', \
+         'approved', now() - make_interval(mins => rank) from generate_series(1, $3) as rank";
+    insert(approvals, tenant_id, jeanne, 100).await;
+    let all = "/approvals?status=all";
+    let (whole, cut_at) = listed(&client, all, "approvals").await;
+    assert_eq!((whole.len(), cut_at), (100, Value::Null));
+    assert!(whole.iter().all(|a| a["runId"] == run.to_string()));
+    // One more, older than all, but still waiting: listed first, the oldest
+    // decided one left out instead.
+    let pending = approvals
+        .replace("'appel-' || rank", "'appel-attente'")
+        .replace("'Action ' || rank", "'En attente'")
+        .replace(
+            "'approved', now() - make_interval(mins => rank)",
+            "'pending', now() - interval '1 day'",
+        );
+    insert(&pending, tenant_id, jeanne, 1).await;
+    let (cut, cut_at) = listed(&client, all, "approvals").await;
+    assert_eq!((cut.len(), cut_at), (100, Value::from(100)));
+    assert!(has(&cut, "actionSummary", "En attente"));
+    assert!(!has(&cut, "actionSummary", "Action 100"));
+    assert!(has(&cut, "actionSummary", "Action 99"));
+}

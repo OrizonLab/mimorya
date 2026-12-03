@@ -3,7 +3,7 @@
 import { PanelLeft } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ApprovalCard } from '@/components/approvals';
-import { ErrorNote, Failure, Spinner } from '@/components/ui';
+import { ErrorNote, Failure, ListCut, Spinner } from '@/components/ui';
 import { useCan, useMe } from '@/lib/me-context';
 import { ActivityPanel } from './activity-panel';
 import { Composer } from './composer';
@@ -52,6 +52,7 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
     <div className="flex min-h-0 flex-1">
       <ConversationList
         conversations={chat.conversations}
+        cutAt={chat.conversationsCut}
         error={chat.listError}
         onRetry={chat.reloadConversations}
         activeId={conversationId}
@@ -73,6 +74,13 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
             {!conversationId && <Welcome onPick={setInput} />}
             {conversationId && !detail && !chat.error && <Spinner />}
             {detail?.conversation.gateway && <GatewayNote gateway={detail.conversation.gateway} />}
+            {detail && detail.messagesLeftOut > 0 && (
+              <ListCut>
+                {detail.messagesLeftOut > 1
+                  ? `Les ${detail.messagesLeftOut} premiers messages de cette conversation ne sont pas affichés : seuls les ${detail.messages.length} derniers le sont.`
+                  : `Le premier message de cette conversation n’est pas affiché : seuls les ${detail.messages.length} derniers le sont.`}
+              </ListCut>
+            )}
             {summary && shownAbove === null && (
               <HistorySummaryNote summary={summary} shown={null} />
             )}

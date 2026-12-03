@@ -119,7 +119,10 @@ fois sa réponse donnée, et peut en tirer une leçon générale :
 
 ## Bon à savoir
 
-- La page montre au plus les 200 éléments mis à jour le plus récemment.
+- La page montre au plus les 200 éléments mis à jour le plus récemment. Quand il y en a
+  davantage, elle le dit sous les espaces : « Seuls les 200 éléments de mémoire modifiés le
+  plus récemment sont affichés. Les plus anciens ne le sont pas ici, mais l'assistant peut
+  toujours s'en servir. »
 - Une proposition d'équipe va dans l'unité principale de la personne servie ; sans unité
   principale, l'assistant ne peut pas en proposer.
 - Les éléments de nature « Épisode » et les mémoires personnelles d'un compte désactivé

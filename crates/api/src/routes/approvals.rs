@@ -16,7 +16,12 @@ use crate::app::AppState;
 use crate::contract::{Approval, ApprovalDecided, ApprovalList, ApprovalVerdict};
 use crate::http::{ApiResult, Body, PathId, Query};
 use crate::plugins::Auth;
+use crate::services::listing::{most_recent, read_limit};
 use crate::services::runs::{DecisionInput, can_decide, can_withdraw, shown_to};
+
+/// The requests read, the latest first (ADR-238), before those the user may
+/// no longer see are left out.
+const APPROVAL_PAGE: u32 = 100;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -50,8 +55,16 @@ async fn list(
     let viewer = state.access.context(identity).await?;
     let mut tx = state.db.begin(identity.tenant_id).await?;
     let absent = standing_in_for(&mut tx, identity.user_id, Utc::now()).await?;
-    let views = list_approval_views_for_user(&mut tx, identity.user_id, &absent, statuses).await?;
+    let views = list_approval_views_for_user(
+        &mut tx,
+        identity.user_id,
+        &absent,
+        statuses,
+        read_limit(APPROVAL_PAGE),
+    )
+    .await?;
     tx.commit().await?;
+    let (views, cut_at) = most_recent(views, APPROVAL_PAGE);
     Ok(Json(ApprovalList {
         approvals: views
             .iter()
@@ -61,6 +74,7 @@ async fn list(
                 Approval::from_view(v, decides, can_withdraw(&viewer, &v.approval))
             })
             .collect::<anyhow::Result<_>>()?,
+        cut_at,
     }))
 }
 

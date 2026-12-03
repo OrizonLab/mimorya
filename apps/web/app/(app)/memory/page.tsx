@@ -7,7 +7,7 @@ import {
   MemorySpace,
   PersonalMemoryForm,
 } from '@/components/memory';
-import { ErrorNote, Loaded, PageHeader } from '@/components/ui';
+import { ErrorNote, ListCut, Loaded, PageHeader } from '@/components/ui';
 import {
   api,
   ApiError,
@@ -73,7 +73,7 @@ export default function MemoryPage() {
         </div>
       )}
       <Loaded state={state}>
-        {({ items }) => {
+        {({ items, cutAt }) => {
           const proposals = items.filter((m) => m.status === 'proposed');
           return (
             <>
@@ -88,6 +88,12 @@ export default function MemoryPage() {
                   {space.scope === 'user' && <PersonalMemoryForm onAdd={add} />}
                 </MemorySpace>
               ))}
+              {cutAt !== null && (
+                <ListCut>
+                  Seuls les {cutAt} éléments de mémoire modifiés le plus récemment sont affichés.
+                  Les plus anciens ne le sont pas ici, mais l’assistant peut toujours s’en servir.
+                </ListCut>
+              )}
             </>
           );
         }}

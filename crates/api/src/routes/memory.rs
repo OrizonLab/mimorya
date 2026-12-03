@@ -24,8 +24,10 @@ use crate::contract::{
 use crate::http::{ApiResult, Body, PathId};
 use crate::plugins::Auth;
 use crate::services::AccessContext;
+use crate::services::listing::{most_recent, read_limit};
 
-const MEMORY_PAGE: i64 = 200;
+/// The memories listed, the latest updated first (ADR-238).
+const MEMORY_PAGE: u32 = 200;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -70,17 +72,18 @@ async fn list(State(state): State<AppState>, Auth(identity): Auth) -> ApiResult<
         &filter,
         access.subject.clearance(),
         true,
-        MEMORY_PAGE,
+        read_limit(MEMORY_PAGE),
     )
     .await?;
     tx.commit().await?;
+    let (rows, cut_at) = most_recent(rows, MEMORY_PAGE);
     let items = rows
         .iter()
         // Proposals are only shown to those who can validate them.
         .filter(|m| m.status == "active" || can_manage(&access, m))
         .map(|m| item_view(&access, m))
         .collect::<anyhow::Result<_>>()?;
-    Ok(Json(MemoryList { items }))
+    Ok(Json(MemoryList { items, cut_at }))
 }
 
 async fn create(
