@@ -2,12 +2,14 @@
 //! the menu and every tab of the administration has its page, titled with
 //! the label the interface shows and listed in the manual's contents; every
 //! page is listed there; every link between its pages leads to one, and to
-//! the heading it names.
+//! the heading it names. Every page is built into the server for the
+//! assistant to read (ADR-241).
 
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use mimorya_core::manual::{manual, page_keys};
 use regex::Regex;
 
 fn root() -> PathBuf {
@@ -167,4 +169,29 @@ fn every_page_is_listed_and_every_link_leads_to_a_page() {
         }
     }
     assert!(followed > 50, "the links were read");
+}
+
+#[test]
+fn every_page_is_given_to_the_assistant() {
+    let mut folder = BTreeSet::new();
+    for part in ["", "utilisateur", "administration"] {
+        for page in pages(part) {
+            let key = page.trim_end_matches(".md");
+            if key != "README" {
+                folder.insert(Path::new(part).join(key).to_string_lossy().into_owned());
+            }
+        }
+    }
+    let built: BTreeSet<String> = page_keys().map(String::from).collect();
+    assert_eq!(
+        built, folder,
+        "a page of the folder is not built into the server"
+    );
+    let read: BTreeSet<String> = (manual().pages().iter())
+        .map(|page| page.key.to_string())
+        .collect();
+    assert_eq!(
+        read, folder,
+        "a page has no title or no subject in the contents"
+    );
 }

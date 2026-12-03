@@ -1,8 +1,10 @@
 //! Built-in platform tools available to every agent run (memory, documents,
-//! skills and their proposals, delegation to sub-agents).
+//! skills and their proposals, delegation to sub-agents, the platform's
+//! manual).
 
 mod delegate_tool;
 mod document_tools;
+mod manual_tool;
 mod memory_tools;
 mod skill_propose_tool;
 mod skill_tools;
@@ -13,6 +15,7 @@ use mimorya_core::tools::{ToolRef, typed_tool};
 
 pub use delegate_tool::{DELEGATE_TASK, DelegateTask, DelegateTaskInput};
 pub use document_tools::{DocumentRead, DocumentSearch, READ_PASSAGES};
+pub use manual_tool::{MANUAL_READ, ManualRead, WHOLE_PAGE_CHARS};
 pub use memory_tools::{MEMORY_REMEMBER, MEMORY_SEARCH, MemoryRemember, MemorySearch};
 pub use skill_propose_tool::{SKILL_PROPOSE, SkillPropose};
 pub use skill_tools::{SKILL_READ, SkillRead};
@@ -41,5 +44,6 @@ pub fn platform_tools(
         }),
         typed_tool(SkillPropose { skills }),
         typed_tool(DelegateTask),
+        typed_tool(ManualRead),
     ]
 }

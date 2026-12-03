@@ -38,8 +38,9 @@
 //! always yields the same one (`lessons`, ADR-076). A mission is played
 //! apart, stage after stage (`missions`, ADR-089), and so is a question on
 //! the company's documents (`documents`, ADR-096), read by the extraction
-//! process the tests build (`MIMORYA_EXTRACTOR`, ADR-095), one handed to a
-//! sub-agent (`sub_agents`, ADR-099), a skill the agent proposes
+//! process the tests build (`MIMORYA_EXTRACTOR`, ADR-095), one on the
+//! platform itself, answered from its manual (`manual`, ADR-241), one handed
+//! to a sub-agent (`sub_agents`, ADR-099), a skill the agent proposes
 //! (`skill_proposals`, ADR-101), a skill's version tried on its case
 //! (`skill_evaluations`, ADR-105), and what an inbound hook sends (`hooks`,
 //! ADR-110). Every other conversation plays the reference scenario, each
@@ -79,6 +80,7 @@ mod interrupted;
 mod lessons;
 mod mail_servers;
 mod mailbox;
+mod manual;
 mod missions;
 mod oauth_servers;
 mod person_renewal;
@@ -160,7 +162,8 @@ async fn main() -> anyhow::Result<()> {
         Arc::new(scenario::Reference::new()),
     ));
     let documents = Arc::new(documents::WithDocuments::new(conversations));
-    let received = Arc::new(hooks::WithHooks::new(documents));
+    let manual = Arc::new(manual::WithManual::new(documents));
+    let received = Arc::new(hooks::WithHooks::new(manual));
     let written = Arc::new(slack::WithSlack::new(received));
     let chatted = Arc::new(telegram::WithTelegram::new(written));
     let met = Arc::new(teams::WithTeams::new(chatted));

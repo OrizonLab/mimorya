@@ -145,9 +145,23 @@ La réponse s'affiche mise en forme (titres, listes, tableaux). Dessous :
     termine alors par « Points non vérifiés par le contrôle qualité : » et leur liste :
     ils ne sont jamais cachés ;
 - « … source(s) consultée(s) » : cliquez pour voir les sources. Chacune porte sa nature
-  (« Mémoire », « Document », « Livrable », « E-mail », « Rendez-vous », « Intervention »
-  dans l'entreprise de démonstration) et son nom. Un clic sur un document télécharge son
-  fichier.
+  (« Mémoire », « Document », « Livrable », « E-mail », « Rendez-vous », « Manuel »,
+  « Intervention » dans l'entreprise de démonstration) et son nom. Un clic sur un document
+  télécharge son fichier.
+
+## Poser une question sur la plateforme
+
+Demandez à l'assistant où se trouve un écran ou un réglage, comment faire une tâche ou
+qui peut la faire : par exemple « Où est-ce que je choisis le niveau d’autonomie de
+l’assistant ? ». Il lit ce manuel, celui de la version de votre plateforme (outil
+« Lecture du manuel »), et vous répond avec l'écran et les libellés exacts. La page lue
+apparaît dans les sources, « Manuel » suivi de son titre.
+
+- Le manuel décrit tous les écrans, administration comprise : l'assistant vous dit quand
+  un écran est réservé à d'autres rôles, d'après vos habilitations. Le lire ne vous donne
+  aucun droit.
+- Il décrit la plateforme en général, pas ce que votre entreprise y a réglé (ses
+  connecteurs, ses compétences) : l'assistant connaît ceux-là par ses outils.
 
 Une demande qui n'aboutit pas répond « Je n’ai pas pu terminer cette demande : » suivi de
 la raison, dans un cadre rouge.
@@ -293,4 +307,5 @@ La dernière, celle de la mémoire, reste toujours en dernier.
   contrôle), ADR-109 (déclencheurs), ADR-128 (conversation tenue dans Slack), ADR-145,
   ADR-146 et ADR-149 (résumé des longues conversations), ADR-174 (autorisation par
   personne), ADR-186 (conservation des conversations), ADR-195 (durées de rétention),
-  ADR-208 (fourniture du modèle), ADR-227 (accueil et saisie sans modèle).
+  ADR-208 (fourniture du modèle), ADR-227 (accueil et saisie sans modèle), ADR-241
+  (manuel lu par l'assistant).

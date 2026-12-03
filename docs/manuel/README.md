@@ -21,7 +21,9 @@ Installer ou exploiter le serveur relève d'autres guides : [installation](../IN
 - **Pour une IA** : chaque page suit la même structure (titre, « Qui y a accès », une
   section par tâche, « Bon à savoir », « Voir aussi », « Références ») ; le tableau
   ci-dessous en donne le sujet en une ligne. Les références mènent aux ADR, et pour
-  l'administration aux dossiers du code, qui font foi.
+  l'administration aux dossiers du code, qui font foi. L'assistant de la plateforme lit
+  ce manuel pour répondre aux questions sur son usage
+  ([Conversations](utilisateur/conversations.md#poser-une-question-sur-la-plateforme)).
 
 ## Utiliser la plateforme
 
