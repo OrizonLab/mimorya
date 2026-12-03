@@ -71,7 +71,6 @@ déclencheurs (hook:manage) »).
 
 Les deux échouent sur un terme interdit : run, webhook, token, prompt, LLM, payload,
 endpoint, agent, « droits du moment ». Ils laissent de côté, chacun avec sa raison
-écrite dans le test, ce que lit l'exploitant, le registre des traitements (document du
-délégué à la protection des données) et ce qui ne s'adresse qu'au modèle. Une exception
+écrite dans le test, ce que lit l'exploitant et ce qui ne s'adresse qu'au modèle. Une exception
 nomme son fichier et un morceau de son texte, avec sa raison ; une exception qui ne
 correspond plus à rien fait échouer le test.
