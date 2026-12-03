@@ -114,9 +114,10 @@ async fn in_policies(client: &Client<'_>) -> Vec<String> {
     demo
 }
 
-/// A condition the policies' rules accept.
-const CANCELLED: &str = r#"{"op": "eq", "left": {"attr": "resource.attributes.status"},
-  "right": {"value": "cancelled"}}"#;
+/// A condition the policies' rules accept on any permission: whoever acts
+/// for an agent.
+const FOR_AGENTS: &str =
+    r#"{"op": "eq", "left": {"attr": "context.actorType"}, "right": {"value": "agent"}}"#;
 
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
@@ -139,7 +140,7 @@ async fn policies_proposals_and_tool_rules_keep_a_permission_offered() {
                 json!({
                     "description": "Règle d'un ancien connecteur",
                     "permissions": permissions,
-                    "condition": serde_json::from_str::<Value>(CANCELLED).unwrap(),
+                    "condition": serde_json::from_str::<Value>(FOR_AGENTS).unwrap(),
                 }),
             )
             .await;
@@ -147,15 +148,14 @@ async fn policies_proposals_and_tool_rules_keep_a_permission_offered() {
         policies.push(created.json()["id"].as_str().unwrap().to_owned());
     }
     let offered_now = in_policies(&jeanne).await;
-    for permission in [
-        "planning:read",
-        "intervention:read",
-        "intervention:write",
-        "intervention",
-    ] {
+    for permission in ["planning:read", "intervention:read", "intervention"] {
         assert!(offered_now.iter().any(|p| p == permission), "{permission}");
     }
     assert!(!offered_now.iter().any(|p| p == "planning:apply"));
+    // The domain names those no policy restricts too, offered to roles.
+    let roles = offered(&jeanne, "/admin/roles", "catalog", Some("permission")).await;
+    assert!(roles.contains(&"intervention:write".to_owned()));
+    assert!(!roles.contains(&"planning:apply".to_owned()));
     for id in &policies {
         let deleted = jeanne.delete(&format!("/admin/policies/{id}")).await;
         assert_eq!(deleted.status, StatusCode::OK, "{}", deleted.text());
@@ -167,7 +167,7 @@ async fn policies_proposals_and_tool_rules_keep_a_permission_offered() {
         &format!(
             "insert into policy_proposals (tenant_id, description, permissions, condition, \
                enabled, proposed_by_user_id, proposed_at, expires_at) \
-             values ($1, 'Proposée', '{{planning:apply}}', '{CANCELLED}', true, $2, \
+             values ($1, 'Proposée', '{{planning:apply}}', '{FOR_AGENTS}', true, $2, \
                now() - interval '1 day', now() + interval '1 day')"
         ),
         &[tenant_id, admin],
