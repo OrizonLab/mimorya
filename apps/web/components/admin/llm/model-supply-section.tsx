@@ -70,7 +70,7 @@ function ModelSupply({ data }: { data: ModelSupplyView }) {
         <p className="text-xs text-muted">
           La formule, le plafond et les versements sont réglés par l’exploitant de la plateforme.
           Les montants, en USD, sont ceux qu’il vous refacture ; au-delà du plafond ou du crédit,
-          aucun run ne part sur le modèle de la plateforme.
+          aucune demande ne part sur le modèle de la plateforme.
         </p>
       </section>
     </Card>

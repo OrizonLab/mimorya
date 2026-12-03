@@ -84,7 +84,7 @@ export function RoleForm({
                 />
                 <span>
                   {p.label}
-                  {!p.delegable && <span className="text-warn"> · jamais par l’agent</span>}
+                  {!p.delegable && <span className="text-warn"> · jamais par l’assistant</span>}
                 </span>
               </label>
             ))}

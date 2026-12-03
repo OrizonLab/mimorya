@@ -28,7 +28,9 @@ test.beforeEach(({ page }) => {
   // Deleting asks for a confirmation; evaluating a proposal too, declined here.
   page.on('dialog', (dialog) => {
     dialogs.push(dialog.message());
-    void (dialog.message().includes('proposition de l’agent') ? dialog.dismiss() : dialog.accept());
+    void (dialog.message().includes('proposition de l’assistant')
+      ? dialog.dismiss()
+      : dialog.accept());
   });
 });
 
@@ -75,14 +77,14 @@ test('a skill the agent proposes is validated, then turned down by an administra
   // Paul reads it among the skills, a draft whose proposal awaits him.
   await openAdmin(page, 'Compétences');
   await expect(page.getByRole('status')).toContainText(
-    `Une proposition de l’agent attend votre décision : « ${NAME} »`,
+    `Une proposition de l’assistant attend votre décision : « ${NAME} »`,
   );
   const card = cardWith(page, DESCRIPTION, NAME);
   await expect(card).toContainText('Brouillon');
   await expect(card).toContainText('1 proposition à relire');
   const version = await openTheSkill(page);
   await expect(version).toContainText('Proposée');
-  await expect(version).toContainText(/proposée par l’agent pour Lucas/);
+  await expect(version).toContainText(/proposée par l’assistant pour Lucas/);
   await expect(version).toContainText(RATIONALE);
   await expect(version).toContainText(`Description proposée : ${DESCRIPTION}`);
   // Awaiting a decision, its content is unfolded.
@@ -99,7 +101,7 @@ test('a skill the agent proposes is validated, then turned down by an administra
     .fill('Propose d’appeler le fournisseur.');
   await cases.getByRole('button', { name: 'Ajouter le cas' }).click();
   const evaluations = page.getByRole('region', { name: 'Évaluations' });
-  await expect(evaluations).toContainText('Proposition de l’agent : relisez son contenu');
+  await expect(evaluations).toContainText('Proposition de l’assistant : relisez son contenu');
   // Played without what reaches outside the platform (ADR-153), beside no
   // active version: the skill is a draft.
   await expect(evaluations).toContainText('sans les serveurs MCP, les API REST ni les comptes');
@@ -122,7 +124,7 @@ test('a skill the agent proposes is validated, then turned down by an administra
   const evaluationsReread = page.getByRole('region', { name: 'Évaluations' });
   await expect(evaluationsReread).toContainText('Aucune évaluation.');
   // Turned down, the agent's text is still to be read before it is evaluated.
-  await expect(evaluationsReread).toContainText('Proposition de l’agent : relisez son contenu');
+  await expect(evaluationsReread).toContainText('Proposition de l’assistant : relisez son contenu');
   await expect(reread.getByRole('button', { name: 'Rejeter la version 1' })).toHaveCount(0);
   await expect(page.getByText('attend votre décision')).toHaveCount(0);
   await expect(page.getByText('proposition à relire')).toHaveCount(0);

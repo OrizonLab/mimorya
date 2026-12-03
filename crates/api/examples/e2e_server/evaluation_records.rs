@@ -24,7 +24,7 @@ pub async fn leave(app: &App) -> anyhow::Result<()> {
         "insert into skill_versions (tenant_id, skill_id, version, content, changelog, status, \
          proposed, created_by_user_id) \
          values ($1, $2, $3, '# Synthèse\n1. Lister les interventions.', \
-         'Proposition de l’agent (démonstration)', 'rejected', true, $4)",
+         'Proposition de l’assistant (démonstration)', 'rejected', true, $4)",
     )
     .bind(tenant::ID)
     .bind(DEMO_SKILL_ID)

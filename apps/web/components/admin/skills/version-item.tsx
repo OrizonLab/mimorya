@@ -32,7 +32,7 @@ export function VersionItem({
         <span className="font-medium">Version {version.version}</span>
         <LabelBadge labels={SKILL_VERSION_STATUS} value={version.status} />
         <span className="text-xs text-muted">
-          {version.proposed ? `proposée par l’agent pour ${author}` : `écrite par ${author}`} le{' '}
+          {version.proposed ? `proposée par l’assistant pour ${author}` : `écrite par ${author}`} le{' '}
           {formatDate(version.createdAt)}
           {version.approvedAt &&
             ` · activée par ${version.approvedBy ?? 'un compte supprimé'} le ${formatDate(version.approvedAt)}`}

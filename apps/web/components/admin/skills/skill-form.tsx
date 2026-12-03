@@ -41,7 +41,7 @@ export function SkillForm({ onDone }: { onDone: (changed: boolean) => void }) {
             onChange={(e) => setName(e.target.value)}
           />
         </Field>
-        <Field label="Description (une ligne, lue par l’agent)">
+        <Field label="Description (une ligne, lue par l’assistant)">
           <Input
             required
             minLength={10}
@@ -129,9 +129,9 @@ export function SkillContentFields({
         Demande le modèle d’escalade
       </label>
       <p className="text-xs text-muted">
-        Quand l’agent charge cette version, le run passe au modèle d’escalade de l’entreprise, si
-        son routeur est activé (« Modèle d’IA »), dans le budget et le nombre d’escalades réglés.
-        Rien d’autre ne change : ni permission, ni validation.
+        Quand l’assistant charge cette version, la demande passe au modèle d’escalade de
+        l’entreprise, si son routeur est activé (« Modèle d’IA »), dans le budget et le nombre
+        d’escalades réglés. Rien d’autre ne change : ni permission, ni validation.
       </p>
       <Field label="Note de version (facultative)">
         <Input maxLength={300} value={changelog} onChange={(e) => onChangelog(e.target.value)} />

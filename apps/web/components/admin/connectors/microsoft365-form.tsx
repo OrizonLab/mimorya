@@ -111,10 +111,10 @@ export function Microsoft365Form({
         L’application est celle que l’entreprise inscrit dans son annuaire Microsoft Entra, avec les
         permissions déléguées <code>Mail.Read</code>, <code>Calendars.Read</code> et{' '}
         <code>offline_access</code>, et, si l’envoi est permis, <code>Mail.Send</code> et{' '}
-        <code>Calendars.ReadWrite</code> ; jamais de permission d’application : l’agent ne lit et
-        n’écrit que ce que la personne servie peut lire et écrire, après son accord. Un e-mail ou un
-        rendez-vous n’est jamais envoyé sans validation, quel que soit le niveau d’autonomie ; ceux
-        qui ont relié leur compte avant que l’envoi soit permis le relient de nouveau pour
+        <code>Calendars.ReadWrite</code> ; jamais de permission d’application : l’assistant ne lit
+        et n’écrit que ce que la personne servie peut lire et écrire, après son accord. Un e-mail ou
+        un rendez-vous n’est jamais envoyé sans validation, quel que soit le niveau d’autonomie ;
+        ceux qui ont relié leur compte avant que l’envoi soit permis le relient de nouveau pour
         l’accorder. Le secret est chiffré sur le serveur et jamais réaffiché.
       </p>
       {action.error && <ErrorNote message={action.error} />}

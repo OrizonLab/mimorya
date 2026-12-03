@@ -52,12 +52,12 @@ export function SkillsTab() {
             ))
           )}
           <p className="text-xs text-muted">
-            Une compétence est une procédure que l’agent charge avant une tâche qu’elle couvre. Elle
-            n’atteint aucun échange tant qu’aucune de ses versions n’est active ; une version écrite
-            ne change plus, et une version plus ancienne peut redevenir active. Une compétence ne
-            peut ni étendre les droits de l’agent ni lui éviter une validation. L’agent peut aussi
-            en proposer, une fois leur texte validé par la personne qu’il sert : une proposition
-            attend ici d’être activée ou rejetée.
+            Une compétence est une procédure que l’assistant charge avant une tâche qu’elle couvre.
+            Elle n’atteint aucun échange tant qu’aucune de ses versions n’est active ; une version
+            écrite ne change plus, et une version plus ancienne peut redevenir active. Une
+            compétence ne peut ni étendre les droits de l’assistant ni lui éviter une validation.
+            L’assistant peut aussi en proposer, une fois leur texte validé par la personne qu’il
+            sert : une proposition attend ici d’être activée ou rejetée.
           </p>
         </div>
       )}

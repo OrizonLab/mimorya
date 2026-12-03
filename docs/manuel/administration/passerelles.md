@@ -131,7 +131,7 @@ Le jeton est essayé auprès de Telegram. La plateforme dit ensuite elle-même �
 envoyer les messages du bot, avec un secret qu'elle seule connaît. **Rien n'est à régler dans
 Telegram.** Si Telegram refuse l'adresse (non publique ou non HTTPS), rien n'est gardé.
 
-La carte montre le bot (`@nom` et identifiant), si le jeton et le secret du webhook sont
+La carte montre le bot (`@nom` et identifiant), si le jeton et le secret de réception sont
 enregistrés, le nombre de comptes reliés, et l'adresse : « Telegram envoie les messages du bot
 à …, adresse que la plateforme lui a donnée avec son secret : rien n’est à régler dans
 Telegram. »
@@ -194,7 +194,7 @@ conversation à la fois : `/nouvelle` en ouvre une autre.
   Dans Teams, une conversation de groupe ou un canal est ignoré.
 - Dans Telegram et dans Teams, `/nouvelle` ouvre une nouvelle conversation et `/aide` dit
   comment parler au bot.
-- Chaque message reçu doit être prouvé : par sa signature pour Slack, par le secret du webhook
+- Chaque message reçu doit être prouvé : par sa signature pour Slack, par le secret de réception
   pour Telegram, par le jeton signé de Microsoft pour Teams. Un message mal prouvé reçoit la
   même réponse qu'une passerelle inconnue.
 - Si l'exploitant fait passer les connexions sortantes par un mandataire, les appels de la

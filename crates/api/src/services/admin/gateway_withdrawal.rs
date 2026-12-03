@@ -16,8 +16,8 @@ use crate::services::gateways::{
 };
 
 /// Said when the bot's token cannot be read: its webhook stays.
-const TOKEN_UNREADABLE: &str =
-    "Jeton du bot illisible pour la plateforme : son webhook reste déclaré chez Telegram";
+const TOKEN_UNREADABLE: &str = "Jeton du bot illisible pour la plateforme : l’adresse où Telegram lui envoie ses messages \
+     reste déclarée chez Telegram";
 
 /// Deletes `gateway`, locked in `tx`, with its secrets: a Telegram bot's
 /// webhook withdrawn first. How that went, for a Telegram bot (the reason

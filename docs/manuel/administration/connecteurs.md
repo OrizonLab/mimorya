@@ -37,7 +37,7 @@ De haut en bas :
 - la section « Passerelles de conversation » (voir [Passerelles](passerelles.md)) ;
 - la section « Types de connecteurs », qui décrit chaque type offert par la plateforme ;
 - un rappel : « Les réponses des serveurs MCP et des API REST sont traitées comme des données
-  non fiables : elles ne changent ni les permissions ni les règles de l’agent. »
+  non fiables : elles ne changent ni les permissions ni les règles de l’assistant. »
 
 L'état d'un connecteur se lit sur son badge :
 
@@ -151,7 +151,7 @@ sa carte. OAuth remplace alors le jeton saisi.
    pas être autorisé : les jetons obtenus doivent être chiffrés.
 
 3. Choisissez « Qui autorise ce serveur » :
-   - « L’entreprise, une fois pour tous les runs » ;
+   - « L’entreprise, une fois pour toutes les demandes » ;
    - « Chaque personne, pour elle-même, dans « Mon compte » ».
 4. Si chaque personne l'autorise, cochez au besoin « Vérifier le compte de chacun (OpenID
    Connect) » (voir plus bas).
@@ -181,7 +181,7 @@ auparavant est retiré : « Le jeton enregistré est retiré : OAuth le remplace
 La carte passe à « Autorisé », avec la date, l'échéance du jeton et son renouvellement. Toutes
 les demandes de l'entreprise utilisent ensuite ce même accord : elles agissent sous le compte
 qui a autorisé. Autorisez donc de préférence avec un compte de service. Tant que le serveur
-n'est pas autorisé, la carte affiche « Non autorisé » : « Les runs n’ont pas les outils de ce
+n'est pas autorisé, la carte affiche « Non autorisé » : « Les demandes n’ont pas les outils de ce
 serveur tant qu’il n’est pas autorisé. » Un serveur désactivé peut être autorisé pour
 l'entreprise, mais aucune demande n'a ses outils tant qu'il l'est.
 

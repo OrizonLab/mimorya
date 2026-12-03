@@ -17546,3 +17546,48 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     de leurs routes suivent la charte (`docs/REDACTION_INTERFACE.md`), et les deux contrôles
     du vocabulaire ne laissent plus de côté que les onglets avancés, qui peuvent rester
     techniques. Jusque-là, ils laissent toute l'administration de côté, leur raison le dit.
+
+## ADR-232 — Une plateforme simple pour une PME (étape 2c) : l'administration relue selon la charte
+
+- **Statut** : accepté (2026-12-03)
+- **Contexte** : l'ADR-229 laissait à l'administration ses mots techniques jusqu'à l'étape 2,
+  et l'ADR-231 a reporté cette relecture à une étape 2c, avant l'étape 3. La vue simple fait
+  de six onglets l'administration par défaut d'un gérant de PME, qui y lisait encore
+  « l'agent », « run » ou « Tokens ».
+- **Décision** :
+  - **toute l'administration suit la charte**, ses onglets avancés compris : « l'agent »
+    devient « l'assistant », « run » « demande », « token » « jeton », « webhook » l'adresse
+    où Telegram envoie ses messages ou le « secret de réception ». Ces mots ne revenaient
+    que quelques dizaines de fois : les relire tous coûtait moins que tenir deux règles, une
+    pour la vue simple et une pour la vue avancée. Le libellé de l'acteur du journal
+    d'audit, « Agent », devient « Assistant » ; la valeur technique `agent` d'une condition
+    de politique reste écrite telle quelle, comme la charte le veut d'un identifiant ;
+  - les jetons d'un modèle d'IA, comptés dans « Consommation », s'appellent « jetons »,
+    le mot français de la facturation des fournisseurs : « Jetons en entrée », « Jetons en
+    sortie », « par million de jetons ». La charte réserve « jeton » au secret qu'un autre
+    outil garde ; le contexte de la consommation les distingue ;
+  - les refus de l'API qui y menaient sont relus de même : permission non délégable « à
+    l’assistant », « escalades par demande », « Choix du modèle d’une demande », jeton
+    illisible d'un bot Telegram. Les e-mails d'alerte de la fourniture du modèle et la note
+    d'une évaluation jouée sans les connecteurs qui joignent l'extérieur aussi ;
+  - **les deux contrôles ne laissent plus l'administration de côté**. Le contrôle des écrans
+    (`check-wording.mjs`) lit `components/admin/` et `app/(app)/admin/` ; il ne prend plus
+    pour du texte la valeur d'un attribut `path`, une adresse de l'API ; le nom du champ
+    « Bot User OAuth Token » que l'administrateur copie dans la console de Slack y est une
+    exception justifiée, comme dans le contrôle du serveur. Le contrôle du serveur
+    (`wording.rs`) lit `services/admin/`, `routes/admin/`, les réglages de l'escalade et du
+    service de décision, les règles des politiques (sauf la valeur `agent` d'une
+    condition), les e-mails aux administrateurs et la note des évaluations. Ne restent de
+    côté que les commandes et la vérification de l'exploitant, le registre des traitements
+    (document du délégué à la protection des données, au vocabulaire de l'article 30 du
+    RGPD) et les consignes données au modèle.
+- **Conséquences** :
+  - un texte d'administration ajouté qui emploie un terme interdit fait échouer
+    `pnpm check:web` ou `cargo test`, comme tout autre texte ;
+  - le manuel cite les nouveaux libellés (`roles.md`, `competences.md`, `consommation.md`,
+    `connecteurs.md`, `passerelles.md`, `journal-audit.md`, `modele-ia.md`), et les parcours
+    de bout en bout qui les lisent suivent ;
+  - tests : `apps/web/scripts/check-wording.mjs` et `crates/api/tests/wording.rs`, qui
+    lisent désormais l'administration, et les parcours de bout en bout des compétences, de
+    l'escalade, du service de décision et des autorisations OAuth, qui lisent les nouveaux
+    libellés.

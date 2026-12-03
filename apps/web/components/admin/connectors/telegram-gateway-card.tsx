@@ -22,7 +22,7 @@ export function TelegramGatewayCard({
     <GatewayCardFrame
       gateway={gateway}
       product="Telegram"
-      removal={`Supprimer le bot « ${gateway.name} », son jeton, son webhook et les ${gateway.identities} compte(s) Telegram que les collaborateurs y ont relié(s) ?`}
+      removal={`Supprimer le bot « ${gateway.name} », son jeton, l’adresse où Telegram lui envoie ses messages et les ${gateway.identities} compte(s) Telegram que les collaborateurs y ont relié(s) ?`}
       form={(done) => <TelegramGatewayForm gateway={gateway} onDone={done} />}
       onChanged={onChanged}
     >
@@ -30,8 +30,8 @@ export function TelegramGatewayCard({
         <p>
           Bot @{gateway.workspaceName} (<code>{gateway.workspaceId}</code>) ·{' '}
           {gateway.secretsStored
-            ? 'jeton et secret du webhook enregistrés'
-            : 'jeton ou secret du webhook absent'}{' '}
+            ? 'jeton et secret de réception enregistrés'
+            : 'jeton ou secret de réception absent'}{' '}
           · {gateway.identities} compte(s) relié(s)
         </p>
         <p>

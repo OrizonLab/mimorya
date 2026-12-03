@@ -48,7 +48,7 @@ test('a company chooses Jev for its decisions, then its main model again', async
   await expect(uncalibrated).toBeVisible();
   // Every usage but the triage of incoming e-mails is delivered (D1 to
   // D6), off until set; the triage waits for its step.
-  const routing = form.getByLabel('Mode : Choix du modèle d’un run');
+  const routing = form.getByLabel('Mode : Choix du modèle d’une demande');
   await expect(routing).toBeEnabled();
   await expect(routing).toHaveValue('off');
   await expect(form.getByLabel('Mode : Choix des compétences à charger')).toBeEnabled();
@@ -70,7 +70,7 @@ test('a company chooses Jev for its decisions, then its main model again', async
   // Said too where Jev is chosen: the main model decides when it does not answer.
   await expect(uncalibrated).toBeVisible();
   await routing.selectOption('active');
-  await form.getByLabel('Seuil : Choix du modèle d’un run').fill('0.7');
+  await form.getByLabel('Seuil : Choix du modèle d’une demande').fill('0.7');
   await form.getByLabel(/^Clé d’API TypeSafe/).fill(JEV_KEY);
   await form.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(form.getByLabel(/laisser vide pour conserver la clé enregistrée/)).toBeVisible();
@@ -98,7 +98,7 @@ test('a company chooses Jev for its decisions, then its main model again', async
   await page.getByRole('tab', { name: 'Consommation' }).click();
   const price = page.getByRole('list', { name: 'Tarif de Jev' });
   await expect(price).toContainText(
-    'jev-1.14.0 : 0,042 $US par million de tokens en entrée, sortie gratuite',
+    'jev-1.14.0 : 0,042 $US par million de jetons en entrée, sortie gratuite',
   );
   await expect(
     page.getByText(/^Tarif de Jev \(TypeSafe\), relevé le \d\d\/\d\d\/\d{4}$/),

@@ -2,9 +2,9 @@
 
 Pour qui écrit un texte que lit une personne : écran, bouton, message d'erreur, e-mail,
 message dans Slack, Telegram ou Teams. Le lecteur est un technicien ou le gérant d'une
-PME, sans formation à l'outil ni à l'informatique (ADR-229). Les écrans d'administration
-avancée peuvent rester techniques ; tout le reste suit cette charte, et deux contrôles la
-font respecter (voir la dernière section).
+PME, sans formation à l'outil ni à l'informatique (ADR-229). Tout ce qu'une personne lit
+suit cette charte, l'administration comprise (ADR-232), et deux contrôles la font
+respecter (voir la dernière section).
 
 ## Le ton
 
@@ -68,7 +68,7 @@ déclencheurs (hook:manage) »).
 
 Les deux échouent sur un terme interdit : run, webhook, token, prompt, LLM, payload,
 endpoint, agent, « droits du moment ». Ils laissent de côté, chacun avec sa raison
-écrite dans le test, l'administration (les onglets de sa vue simple relus à l'étape 2c
-du chantier PME, ADR-231), l'exploitant et ce qui ne s'adresse qu'au modèle. Une
-exception nomme son fichier et un morceau de son texte, avec sa raison ; une exception
-qui ne correspond plus à rien fait échouer le test.
+écrite dans le test, ce que lit l'exploitant, le registre des traitements (document du
+délégué à la protection des données) et ce qui ne s'adresse qu'au modèle. Une exception
+nomme son fichier et un morceau de son texte, avec sa raison ; une exception qui ne
+correspond plus à rien fait échouer le test.

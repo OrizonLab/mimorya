@@ -53,7 +53,7 @@ démonstration.
    minuscules sans accent, chiffres et tirets simples, par exemple `relance-client`. C'est le
    nom par lequel l'assistant demande la compétence ; il est unique dans l'entreprise et ne se
    change plus ensuite.
-3. Remplissez « Description (une ligne, lue par l’agent) » : 10 à 300 caractères. C'est elle
+3. Remplissez « Description (une ligne, lue par l’assistant) » : 10 à 300 caractères. C'est elle
    qui aide l'assistant à savoir quand charger la compétence.
 4. Écrivez la procédure dans « Contenu (procédure en Markdown) ».
 5. Facultatif : « Critères de qualité de la réponse (facultatifs, un par ligne, 8 au plus) »
@@ -95,7 +95,7 @@ ancienne. Chaque version dit :
 - son numéro et son état : « Brouillon », « Proposée », « Active », « Rejetée » ou
   « Retirée » ;
 - qui l'a écrite (« écrite par … le … ») ou pour qui l'assistant l'a proposée (« proposée par
-  l’agent pour … le … »), et qui l'a activée ;
+  l’assistant pour … le … »), et qui l'a activée ;
 - sa note, ses critères de qualité, et si elle demande le modèle d'escalade ;
 - son « Contenu », replié, sauf pour une proposition en attente.
 
@@ -130,12 +130,12 @@ retirez-en une d’abord ».
 
 ## Retirer, supprimer ou redécrire une compétence
 
-- **« Retirer »** (compétence active) : « Retirer « … » ? L’agent ne la verra plus. » Plus aucune
+- **« Retirer »** (compétence active) : « Retirer « … » ? L’assistant ne la verra plus. » Plus aucune
   version n'est active ; vous pourrez en activer une de nouveau.
 - **Supprimer** (icône de corbeille, compétence non active) : « Supprimer « … » et toutes ses
   versions ? » Une compétence active se retire avant de se supprimer.
 - **Changer la description** (icône de crayon, « Modifier la description de … ») : modifiez
-  « Description (une ligne, lue par l’agent) », puis « Enregistrer la description ». Elle vaut
+  « Description (une ligne, lue par l’assistant) », puis « Enregistrer la description ». Elle vaut
   pour toutes les versions.
 
 ## Les propositions de l'assistant
@@ -154,7 +154,7 @@ La proposition arrive ensuite dans l'onglet, telle que validée.
 - Une proposition reprend les critères de qualité et le choix du modèle d'escalade de la
   version alors active : l'assistant n'en écrit aucun.
 - En tête de l'onglet, une ligne dit combien de propositions attendent et pour quelles
-  compétences : « Une proposition de l’agent attend votre décision : « … ». »
+  compétences : « Une proposition de l’assistant attend votre décision : « … ». »
 
 Pour décider :
 
@@ -197,7 +197,7 @@ puis compare.
 
 1. Ouvrez la compétence ; sous « Évaluations », choisissez la « Version à évaluer ». Par
    défaut, c'est la plus récente qui n'est ni active ni rejetée. La liste marque « (active) » et
-   « (proposée par l’agent) ».
+   « (proposée par l’assistant) ».
 2. Cliquez sur « Lancer l’évaluation ».
 
 Pour une proposition de l'assistant que personne n'a encore activée, la plateforme demande si

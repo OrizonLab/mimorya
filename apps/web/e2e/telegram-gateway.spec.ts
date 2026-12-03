@@ -170,7 +170,7 @@ test('a bot is declared, a Telegram account linked with both sides’ consent an
   await renamed.getByRole('button', { name: 'Supprimer' }).click();
   await expect(renamed).toHaveCount(0);
   expect(asked).toEqual([
-    `Supprimer le bot « ${RENAMED} », son jeton, son webhook et les 0 compte(s) Telegram que les collaborateurs y ont relié(s) ?`,
+    `Supprimer le bot « ${RENAMED} », son jeton, l’adresse où Telegram lui envoie ses messages et les 0 compte(s) Telegram que les collaborateurs y ont relié(s) ?`,
   ]);
   expect((await storedBot(page)).gateway).toBeUndefined();
   expect(await webhookOf(request)).toBeUndefined();

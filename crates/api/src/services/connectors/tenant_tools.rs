@@ -15,7 +15,7 @@ use mimorya_core::tools::ToolRef;
 use super::ConnectorIssue;
 
 /// Why a connector that reaches outside is not offered.
-const WITHHELD: &str = "Connecteur retenu pendant l’évaluation d’une proposition de l’agent";
+const WITHHELD: &str = "Connecteur retenu pendant l’évaluation d’une proposition de l’assistant";
 
 #[derive(Default)]
 pub struct TenantTools {

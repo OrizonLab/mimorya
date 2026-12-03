@@ -128,7 +128,7 @@ pub fn check_escalation(
     }
     if !(1..=MAX_ESCALATIONS_PER_RUN).contains(&request.max_per_run) {
         return Err(format!(
-            "Le nombre d’escalades par run va de 1 à {MAX_ESCALATIONS_PER_RUN}"
+            "Le nombre d’escalades par demande va de 1 à {MAX_ESCALATIONS_PER_RUN}"
         ));
     }
     if let Some(mechanism) = request.mechanisms().find(|m| !m.available()) {

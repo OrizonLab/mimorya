@@ -73,7 +73,9 @@ function EscalationForm({ data, onSaved }: { data: ModelEscalationView; onSaved:
   }
 
   async function remove() {
-    if (!window.confirm('Retirer l’escalade de modèle ? Vos runs garderont le modèle principal.'))
+    if (
+      !window.confirm('Retirer l’escalade de modèle ? Vos demandes garderont le modèle principal.')
+    )
       return;
     if (await action.run(() => api.delete(ESCALATION))) onSaved();
   }
@@ -86,13 +88,13 @@ function EscalationForm({ data, onSaved }: { data: ModelEscalationView; onSaved:
           Un modèle plus puissant, chez le même fournisseur que vos conversations et avec la même
           clé (celle de votre entreprise, ou celle de l’exploitant si elle utilise le modèle de la
           plateforme), n’intervient que quand un mécanisme activé le demande. Chaque appel compte
-          dans un budget mensuel (USD) et dans un nombre d’escalades par run ; au-delà, le run
-          continue avec le modèle principal. Seul un modèle dont la plateforme connaît le prix peut
-          servir (aujourd’hui, ceux d’Anthropic) : sans prix, le budget ne pourrait pas borner ses
-          appels. Après un échec du contrôle des réponses, une fois les corrections du modèle
-          principal épuisées, le modèle d’escalade reprend le run là où il en est, une fois par run
-          ; les actions déjà faites ne sont pas refaites, et les validations restent les mêmes. Le
-          routeur choisit le modèle au début du run, selon sa sorte.
+          dans un budget mensuel (USD) et dans un nombre d’escalades par demande ; au-delà, la
+          demande continue avec le modèle principal. Seul un modèle dont la plateforme connaît le
+          prix peut servir (aujourd’hui, ceux d’Anthropic) : sans prix, le budget ne pourrait pas
+          borner ses appels. Après un échec du contrôle des réponses, une fois les corrections du
+          modèle principal épuisées, le modèle d’escalade reprend la demande là où elle en est, une
+          fois par demande ; les actions déjà faites ne sont pas refaites, et les validations
+          restent les mêmes. Le routeur choisit le modèle au début de la demande, selon sa sorte.
         </p>
         {!served && (
           <p className="text-sm">
@@ -130,7 +132,7 @@ function EscalationForm({ data, onSaved }: { data: ModelEscalationView; onSaved:
             minMicros={data.minBudgetMicros}
             maxMicros={data.maxBudgetMicros}
           />
-          <Field label="Escalades au plus par run">
+          <Field label="Escalades au plus par demande">
             <Input
               type="number"
               required
@@ -164,7 +166,7 @@ function EscalationForm({ data, onSaved }: { data: ModelEscalationView; onSaved:
                     <p className="text-xs text-muted">
                       Le modèle principal consulte le modèle d’escalade en cours de réponse, chez
                       Anthropic : chaque consultation compte comme une escalade, dans le budget du
-                      mois et les escalades permises par run.
+                      mois et les escalades permises par demande.
                     </p>
                   )}
                 </div>

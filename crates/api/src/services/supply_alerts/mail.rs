@@ -40,25 +40,25 @@ pub fn supply_alert_mail(alert: &SupplyAlertMail<'_>) -> Mail {
         (AlertKind::Cap, 100) => (
             "Plafond mensuel de consommation du modèle atteint".to_string(),
             format!("Ce mois-ci, {amount} ont été refacturés, pour un plafond de {of}."),
-            "Jusqu’au mois prochain, aucun run ne part plus sur le modèle de la plateforme.",
+            "Jusqu’au mois prochain, aucune demande ne part plus sur le modèle de la plateforme.",
         ),
         (AlertKind::Cap, percent) => (
             format!("Consommation du modèle : {percent} % du plafond mensuel atteints"),
             format!("Ce mois-ci, {amount} ont été refacturés, pour un plafond de {of}."),
-            "Une fois le plafond atteint, aucun run ne part plus sur le modèle de la plateforme \
+            "Une fois le plafond atteint, aucune demande ne part plus sur le modèle de la plateforme \
              jusqu’au mois prochain.",
         ),
         (AlertKind::Credit, 0) => (
             "Crédit de consommation du modèle épuisé".to_string(),
             format!("Le solde du crédit est de {amount}, pour un dernier versement de {of}."),
-            "Aucun run ne part plus sur le modèle de la plateforme avant un nouveau versement.",
+            "Aucune demande ne part plus sur le modèle de la plateforme avant un nouveau versement.",
         ),
         (AlertKind::Credit, percent) => (
             format!(
                 "Crédit de consommation du modèle : solde sous {percent} % du dernier versement"
             ),
             format!("Le solde du crédit est de {amount}, pour un dernier versement de {of}."),
-            "Une fois le crédit épuisé, aucun run ne part plus sur le modèle de la plateforme \
+            "Une fois le crédit épuisé, aucune demande ne part plus sur le modèle de la plateforme \
              avant un nouveau versement.",
         ),
     };

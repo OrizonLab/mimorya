@@ -16,15 +16,7 @@ use regex::Regex;
 const CRATES: [&str; 4] = ["api", "agent", "core", "connectors"];
 
 /// Files and folders not read by the people this checks for, and why.
-const APART: [(&str, &str); 14] = [
-    (
-        "api/src/services/admin/",
-        "the administration, its simple view read again at step 2c (ADR-231)",
-    ),
-    (
-        "api/src/routes/admin/",
-        "the administration, its simple view read again at step 2c",
-    ),
+const APART: [(&str, &str); 5] = [
     ("api/src/bin/", "the operator's commands"),
     (
         "api/src/services/installation/",
@@ -32,51 +24,28 @@ const APART: [(&str, &str); 14] = [
     ),
     ("api/src/services/provisioning/", "the operator's commands"),
     (
-        "api/src/services/supply_alerts/",
-        "e-mails to the company's administrators",
-    ),
-    (
-        "api/src/services/skill_proposal_notice/",
-        "e-mails to the skills' administrators",
-    ),
-    (
-        "api/src/services/policy_proposal_notice/",
-        "e-mails to the policies' administrators",
-    ),
-    (
         "core/src/processing_register/",
         "the register, read by the data protection officer",
     ),
     (
-        "core/src/policy_rules/",
-        "access policies, advanced administration",
-    ),
-    (
-        "agent/src/llm/escalation.rs",
-        "the « Modèle d’IA » tab's escalation, read again at step 2c (ADR-231)",
-    ),
-    (
-        "agent/src/decision/usage.rs",
-        "the decision service's settings (« Modèle d’IA »), read again at step 2c (ADR-231)",
-    ),
-    (
         "agent/src/runtime/delegation/prompt.rs",
         "instructions to the model, not to a person",
-    ),
-    (
-        "api/src/services/connectors/tenant_tools.rs",
-        "a skill evaluation's note, for administrators",
     ),
 ];
 
 /// Words that stay where they are, and why: the file, a part of the very
 /// string that holds them. One that matches nothing fails, so that none
 /// outlives its reason.
-const EXCEPTIONS: [(&str, &str, &str); 2] = [
+const EXCEPTIONS: [(&str, &str, &str); 3] = [
     (
         "agent/src/decision/injection.rs",
         "adressées à un assistant d’IA ou à un agent",
         "a question to the decision service about what an external content says, not to a person",
+    ),
+    (
+        "core/src/policy_rules/mod.rs",
+        "« user » ou « agent »",
+        "the values a policy's condition compares, typed as they are (docs/REDACTION_INTERFACE.md)",
     ),
     (
         "connectors/src/slack/mod.rs",
