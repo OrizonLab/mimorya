@@ -30,8 +30,10 @@ ce que l'administrateur fait dans la plateforme et chez chaque service.
   la date de sa dernière modification (« Modifiée le … ») et le nombre de comptes que les
   collaborateurs y ont reliés. Ses boutons : « Modifier », « Désactiver » ou « Activer », et
   « Supprimer ».
-- **Désactivée**, la passerelle ignore les messages qu'elle reçoit ; « Mon compte » la dit
-  indisponible, et chacun peut encore y retirer sa liaison.
+- **Désactivée**, la passerelle ignore les messages qu'elle reçoit et n'écrit plus rien ;
+  « Mon compte » la dit indisponible, et chacun peut encore y retirer sa liaison. Les comptes
+  reliés restent enregistrés jusque-là : le [registre des traitements](registre-traitements.md)
+  le note, avec leur nombre.
 - **Supprimée**, elle emporte ses secrets et tous les comptes reliés ; la confirmation les
   compte.
 - **Les validations.** Une personne reliée valide ou refuse, dans le service, ses propres
@@ -215,7 +217,8 @@ conversation à la fois : `/nouvelle` en ouvre une autre.
 - ADR-125 et ADR-126 (passerelle Slack, écrans), ADR-127 à ADR-131 (conversations, validations,
   avis au responsable, conversation directe vérifiée dans Slack), ADR-132 (permissions Slack
   vérifiées), ADR-133 à ADR-137 (bot Telegram), ADR-138 à ADR-142 (bot Teams), ADR-147 et
-  ADR-148 (action réglée dite telle quelle), ADR-162 (mandataire de l'exploitant).
+  ADR-148 (action réglée dite telle quelle), ADR-162 (mandataire de l'exploitant), ADR-242 (comptes reliés d'une passerelle désactivée,
+  dans le registre des traitements).
 - `apps/web/components/admin/connectors/` (`gateways-section.tsx`, `gateway-card.tsx`,
   `gateway-card-frame.tsx`, `gateway-scopes.tsx`, `slack-gateway-form.tsx`,
   `telegram-gateway-form.tsx`, `telegram-gateway-card.tsx`, `teams-gateway-form.tsx`,

@@ -18146,3 +18146,61 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     sections, section, page ou section inconnue, citation, résultat encadré comme une
     donnée, pas de détection D6), `apps/web/e2e/manual-answers.spec.ts` (une question sur
     la plateforme répondue d'après le manuel, la page citée sous la réponse).
+
+## ADR-242 — Ce que garde une passerelle désactivée, dans le registre
+
+- **Statut** : accepté (2026-12-03) · complète ADR-217 et ADR-220
+- **Contexte** : une passerelle de conversation désactivée (Slack, Telegram, Teams) ne prend
+  aucun message et n'écrit plus rien. Les événements, les mises à jour et les activités
+  qu'elle reçoit sont ignorés, ses boutons refusés, ses réponses et ses avis aux
+  responsables laissés. Mais les identités que chacun y a reliées restent stockées :
+  - l'identifiant de la personne chez le service ;
+  - l'adresse que Slack ou Teams a donnée comme la sienne, ou le nom montré par Telegram ;
+  - pour Teams, la conversation personnelle où le bot l'a vue en dernier.
+
+  Elles partent quand la personne retire sa liaison dans « Mon compte », ce qu'une
+  passerelle désactivée permet encore, quand la passerelle est supprimée, ou quand le
+  compte de la personne est désactivé. Dans Slack, une identité part aussi quand Slack ne
+  dit plus qu'elle est la personne. Slack ne le dit qu'à un message reçu, ce qui n'arrive
+  plus à une passerelle désactivée. Le registre ne lisait que les passerelles activées : une
+  entreprise dont toutes les passerelles étaient désactivées n'y trouvait plus le
+  traitement « Passerelles de conversation », alors que ces identités restaient
+  conservées. ADR-220 avait laissé la question à un lot ultérieur.
+
+- **Décision**, sur le modèle d'ADR-220 :
+  - **le registre lit toutes les passerelles** et compte, pour chaque passerelle
+    désactivée, les identités reliées qu'elle garde. Il compte, sans jamais dire qui ;
+  - **le traitement apparaît** quand une passerelle est activée, ou quand une passerelle
+    désactivée garde au moins une identité. Désactivée et sans identité, une passerelle n'en
+    ouvre aucun ;
+  - **une passerelle désactivée n'a aucun destinataire** : son service ne reçoit plus rien
+    pour un run. Un administrateur peut encore vérifier les permissions d'un jeton Slack, et
+    la libération d'une entreprise retire ses bots Telegram : ce sont des actions de
+    l'administration ou de l'exploitant, pas un traitement que fait la passerelle ;
+  - **une note dit ce qu'elle garde, compté, jusqu'à ce qui le retire** : son nom, que rien
+    n'y est pris ni écrit, le nombre d'identités reliées, et les trois retraits qui
+    s'appliquent encore (par chacun dans « Mon compte », par la suppression de la
+    passerelle, par la désactivation du compte de chacun). Les durées du traitement restent
+    celles de toute passerelle.
+- **Conséquences** :
+  - un fournisseur d'identité désactivé reste hors du registre : il ne garde rien d'une
+    personne que le traitement « Comptes et connexion » ne dise déjà ;
+  - le registre lit le nombre d'identités d'une passerelle désactivée seulement : une
+    activée est nommée de toute façon ;
+  - tests :
+    - `crates/core/src/processing_register/tests/gateways.rs` :
+      - désactivée et sans identité, aucune passerelle n'ouvre le traitement, quel que soit
+        son service ;
+      - celles qui gardent des identités l'ouvrent, sans destinataire, avec leur note
+        comptée ;
+      - à côté d'une passerelle activée, seul son service est nommé, la note de la
+        désactivée restant ;
+    - `crates/api/tests/processing_register_gateways.rs` :
+      - une application Slack désactivée qui garde l'identité de Jeanne est notée, comptée,
+        sans destinataire, sans jamais nommer l'identifiant ;
+      - un bot Telegram désactivé sans identité n'y figure pas ;
+      - rien de cela dans le registre d'une autre entreprise ;
+      - la liaison retirée par Jeanne dans « Mon compte », le traitement quitte le
+        registre ;
+      - à côté d'un bot Teams activé, seul Teams est nommé, la passerelle désactivée
+        notée.

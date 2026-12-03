@@ -1,4 +1,4 @@
-use super::{activity, bare, names, own};
+use super::{activity, bare, gateway, names, own};
 use crate::gateways::GatewayKind;
 use crate::identity_providers::ProviderKind;
 use crate::processing_register::*;
@@ -60,7 +60,10 @@ fn each_connector_is_named_by_what_its_tools_reach() {
 #[test]
 fn gateways_and_sign_in_name_their_services() {
     let mut facts = bare();
-    facts.gateways = vec![GatewayKind::Slack, GatewayKind::Teams];
+    facts.gateways = vec![
+        gateway(GatewayKind::Slack, "Slack Néo", true, 0),
+        gateway(GatewayKind::Teams, "Teams Néo", true, 0),
+    ];
     facts.identity_providers = vec![
         IdentityFact {
             kind: ProviderKind::Oidc,

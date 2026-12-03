@@ -84,6 +84,19 @@ impl KeptData {
     }
 }
 
+/// A conversation gateway of the company, enabled or not.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GatewayFact {
+    pub kind: GatewayKind,
+    pub name: String,
+    /// It takes messages and writes: disabled, it does neither, but the
+    /// identities people linked there stay stored.
+    pub enabled: bool,
+    /// How many people linked their identity there, counted, never who
+    /// (read for a disabled one).
+    pub identities: i64,
+}
+
 /// The operator's relay for the platform's e-mails.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MailRelay {
@@ -152,8 +165,8 @@ pub struct RegisterFacts {
     /// receives what the decisions ask.
     pub jev: bool,
     pub connectors: Vec<ConnectorFact>,
-    /// Its enabled conversation gateways.
-    pub gateways: Vec<GatewayKind>,
+    /// Its conversation gateways, enabled or not.
+    pub gateways: Vec<GatewayFact>,
     pub identity_providers: Vec<IdentityFact>,
     /// Its identity provider holds a SCIM token (ADR-183).
     pub scim: bool,

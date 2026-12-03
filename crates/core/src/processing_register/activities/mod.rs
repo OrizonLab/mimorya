@@ -65,7 +65,7 @@ const TYPED: &str = "Les collaborateurs peuvent y écrire des données sensibles
 
 /// The activities of the company, in the register's order: that of the
 /// connectors when one is enabled or keeps something (ADR-220), that of the
-/// gateways when one is enabled.
+/// gateways when one is enabled or keeps identities (ADR-242).
 pub(super) fn activities(facts: &RegisterFacts) -> Vec<Activity> {
     let mut all = vec![
         platform::accounts(facts),
@@ -76,7 +76,7 @@ pub(super) fn activities(facts: &RegisterFacts) -> Vec<Activity> {
     if facts.connectors.iter().any(reach::processed) {
         all.push(reach::connectors(facts));
     }
-    if !facts.gateways.is_empty() {
+    if facts.gateways.iter().any(reach::gateway_processed) {
         all.push(reach::gateways(facts));
     }
     all.push(platform::audit(facts));

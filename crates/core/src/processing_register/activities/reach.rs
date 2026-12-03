@@ -2,7 +2,7 @@
 //! and the accounts its people link, its conversation gateways.
 
 use super::{Activity, ActivityKind, COLLABORATORS};
-use crate::processing_register::facts::{ConnectorFact, ConnectorKind, RegisterFacts};
+use crate::processing_register::facts::{ConnectorFact, ConnectorKind, GatewayFact, RegisterFacts};
 use crate::processing_register::{model_recipients, recipients};
 
 /// Whether a connector is processing: enabled, or disabled and keeping
@@ -136,6 +136,26 @@ pub(super) fn connectors(facts: &RegisterFacts) -> Activity {
     }
 }
 
+/// Whether a gateway is processing: enabled, or disabled and keeping the
+/// identities people linked there.
+pub(super) fn gateway_processed(gateway: &GatewayFact) -> bool {
+    gateway.enabled || gateway.identities > 0
+}
+
+/// What a disabled gateway keeps, as counted, until what removes it: no
+/// message reaches it any more, so Slack is never asked again whether an
+/// identity is still the person's.
+fn kept_identities(gateway: &GatewayFact) -> Option<String> {
+    (!gateway.enabled && gateway.identities > 0).then(|| {
+        format!(
+            "Passerelle « {} » désactivée : aucun message n’est pris ni écrit ; restent \
+             stockées : {} identité(s) reliée(s), jusqu’à leur retrait par chacun dans « Mon \
+             compte », la suppression de la passerelle ou la désactivation du compte de chacun",
+            gateway.name, gateway.identities
+        )
+    })
+}
+
 pub(super) fn gateways(facts: &RegisterFacts) -> Activity {
     Activity {
         kind: ActivityKind::Gateways,
@@ -148,11 +168,11 @@ pub(super) fn gateways(facts: &RegisterFacts) -> Activity {
             "Messages échangés avec l’assistant, boutons de validation",
         ],
         sensitive: None,
-        recipients: facts
-            .gateways
-            .iter()
-            .copied()
-            .map(recipients::gateway)
+        // A disabled gateway takes and writes nothing: no service receives
+        // anything of it.
+        recipients: (facts.gateways.iter())
+            .filter(|gateway| gateway.enabled)
+            .map(|gateway| recipients::gateway(gateway.kind))
             .collect(),
         retention: vec![
             "Identités reliées : jusqu’à leur retrait, celui de la passerelle, la désactivation \
@@ -160,6 +180,6 @@ pub(super) fn gateways(facts: &RegisterFacts) -> Activity {
                 .into(),
             "Messages : avec la conversation qu’ils tiennent".into(),
         ],
-        notes: Vec::new(),
+        notes: facts.gateways.iter().filter_map(kept_identities).collect(),
     }
 }
