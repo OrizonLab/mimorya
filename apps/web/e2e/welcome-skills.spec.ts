@@ -3,7 +3,8 @@
 // suggests its request first, then the demo's first one, the memory's last;
 // picked, it fills the message. Retired, the skill suggests nothing more,
 // read again after a reload. Whatever happens, the skill is gone afterwards.
-// A welcome the API fails to answer suggests the platform's requests alone.
+// A welcome the API fails to answer suggests the platform's requests alone,
+// though a skill is active.
 import type { Created, SkillList } from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 
@@ -16,8 +17,10 @@ const WRITE = { 'X-Mimorya-Request': '1' };
 
 test.afterEach(async ({ page }) => {
   const listed = await page.request.get('/api/admin/skills');
-  // Paul never signed in on this page (401, or 403 for Marc): nothing was added.
-  if (!listed.ok()) return;
+  // Paul never signed in on this page: nothing was added. Any other answer
+  // fails the test, which could leave the skill active for the next files.
+  if (listed.status() === 401) return;
+  expect(listed.status()).toBe(200);
   const { skills } = (await listed.json()) as SkillList;
   for (const skill of skills.filter((s) => s.name === NAME)) {
     if (skill.status === 'active') {
@@ -57,16 +60,27 @@ test('the company’s skills from the catalogue are suggested first', async ({
   await noError(marc);
 });
 
-test('a welcome the API fails to answer suggests the platform’s requests', async ({ page }) => {
-  await signIn(page, demo.marc);
-  await page.route('**/api/welcome', (route) =>
+test('a welcome the API fails to answer suggests the platform’s requests', async ({
+  page,
+  newContext,
+}) => {
+  // A skill active, so that only the failure can explain the platform's.
+  await signIn(page, demo.paul);
+  const added = await page.request.post('/api/admin/skill-catalog/additions', {
+    headers: WRITE,
+    data: { pack: 'tous-metiers', skill: NAME },
+  });
+  expect(added.status()).toBe(201);
+
+  const marc = await (await newContext()).newPage();
+  await marc.route('**/api/welcome', (route) =>
     route.fulfill({
       status: 503,
       json: { error: { code: 'unavailable', message: 'Service indisponible' } },
     }),
   );
-  await page.reload();
-  const suggestions = page.getByRole('group', { name: 'Suggestions' }).getByRole('button');
+  await signIn(marc, demo.marc);
+  const suggestions = marc.getByRole('group', { name: 'Suggestions' }).getByRole('button');
   await expect(suggestions).toHaveText([ANALYSIS, SECOND, MEMORY]);
-  await noError(page);
+  await noError(marc);
 });
