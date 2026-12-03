@@ -63,6 +63,9 @@ x-backend-environment: &backend-environment
   MIMORYA_ACCENT_DARK: ${MIMORYA_ACCENT_DARK:-}
   # Where the api reads the logo and the favicon (mounted from the host).
   MIMORYA_BRAND_DIR: /etc/mimorya/brand
+  # Where the api reads the operator's skill packs (mounted from the host,
+  # ADR-234).
+  MIMORYA_SKILL_PACKS_DIR: /etc/mimorya/skill-packs
   LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:-10}
   MIMORYA_DOCUMENT_QUOTA_MB: ${MIMORYA_DOCUMENT_QUOTA_MB:-1024}
   # Unset: Anthropic if ANTHROPIC_API_KEY is, otherwise no model.
@@ -154,6 +157,9 @@ services:
       # The brand's logo and favicon, checked when it starts (ADR-222); an
       # empty folder shows none.
       - ${MIMORYA_BRAND_FOLDER:-./brand}:/etc/mimorya/brand:ro
+      # The operator's skill packs, read when it starts (ADR-234); an empty
+      # folder adds none to the platform's.
+      - ${MIMORYA_SKILL_PACKS_FOLDER:-./skill-packs}:/etc/mimorya/skill-packs:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

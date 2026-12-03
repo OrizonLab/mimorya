@@ -1,0 +1,39 @@
+//! Files the operator puts beside the API, read when it starts: the brand's
+//! images (ADR-222), the skill packs (ADR-234). Each is read within its
+//! weight, and only once known to be a file.
+
+use std::fs;
+use std::io::Read;
+use std::path::Path;
+
+/// The file's bytes, one more than `most` at most: never a huge file read
+/// whole to be refused. What it is, read before it is opened: a named pipe
+/// would hold the start forever. Why it is not read, in French.
+pub fn read_within(path: &Path, most: u64) -> Result<Vec<u8>, String> {
+    let kind = fs::metadata(path).map_err(|error| format!("illisible ({error})"))?;
+    if !kind.is_file() {
+        return Err("ce n’est pas un fichier".into());
+    }
+    let file = fs::File::open(path).map_err(|error| format!("illisible ({error})"))?;
+    let mut bytes = Vec::new();
+    file.take(most + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("illisible ({error})"))?;
+    Ok(bytes)
+}
+
+/// The names a folder holds, hidden ones (`.DS_Store`…) left alone, in
+/// order; why it is not read, in French.
+pub fn visible_names(folder: &Path) -> Result<Vec<String>, String> {
+    let entries = fs::read_dir(folder).map_err(|error| format!("illisible ({error})"))?;
+    let mut names = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|error| format!("illisible ({error})"))?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with('.') {
+            names.push(name);
+        }
+    }
+    names.sort();
+    Ok(names)
+}

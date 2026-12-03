@@ -21,6 +21,20 @@ use support::installation::{DIRECT, check_config as config, found, health};
 use support::llm::MASTER_KEY;
 use support::mail::RecordingMailer;
 
+/// An operator's pack of one skill (ADR-234).
+const PACK: &str = r#"{
+  "title": "Maison",
+  "description": "Les procédures de la maison.",
+  "skills": [{
+    "name": "accueil",
+    "description": "Accueillir un visiteur de la maison.",
+    "version": 1,
+    "suggestion": "Accueille notre visiteur.",
+    "qualityCriteria": ["Accueille."],
+    "cases": [{ "name": "Visiteur", "request": "Accueille notre visiteur.", "criteria": ["Accueille."] }]
+  }]
+}"#;
+
 /// A connection held as a process of the stack holds it, listening.
 async fn listening(name: &'static str) -> PgPool {
     let options = PgConnectOptions::from_str(app_url())
@@ -48,6 +62,11 @@ async fn site() -> String {
 #[ignore = "requires PostgreSQL"]
 async fn a_ready_installation_says_so_point_by_point() {
     let origin = site().await;
+    let packs = std::env::temp_dir().join(format!("mimorya-check-packs-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&packs);
+    fs::create_dir_all(packs.join("maison")).unwrap();
+    fs::write(packs.join("maison/pack.json"), PACK).unwrap();
+    fs::write(packs.join("maison/accueil.md"), "1. Accueillir.").unwrap();
     let (_worker, _api) = (
         listening(RUN_QUEUE_LISTENER).await,
         listening(RUN_EVENTS_LISTENER).await,
@@ -58,6 +77,7 @@ async fn a_ready_installation_says_so_point_by_point() {
         ("SMTP_URL", "smtp://relais.example:587"),
         ("MAIL_FROM", "Atelier Nova <no-reply@example.com>"),
         ("MIMORYA_PRODUCT_NAME", "Atelier Nova"),
+        ("MIMORYA_SKILL_PACKS_DIR", packs.to_str().unwrap()),
         ("LLM_PROVIDER", "anthropic"),
         ("ANTHROPIC_API_KEY", "cle-de-test"),
     ]);
@@ -99,6 +119,12 @@ async fn a_ready_installation_says_so_point_by_point() {
     );
     assert_eq!(state("Marque"), State::Ready);
     assert!(said("Marque").starts_with("« Atelier Nova » ; accent clair celui de l’interface"));
+    assert_eq!(state("Catalogue de compétences"), State::Ready);
+    assert_eq!(
+        said("Catalogue de compétences"),
+        "3 paquets de la plateforme ; de l’exploitant : « Maison » (1 compétence)"
+    );
+    let _ = fs::remove_dir_all(&packs);
     assert_eq!(state("Modèle de la plateforme"), State::Ready);
     assert!(said("Modèle de la plateforme").contains("a répondu en"));
     assert_eq!(model.requests().len(), 1);
@@ -128,6 +154,11 @@ async fn what_stops_the_platform_fails_the_check_and_says_what_to_do() {
         ("DATABASE_APP_URL", unreachable.as_str()),
         ("WEB_ORIGIN", "https://127.0.0.1:1"),
         ("MIMORYA_BRAND_DIR", folder.to_str().unwrap()),
+        // A packs folder the API cannot read: the logo, a file.
+        (
+            "MIMORYA_SKILL_PACKS_DIR",
+            folder.join("logo.svg").to_str().unwrap(),
+        ),
         (
             "SMTP_URL",
             "smtps://ops:Relais-Secret-2026@relais.example:465",
@@ -170,6 +201,12 @@ async fn what_stops_the_platform_fails_the_check_and_says_what_to_do() {
         said("Marque").contains("logo.svg : SVG refusé"),
         "{}",
         said("Marque")
+    );
+    assert_eq!(state("Catalogue de compétences"), State::Failed);
+    let packs = said("Catalogue de compétences");
+    assert!(
+        packs.starts_with("MIMORYA_SKILL_PACKS_DIR : dossier ") && packs.contains("illisible"),
+        "{packs}"
     );
     assert_eq!(state("Modèle de la plateforme"), State::Failed);
     assert!(said("Modèle de la plateforme").contains("Le fournisseur est surchargé"));

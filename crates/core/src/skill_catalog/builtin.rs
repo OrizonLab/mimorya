@@ -5,7 +5,7 @@
 
 use std::sync::LazyLock;
 
-use super::pack::{CatalogPack, CatalogSkill, MANIFEST, read_pack};
+use super::pack::{CatalogPack, MANIFEST, read_pack};
 
 /// A built-in pack's files, as `read_pack` takes them.
 macro_rules! pack {
@@ -37,11 +37,4 @@ static PACKS: LazyLock<Vec<CatalogPack>> = LazyLock::new(|| {
 /// The built-in packs, in the order the catalogue shows them.
 pub fn builtin_packs() -> &'static [CatalogPack] {
     &PACKS
-}
-
-/// The skill `name` of the built-in pack `pack`, with its pack.
-pub fn find_skill(pack: &str, name: &str) -> Option<(&'static CatalogPack, &'static CatalogSkill)> {
-    let pack = builtin_packs().iter().find(|p| p.key == pack)?;
-    let skill = pack.skills.iter().find(|s| s.name == name)?;
-    Some((pack, skill))
 }

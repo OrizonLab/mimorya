@@ -1,3 +1,6 @@
+use crate::skill_eval_cases::MAX_CASES_PER_SKILL;
+use crate::skill_rules::MAX_CONTENT_CHARS;
+
 use super::builtin::BUILTIN;
 use super::*;
 
@@ -61,11 +64,18 @@ fn a_skill_name_is_one_skill_across_the_catalogue() {
 
 #[test]
 fn a_skill_is_found_in_its_own_pack_only() {
-    let (pack, skill) = find_skill("btp-maintenance", "rapport-intervention").unwrap();
+    let catalog = SkillCatalog::builtin();
+    let (pack, skill) = catalog
+        .find("btp-maintenance", "rapport-intervention")
+        .unwrap();
     assert_eq!(pack.title, "BTP et maintenance");
     assert_eq!(skill.version, 1);
-    assert!(find_skill("tous-metiers", "rapport-intervention").is_none());
-    assert!(find_skill("inconnu", "rapport-intervention").is_none());
+    assert!(
+        catalog
+            .find("tous-metiers", "rapport-intervention")
+            .is_none()
+    );
+    assert!(catalog.find("inconnu", "rapport-intervention").is_none());
 }
 
 #[test]
@@ -99,7 +109,6 @@ fn a_pack_is_refused_for_what_an_administrator_would_be() {
         ),
         ("[\"Répond à la demande.\"]", "[]"),
         ("\"criteria\": [\"Répond.\"]", "\"criteria\": []"),
-        ("\"cases\": [{", "\"cases\": [], \"x\": [{"),
         ("\"title\": \"Essai\"", "\"title\": \"\""),
     ] {
         let manifest = MANIFEST_OK.replace(from, to);
@@ -115,7 +124,7 @@ fn a_pack_is_refused_for_what_an_administrator_would_be() {
     // The same skill twice, the same case twice.
     let twice = MANIFEST_OK.replace(
         "\"skills\": [\n    {",
-        "\"skills\": [\n    { \"name\": \"essai\", \"description\": \"d\", \"version\": 1, \
+        "\"skills\": [\n    { \"name\": \"essai\", \"description\": \"Un autre essai.\", \"version\": 1, \
          \"suggestion\": \"s\", \"qualityCriteria\": [\"q\"], \"cases\": [{ \"name\": \"Cas\", \
          \"request\": \"r\", \"criteria\": [\"c\"] }] },\n    {",
     );
@@ -137,48 +146,102 @@ fn a_pack_is_refused_for_what_an_administrator_would_be() {
     );
 }
 
-/// What the charter keeps from a person's eyes (docs/REDACTION_INTERFACE.md,
-/// checked in Rust strings by `crates/api/tests/wording.rs`): the packs'
-/// texts, read in the administration, are held to it too.
-const JARGON: [&str; 15] = [
-    "run",
-    "runs",
-    "webhook",
-    "webhooks",
-    "token",
-    "tokens",
-    "prompt",
-    "prompts",
-    "payload",
-    "payloads",
-    "endpoint",
-    "endpoints",
-    "agent",
-    "agents",
-    "llm",
-];
+/// A pack of `skills` skills of `cases` cases each, and their contents.
+fn sized(skills: usize, cases: usize) -> (String, Vec<(String, String)>) {
+    let case = |n: usize| {
+        format!(r#"{{ "name": "Cas {n}", "request": "Fais l’essai.", "criteria": ["Répond."] }}"#)
+    };
+    let skill = |n: usize| {
+        let cases: Vec<String> = (0..cases).map(case).collect();
+        format!(
+            r#"{{ "name": "essai-{n}", "description": "Une compétence d’essai.", "version": 1,
+              "suggestion": "Fais l’essai.", "qualityCriteria": ["Répond."],
+              "cases": [{}] }}"#,
+            cases.join(", ")
+        )
+    };
+    let all: Vec<String> = (0..skills).map(skill).collect();
+    let manifest = format!(
+        r#"{{ "title": "Essai", "description": "Un paquet d’essai.", "skills": [{}] }}"#,
+        all.join(", ")
+    );
+    let files = (0..skills)
+        .map(|n| (format!("essai-{n}.md"), "# Essai".to_owned()))
+        .collect();
+    (manifest, files)
+}
+
+fn read_sized(skills: usize, cases: usize) -> Result<CatalogPack, String> {
+    let (manifest, files) = sized(skills, cases);
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(n, t)| (n.as_str(), t.as_str()))
+        .collect();
+    read(&manifest, &files)
+}
 
 #[test]
-fn a_pack_s_texts_follow_the_interface_charter() {
-    for pack in builtin_packs() {
-        let mut texts = vec![pack.title.as_str(), pack.description.as_str()];
-        for skill in &pack.skills {
-            texts.extend([
-                skill.description.as_str(),
-                skill.suggestion.as_str(),
-                skill.content.as_str(),
-            ]);
-            texts.extend(skill.quality_criteria.iter().map(String::as_str));
-            for case in &skill.cases {
-                texts.extend([case.name.as_str(), case.request.as_str()]);
-                texts.extend(case.criteria.iter().map(String::as_str));
-            }
-        }
-        for text in texts {
-            let jargon = text
-                .split(|c: char| !c.is_alphanumeric())
-                .find(|word| JARGON.contains(&word.to_lowercase().as_str()));
-            assert!(jargon.is_none(), "{}: « {text} » says {jargon:?}", pack.key);
-        }
+fn a_pack_holds_its_cases_and_skills_within_their_bounds() {
+    let most_cases = usize::try_from(MAX_CASES_PER_SKILL).unwrap();
+    assert!(read_sized(MAX_SKILLS_PER_PACK, most_cases).is_ok());
+    for (skills, cases) in [(1, 0), (1, most_cases + 1), (MAX_SKILLS_PER_PACK + 1, 1)] {
+        let refused = read_sized(skills, cases).expect_err("refused");
+        let said = if skills > MAX_SKILLS_PER_PACK {
+            "compétences par paquet"
+        } else {
+            "cas d’évaluation"
+        };
+        assert!(refused.contains(said), "{refused}");
     }
+}
+
+#[test]
+fn a_pack_s_skill_keeps_the_administration_s_bounds() {
+    let content = [("essai.md", "# Essai")];
+    let short = MANIFEST_OK.replace("Une compétence d’essai.", "Courte.");
+    let short = read(&short, &content).unwrap_err();
+    assert!(short.contains("Description : de 10 à 300"), "{short}");
+    let most = usize::try_from(MAX_CONTENT_CHARS).unwrap();
+    assert!(read(MANIFEST_OK, &[("essai.md", &"é".repeat(most))]).is_ok());
+    let long = read(MANIFEST_OK, &[("essai.md", &"é".repeat(most + 1))]).unwrap_err();
+    assert!(long.contains("20000 caractères au plus"), "{long}");
+}
+
+#[test]
+fn an_operator_s_packs_follow_the_platform_s_and_keep_the_catalogue_whole() {
+    let pack = |key: &str, skill: &str| {
+        let manifest =
+            MANIFEST_OK.replace("\"name\": \"essai\"", &format!("\"name\": \"{skill}\""));
+        let file = format!("{skill}.md");
+        read_pack(key, &[(MANIFEST, &manifest), (&file, "# Essai")]).unwrap()
+    };
+    let catalog =
+        SkillCatalog::with_operator_packs(vec![pack("maison", "procedure-maison")]).unwrap();
+    let keys: Vec<&str> = catalog.packs().iter().map(|p| p.key.as_str()).collect();
+    assert_eq!(
+        keys,
+        [
+            "tous-metiers",
+            "btp-maintenance",
+            "conseil-services",
+            "maison"
+        ]
+    );
+    assert!(catalog.find("maison", "procedure-maison").is_some());
+    // A key, or a skill's name, already the catalogue's.
+    let taken = SkillCatalog::with_operator_packs(vec![pack("tous-metiers", "autre")]);
+    assert!(taken.unwrap_err().contains("porte déjà ce nom"));
+    let named = SkillCatalog::with_operator_packs(vec![pack("maison", "rapport-intervention")]);
+    let named = named.unwrap_err();
+    assert!(named.contains("btp-maintenance"), "{named}");
+    let twice = vec![pack("maison", "procedure-maison"), pack("maison", "autre")];
+    assert!(SkillCatalog::with_operator_packs(twice).is_err());
+    // As many packs as the operator may add, and no more.
+    let many = |n: usize| {
+        (0..n)
+            .map(|i| pack(&format!("paquet-{i}"), &format!("essai-{i}")))
+            .collect()
+    };
+    assert!(SkillCatalog::with_operator_packs(many(MAX_OPERATOR_PACKS)).is_ok());
+    assert!(SkillCatalog::with_operator_packs(many(MAX_OPERATOR_PACKS + 1)).is_err());
 }

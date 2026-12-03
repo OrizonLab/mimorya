@@ -5,7 +5,6 @@
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
-use mimorya_core::skill_catalog::builtin_packs;
 use mimorya_db::repositories::skill_catalog::held_skills;
 
 use crate::app::AppState;
@@ -27,7 +26,9 @@ pub async fn show(
     let held = held_skills(&mut tx).await?;
     tx.commit().await?;
     Ok(Json(SkillCatalog {
-        packs: builtin_packs()
+        packs: state
+            .skill_catalog
+            .packs()
             .iter()
             .map(|pack| CatalogPackView::of(pack, &held))
             .collect::<anyhow::Result<_>>()?,
@@ -40,6 +41,7 @@ pub async fn add(
     Body(body): Body<SkillCatalogAddition>,
 ) -> ApiResult<(StatusCode, Json<Created>)> {
     let access = state.access.context(identity).await?;
-    let id = add_catalog_skill(&state.db, &access, &body.pack, &body.skill).await?;
+    let catalog = &state.skill_catalog;
+    let id = add_catalog_skill(&state.db, &access, catalog, &body.pack, &body.skill).await?;
     Ok((StatusCode::CREATED, Json(Created { id })))
 }

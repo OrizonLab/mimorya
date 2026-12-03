@@ -10,8 +10,8 @@
 mod support;
 
 use axum::http::StatusCode;
-use mimorya_core::demo::user;
-use mimorya_core::skill_catalog::find_skill;
+use mimorya_core::demo::{tenant, user};
+use mimorya_core::skill_catalog::SkillCatalog;
 use mimorya_core::skill_rules::MAX_ACTIVE_SKILLS;
 use mimorya_db::testing::OTHER_TENANT_ID;
 use serde_json::{Value, json};
@@ -65,7 +65,10 @@ async fn a_catalogue_skill_is_added_active_with_its_cases_and_audited() {
         titles,
         ["Tous métiers", "BTP et maintenance", "Conseil et services"]
     );
-    let (_, skill) = find_skill("btp-maintenance", "rapport-intervention").unwrap();
+    let catalog = SkillCatalog::builtin();
+    let (_, skill) = catalog
+        .find("btp-maintenance", "rapport-intervention")
+        .unwrap();
     let before = listed(&paul, "rapport-intervention").await;
     assert_eq!(before["held"], Value::Null);
     assert_eq!(before["cases"], 3);
@@ -87,6 +90,20 @@ async fn a_catalogue_skill_is_added_active_with_its_cases_and_audited() {
         "Version 1 du catalogue « BTP et maintenance »"
     );
     assert_eq!(version["qualityCriteria"], json!(skill.quality_criteria));
+    // Its pack and the catalogue's version, kept for the versions to come
+    // (ADR-235).
+    let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
+    let kept: (Option<String>, Option<i32>) = sqlx::query_as(
+        "select s.catalog_pack, v.catalog_version from skills s \
+         join skill_versions v on v.tenant_id = s.tenant_id and v.skill_id = s.id \
+         where s.id = $1::uuid",
+    )
+    .bind(&id)
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(kept, (Some("btp-maintenance".into()), Some(1)));
     // Every case of the catalogue, as the cases list them: by name.
     let mut cases: Vec<&str> = read["cases"]
         .as_array()

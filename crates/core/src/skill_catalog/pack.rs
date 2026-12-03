@@ -3,14 +3,18 @@
 //! gets with it (description, welcome suggestion, quality criteria and
 //! evaluation cases, and the catalogue's version of it); `<skill>.md` is its
 //! content. Each part is checked by the rules an administrator's own skill
-//! passes, so that a pack adds nothing the administration would refuse.
+//! passes (`skill_rules`, its bounds included), so that a pack adds nothing
+//! the administration would refuse.
 
 use serde::Deserialize;
 
 use crate::plain_text::canonical;
 use crate::skill_eval_cases::{EvalCase, MAX_CASES_PER_SKILL, case_problem, normalized_case};
 use crate::skill_quality::{criteria_problem, normalized_criteria};
-use crate::skill_rules::{content_problem, line_problem, name_problem, normalized_content};
+use crate::skill_rules::{
+    MAX_CONTENT_CHARS, MAX_DESCRIPTION_CHARS, MIN_DESCRIPTION_CHARS, content_problem, line_problem,
+    name_problem, normalized_content,
+};
 
 /// The file that describes a pack.
 pub const MANIFEST: &str = "pack.json";
@@ -18,8 +22,8 @@ pub const MANIFEST: &str = "pack.json";
 pub const MAX_SKILLS_PER_PACK: usize = 20;
 /// Characters of a pack's title.
 pub const MAX_TITLE_CHARS: usize = 60;
-/// Characters of a pack's or a skill's description.
-pub const MAX_DESCRIPTION_CHARS: usize = 300;
+/// Characters of a pack's description.
+pub const MAX_PACK_DESCRIPTION_CHARS: usize = 300;
 /// Characters of a skill's welcome suggestion.
 pub const MAX_SUGGESTION_CHARS: usize = 160;
 
@@ -95,8 +99,8 @@ pub fn read_pack(key: &str, files: &[(&str, &str)]) -> Result<CatalogPack, Strin
         .map_err(|error| said(format!("{MANIFEST} illisible ({error})")))?;
     let title = canonical(manifest.title.trim());
     let description = canonical(manifest.description.trim());
-    text_problem("Titre", &title, MAX_TITLE_CHARS)
-        .or_else(|| text_problem("Description", &description, MAX_DESCRIPTION_CHARS))
+    text_problem("Titre", &title, 1, MAX_TITLE_CHARS)
+        .or_else(|| text_problem("Description", &description, 1, MAX_PACK_DESCRIPTION_CHARS))
         .map_or(Ok(()), |problem| Err(said(problem)))?;
     if manifest.skills.is_empty() || manifest.skills.len() > MAX_SKILLS_PER_PACK {
         return Err(said(format!(
@@ -150,8 +154,18 @@ fn read_skill(skill: SkillManifest, content: Option<&str>) -> Result<CatalogSkil
     let suggestion = canonical(skill.suggestion.trim());
     let quality_criteria = normalized_criteria(&skill.quality_criteria);
     let problem = content_problem(&content)
-        .or_else(|| text_problem("Description", &description, MAX_DESCRIPTION_CHARS))
-        .or_else(|| text_problem("Suggestion", &suggestion, MAX_SUGGESTION_CHARS))
+        .or_else(|| {
+            (content.chars().count() > MAX_CONTENT_CHARS as usize)
+                .then(|| format!("son contenu : {MAX_CONTENT_CHARS} caractères au plus"))
+        })
+        .or_else(|| {
+            let (least, most) = (
+                MIN_DESCRIPTION_CHARS as usize,
+                MAX_DESCRIPTION_CHARS as usize,
+            );
+            text_problem("Description", &description, least, most)
+        })
+        .or_else(|| text_problem("Suggestion", &suggestion, 1, MAX_SUGGESTION_CHARS))
         .or_else(|| criteria_problem(&quality_criteria))
         .or_else(|| {
             quality_criteria
@@ -195,10 +209,10 @@ fn read_cases(cases: Vec<CaseManifest>) -> Result<Vec<EvalCase>, String> {
 }
 
 /// Why a title, a description or a suggestion is refused: one visible line,
-/// neither empty nor longer than `most` characters.
-fn text_problem(field: &str, text: &str, most: usize) -> Option<String> {
+/// of `least` to `most` characters.
+fn text_problem(field: &str, text: &str, least: usize, most: usize) -> Option<String> {
     line_problem(field, text).or_else(|| {
-        (text.is_empty() || text.chars().count() > most)
-            .then(|| format!("{field} : de 1 à {most} caractères"))
+        (!(least..=most).contains(&text.chars().count()))
+            .then(|| format!("{field} : de {least} à {most} caractères"))
     })
 }

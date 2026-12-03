@@ -4,6 +4,7 @@
 //! made active, a proposal of the agent's turned down (ADR-100). Its
 //! evaluation cases: `skill_eval_cases.rs` (ADR-103).
 
+use mimorya_core::skill_rules::{MAX_CONTENT_CHARS, MAX_DESCRIPTION_CHARS, MIN_DESCRIPTION_CHARS};
 use mimorya_db::repositories::skills::{SkillRow, SkillVersionRow};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -140,9 +141,9 @@ pub struct NewSkill {
     #[serde(deserialize_with = "trimmed")]
     pub name: String,
     #[serde(deserialize_with = "trimmed")]
-    #[validate(length(min = 10, max = 300))]
+    #[validate(length(min = MIN_DESCRIPTION_CHARS, max = MAX_DESCRIPTION_CHARS))]
     pub description: String,
-    #[validate(length(max = 20000))]
+    #[validate(length(max = MAX_CONTENT_CHARS))]
     pub content: String,
     #[serde(default, deserialize_with = "trimmed_opt")]
     #[validate(length(max = 300))]
@@ -167,7 +168,7 @@ pub struct NewSkill {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SkillUpdate {
     #[serde(deserialize_with = "trimmed")]
-    #[validate(length(min = 10, max = 300))]
+    #[validate(length(min = MIN_DESCRIPTION_CHARS, max = MAX_DESCRIPTION_CHARS))]
     pub description: String,
 }
 
@@ -175,7 +176,7 @@ pub struct SkillUpdate {
 #[derive(Deserialize, Validate, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NewSkillVersion {
-    #[validate(length(max = 20000))]
+    #[validate(length(max = MAX_CONTENT_CHARS))]
     pub content: String,
     #[serde(default, deserialize_with = "trimmed_opt")]
     #[validate(length(max = 300))]

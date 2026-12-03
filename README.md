@@ -316,6 +316,34 @@ pour la liste). Les fichiers doivent être lisibles par l'utilisateur du contene
 l'interface la relit dans la minute. Pensez aussi au nom de l'expéditeur des e-mails,
 `MAIL_FROM`.
 
+#### Paquets de compétences de l'exploitant
+
+Le catalogue de compétences (onglet « Compétences » de l'administration, ADR-233) offre
+trois paquets de la plateforme. L'exploitant y ajoute les siens, sans reconstruire les
+images (ADR-234), dans le dossier `./skill-packs` de l'hôte (`MIMORYA_SKILL_PACKS_FOLDER`),
+monté en lecture seule dans le service `api`. Un sous-dossier par paquet, nommé en
+minuscules, chiffres et tirets (`procedures-maison`), contient :
+
+- `pack.json` : le titre du paquet (`title`, 60 caractères au plus), sa description
+  (`description`) et ses compétences (`skills`, de 1 à 20). Chaque compétence a un nom
+  (`name`, celui de son fichier), une description d'une ligne (`description`, de 10 à 300
+  caractères), une version (`version`, 1 puis 2…), une demande qu'elle couvre, montrée en
+  exemple (`suggestion`), ses critères de qualité (`qualityCriteria`), ses cas d'évaluation
+  (`cases`, de 1 à 10 : `name`, `request` et ses `criteria`) et, si elle en a besoin, le
+  modèle d'escalade (`modelEscalation`, `true`). Les paquets de la plateforme,
+  `crates/core/src/skill_catalog/packs/`, en sont des exemples ;
+- un fichier `<nom>.md` par compétence : la procédure que suit l'assistant, 20 000
+  caractères au plus.
+
+Les fichiers sont en UTF-8, 1 Mio au plus chacun, 8 Mio pour tout le dossier, 20 paquets
+au plus. Un paquet suit les règles d'une compétence écrite dans l'administration, et ne
+prend ni le nom d'un autre paquet ni celui d'une compétence du catalogue. L'API lit le
+dossier à son démarrage et refuse de démarrer, en disant pourquoi dans ses journaux, si un
+paquet est refusé ; `mimorya-admin check-install` dit les paquets lus. Les fichiers doivent
+être lisibles par l'utilisateur du conteneur `api` (uid 10001) : `chmod -R a+rX
+skill-packs`. Après un changement, relancez l'API (`… up -d`). Retirer un paquet ne retire
+rien aux entreprises qui en ont ajouté une compétence : elle est la leur.
+
 ### Sauvegardes
 
 La base se sauvegarde chiffrée par [age](https://age-encryption.org), à installer sur

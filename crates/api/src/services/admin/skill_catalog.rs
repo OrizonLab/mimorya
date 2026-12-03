@@ -6,7 +6,7 @@
 //! is refused, as the active skills' limit is.
 
 use mimorya_core::DomainError;
-use mimorya_core::skill_catalog::find_skill;
+use mimorya_core::skill_catalog::SkillCatalog;
 use mimorya_core::skill_rules::MAX_ACTIVE_SKILLS;
 use mimorya_db::Database;
 use mimorya_db::repositories::audit::append_audit;
@@ -28,17 +28,19 @@ const PERMISSION: &str = "skill:manage";
 pub async fn add_catalog_skill(
     db: &Database,
     access: &AccessContext,
+    catalog: &SkillCatalog,
     pack: &str,
     name: &str,
 ) -> anyhow::Result<Uuid> {
     access.require_tenant_wide(PERMISSION)?;
-    let (pack, skill) = find_skill(pack, name)
+    let (pack, skill) = catalog
+        .find(pack, name)
         .ok_or_else(|| DomainError::not_found("Compétence introuvable dans le catalogue"))?;
     let mut tx = begin_change(db, access, PERMISSION).await?;
     if skill_name_taken(&mut tx, &skill.name).await? {
         return Err(DomainError::conflict(
-            "Une compétence de votre entreprise porte déjà ce nom : supprimez-la d’abord pour \
-             ajouter celle du catalogue",
+            "Une compétence de votre entreprise porte déjà ce nom : retirez-la puis \
+             supprimez-la pour ajouter celle du catalogue",
         )
         .into());
     }

@@ -14,6 +14,7 @@ use mimorya_connectors::outbound::NetworkPolicy;
 use mimorya_connectors::slack::SLACK_API;
 use mimorya_connectors::teams::TeamsEndpoints;
 use mimorya_connectors::telegram::TELEGRAM_API;
+use mimorya_core::skill_catalog::SkillCatalog;
 use mimorya_db::{Database, PoolOptions};
 use tokio::sync::watch;
 
@@ -45,6 +46,7 @@ use crate::services::llm::{DecisionConfig, LlmServiceOptions, default_factory};
 use crate::services::personal_export::Exports;
 use crate::services::runs::{ApprovalNotifier, ConversationSummaries, LessonCapture, RunExecutor};
 use crate::services::skill_evaluations::EvaluationSlots;
+use crate::services::skill_packs::load_catalog;
 use crate::services::sso::{SsoService, SystemDns};
 use crate::services::{
     AccessService, ConnectorService, EmbeddingService, LlmService, RunEventBus, RunService,
@@ -56,6 +58,9 @@ pub struct Services {
     pub config: AppConfig,
     /// The names, accents and images people see (ADR-222).
     pub brand: Brand,
+    /// The skills a company may add in one click: the platform's packs,
+    /// then the operator's (ADR-233, ADR-234).
+    pub skill_catalog: SkillCatalog,
     pub db: Database,
     pub access: Arc<AccessService>,
     pub connectors: Arc<ConnectorService>,
@@ -256,8 +261,13 @@ pub async fn build_app(config: AppConfig, options: BuildOptions) -> anyhow::Resu
     ));
     // Its images read once, before anything else is served (ADR-222).
     let brand = Brand::load(&config.brand, config.role.serves_http())?;
+    let skill_catalog = load_catalog(
+        config.skill_packs_folder.as_deref(),
+        config.role.serves_http(),
+    )?;
     let services = Arc::new(Services {
         brand,
+        skill_catalog,
         documents,
         document_labels,
         runs: RunService::new(
