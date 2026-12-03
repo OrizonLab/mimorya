@@ -17771,7 +17771,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     évaluer ce que la nouvelle version ajoute ; ceux que la limite laisse sont comptés ;
   - **refus** : une compétence absente du catalogue ou que l'entreprise n'a pas (404), une
     compétence du même nom écrite par l'entreprise (409 : elle n'a pas été ajoutée du
-    catalogue), une version du catalogue déjà prise (409), qui n'est pas administrateur des
+    catalogue) ou ajoutée d'un autre paquet, celui d'un exploitant retiré depuis (409), une
+    version du catalogue déjà prise (409), qui n'est pas administrateur des
     compétences sur toute l'entreprise (403, audité) ;
   - **trace** : `skill.catalog_version_prepared` (nom, paquet, versions du catalogue avant et
     après, version écrite, cas ajoutés et laissés, nombre de critères, escalade), jamais le

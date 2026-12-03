@@ -3722,7 +3722,8 @@ export type SkillStatus = "draft" | "active" | "retired";
 export type SkillUpdate = { description: string, };
 
 /**
- * `POST /admin/skills/{id}/versions`.
+ * `POST /admin/skills/{id}/versions`, and `POST /admin/skill-catalog/updates`
+ * (ADR-235): the number of the draft version written.
  */
 export type SkillVersionCreated = { version: number, };
 

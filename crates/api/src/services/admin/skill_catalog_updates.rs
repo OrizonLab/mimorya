@@ -39,11 +39,21 @@ pub async fn prepare_catalog_version(
     let held = held_skill(&mut tx, &skill.name)
         .await?
         .ok_or_else(|| DomainError::not_found("Votre entreprise n’a pas cette compétence"))?;
-    if held.catalog_pack.as_deref() != Some(pack.key.as_str()) {
-        return Err(DomainError::conflict(
-            "Cette compétence a été écrite par votre entreprise, pas ajoutée du catalogue",
-        )
-        .into());
+    match held.catalog_pack.as_deref() {
+        Some(key) if key == pack.key => {}
+        // An operator's pack since withdrawn, whose skill another pack gives.
+        Some(_) => {
+            return Err(DomainError::conflict(
+                "Cette compétence a été ajoutée d’un autre paquet du catalogue",
+            )
+            .into());
+        }
+        None => {
+            return Err(DomainError::conflict(
+                "Cette compétence a été écrite par votre entreprise, pas ajoutée du catalogue",
+            )
+            .into());
+        }
     }
     if held
         .catalog_version
