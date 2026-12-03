@@ -1,7 +1,8 @@
 # The API, the operator commands (migrations, companies, invitation links;
 # ADR-033), the seed (migrations, fictional demo company) and the process
 # that reads deposited documents beside the API (ADR-095), built in release
-# mode and run as an unprivileged user (ADR-032).
+# mode and run as an unprivileged user (ADR-032). The manual is built into
+# the API for its assistant to read (ADR-241).
 #   docker build -f infra/docker/api.Dockerfile -t mimorya-api .
 
 FROM rust:1-bookworm AS build
@@ -10,6 +11,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY .cargo .cargo
 COPY crates crates
 COPY vendor vendor
+COPY docs/manuel docs/manuel
 RUN cargo build --release --locked --bin mimorya-api --bin mimorya-admin --bin mimorya-seed \
     --bin mimorya-extract
 

@@ -41,7 +41,7 @@ Repères à l'intérieur des crates :
   (ce qu'une politique peut dire, ADR-022 ; ce qu'une autorisation accorde et le délai de
   sa proposition, `grants.rs`, ADR-168), `core/src/tools/`
   (contrat d'outil, outils typés, comptes reliés de la personne servie : `accounts.rs`,
-  ADR-117, et son compte à la messagerie standard, ouvert pour un appel, le serveur qui le refuse nommé (`MailServerRole` : IMAP, SMTP ou CalDAV), ADR-205), `core/src/brand/` (marque de l'installation : noms du produit et de l'assistant, accents et contraste WCAG AA contre les fonds de `globals.css`, images aux noms fixes lues de leur contenu, SVG refusé s'il peut exécuter ou joindre quoi que ce soit, ADR-222), `core/src/getting_started.rs` (étapes de la mise en route d'une entreprise, chacune prise par qui détient sa permission sur toute l'entreprise, faite selon son état, ADR-237), `core/src/autonomy.rs` (niveaux d'autonomie et risque des outils ; niveaux qu'une entreprise choisit, `OFFERED_LEVELS`, et le sien lu de ses réglages, `company_level`, ADR-240), `core/src/time_zone.rs` (fuseau de la plateforme : date donnée au modèle,
+  ADR-117, et son compte à la messagerie standard, ouvert pour un appel, le serveur qui le refuse nommé (`MailServerRole` : IMAP, SMTP ou CalDAV), ADR-205), `core/src/brand/` (marque de l'installation : noms du produit et de l'assistant, accents et contraste WCAG AA contre les fonds de `globals.css`, images aux noms fixes lues de leur contenu, SVG refusé s'il peut exécuter ou joindre quoi que ce soit, ADR-222), `core/src/manual/` (manuel `docs/manuel` embarqué dans le serveur pour l'assistant : pages et leur sujet tiré du sommaire, liens réduits à leur texte, « Références » laissées, produit jamais nommé ; une page ajoutée au manuel s'ajoute à `files.rs`, ADR-241), `core/src/getting_started.rs` (étapes de la mise en route d'une entreprise, chacune prise par qui détient sa permission sur toute l'entreprise, faite selon son état, ADR-237), `core/src/autonomy.rs` (niveaux d'autonomie et risque des outils ; niveaux qu'une entreprise choisit, `OFFERED_LEVELS`, et le sien lu de ses réglages, `company_level`, ADR-240), `core/src/time_zone.rs` (fuseau de la plateforme : date donnée au modèle,
   jours des outils, début du mois d'un budget mensuel, ADR-207), `core/src/model_supply/` (formules de fourniture du modèle, bornes du plafond, du coefficient et des crédits, montant refacturé, montants en USD lus et écrits, quand la fourniture est épuisée et ce qui en est dit (`limits.rs`), ADR-208, parts du plafond ou du dernier versement qui alertent les administrateurs (`alerts.rs`), ADR-211), `core/src/skill_rules.rs` (ce qu'une compétence peut
   contenir, ADR-052), `core/src/skill_catalog/` (catalogue de compétences par métier : paquet lu de son `pack.json` et de ses fichiers Markdown, vérifié aux règles d'une compétence, paquets intégrés à la plateforme, ADR-233 ; catalogue entier, ceux de la plateforme puis ceux de l'exploitant, sans clé ni nom pris deux fois, `catalog.rs`, ADR-234 ; compétences tenues dont l'accueil suggère la demande, dans l'ordre du catalogue, deux au plus, `SkillCatalog::suggested`, ADR-236), `core/src/account_links/` (comptes que chacun relie :
   application Microsoft 365 ou client Google Workspace déclaré, permissions déléguées,
@@ -144,7 +144,8 @@ Repères à l'intérieur des crates :
   `agent/src/tools/` (registre, PEP,
   `platform/` : mémoire, documents (`document_tools.rs`, ADR-096), compétences et leurs
   propositions (`skill_propose_tool.rs`, ADR-100), délégation (`delegate_tool.rs`,
-  ADR-098)),
+  ADR-098), manuel de la plateforme, sommaire, page ou section (`manual_tool.rs`,
+  ADR-241)),
   `agent/src/testing/` (fonctionnalité `testing`).
 - `connectors/src/demo_interventions/` (données, planning, accès, `tools/` un fichier
   par outil), `connectors/src/mcp/` (dont son client HTTP, qui lit les réponses des
@@ -453,7 +454,7 @@ Repères à l'intérieur des crates :
   ADR-063, ADR-068, le scénario de référence que chaque run joue depuis son propre
   historique, quel que soit l'ordre des tests, `scenario.rs`, ADR-199, une relecture des leçons à part, `lessons.rs`, ADR-077, une tâche
   planifiée dont l'occurrence est manquée au démarrage, `scheduled.rs`, ADR-081, et des
-  missions jouées à part, `missions.rs`, ADR-090, une question sur les documents,
+  missions jouées à part, `missions.rs`, ADR-090, une question sur la plateforme répondue d'après le manuel, `manual.rs`, ADR-241, une question sur les documents,
   `documents.rs`, ADR-097, lus par `mimorya-extract` qu'ils construisent, une question
   confiée à un sous-agent, `sub_agents.rs`, ADR-099, une compétence que l'agent propose,
   `skill_proposals.rs`, ADR-101, et une version de compétence jouée sur son cas,

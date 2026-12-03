@@ -15,6 +15,7 @@ const SOURCE_LABELS: Record<string, string> = {
   document: 'Document',
   email: 'E-mail',
   event: 'Rendez-vous',
+  manual: 'Manuel',
 };
 
 export function MessageItem({ message }: { message: Message }) {
@@ -105,9 +106,14 @@ export function MessageItem({ message }: { message: Message }) {
   );
 }
 
-/** A source of the answer; a document's downloads its file (ADR-096). */
+/**
+ * A source of the answer; a document's downloads its file (ADR-096). A page
+ * of the manual is named by its title (ADR-241), a long identifier by its
+ * label.
+ */
 function Source({ citation }: { citation: Citation }) {
-  const name = citation.id.length > 12 ? (citation.label ?? citation.id.slice(0, 8)) : citation.id;
+  const named = citation.type === 'manual' || citation.id.length > 12;
+  const name = named ? (citation.label ?? citation.id.slice(0, 8)) : citation.id;
   const badge = (
     <Badge>
       {SOURCE_LABELS[citation.type] ?? citation.type} {name}

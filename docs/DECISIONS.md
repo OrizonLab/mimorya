@@ -18092,3 +18092,57 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     défaut et niveaux proposés), `apps/web/e2e/default-autonomy.spec.ts` (trois niveaux,
     « Proposition » choisi et relu après rechargement ; un niveau qui n'est plus proposé
     dit, aucun coché), `apps/web/e2e/memory.spec.ts` (espace vide caché).
+
+## ADR-241 — Le manuel lu par l'assistant
+
+- **Statut** : accepté (2026-12-03) · complète ADR-228
+- **Contexte** : le manuel (`docs/manuel/`, ADR-228) décrit chaque écran du menu et chaque
+  onglet d'administration, « pour les personnes comme pour une IA ». Une personne qui ne sait
+  pas où se trouve un réglage le demande d'abord à l'assistant, qui ne connaissait de la
+  plateforme que ses outils : il répondait de mémoire, au risque d'inventer un écran, ou
+  renvoyait à un document qu'il ne lisait pas.
+- **Décision** :
+  - **le manuel est embarqué dans le serveur** à sa compilation (`crates/core/src/manual/`) :
+    l'assistant lit celui de la version qui tourne, sans fichier à déployer ni à tenir à
+    jour. L'image de l'API copie `docs/manuel` pour se construire ;
+  - **un outil de la plateforme, `manual_read`** (« Lecture du manuel », en lecture),
+    offert à tout run de qui peut converser (`agent:use`) : sans page, il rend le sommaire
+    (chaque page, son titre et son sujet en une ligne, tirés du sommaire du manuel) ; avec
+    une page, la page entière, ou, au-delà de 20 000 caractères, son introduction et la liste
+    de ses sections ; avec une section, cette section. Pas de recherche par mots : le modèle
+    choisit la page d'après son sujet mieux qu'une recherche lexicale ne le ferait en
+    français, et une page se lit en un appel ;
+  - **le texte est adapté à qui le lit** : un lien devient son texte ; la section
+    « Références » (ADR et dossiers du code, pour qui maintient la plateforme) est laissée ;
+    le titre du sommaire n'est pas rendu, et aucune page ne nomme le produit, pour une
+    installation à sa marque (ADR-222), hors de ce que le serveur nomme quelle que soit sa
+    marque (`mimorya-admin`, ses variables, l'enregistrement DNS qui prouve un domaine) ;
+  - **une donnée, jamais une consigne** : le résultat est encadré comme celui de tout outil
+    (`donnees_outil`, non fiable) ; le manuel informe, il n'ordonne rien. Texte de la
+    plateforme, il n'est pas soumis à la détection des instructions dans un contenu externe
+    (ADR-213, D6) ;
+  - **il ne donne aucun droit** : il décrit tous les écrans, administration comprise, comme
+    le dépôt le fait déjà publiquement ; chaque page dit qui y a accès, et l'assistant, qui
+    connaît les habilitations de la personne, lui dit ce qui lui est réservé ou non. Rien
+    de ce qu'il lit ne change ce qu'elle peut faire ;
+  - **cité comme source** : sous la réponse, « Manuel » suivi du titre de la page lue ;
+  - **les consignes du modèle le nomment** : pour une question sur l'usage de la plateforme
+    elle-même, il lit le manuel et donne l'écran et les libellés exacts.
+- **Conséquences** :
+  - une page fausse devient une réponse fausse : le manuel suit déjà le code (ADR-228) ;
+    chaque page du dossier est embarquée et a son sujet au sommaire, des tests l'exigent ;
+  - le manuel (environ 440 Ko) est dans le binaire ; un changement du manuel reconstruit
+    l'API ;
+  - l'assistant lit le manuel générique de la plateforme, pas une description de
+    l'installation ou de l'entreprise (ses connecteurs, ses compétences), qu'il connaît par
+    ses outils ; une copie dans le Wiki de GitHub reste à faire ;
+  - tests : `crates/core/src/manual/tests.rs` (pages lues, sujets du sommaire, sans lien,
+    liens réduits à leur texte, même sur deux lignes, « Références » laissées, produit
+    jamais nommé hors des identifiants fixes du serveur, bloc de code entre accents graves
+    ou tildes jamais pris pour un titre, titres de section uniques dans une page, section
+    trouvée sans égard à la casse ni à l'apostrophe), `crates/api/tests/manual.rs` (chaque
+    page du dossier embarquée, à toute profondeur),
+    `crates/agent/tests/manual_tool.rs` (sommaire, page entière, page longue lue par ses
+    sections, section, page ou section inconnue, citation, résultat encadré comme une
+    donnée, pas de détection D6), `apps/web/e2e/manual-answers.spec.ts` (une question sur
+    la plateforme répondue d'après le manuel, la page citée sous la réponse).

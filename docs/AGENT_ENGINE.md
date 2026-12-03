@@ -367,6 +367,14 @@ sens, pré-filtrés par `document_read_filter` (espace, unités lues, habilitati
 `document_read` lit un document dans l'ordre, cinq passages à la fois. Chaque document
 trouvé ou lu est cité ; un document hors de portée répond comme inexistant.
 
+Le manuel de la plateforme (`docs/manuel`, ADR-228) est embarqué dans le serveur et se lit
+par `manual_read` (ADR-241, `core/src/manual/`, `agent/src/tools/platform/manual_tool.rs`) :
+sans page, le sommaire ; une page entière, ou au-delà de 20 000 caractères son
+introduction et ses sections ; une section. Les liens y sont réduits à leur texte, la
+section « Références » laissée. La page lue est citée (« Manuel ») ; le résultat est une
+donnée encadrée comme celle de tout outil, jamais lue par la détection des instructions
+dans un contenu externe (D6), le manuel étant le texte de la plateforme.
+
 ### 9.3 Leçons tirées des conversations
 
 Si l'entreprise l'a choisi (désactivé par défaut, dans « Modèle d'IA », ADR-076, ADR-077),

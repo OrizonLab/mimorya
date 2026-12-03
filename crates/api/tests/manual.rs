@@ -2,12 +2,14 @@
 //! the menu and every tab of the administration has its page, titled with
 //! the label the interface shows and listed in the manual's contents; every
 //! page is listed there; every link between its pages leads to one, and to
-//! the heading it names.
+//! the heading it names. Every page is built into the server for the
+//! assistant to read (ADR-241).
 
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use mimorya_core::manual::{manual, page_keys};
 use regex::Regex;
 
 fn root() -> PathBuf {
@@ -167,4 +169,38 @@ fn every_page_is_listed_and_every_link_leads_to_a_page() {
         }
     }
     assert!(followed > 50, "the links were read");
+}
+
+/// The pages under `dir`, at any depth, by key: their path from
+/// `docs/manuel`, without `.md`; its contents (`README.md`) left aside.
+fn page_keys_under(dir: &Path, prefix: &str, keys: &mut BTreeSet<String>) {
+    let entries = fs::read_dir(dir).unwrap_or_else(|_| panic!("{} unreadable", dir.display()));
+    for entry in entries.map(|entry| entry.unwrap()) {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let key = format!("{prefix}{}", name.trim_end_matches(".md"));
+        if entry.file_type().unwrap().is_dir() {
+            page_keys_under(&entry.path(), &format!("{key}/"), keys);
+        } else if name.ends_with(".md") && key != "README" {
+            keys.insert(key);
+        }
+    }
+}
+
+#[test]
+fn every_page_is_given_to_the_assistant() {
+    let mut folder = BTreeSet::new();
+    page_keys_under(&root().join("docs/manuel"), "", &mut folder);
+    assert!(folder.len() > 30, "the pages were read");
+    let built: BTreeSet<String> = page_keys().map(String::from).collect();
+    assert_eq!(
+        built, folder,
+        "a page of the folder is not built into the server"
+    );
+    let read: BTreeSet<String> = (manual().pages().iter())
+        .map(|page| page.key.to_string())
+        .collect();
+    assert_eq!(
+        read, folder,
+        "a page has no title or no subject in the contents"
+    );
 }

@@ -1,11 +1,11 @@
 //! The company's detection of instructions meant for an AI in external
 //! content (ADR-213, D6), a port the platform provides: asked of each
 //! result of a tool that brings external content (a connector's, a
-//! deposited document's), never of the platform's own memory, skills or
-//! delegation. Said to hold such instructions, the content is shown to the
-//! model behind a notice that it is data, and to the person as suspect; the
-//! run, suspect from then on, puts each later action to a person's
-//! validation and says why. A content the detection cannot read makes the
+//! deposited document's), never of the platform's own memory, skills,
+//! delegation or manual. Said to hold such instructions, the content is
+//! shown to the model behind a notice that it is data, and to the person as
+//! suspect; the run, suspect from then on, puts each later action to a
+//! person's validation and says why. A content the detection cannot read makes the
 //! run suspect as well, without the notice. Without a screen set, nothing
 //! is asked. It is no absolute protection: an instruction can be missed.
 
@@ -15,7 +15,7 @@ use async_trait::async_trait;
 
 use crate::decision::Counted;
 use crate::tools::platform::{
-    DELEGATE_TASK, MEMORY_REMEMBER, MEMORY_SEARCH, SKILL_PROPOSE, SKILL_READ,
+    DELEGATE_TASK, MANUAL_READ, MEMORY_REMEMBER, MEMORY_SEARCH, SKILL_PROPOSE, SKILL_READ,
 };
 use crate::tools::{RegisteredTool, ToolCallEvaluation};
 
@@ -58,12 +58,13 @@ pub fn no_content_screen() -> Arc<dyn ContentScreen> {
 }
 
 /// The platform's own tools, whose results bring no external content.
-const INTERNAL_TOOLS: [&str; 5] = [
+const INTERNAL_TOOLS: [&str; 6] = [
     MEMORY_SEARCH,
     MEMORY_REMEMBER,
     SKILL_READ,
     SKILL_PROPOSE,
     DELEGATE_TASK,
+    MANUAL_READ,
 ];
 
 /// Whether the results of `tool` are screened.

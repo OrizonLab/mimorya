@@ -20,6 +20,7 @@ pub mod gateways;
 pub mod getting_started;
 pub mod identity_providers;
 pub mod knowledge_shares;
+pub mod manual;
 pub mod memory;
 pub mod model_supply;
 pub mod plain_text;

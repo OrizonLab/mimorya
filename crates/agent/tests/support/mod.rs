@@ -242,7 +242,8 @@ pub struct Options {
     pub allowed_permissions: Option<HashSet<String>>,
     /// The model, instead of the scripted steps.
     pub model: Option<Arc<dyn LlmProvider>>,
-    /// The platform's tools too (memory, documents, skills, delegation),
+    /// The platform's tools too (memory, documents, skills, delegation,
+    /// the manual),
     /// with the memories the run may read.
     pub platform: Option<Vec<NewMemory>>,
     /// The company's active skills.
