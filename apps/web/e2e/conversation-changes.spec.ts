@@ -40,8 +40,9 @@ test('a conversation is renamed, archived and restored', async ({ page }) => {
 
   // Archived: out of the list, no message written in it.
   await page.getByRole('button', { name: 'Archiver' }).click();
-  await expect(page.getByRole('note').filter({ hasText: 'Cette conversation est archivée' }))
-    .toBeVisible();
+  await expect(
+    page.getByRole('note').filter({ hasText: 'Cette conversation est archivée' }),
+  ).toBeVisible();
   await expect(page.getByLabel('Votre message')).toBeDisabled();
   await expect(list.getByRole('link', { name: 'Essai renommé' })).toHaveCount(0);
   await list.getByRole('button', { name: 'Conversations archivées' }).click();
@@ -50,8 +51,9 @@ test('a conversation is renamed, archived and restored', async ({ page }) => {
 
   // Restored: back among the conversations, open to messages again.
   await page.getByRole('button', { name: 'Désarchiver' }).click();
-  await expect(page.getByRole('note').filter({ hasText: 'Cette conversation est archivée' }))
-    .toHaveCount(0);
+  await expect(
+    page.getByRole('note').filter({ hasText: 'Cette conversation est archivée' }),
+  ).toHaveCount(0);
   await expect(page.getByLabel('Votre message')).toBeEnabled();
   await expect(list.getByRole('link', { name: 'Essai renommé' })).toHaveCount(0);
   await list.getByRole('button', { name: 'Retour aux conversations' }).click();

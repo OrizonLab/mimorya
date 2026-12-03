@@ -287,7 +287,10 @@ async fn keeps_other_users_out_of_a_conversation() {
     let archived = marc.get("/conversations?archived=true").await.json();
     assert!(ids(&archived, "conversations").contains(&id));
     assert_eq!(archived["conversations"][0]["archived"], true);
-    assert_eq!(marc.get(&url).await.json()["conversation"]["archived"], true);
+    assert_eq!(
+        marc.get(&url).await.json()["conversation"]["archived"],
+        true
+    );
     let theirs = julien.get("/conversations?archived=true").await.json();
     assert!(!ids(&theirs, "conversations").contains(&id));
     // Restored: back among the others.

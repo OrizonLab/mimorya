@@ -95,8 +95,8 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
                 role="note"
                 className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-muted"
               >
-                Cette conversation est archivée : elle n’est plus dans la liste de vos conversations,
-                mais parmi les archivées. Désarchivez-la pour y écrire de nouveau.
+                Cette conversation est archivée : elle n’est plus dans la liste de vos
+                conversations, mais parmi les archivées. Désarchivez-la pour y écrire de nouveau.
               </p>
             )}
             {detail?.conversation.gateway && <GatewayNote gateway={detail.conversation.gateway} />}
