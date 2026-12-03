@@ -50,6 +50,9 @@ test.afterEach(async () => {
   if (!paul) return;
   made.paul = undefined;
   try {
+    // Back to the platform's 24 months, chosen by the company from then
+    // on: no route forgets its choice (retention.spec.ts reads only the
+    // fields it changes).
     if (made.shortened) await durations(paul, 24);
     made.shortened = false;
     if (made.proposal) {
