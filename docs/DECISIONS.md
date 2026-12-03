@@ -17942,7 +17942,12 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     porte alors `cutAt`, le nombre au plus listé ; `null` quand la liste est complète
     (`ConversationList`, `MemoryList`, `RunList`, `ApprovalList`). Le détail d'une
     conversation porte `messagesLeftOut`, le nombre de ses messages plus anciens que ceux
-    montrés ;
+    montrés, comptés sur le même instantané que ceux listés ;
+  - **sur ce que le lecteur voit** : la mémoire et les validations ne montrent pas tout ce
+    qu'elles lisent (une proposition à qui ne peut pas la valider, une demande à qui ne la
+    voit plus). Elles lisent page après page, sur un même instantané, jusqu'à trouver une
+    entrée montrée de plus que la limite, ou plus rien (`ShownPages`) : ce que le lecteur
+    ne voit pas ne compte ni dans la coupe ni dans ce qui est listé, et rien n'en transparaît ;
   - **l'écran le dit**, par une note (`ListCut`, `components/ui/feedback.tsx`) : sous la
     liste des conversations, en tête d'une conversation, sous l'« Historique », sous les
     espaces de la mémoire (l'assistant, lui, peut toujours se servir des éléments non
@@ -17964,14 +17969,20 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     ligne de plus ne coûte presque rien ;
   - une liste plus longue, page par page, reste à faire si le besoin s'en montre ;
   - tests : `crates/api/src/services/listing.rs` (une ligne de plus, exactement autant,
-    aucune), `crates/api/tests/lists_cut.rs` (entreprise neuve : chaque liste remplie à sa
+    aucune ; pages lues tant qu'il manque des entrées montrées, celles qui ne le sont pas
+    jamais comptées), `crates/api/tests/lists_cut.rs` (entreprise neuve : chaque liste remplie à sa
     limite, complète, puis coupée d'une entrée plus ancienne, celle-ci laissée de côté et la
     limite dite ; une validation en attente plus ancienne que cent décidées listée, la plus
-    ancienne décidée laissée), `crates/db/tests/check_constraints.rs` (la contrainte des
+    ancienne décidée laissée ; cinquante propositions d'équipe plus récentes que Lucas ne
+    peut pas valider ne comptent pour rien, sa liste complète à deux cents puis coupée d'une
+    entrée), `crates/db/tests/check_constraints.rs` (la contrainte des
     sortes de consommation égale à `USAGE_KINDS`), `apps/web/e2e/lists-cut.spec.ts` (chaque
     écran dit la liste coupée quand l'API le dit, rien quand elle est complète),
     `apps/web/e2e/conversation-summary.spec.ts` (les dix premiers des 210 messages d'une
     conversation dits non affichés), `apps/web/e2e/administration.spec.ts` (note de
     l'organigramme, unité encore utilisée gardée et son refus),
     `apps/web/e2e/getting-started.spec.ts` (lecture en échec dite, les étapes gardées ;
-    refus qui retire la mise en route et l'erreur).
+    refus qui retire la mise en route et l'erreur ; masquée, une lecture en échec laisse
+    « Afficher la mise en route », un refus non) ;
+  - la bibliothèque des documents dit déjà sa coupe à sa façon (`truncated`) : elle pourra
+    passer par `services/listing.rs`.

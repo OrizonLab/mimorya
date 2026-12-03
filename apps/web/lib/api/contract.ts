@@ -1339,7 +1339,7 @@ export type ExportUsage = {
  */
 month: string,
 /**
- * `llm`, `embedding` or `tool`.
+ * `llm` or `embedding`.
  */
 kind: string, inputTokens: number, outputTokens: number,
 /**

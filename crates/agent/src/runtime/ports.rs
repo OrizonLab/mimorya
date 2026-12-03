@@ -193,7 +193,7 @@ pub trait ApprovalStore: Send + Sync {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct UsageRecord {
-    /// `llm`, `embedding` or `tool`.
+    /// `llm` or `embedding`.
     pub kind: &'static str,
     /// The role of a model call; other uses are the main model's.
     pub role: ModelRole,

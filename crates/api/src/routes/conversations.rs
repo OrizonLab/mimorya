@@ -99,9 +99,10 @@ async fn detail(
     Auth(identity): Auth,
     PathId(id): PathId,
 ) -> ApiResult<Json<ConversationDetail>> {
-    let mut tx = state.db.begin(identity.tenant_id).await?;
+    // One snapshot: the messages counted are those listed and the earlier
+    // ones, whatever is written meanwhile.
+    let mut tx = state.db.begin_snapshot(identity.tenant_id).await?;
     let conversation = owned(&mut tx, identity, id).await?;
-    // Counted first: a message written meanwhile is never said left out.
     let all_messages = count_messages_after(&mut tx, id, None).await?;
     let messages = list_messages(&mut tx, id, MESSAGE_PAGE).await?;
     let runs = list_runs_for_conversation(&mut tx, id, RUN_PAGE).await?;

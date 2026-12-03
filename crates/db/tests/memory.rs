@@ -52,7 +52,7 @@ async fn visible_titles(user_id: Uuid) -> Vec<String> {
     let subject = demo::subject(user_id);
     let filter = memory_read_filter(&engine, &subject, &Actor::user());
     let mut tx = db.begin(tenant::ID).await.unwrap();
-    let rows = list_visible_memory(&mut tx, &filter, subject.clearance(), false, 200)
+    let rows = list_visible_memory(&mut tx, &filter, subject.clearance(), false, 200, 0)
         .await
         .unwrap();
     let mut titles: Vec<String> = rows.into_iter().map(|r| r.title).collect();

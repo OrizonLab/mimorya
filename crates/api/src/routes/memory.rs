@@ -24,7 +24,7 @@ use crate::contract::{
 use crate::http::{ApiResult, Body, PathId};
 use crate::plugins::Auth;
 use crate::services::AccessContext;
-use crate::services::listing::{most_recent, read_limit};
+use crate::services::listing::ShownPages;
 
 /// The memories listed, the latest updated first (ADR-238).
 const MEMORY_PAGE: u32 = 200;
@@ -66,21 +66,20 @@ fn item_view(access: &AccessContext, m: &MemoryRow) -> anyhow::Result<MemoryItem
 async fn list(State(state): State<AppState>, Auth(identity): Auth) -> ApiResult<Json<MemoryList>> {
     let access = state.access.context(identity).await?;
     let filter = memory_read_filter(&access.engine, &access.subject, &Actor::user());
-    let mut tx = state.db.begin(identity.tenant_id).await?;
-    let rows = list_visible_memory(
-        &mut tx,
-        &filter,
-        access.subject.clearance(),
-        true,
-        read_limit(MEMORY_PAGE),
-    )
-    .await?;
+    let clearance = access.subject.clearance();
+    // Pages read on one snapshot: none shifts between them.
+    let mut tx = state.db.begin_snapshot(identity.tenant_id).await?;
+    let mut pages = ShownPages::new(MEMORY_PAGE);
+    while let Some((offset, count)) = pages.next() {
+        let rows = list_visible_memory(&mut tx, &filter, clearance, true, count, offset).await?;
+        // Proposals are only shown to those who can validate them: the
+        // others count neither in the cut nor in what is listed.
+        pages.take(rows, |m| m.status == "active" || can_manage(&access, m));
+    }
     tx.commit().await?;
-    let (rows, cut_at) = most_recent(rows, MEMORY_PAGE);
+    let (rows, cut_at) = pages.listed();
     let items = rows
         .iter()
-        // Proposals are only shown to those who can validate them.
-        .filter(|m| m.status == "active" || can_manage(&access, m))
         .map(|m| item_view(&access, m))
         .collect::<anyhow::Result<_>>()?;
     Ok(Json(MemoryList { items, cut_at }))

@@ -20,7 +20,9 @@ async function told(page: Page, path: RegExp, change: Record<string, unknown>) {
 
 test('a list cut says that older entries are left out', async ({ page }) => {
   await told(page, /^\/api\/conversations$/, { cutAt: 100 });
-  await told(page, /^\/api\/conversations\/[^/]+$/, { messagesLeftOut: 3 });
+  // Read at each request: changed below.
+  const detail = { messagesLeftOut: 3 };
+  await told(page, /^\/api\/conversations\/[^/]+$/, detail);
   await told(page, /^\/api\/runs$/, { cutAt: 50 });
   await told(page, /^\/api\/memory$/, { cutAt: 200 });
   await told(page, /^\/api\/approvals$/, { cutAt: 100 });
@@ -35,6 +37,13 @@ test('a list cut says that older entries are left out', async ({ page }) => {
   await expect(
     note(
       /^Les 3 premiers messages de cette conversation ne sont pas affichés : seuls les \d+ derniers le sont\.$/,
+    ),
+  ).toBeVisible();
+  detail.messagesLeftOut = 1;
+  await page.reload();
+  await expect(
+    note(
+      /^Le premier message de cette conversation n’est pas affiché : seuls les \d+ derniers le sont\.$/,
     ),
   ).toBeVisible();
 

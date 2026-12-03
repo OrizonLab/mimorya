@@ -5,7 +5,8 @@
 // stays hidden after a reload, as the API recorded it, until shown again
 // from the header; whatever happens, it is shown again afterwards. A
 // reading that fails is said, the steps read before kept; a refusal leaves
-// the panel out, saying nothing. Marc, who takes no step, sees none of it.
+// the panel out, saying nothing, and, hidden, offers no way to show it,
+// where another failure does. Marc, who takes no step, sees none of it.
 // Without a model, the welcome leads whoever may set one to its tab, the
 // profile changed only as the browser is shown it.
 import type { Page } from '@playwright/test';
@@ -119,6 +120,40 @@ test('a reading that fails is said, a refusal leaves the getting started out', a
   await page.unroute('**/api/admin/getting-started');
   await page.getByRole('tab', { name: 'Utilisateurs' }).click();
   await expect(start).toBeVisible();
+  await noError(page);
+});
+
+test('hidden, a getting started that cannot be read may still be shown', async ({ page }) => {
+  await signIn(page, demo.paul);
+  await administrationView(page, false);
+  await hideGettingStarted(page, true);
+  const start = page.getByRole('region', { name: 'Mise en route' });
+  const show = page.getByRole('button', { name: 'Afficher la mise en route' });
+  let answer = 503;
+  await page.route('**/api/admin/getting-started', (route) =>
+    route.fulfill({
+      status: answer,
+      json: { error: { code: 'unavailable', message: 'Service indisponible' } },
+    }),
+  );
+
+  // Refused: neither the panel nor a way to show it.
+  answer = 403;
+  await page.goto('/admin');
+  await expect(page.getByRole('tab', { name: 'Organisation' })).toBeVisible();
+  await expect(start).toHaveCount(0);
+  await expect(show).toHaveCount(0);
+
+  // Unavailable: hidden, it is not said, but it may be shown again, which
+  // reads it anew.
+  answer = 503;
+  await page.reload();
+  await expect(show).toBeVisible();
+  await expect(start).toHaveCount(0);
+  await page.unroute('**/api/admin/getting-started');
+  await show.click();
+  await expect(start).toBeVisible();
+  await expect(show).toHaveCount(0);
   await noError(page);
 });
 

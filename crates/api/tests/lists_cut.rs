@@ -3,11 +3,13 @@
 //! the validations, each filled to its limit, are listed whole; with one
 //! older entry more, they are cut, that entry left out and the limit said.
 //! Among validations, one still waiting for a decision is listed before
-//! decided ones, however old.
+//! decided ones, however old. What the reader is not shown, a proposal they
+//! may not validate, counts neither in the cut nor in what is listed.
 
 mod support;
 
 use axum::http::StatusCode;
+use mimorya_core::demo::{tenant, unit, user};
 use serde_json::{Value, json};
 use support::accounts::{INVITED_PASSWORD, accept};
 use support::companies::create;
@@ -182,4 +184,48 @@ async fn memory_history_and_validations_say_older_ones_are_left_out() {
     assert!(has(&cut, "actionSummary", "En attente"));
     assert!(!has(&cut, "actionSummary", "Action 100"));
     assert!(has(&cut, "actionSummary", "Action 99"));
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn proposals_a_reader_may_not_validate_count_for_nothing() {
+    let api = TestApi::start().await;
+    // Lucas reads his team's memory but may not validate what is proposed
+    // there; Julien, its lead, may.
+    let lucas = api.sign_in(user::LUCAS).await;
+    let julien = api.sign_in(user::JULIEN).await;
+    let team = "insert into memory_items (tenant_id, scope, org_unit_id, kind, title, content, \
+         source, status) select $1, 'org_unit', $2, 'fact', 'Proposition ' || rank, \
+         'contenu', '{\"type\": \"manual\"}', 'proposed' \
+         from generate_series(1, $3) as rank";
+    insert(team, tenant::ID, unit::TEAM_NORTH, 50).await;
+    let (julien_reads, _) = listed(&julien, "/memory", "items").await;
+    assert!(has(&julien_reads, "title", "Proposition 1"));
+
+    // His own memories, older, up to the limit with what he read before.
+    let (before, _) = listed(&lucas, "/memory", "items").await;
+    assert!(!has(&before, "title", "Proposition 1"));
+    let own = "insert into memory_items (tenant_id, scope, owner_user_id, kind, title, \
+         content, source, updated_at) \
+         select $1, 'user', $2, 'preference', 'Mémoire ' || rank, 'contenu', \
+         '{\"type\": \"manual\"}', now() - make_interval(days => 1, mins => rank) \
+         from generate_series(1, $3) as rank";
+    let missing = 200 - i32::try_from(before.len()).unwrap();
+    insert(own, tenant::ID, user::LUCAS, missing).await;
+    // The fifty newer proposals read and passed over: complete.
+    let (whole, cut_at) = listed(&lucas, "/memory", "items").await;
+    assert_eq!((whole.len(), cut_at), (200, Value::Null));
+    assert!(!has(&whole, "title", "Proposition 1"));
+    // One more of his own, older still: cut, as many listed as said.
+    insert(
+        &own.replace("'Mémoire ' || rank", "'La plus ancienne'")
+            .replace("days => 1, mins => rank", "days => 2"),
+        tenant::ID,
+        user::LUCAS,
+        1,
+    )
+    .await;
+    let (cut, cut_at) = listed(&lucas, "/memory", "items").await;
+    assert_eq!((cut.len(), cut_at), (200, Value::from(200)));
+    assert!(!has(&cut, "title", "La plus ancienne"));
 }
