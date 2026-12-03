@@ -10,7 +10,7 @@ l'activer.
 ## Qui y a accès
 
 - L'onglet s'affiche pour qui détient « Gérer et activer les compétences » (`skill:manage`),
-  une permission d'administration qui ne se délègue pas à l'agent. Elle ne vaut que **sur
+  une permission d'administration qui ne se délègue pas à l'assistant. Elle ne vaut que **sur
   toute l'entreprise** : détenue sur une seule unité, elle n'ouvre ni l'onglet ni l'API.
 - L'assistant de chaque collaborateur lit les compétences actives grâce à « Consulter les
   compétences » (`skill:read`).
@@ -36,7 +36,7 @@ l'activer.
   chargement. Ce qui est déjà chargé reste dans l'historique de la demande.
 - Une compétence ne donne aucun droit. Chaque outil qu'elle mentionne reste soumis aux
   permissions de la personne servie et aux validations ; elle ne peut ni étendre les droits de
-  l'agent, ni lui éviter une validation.
+  l'assistant, ni lui éviter une validation.
 - Une entreprise a 40 compétences actives au plus.
 - Si le service de décision de l'entreprise est réglé pour l'usage « Choix des compétences à
   charger » (voir [Modèle d'IA](modele-ia.md)), il ne liste avec chaque demande que les
@@ -53,7 +53,7 @@ démonstration.
    minuscules sans accent, chiffres et tirets simples, par exemple `relance-client`. C'est le
    nom par lequel l'assistant demande la compétence ; il est unique dans l'entreprise et ne se
    change plus ensuite.
-3. Remplissez « Description (une ligne, lue par l’agent) » : 10 à 300 caractères. C'est elle
+3. Remplissez « Description (une ligne, lue par l’assistant) » : 10 à 300 caractères. C'est elle
    qui aide l'assistant à savoir quand charger la compétence.
 4. Écrivez la procédure dans « Contenu (procédure en Markdown) ».
 5. Facultatif : « Critères de qualité de la réponse (facultatifs, un par ligne, 8 au plus) »
@@ -95,7 +95,7 @@ ancienne. Chaque version dit :
 - son numéro et son état : « Brouillon », « Proposée », « Active », « Rejetée » ou
   « Retirée » ;
 - qui l'a écrite (« écrite par … le … ») ou pour qui l'assistant l'a proposée (« proposée par
-  l’agent pour … le … »), et qui l'a activée ;
+  l’assistant pour … le … »), et qui l'a activée ;
 - sa note, ses critères de qualité, et si elle demande le modèle d'escalade ;
 - son « Contenu », replié, sauf pour une proposition en attente.
 
@@ -130,12 +130,12 @@ retirez-en une d’abord ».
 
 ## Retirer, supprimer ou redécrire une compétence
 
-- **« Retirer »** (compétence active) : « Retirer « … » ? L’agent ne la verra plus. » Plus aucune
+- **« Retirer »** (compétence active) : « Retirer « … » ? L’assistant ne la verra plus. » Plus aucune
   version n'est active ; vous pourrez en activer une de nouveau.
 - **Supprimer** (icône de corbeille, compétence non active) : « Supprimer « … » et toutes ses
   versions ? » Une compétence active se retire avant de se supprimer.
 - **Changer la description** (icône de crayon, « Modifier la description de … ») : modifiez
-  « Description (une ligne, lue par l’agent) », puis « Enregistrer la description ». Elle vaut
+  « Description (une ligne, lue par l’assistant) », puis « Enregistrer la description ». Elle vaut
   pour toutes les versions.
 
 ## Les propositions de l'assistant
@@ -154,7 +154,7 @@ La proposition arrive ensuite dans l'onglet, telle que validée.
 - Une proposition reprend les critères de qualité et le choix du modèle d'escalade de la
   version alors active : l'assistant n'en écrit aucun.
 - En tête de l'onglet, une ligne dit combien de propositions attendent et pour quelles
-  compétences : « Une proposition de l’agent attend votre décision : « … ». »
+  compétences : « Une proposition de l’assistant attend votre décision : « … ». »
 
 Pour décider :
 
@@ -197,7 +197,7 @@ puis compare.
 
 1. Ouvrez la compétence ; sous « Évaluations », choisissez la « Version à évaluer ». Par
    défaut, c'est la plus récente qui n'est ni active ni rejetée. La liste marque « (active) » et
-   « (proposée par l’agent) ».
+   « (proposée par l’assistant) ».
 2. Cliquez sur « Lancer l’évaluation ».
 
 Pour une proposition de l'assistant que personne n'a encore activée, la plateforme demande si
@@ -264,7 +264,7 @@ Voir [Modèle d'IA](modele-ia.md).
 - Chaque création, version, activation, retrait, rejet, suppression et évaluation est inscrit
   au [journal d'audit](journal-audit.md), jamais le contenu d'une version ni la réponse d'un
   cas.
-- Une politique d'accès qui retire à l'agent la lecture des compétences lui retire aussi
+- Une politique d'accès qui retire à l'assistant la lecture des compétences lui retire aussi
   l'outil de proposition, pour les personnes qu'elle vise.
 
 ## Voir aussi
@@ -279,7 +279,7 @@ Voir [Modèle d'IA](modele-ia.md).
 ## Références
 
 - ADR-052 (compétences écrites et activées depuis l'administration), ADR-100 et ADR-101
-  (propositions de l'agent), ADR-102 (avis par e-mail), ADR-103 (cas d'évaluation), ADR-104 et
+  (propositions de l'assistant), ADR-102 (avis par e-mail), ADR-103 (cas d'évaluation), ADR-104 et
   ADR-105 (évaluations), ADR-106 et ADR-107 (critères de qualité), ADR-153 et ADR-156
   (proposition évaluée sans les connecteurs qui joignent l'extérieur), ADR-154 et ADR-155
   (coût des évaluations), ADR-207 (modèle d'escalade), ADR-213 (choix des compétences par le

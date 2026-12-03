@@ -29,8 +29,8 @@ export function PersonAuthorizedState({ oauth }: { oauth: McpOAuth }) {
         </p>
       )}
       <p className="text-xs text-muted">
-        Chaque run utilise l’autorisation de la personne qu’il sert, jamais celle d’une autre ni
-        celle de l’entreprise. Pour tester ce serveur, autorisez-le d’abord pour vous dans « Mon
+        Chaque demande utilise l’autorisation de la personne qu’elle sert, jamais celle d’une autre
+        ni celle de l’entreprise. Pour tester ce serveur, autorisez-le d’abord pour vous dans « Mon
         compte ».
       </p>
     </>
@@ -62,7 +62,7 @@ export function holderChange(oauth: McpOAuth): {
     return {
       perPerson: false,
       label: 'Faire autoriser par l’entreprise',
-      question: `Faire autoriser ce serveur par l’entreprise, une fois pour tous les runs ? ${taken}${verification} Un administrateur l’autorise ensuite ici.`,
+      question: `Faire autoriser ce serveur par l’entreprise, une fois pour toutes les demandes ? ${taken}${verification} Un administrateur l’autorise ensuite ici.`,
     };
   }
   const revoked = oauth.revocable ? REVOCATION_ASKED : NO_REVOCATION;

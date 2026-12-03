@@ -25,7 +25,7 @@ export function SkillCard({
   const active = skill.status === 'active';
 
   async function retire() {
-    if (!window.confirm(`Retirer « ${skill.name} » ? L’agent ne la verra plus.`)) return;
+    if (!window.confirm(`Retirer « ${skill.name} » ? L’assistant ne la verra plus.`)) return;
     if (await action.run(() => api.delete(`/admin/skills/${skill.id}/activation`))) onChanged();
   }
 

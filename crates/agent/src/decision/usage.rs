@@ -68,7 +68,7 @@ impl DecisionUsage {
 
     pub fn label(self) -> &'static str {
         match self {
-            DecisionUsage::ModelRouting => "Choix du modèle d’un run",
+            DecisionUsage::ModelRouting => "Choix du modèle d’une demande",
             DecisionUsage::SkillChoice => "Choix des compétences à charger",
             DecisionUsage::MemoryGuard => "Données sensibles dans la mémoire et les leçons",
             DecisionUsage::DocumentLabels => "Type et confidentialité des documents déposés",

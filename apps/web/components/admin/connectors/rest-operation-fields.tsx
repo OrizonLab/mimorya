@@ -70,7 +70,7 @@ export function RestOperationFields({
           />
         </Field>
       </div>
-      <Field label="Description lue par le modèle">
+      <Field label="Description lue par l’assistant">
         <Textarea
           required
           rows={2}

@@ -26,9 +26,14 @@ const CHANGED =
   'Les durées de conservation ont changé depuis l’ouverture de cette page : ' +
   'rechargez-la pour voir les durées actuelles';
 
+/** `text`, read literally by a regular expression. */
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /** A field's help, as it begins with whose its duration is. */
 function whose(text: string): RegExp {
-  return new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} `);
+  return new RegExp(`^${escaped(text)} `);
 }
 
 /** Durations, as a change asks them. */
@@ -128,9 +133,7 @@ test('a shortening is asked first, then waits its week', async ({ page }) => {
   await expect(departed).toHaveAccessibleDescription(whose(PLATFORM_OWN));
   // The field's help says the waiting shortening too.
   await expect(episodes).toHaveAccessibleDescription(
-    new RegExp(
-      `^${OWN.replace('.', '\\.')} De 1 à 36 mois ; plateforme : 12 mois\\. Raccourcie à 6 mois : `,
-    ),
+    new RegExp(`^${escaped(OWN)} De 1 à 36 mois ; plateforme : 12 mois\\. Raccourcie à 6 mois : `),
   );
 
   // Read back from the API once the page is reloaded.

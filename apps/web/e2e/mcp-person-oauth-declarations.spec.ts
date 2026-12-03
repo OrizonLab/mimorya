@@ -23,7 +23,7 @@ import {
 
 const SERVER = 'Fichiers redéclarés e2e';
 const EACH = 'Chaque personne, pour elle-même, dans « Mon compte »';
-const COMPANY = 'L’entreprise, une fois pour tous les runs';
+const COMPANY = 'L’entreprise, une fois pour toutes les demandes';
 
 /** The confirmations asked so far in the test, in order. */
 let confirmations: string[] = [];
@@ -70,7 +70,7 @@ test('declaring again with the other holder says what it takes', async ({ page }
   await expect(card.getByText('1 personne l’a autorisé pour elle-même.')).toBeVisible();
   await declareAgain(page, COMPANY);
   expect(confirmations.at(-1)).toContain(
-    'Déclarer de nouveau retire les autorisations des personnes (1) : l’entreprise autorisera ensuite ce serveur pour tous les runs.',
+    'Déclarer de nouveau retire les autorisations des personnes (1) : l’entreprise autorisera ensuite ce serveur pour toutes les demandes.',
   );
   await expect(card.getByText('Non autorisé', { exact: true })).toBeVisible();
   const company = await connectorNamed(page, SERVER);

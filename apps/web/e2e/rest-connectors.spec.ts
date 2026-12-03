@@ -50,7 +50,7 @@ test('a REST API is described, checked, mapped, changed and deleted', async ({ p
   await first.getByLabel('Intitulé').fill('Lire un ticket');
   // A path that would climb out of what is written: refused, and said.
   await first.getByLabel(/^Chemin/).fill('/tickets/../{id}');
-  await first.getByLabel('Description lue par le modèle').fill('Renvoie un ticket et son état.');
+  await first.getByLabel('Description lue par l’assistant').fill('Renvoie un ticket et son état.');
   await first.getByRole('button', { name: 'Ajouter un paramètre' }).click();
   const id = first.getByRole('group', { name: 'Paramètre 1' });
   await id.getByLabel('Nom', { exact: true }).fill('id');
@@ -63,7 +63,7 @@ test('a REST API is described, checked, mapped, changed and deleted', async ({ p
   await second.getByLabel('Intitulé').fill('Créer un ticket');
   await second.getByLabel('Méthode').selectOption('POST');
   await second.getByLabel(/^Chemin/).fill('/tickets');
-  await second.getByLabel('Description lue par le modèle').fill('Crée un ticket.');
+  await second.getByLabel('Description lue par l’assistant').fill('Crée un ticket.');
   await second.getByRole('button', { name: 'Ajouter un paramètre' }).click();
   const title = second.getByRole('group', { name: 'Paramètre 1' });
   await title.getByLabel('Nom', { exact: true }).fill('title');
@@ -110,7 +110,7 @@ test('a REST API is described, checked, mapped, changed and deleted', async ({ p
     card.getByText(/^Déclaration vérifiée : 2 outil\(s\)\. L’API n’est pas appelée/),
   ).toBeVisible();
   // An operation's description is written in its declaration.
-  await expect(card.getByLabel(`Description de ${READ} lue par le modèle`)).toHaveCount(0);
+  await expect(card.getByLabel(`Description de ${READ} lue par l’assistant`)).toHaveCount(0);
   await card.getByLabel(`Risque de ${READ}`).selectOption('read');
   await card.getByRole('button', { name: 'Enregistrer les règles des outils' }).click();
   await expect.poll(async () => (await stored(page)).api?.toolPolicies[READ]?.risk).toBe('read');

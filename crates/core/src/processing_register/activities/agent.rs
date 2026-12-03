@@ -36,7 +36,7 @@ pub(super) fn assistance(facts: &RegisterFacts) -> Activity {
     }
     Activity {
         kind: ActivityKind::Assistance,
-        name: "Assistance par l’agent",
+        name: "Assistant d’IA des collaborateurs",
         purpose: "Répondre aux demandes des collaborateurs et agir pour eux, avec leurs droits : \
             conversations, tâches planifiées, déclencheurs, missions, livrables et validations.",
         subjects: vec![COLLABORATORS, CITED],
@@ -83,14 +83,14 @@ pub(super) fn memory(facts: &RegisterFacts) -> Activity {
     }
     Activity {
         kind: ActivityKind::Memory,
-        name: "Mémoire de l’agent",
-        purpose: "Garder ce que l’agent doit se rappeler : mémoires personnelles avec l’accord \
-            de la personne, mémoire partagée de l’entreprise et de ses unités, épisodes des runs \
-            et leçons proposées.",
+        name: "Mémoire de l’assistant",
+        purpose: "Garder ce que l’assistant doit se rappeler : mémoires personnelles avec l’accord \
+            de la personne, mémoire partagée de l’entreprise et de ses unités, épisodes des \
+            demandes et leçons proposées.",
         subjects: vec![COLLABORATORS, CITED],
         data: vec![
             "Titre et texte des mémoires, leur vecteur de recherche",
-            "Épisodes des runs et leçons proposées à la personne servie",
+            "Épisodes des demandes et leçons proposées à la personne servie",
         ],
         sensitive: Some(if facts.decisions.memories {
             GUARDED
@@ -139,7 +139,7 @@ pub(super) fn documents(facts: &RegisterFacts) -> Activity {
     Activity {
         kind: ActivityKind::Documents,
         name: "Documents déposés",
-        purpose: "Garder les documents que l’entreprise dépose, pour que l’agent y cherche et \
+        purpose: "Garder les documents que l’entreprise dépose, pour que l’assistant y cherche et \
             les cite à qui peut les lire.",
         subjects: vec![
             "Collaborateurs qui les déposent ou les remplacent",

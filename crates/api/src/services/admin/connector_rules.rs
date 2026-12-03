@@ -159,7 +159,7 @@ fn checked_permissions(
             .any(|p| p.permission == permission && p.delegable)
         {
             return Err(DomainError::validation(format!(
-                "Permission inconnue ou non délégable à l’agent : {permission}"
+                "Permission inconnue ou non délégable à l’assistant : {permission}"
             )));
         }
     }

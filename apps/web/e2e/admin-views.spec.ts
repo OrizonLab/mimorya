@@ -7,8 +7,10 @@
 // protection officer: neither administers anything of the simple view (the
 // directory every collaborator reads aside). Who manages the accounts does,
 // and chooses. On a phone, nothing is wider than the screen. Whatever
-// happens, the durations are back to the platform's, no proposal waits, Paul
-// is in the simple view, and the account and role a test made are gone.
+// happens, the durations are back to the platform's values, not their origin
+// (the conversations' stays the company's choice, ADR-196), no proposal
+// waits, Paul is in the simple view, and the account and role a test made
+// are gone.
 import type { Page } from '@playwright/test';
 import type {
   Created,

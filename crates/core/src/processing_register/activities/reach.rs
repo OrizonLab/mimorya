@@ -43,7 +43,7 @@ fn kept(connector: &ConnectorFact) -> Option<String> {
         return None;
     }
     Some(format!(
-        "Connecteur « {} » désactivé : aucun run ne l’utilise ; restent stockés : {}",
+        "Connecteur « {} » désactivé : aucune demande ne l’utilise ; restent stockés : {}",
         connector.name,
         parts.join(" ; ")
     ))
@@ -140,12 +140,12 @@ pub(super) fn gateways(facts: &RegisterFacts) -> Activity {
     Activity {
         kind: ActivityKind::Gateways,
         name: "Passerelles de conversation",
-        purpose: "Converser avec l’agent et valider ses actions depuis la messagerie de \
+        purpose: "Converser avec l’assistant et valider ses actions depuis la messagerie de \
             l’entreprise.",
         subjects: vec![COLLABORATORS],
         data: vec![
             "Identifiant de la personne chez le service et sa liaison à son compte",
-            "Messages échangés avec l’agent, boutons de validation",
+            "Messages échangés avec l’assistant, boutons de validation",
         ],
         sensitive: None,
         recipients: facts

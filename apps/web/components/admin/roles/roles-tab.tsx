@@ -45,9 +45,9 @@ export function RolesTab() {
             />
           ))}
           <p className="text-xs text-muted md:col-span-2">
-            Les permissions en orange ne peuvent jamais être exercées par l’agent, quels que soient
-            les droits de l’utilisateur. Les rôles de la plateforme ne se modifient pas ; un rôle
-            que vous détenez ne peut être modifié que par un autre administrateur.
+            Les permissions en orange ne peuvent jamais être exercées par l’assistant, quels que
+            soient les droits de l’utilisateur. Les rôles de la plateforme ne se modifient pas ; un
+            rôle que vous détenez ne peut être modifié que par un autre administrateur.
           </p>
         </div>
       )}

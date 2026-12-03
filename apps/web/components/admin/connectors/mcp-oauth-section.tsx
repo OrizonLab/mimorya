@@ -155,7 +155,7 @@ export function McpOAuthSection({
         <p className="flex flex-wrap items-center gap-2">
           <Badge tone="warn">Non autorisé</Badge>
           <span className="text-muted">
-            Les runs n’ont pas les outils de ce serveur tant qu’il n’est pas autorisé.
+            Les demandes n’ont pas les outils de ce serveur tant qu’il n’est pas autorisé.
           </span>
         </p>
       )}
@@ -183,7 +183,7 @@ export function McpOAuthSection({
               onClick={() =>
                 remove(
                   `${base}/authorization`,
-                  `Retirer l’autorisation ? Les runs n’auront plus les outils de ce serveur ; ${
+                  `Retirer l’autorisation ? Les demandes n’auront plus les outils de ce serveur ; ${
                     oauth.revocable ? REVOCATION_ASKED : NO_REVOCATION
                   }.`,
                 )

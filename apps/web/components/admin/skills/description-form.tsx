@@ -23,7 +23,7 @@ export function DescriptionForm({
 
   return (
     <form onSubmit={submit} className="mt-2 flex flex-col gap-2 rounded-lg bg-surface-2 p-3">
-      <Field label="Description (une ligne, lue par l’agent)">
+      <Field label="Description (une ligne, lue par l’assistant)">
         <Input
           required
           minLength={10}

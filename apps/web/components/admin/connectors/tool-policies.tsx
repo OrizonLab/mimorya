@@ -123,9 +123,9 @@ export function ToolPolicies({
           </div>
           {replaceableDescriptions && (
             <label className="flex flex-col gap-1 text-xs text-muted">
-              Description lue par le modèle (vide : celle du serveur)
+              Description lue par l’assistant (vide : celle du serveur)
               <Textarea
-                aria-label={`Description de ${tool.name} lue par le modèle`}
+                aria-label={`Description de ${tool.name} lue par l’assistant`}
                 rows={2}
                 maxLength={MAX_DESCRIPTION}
                 placeholder={tool.description}

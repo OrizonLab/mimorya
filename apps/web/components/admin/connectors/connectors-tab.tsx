@@ -116,7 +116,7 @@ export function ConnectorsTab() {
             </section>
             <p className="text-xs text-muted">
               Les réponses des serveurs MCP et des API REST sont traitées comme des données non
-              fiables : elles ne changent ni les permissions ni les règles de l’agent.
+              fiables : elles ne changent ni les permissions ni les règles de l’assistant.
             </p>
           </div>
         )}

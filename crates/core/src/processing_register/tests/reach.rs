@@ -209,7 +209,7 @@ fn a_disabled_connector_is_noted_for_what_it_keeps_as_counted() {
     );
     let notes = &connectors.notes;
     assert_eq!(notes.len(), 3);
-    let start = "désactivé : aucun run ne l’utilise ; restent stockés : ";
+    let start = "désactivé : aucune demande ne l’utilise ; restent stockés : ";
     assert_eq!(
         notes[0],
         format!(

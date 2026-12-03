@@ -2,9 +2,9 @@
 
 Pour qui écrit un texte que lit une personne : écran, bouton, message d'erreur, e-mail,
 message dans Slack, Telegram ou Teams. Le lecteur est un technicien ou le gérant d'une
-PME, sans formation à l'outil ni à l'informatique (ADR-229). Les écrans d'administration
-avancée peuvent rester techniques ; tout le reste suit cette charte, et deux contrôles la
-font respecter (voir la dernière section).
+PME, sans formation à l'outil ni à l'informatique (ADR-229). Tout ce qu'une personne lit
+suit cette charte, l'administration comprise (ADR-232), et deux contrôles la font
+respecter (voir la dernière section).
 
 ## Le ton
 
@@ -47,6 +47,9 @@ manuel (`docs/manuel/`).
 | droits du moment          | vos droits au moment où elle part                              |
 | Opérations                | Historique                                                     |
 
+Dans « Consommation », « jetons » nomme aussi l'unité qu'un modèle d'IA compte et que ses
+fournisseurs facturent (ADR-232) : le contexte la distingue du secret.
+
 Un identifiant technique (route de l'API, nom de permission comme `hook:manage`, nom de
 table, variable `MIMORYA_*`) n'est pas renommé : quand un texte le montre, il le met entre
 parenthèses après les mots qui l'expliquent (« Vous n'avez pas le droit de créer des
@@ -68,7 +71,6 @@ déclencheurs (hook:manage) »).
 
 Les deux échouent sur un terme interdit : run, webhook, token, prompt, LLM, payload,
 endpoint, agent, « droits du moment ». Ils laissent de côté, chacun avec sa raison
-écrite dans le test, l'administration (les onglets de sa vue simple relus à l'étape 2c
-du chantier PME, ADR-231), l'exploitant et ce qui ne s'adresse qu'au modèle. Une
-exception nomme son fichier et un morceau de son texte, avec sa raison ; une exception
-qui ne correspond plus à rien fait échouer le test.
+écrite dans le test, ce que lit l'exploitant et ce qui ne s'adresse qu'au modèle. Une exception
+nomme son fichier et un morceau de son texte, avec sa raison ; une exception qui ne
+correspond plus à rien fait échouer le test.

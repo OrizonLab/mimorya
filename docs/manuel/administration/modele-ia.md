@@ -8,9 +8,6 @@ décision. On y règle aussi la recherche par le sens dans la mémoire, les leç
 de coût des missions et des évaluations. Chaque réglage change ce que vivent les utilisateurs :
 cette page le dit section par section.
 
-Dans cette page, un « run » est une demande traitée par l'assistant : un tour de
-conversation, une étape de mission, le lancement d'une tâche planifiée ou d'un déclencheur.
-
 ## Qui y a accès
 
 L'onglet s'ouvre à qui détient `settings:manage` (« Paramétrer l’espace entreprise ») sur
@@ -227,7 +224,7 @@ sans prix, le budget ne pourrait pas borner ses appels.
 1. Dans la carte « Escalade de modèle », indiquez le « Modèle d’escalade (modèle principal :
    …) », par exemple `claude-opus-5-5`.
 2. Fixez le « Budget mensuel d’escalade (USD) », de 1 à 10 000 USD.
-3. Fixez les « Escalades au plus par run », de 1 à 50 (5 est proposé).
+3. Fixez les « Escalades au plus par demande », de 1 à 50 (5 est proposé).
 4. Cochez les mécanismes voulus, tous désactivés par défaut :
    - « Escalade après échec du contrôle » ;
    - « Routeur en amont », qui affiche alors ses règles (section suivante) ;
@@ -329,7 +326,7 @@ Le groupe « Usages » donne, pour chaque usage, un « Mode » et un « Seuil »
 
 Ce que chaque usage change pour les utilisateurs, une fois « Actif » :
 
-- **« Choix du modèle d’un run » (D1)** : ne sert que là où une règle du routeur est « Selon
+- **« Choix du modèle d’une demande » (D1)** : ne sert que là où une règle du routeur est « Selon
   un classement de la demande ». Le service répond « principal » ou « escalade » sur la seule
   demande. « Escalade », ou « principal » avec une confiance sous le seuil, fait partir la
   demande sur le modèle d'escalade, dans son budget. Sans décision, le classement par le

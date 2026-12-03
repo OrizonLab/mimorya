@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The words a person reads outside the advanced administration (ADR-229,
+// The words a person reads, the administration's included (ADR-229, ADR-232,
 // docs/REDACTION_INTERFACE.md): no technical jargon. Each .ts and .tsx file
 // of the interface is read by the TypeScript compiler, and only what may be
 // shown is checked: the text between JSX tags, the strings given to JSX
@@ -19,17 +19,8 @@ import ts from 'typescript';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SCANNED = ['app', 'components', 'lib'];
 
-/**
- * The administration (its simple view's tabs read again at step 2c, ADR-231;
- * the advanced ones may stay technical), generated code and the tests' own
- * files.
- */
-const SKIPPED = [
-  'app/(app)/admin/',
-  'components/admin/',
-  'lib/api/contract.ts',
-  'lib/admin-sections.ts',
-];
+/** Generated code. */
+const SKIPPED = ['lib/api/contract.ts'];
 
 /** The tables of labels: each value is shown, even a single word. */
 const LABELS = 'lib/labels.ts';
@@ -51,13 +42,21 @@ const FORBIDDEN = [
  * Words that stay, each where it is, and why. `file` is relative to the web
  * package, `text` a part of the very text that holds the word.
  */
-const EXCEPTIONS = [];
+const EXCEPTIONS = [
+  {
+    file: 'components/admin/connectors/slack-gateway-form.tsx',
+    text: '« Bot User OAuth Token »',
+    reason: 'the name of the field the administrator copies in Slack’s own console',
+  },
+];
 
 /** Object keys whose value is shown, even a single word (`{ label: 'Lecture' }`). */
 const SHOWN_KEYS = new Set(['label', 'title', 'description', 'placeholder', 'message', 'text']);
 
 /** JSX attributes whose value is never read by a person. */
 const NOT_SHOWN = new Set([
+  // An address of the API (`<BearerTokens path="/admin/scim/tokens">`).
+  'path',
   'className',
   'href',
   'src',

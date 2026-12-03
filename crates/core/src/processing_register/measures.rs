@@ -22,7 +22,7 @@ pub(super) fn measures(facts: &RegisterFacts) -> Vec<String> {
     }
     all.extend(
         [
-            "Agent soumis aux droits de la personne servie ; ses actions qui modifient \
+            "Assistant soumis aux droits de la personne servie ; ses actions qui modifient \
              quelque chose validées par un humain selon le niveau d’autonomie",
             "Journal d’audit chaîné et scellé, vérifiable par l’entreprise",
             "Échanges chiffrés (TLS) ; en-têtes de sécurité et protection contre la \

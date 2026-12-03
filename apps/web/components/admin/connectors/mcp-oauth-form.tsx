@@ -62,7 +62,7 @@ export function McpOAuthForm({
       warnings.push(
         perPerson
           ? 'Déclarer de nouveau retire les autorisations des personnes : chacune devra autoriser ce serveur de nouveau.'
-          : `Déclarer de nouveau retire les autorisations des personnes (${declared.personAuthorizations}) : l’entreprise autorisera ensuite ce serveur pour tous les runs.`,
+          : `Déclarer de nouveau retire les autorisations des personnes (${declared.personAuthorizations}) : l’entreprise autorisera ensuite ce serveur pour toutes les demandes.`,
       );
     }
     if (declared?.registered) {
@@ -122,7 +122,7 @@ export function McpOAuthForm({
             checked={!perPerson}
             onChange={() => setPerPerson(false)}
           />
-          L’entreprise, une fois pour tous les runs
+          L’entreprise, une fois pour toutes les demandes
         </label>
         <label className="flex items-center gap-2">
           <Radio

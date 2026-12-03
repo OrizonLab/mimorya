@@ -21,7 +21,7 @@ test('an evaluation played without what reaches outside says so', async ({ page 
     .getByRole('listitem')
     .filter({ hasText: 'Évaluation de la version 2' });
   await expect(evaluation).toContainText(NOTE);
-  await expect(evaluation).toContainText('la version évaluée était une proposition de l’agent');
+  await expect(evaluation).toContainText('la version évaluée était une proposition de l’assistant');
   await noError(page);
 
   const { skills } = (await (await page.request.get('/api/admin/skills')).json()) as SkillList;

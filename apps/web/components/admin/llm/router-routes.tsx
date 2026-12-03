@@ -24,10 +24,10 @@ export function RouterRoutesFields({
   return (
     <fieldset className="flex flex-col gap-2 pl-6">
       <legend className="text-xs text-muted">
-        Modèle de départ de chaque sorte de run. Une compétence qui demande le modèle d’escalade y
-        fait passer le run quand l’agent la charge. Le classement est un court appel au modèle
-        principal, qui ne lit que la demande ; son coût entre dans le budget d’escalade, et toute
-        réponse illisible garde le modèle principal.
+        Modèle de départ de chaque sorte de demande. Une compétence qui demande le modèle d’escalade
+        y fait passer la demande quand l’assistant charge cette compétence. Le classement est un
+        court appel au modèle principal, qui ne lit que la demande ; son coût entre dans le budget
+        d’escalade, et toute réponse illisible garde le modèle principal.
       </legend>
       {KINDS.map((kind) => (
         <Field key={kind} label={RUN_KIND_LABELS[kind]}>

@@ -222,7 +222,7 @@ export function ConnectorCard({
         <section className="flex flex-col gap-2">
           <p className="text-sm text-ok">
             {isRest
-              ? `Déclaration vérifiée : ${tested.tools.length} outil(s). L’API n’est pas appelée ; le premier appel d’un run dira si elle répond.`
+              ? `Déclaration vérifiée : ${tested.tools.length} outil(s). L’API n’est pas appelée ; le premier appel d’une demande dira si elle répond.`
               : isMicrosoft365 || isGoogle
                 ? `Déclaration vérifiée : ${tested.tools.length} outil(s). ${isGoogle ? 'Google' : 'Microsoft'} n’est pas appelé : chaque collaborateur relie son compte dans « Mon compte ».`
                 : isMail

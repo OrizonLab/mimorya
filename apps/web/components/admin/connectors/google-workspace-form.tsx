@@ -105,8 +105,8 @@ export function GoogleWorkspaceForm({
         type « Interne » (les comptes Workspace de l’entreprise seulement) et déclare, dans « Accès
         aux données », les champs d’application <code>gmail.readonly</code> et{' '}
         <code>calendar.readonly</code>, et, si l’envoi est permis, <code>gmail.send</code> et{' '}
-        <code>calendar.events</code> ; jamais de délégation à l’échelle du domaine : l’agent ne lit
-        et n’écrit que ce que la personne servie peut lire et écrire, après son accord, avec son
+        <code>calendar.events</code> ; jamais de délégation à l’échelle du domaine : l’assistant ne
+        lit et n’écrit que ce que la personne servie peut lire et écrire, après son accord, avec son
         compte Workspace. Un e-mail ou un rendez-vous n’est jamais envoyé sans validation, quel que
         soit le niveau d’autonomie ; ceux qui ont relié leur compte avant que l’envoi soit permis le
         relient de nouveau pour l’accorder. Le secret est chiffré sur le serveur et jamais

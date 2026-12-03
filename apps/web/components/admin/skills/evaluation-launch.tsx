@@ -36,7 +36,7 @@ export function EvaluationLaunch({
     if (
       proposal &&
       !window.confirm(
-        `La version ${version} est une proposition de l’agent. L’évaluer la fait suivre à l’assistant avec vos droits, en lecture seule, sans les connecteurs qui joignent l’extérieur. Avez-vous relu son contenu ?`,
+        `La version ${version} est une proposition de l’assistant. L’évaluer la fait suivre à l’assistant avec vos droits, en lecture seule, sans les connecteurs qui joignent l’extérieur. Avez-vous relu son contenu ?`,
       )
     ) {
       return;
@@ -56,7 +56,7 @@ export function EvaluationLaunch({
               <option key={v.version} value={v.version}>
                 Version {v.version}
                 {v.version === activeVersion ? ' (active)' : ''}
-                {byTheAgent(v) ? ' (proposée par l’agent)' : ''}
+                {byTheAgent(v) ? ' (proposée par l’assistant)' : ''}
               </option>
             ))}
           </Select>
@@ -67,7 +67,7 @@ export function EvaluationLaunch({
       </div>
       {proposal && (
         <p className="text-xs text-warn">
-          Proposition de l’agent : relisez son contenu avant de l’évaluer. Elle est jouée
+          Proposition de l’assistant : relisez son contenu avant de l’évaluer. Elle est jouée
           {activeVersion === null ? '' : ', comme la version active à côté d’elle,'} sans les
           serveurs MCP, les API REST ni les comptes reliés.
         </p>

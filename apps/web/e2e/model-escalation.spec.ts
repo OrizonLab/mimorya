@@ -94,7 +94,7 @@ test('a stronger model is chosen within a monthly budget, then removed', async (
 
   await form.getByLabel(/^Modèle d’escalade/).fill(STRONGER);
   await form.getByLabel('Budget mensuel d’escalade (USD)').fill('25');
-  await form.getByLabel('Escalades au plus par run').fill('3');
+  await form.getByLabel('Escalades au plus par demande').fill('3');
   await form.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(form.getByRole('button', { name: 'Retirer l’escalade' })).toBeVisible();
 

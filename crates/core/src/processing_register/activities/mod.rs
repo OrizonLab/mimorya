@@ -55,7 +55,7 @@ pub struct Activity {
 }
 
 const COLLABORATORS: &str = "Collaborateurs de l’entreprise titulaires d’un compte";
-const CITED: &str = "Personnes citées dans les demandes et dans les données que lit l’agent \
+const CITED: &str = "Personnes citées dans les demandes et dans les données que lit l’assistant \
     (clients, contacts, collègues)";
 /// What the collaborators write there: the platform never looks for
 /// sensitive data in it.

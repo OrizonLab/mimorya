@@ -48,7 +48,7 @@ export function EvaluationItem({ evaluation }: { evaluation: SkillEvaluationView
       {e.insideOnly && (
         <p className="mt-1 text-xs">
           Jouée sans les connecteurs qui joignent l’extérieur (serveurs MCP, API REST, comptes
-          reliés) : la version évaluée était une proposition de l’agent.
+          reliés) : la version évaluée était une proposition de l’assistant.
         </p>
       )}
       {e.failure && <p className="mt-1 text-xs text-danger">{e.failure}</p>}

@@ -31,7 +31,7 @@ Le tableau montre les 200 entrées les plus récentes, la plus récente en haut,
 colonnes :
 
 - « Date » : le moment de l'action ;
-- « Acteur » : « Agent » (l'assistant), « Utilisateur » ou « Système » (la plateforme
+- « Acteur » : « Assistant », « Utilisateur » ou « Système » (la plateforme
   elle-même) ;
 - « Action » : le code de l'action, par exemple `llm.configured` ou `audit.chain_verified` ;
 - « Résultat » : « Succès », « Refusé » ou « Échec » ;

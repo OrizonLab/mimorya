@@ -113,9 +113,9 @@ export function TeamsGatewayForm({
         est à activer ; l’application du bot est ensuite à publier dans Teams pour l’entreprise.
         Chacun relie son compte Teams en écrivant au bot : il lui répond par un lien à ouvrir dans
         l’application, connecté, et Teams doit donner pour son compte l’adresse de son compte. Une
-        fois relié, il écrit au bot : l’agent lui répond dans sa conversation avec le bot, avec ses
-        droits, une conversation à la fois (/nouvelle en ouvre une autre). Il y valide ou refuse,
-        avec les boutons d’une carte, ses propres actions sans effet hors de l’entreprise et
+        fois relié, il écrit au bot : l’assistant lui répond dans sa conversation avec le bot, avec
+        ses droits, une conversation à la fois (/nouvelle en ouvre une autre). Il y valide ou
+        refuse, avec les boutons d’une carte, ses propres actions sans effet hors de l’entreprise et
         réversibles ; les autres se valident dans l’application. Un responsable relié, ou qui le
         remplace, y est aussi prévenu des demandes qui attendent sa validation, et les valide de
         même, dans la conversation où le bot l’a vu en dernier.

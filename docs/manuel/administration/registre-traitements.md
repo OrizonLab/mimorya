@@ -29,8 +29,8 @@ changement de vos modèles, connecteurs, passerelles et durées de conservation.
 Suit une carte par traitement :
 
 - « Comptes et connexion » ;
-- « Assistance par l’agent » ;
-- « Mémoire de l’agent » ;
+- « Assistant d’IA des collaborateurs » ;
+- « Mémoire de l’assistant » ;
 - « Documents déposés » ;
 - « Connecteurs et comptes reliés », quand un connecteur est activé, ou quand un connecteur
   désactivé garde encore des données de personnes (comptes reliés, comptes de messagerie,

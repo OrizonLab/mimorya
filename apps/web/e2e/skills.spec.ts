@@ -41,7 +41,7 @@ test('a skill is written, made active, rolled back, described anew, retired and 
   await openAdmin(page, 'Compétences');
   await page.getByRole('button', { name: 'Nouvelle compétence' }).click();
   await page.getByLabel('Nom (lettres minuscules, chiffres et tirets)').fill(NAME);
-  await page.getByLabel('Description (une ligne, lue par l’agent)').fill(DESCRIPTION);
+  await page.getByLabel('Description (une ligne, lue par l’assistant)').fill(DESCRIPTION);
   await page.getByLabel('Contenu (procédure en Markdown)').fill('# Relance\n1. Version une.');
   await page.getByLabel(CRITERIA).fill('Nomme le client relancé.\n\n Date la relance. ');
   await page.getByLabel('Note de version (facultative)').fill('Première version');
@@ -106,7 +106,7 @@ test('a skill is written, made active, rolled back, described anew, retired and 
   await expect(third.getByRole('listitem')).toHaveCount(0);
 
   await page.getByRole('button', { name: `Modifier la description de ${NAME}` }).click();
-  await page.getByLabel('Description (une ligne, lue par l’agent)').fill(CHANGED);
+  await page.getByLabel('Description (une ligne, lue par l’assistant)').fill(CHANGED);
   await page.getByRole('button', { name: 'Enregistrer la description' }).click();
   await expect(page.getByText(CHANGED)).toBeVisible();
   await noError(page);

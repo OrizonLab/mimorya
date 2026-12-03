@@ -2,7 +2,7 @@
 
 L'onglet « Consommation » de l'administration dit ce que les modèles d'IA ont coûté à votre
 entreprise sur les 30 derniers jours : par modèle, par rôle de chaque appel, en nombre
-d'appels et de tokens. Il montre aussi la dépense du mois de l'escalade de modèle et, là où il
+d'appels et de jetons. Il montre aussi la dépense du mois de l'escalade de modèle et, là où il
 sert, le tarif de Jev. Il s'adresse à qui suit le budget de la plateforme ; les réglages qui
 pèsent sur ces montants sont dans l'onglet « Modèle d’IA ».
 
@@ -25,10 +25,10 @@ L'onglet présente, de haut en bas :
    que l'escalade a dépensé depuis le premier jour du mois, sur son budget mensuel. Une fois
    le budget atteint, les demandes gardent le modèle principal.
 3. **« Tarif de Jev (TypeSafe), relevé le … »**, seulement si l'exploitant ouvre Jev ou si Jev
-   a servi sur la période : son prix par million de tokens, la date du relevé et sa source.
+   a servi sur la période : son prix par million de jetons, la date du relevé et sa source.
 4. **« Répartition par rôle »** : le coût de chaque rôle sur la période.
 5. **Le tableau** : une ligne par modèle, rôle et clé, en colonnes « Modèle », « Rôle »,
-   « Appels », « Tokens entrée », « Tokens sortie » et « Coût ». Le nom du modèle est suivi de
+   « Appels », « Jetons en entrée », « Jetons en sortie » et « Coût ». Le nom du modèle est suivi de
    son fournisseur et, pour un appel sur la clé de l'exploitant, de « modèle de la
    plateforme ».
 

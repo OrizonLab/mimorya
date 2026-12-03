@@ -9,7 +9,7 @@ import { ChainCheck } from './audit-chain/chain-check';
 import { ExportTokens } from './audit-export/export-tokens';
 
 const ACTORS: Record<AuditActor, ToneLabel> = {
-  agent: { label: 'Agent', tone: 'accent' },
+  agent: { label: 'Assistant', tone: 'accent' },
   user: { label: 'Utilisateur', tone: 'neutral' },
   system: { label: 'Système', tone: 'neutral' },
 };

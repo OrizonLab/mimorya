@@ -62,7 +62,7 @@ créez un rôle qui la contient (voir [Circuit de validation](circuit-validation
 2. Saisissez le « Nom » (2 à 80 caractères, dont au moins une lettre ou un chiffre) et, si
    vous le souhaitez, la « Description » (500 caractères au plus).
 3. Cochez les permissions. Elles sont rangées par domaine (« Assistant », « Déclencheurs »,
-   « Organisation », « Comptes », « Mémoire »…). Une permission marquée « · jamais par l’agent » n'est pas
+   « Organisation », « Comptes », « Mémoire »…). Une permission marquée « · jamais par l’assistant » n'est pas
    délégable.
 4. Cliquez sur « Créer le rôle ». Le bouton reste grisé tant qu'aucune permission n'est
    cochée.
@@ -128,40 +128,40 @@ contient une ne s'attribue que sur ce périmètre.
 
 ## Catalogue des permissions
 
-Les permissions de la plateforme, telles que le formulaire les affiche. « Agent » indique si
+Les permissions de la plateforme, telles que le formulaire les affiche. « Assistant » indique si
 l'assistant peut les exercer pour la personne ; « Entreprise » si elles ne valent que sur
 toute l'entreprise.
 
-| Permission         | Libellé                                      | Agent | Entreprise |
-| ------------------ | -------------------------------------------- | ----- | ---------- |
-| `agent:use`        | « Converser avec l’assistant »               | oui   | non        |
-| `hook:manage`      | « Créer des déclencheurs »                   | non   | non        |
-| `org:read`         | « Consulter l’organisation »                 | oui   | non        |
-| `org:manage`       | « Gérer l’organisation »                     | non   | oui        |
-| `user:read`        | « Consulter l’annuaire »                     | oui   | non        |
-| `user:manage`      | « Gérer les comptes »                        | non   | oui        |
-| `user:erase`       | « Effacer les comptes désactivés »           | non   | oui        |
-| `role:manage`      | « Gérer les rôles et habilitations »         | non   | oui        |
-| `policy:manage`    | « Gérer les politiques d’accès »             | non   | oui        |
-| `memory:read`      | « Lire la mémoire partagée »                 | oui   | non        |
-| `memory:write`     | « Écrire dans la mémoire partagée »          | oui   | non        |
-| `memory:manage`    | « Administrer la mémoire »                   | non   | oui        |
-| `document:read`    | « Consulter les documents »                  | oui   | non        |
-| `document:write`   | « Déposer et supprimer des documents »       | non   | non        |
-| `mission:create`   | « Confier des missions »                     | oui   | non        |
-| `mission:read`     | « Suivre les missions »                      | oui   | non        |
-| `approval:decide`  | « Valider les actions de son périmètre »     | non   | non        |
-| `skill:read`       | « Consulter les compétences »                | oui   | non        |
-| `skill:propose`    | « Proposer des compétences »                 | oui   | non        |
-| `skill:manage`     | « Gérer et activer les compétences »         | non   | oui        |
-| `connector:use`    | « Utiliser les connecteurs »                 | oui   | non        |
-| `connector:manage` | « Configurer les connecteurs »               | non   | oui        |
-| `audit:read`       | « Consulter le journal d’audit »             | non   | oui        |
-| `audit:export`     | « Exporter le journal d’audit vers un SIEM » | non   | oui        |
-| `settings:manage`  | « Paramétrer l’espace entreprise »           | non   | oui        |
-| `retention:manage` | « Régler la conservation des données »       | non   | oui        |
-| `usage:read`       | « Consulter la consommation »                | oui   | oui        |
-| `compliance:read`  | « Consulter le registre des traitements »    | non   | oui        |
+| Permission         | Libellé                                      | Assistant | Entreprise |
+| ------------------ | -------------------------------------------- | --------- | ---------- |
+| `agent:use`        | « Converser avec l’assistant »               | oui       | non        |
+| `hook:manage`      | « Créer des déclencheurs »                   | non       | non        |
+| `org:read`         | « Consulter l’organisation »                 | oui       | non        |
+| `org:manage`       | « Gérer l’organisation »                     | non       | oui        |
+| `user:read`        | « Consulter l’annuaire »                     | oui       | non        |
+| `user:manage`      | « Gérer les comptes »                        | non       | oui        |
+| `user:erase`       | « Effacer les comptes désactivés »           | non       | oui        |
+| `role:manage`      | « Gérer les rôles et habilitations »         | non       | oui        |
+| `policy:manage`    | « Gérer les politiques d’accès »             | non       | oui        |
+| `memory:read`      | « Lire la mémoire partagée »                 | oui       | non        |
+| `memory:write`     | « Écrire dans la mémoire partagée »          | oui       | non        |
+| `memory:manage`    | « Administrer la mémoire »                   | non       | oui        |
+| `document:read`    | « Consulter les documents »                  | oui       | non        |
+| `document:write`   | « Déposer et supprimer des documents »       | non       | non        |
+| `mission:create`   | « Confier des missions »                     | oui       | non        |
+| `mission:read`     | « Suivre les missions »                      | oui       | non        |
+| `approval:decide`  | « Valider les actions de son périmètre »     | non       | non        |
+| `skill:read`       | « Consulter les compétences »                | oui       | non        |
+| `skill:propose`    | « Proposer des compétences »                 | oui       | non        |
+| `skill:manage`     | « Gérer et activer les compétences »         | non       | oui        |
+| `connector:use`    | « Utiliser les connecteurs »                 | oui       | non        |
+| `connector:manage` | « Configurer les connecteurs »               | non       | oui        |
+| `audit:read`       | « Consulter le journal d’audit »             | non       | oui        |
+| `audit:export`     | « Exporter le journal d’audit vers un SIEM » | non       | oui        |
+| `settings:manage`  | « Paramétrer l’espace entreprise »           | non       | oui        |
+| `retention:manage` | « Régler la conservation des données »       | non       | oui        |
+| `usage:read`       | « Consulter la consommation »                | oui       | oui        |
+| `compliance:read`  | « Consulter le registre des traitements »    | non       | oui        |
 
 Le formulaire liste aussi les permissions du connecteur de démonstration
 `demo_interventions`, rangées sous « Interventions » et « Planning » : « Consulter les
@@ -177,7 +177,7 @@ droits de la personne pour qui il agit. Elle reste une action humaine, faite dan
 l'application. Ce plafond empêche qu'une instruction cachée dans un document, ou une
 compétence, fasse accorder des droits ou changer une règle de sécurité par l'assistant.
 
-Sont non délégables les permissions marquées « non » dans la colonne « Agent » du
+Sont non délégables les permissions marquées « non » dans la colonne « Assistant » du
 catalogue ci-dessus :
 
 - toutes les permissions qui ne valent que sur toute l'entreprise, sauf « Consulter la
@@ -188,7 +188,7 @@ catalogue ci-dessus :
 - « Créer des déclencheurs » (`hook:manage`) : l'assistant ne crée pas de déclencheur, et
   ce qu'un déclencheur reçoit lance une demande au nom de son auteur, pas de l'assistant.
 
-L'onglet les montre en orange, et le formulaire les marque « · jamais par l’agent ».
+L'onglet les montre en orange, et le formulaire les marque « · jamais par l’assistant ».
 
 ## Bon à savoir
 

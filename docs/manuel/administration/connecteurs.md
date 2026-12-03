@@ -3,15 +3,14 @@
 L'onglet « Connecteurs » de l'administration rassemble ce que l'assistant peut atteindre hors
 de la plateforme : serveurs MCP, API REST, boîtes e-mail et agendas des collaborateurs, ainsi
 que les passerelles de conversation (Slack, Telegram, Teams). Chaque connecteur apporte des
-outils que l'assistant appelle pendant une demande (un « run » dans les écrans
-d'administration), toujours avec les droits de la personne servie et sous les validations de
+outils que l'assistant appelle pendant une demande, toujours avec les droits de la personne servie et sous les validations de
 l'entreprise. Cette page décrit l'onglet, les serveurs MCP et leur autorisation OAuth, l'essai
 d'un connecteur, sa suppression, les règles du réseau et le connecteur de démonstration.
 
 ## Qui y a accès
 
 - L'onglet s'affiche pour qui détient la permission « Configurer les connecteurs »
-  (`connector:manage`), une permission d'administration qui ne se délègue pas à l'agent.
+  (`connector:manage`), une permission d'administration qui ne se délègue pas à l'assistant.
 - Elle ne vaut que **sur toute l'entreprise**. Détenue sur une seule unité, elle n'ouvre
   rien : l'onglet n'apparaît pas, et l'API refuse (« Permission requise sur toute
   l’entreprise : connector:manage ») ; un rôle qui la contient ne s'attribue d'ailleurs que
@@ -37,7 +36,7 @@ De haut en bas :
 - la section « Passerelles de conversation » (voir [Passerelles](passerelles.md)) ;
 - la section « Types de connecteurs », qui décrit chaque type offert par la plateforme ;
 - un rappel : « Les réponses des serveurs MCP et des API REST sont traitées comme des données
-  non fiables : elles ne changent ni les permissions ni les règles de l’agent. »
+  non fiables : elles ne changent ni les permissions ni les règles de l’assistant. »
 
 L'état d'un connecteur se lit sur son badge :
 
@@ -93,9 +92,9 @@ une autorisation OAuth ». Ajoutez-le alors sans jeton, puis déclarez OAuth.
    - son risque : « Lecture », « Brouillon », « Modification », « Impact externe » ou
      « Irréversible » ;
    - les permissions qu'il exige. « Utiliser les connecteurs » est toujours cochée et ne se
-     retire pas. Seules les permissions que l'agent peut détenir sont proposées, 10 au plus
+     retire pas. Seules les permissions que l'assistant peut détenir sont proposées, 10 au plus
      par outil ;
-   - pour un serveur MCP seulement, « Description lue par le modèle (vide : celle du
+   - pour un serveur MCP seulement, « Description lue par l’assistant (vide : celle du
      serveur) » : 1 000 caractères au plus, du texte visible, des retours à la ligne et des
      tabulations.
 3. Cliquez sur « Enregistrer les règles des outils ».
@@ -151,7 +150,7 @@ sa carte. OAuth remplace alors le jeton saisi.
    pas être autorisé : les jetons obtenus doivent être chiffrés.
 
 3. Choisissez « Qui autorise ce serveur » :
-   - « L’entreprise, une fois pour tous les runs » ;
+   - « L’entreprise, une fois pour toutes les demandes » ;
    - « Chaque personne, pour elle-même, dans « Mon compte » ».
 4. Si chaque personne l'autorise, cochez au besoin « Vérifier le compte de chacun (OpenID
    Connect) » (voir plus bas).
@@ -181,7 +180,7 @@ auparavant est retiré : « Le jeton enregistré est retiré : OAuth le remplace
 La carte passe à « Autorisé », avec la date, l'échéance du jeton et son renouvellement. Toutes
 les demandes de l'entreprise utilisent ensuite ce même accord : elles agissent sous le compte
 qui a autorisé. Autorisez donc de préférence avec un compte de service. Tant que le serveur
-n'est pas autorisé, la carte affiche « Non autorisé » : « Les runs n’ont pas les outils de ce
+n'est pas autorisé, la carte affiche « Non autorisé » : « Les demandes n’ont pas les outils de ce
 serveur tant qu’il n’est pas autorisé. » Un serveur désactivé peut être autorisé pour
 l'entreprise, mais aucune demande n'a ses outils tant qu'il l'est.
 

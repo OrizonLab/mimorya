@@ -39,7 +39,7 @@ export function UsageTab() {
               </p>
               <p className="mt-1 text-xs text-muted">
                 Appels au modèle d’escalade, classements et consultations du conseiller ; une fois
-                le budget atteint, les runs gardent le modèle principal.
+                le budget atteint, les demandes gardent le modèle principal.
               </p>
             </Card>
           )}
@@ -50,7 +50,14 @@ export function UsageTab() {
             <>
               <RoleBreakdown rows={data.rows} />
               <DataTable
-                columns={['Modèle', 'Rôle', 'Appels', 'Tokens entrée', 'Tokens sortie', 'Coût']}
+                columns={[
+                  'Modèle',
+                  'Rôle',
+                  'Appels',
+                  'Jetons en entrée',
+                  'Jetons en sortie',
+                  'Coût',
+                ]}
               >
                 {data.rows.map((r) => (
                   <tr key={`${r.provider}:${r.model}:${r.kind}:${r.role}:${r.onOperatorKey}`}>
@@ -113,7 +120,7 @@ function JevPrices({ prices }: { prices: JevPrice[] }) {
       <ul aria-label="Tarif de Jev" className="mt-2 flex flex-col gap-1 text-sm">
         {prices.map((price) => (
           <li key={price.model}>
-            {price.model} : {PER_MTOK.format(price.inputPerMtok)} $US par million de tokens en
+            {price.model} : {PER_MTOK.format(price.inputPerMtok)} $US par million de jetons en
             entrée
             {price.outputPerMtok === 0
               ? ', sortie gratuite'
