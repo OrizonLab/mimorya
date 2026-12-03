@@ -1,13 +1,16 @@
-import { MessageSquarePlus } from 'lucide-react';
+import { Archive, MessageSquarePlus, MessagesSquare } from 'lucide-react';
 import Link from 'next/link';
 import { cx, Failure, ListCut, Spinner } from '@/components/ui';
 import type { ConversationSummary } from '@/lib/api';
 import { gatewayLabel } from '@/lib/labels';
+import { conversationHref } from './use-conversation';
 
 /** Conversation list: a column on large screens, a drawer on small ones. */
 export function ConversationList({
   conversations,
   cutAt,
+  archived,
+  onArchived,
   error,
   onRetry,
   activeId,
@@ -17,6 +20,9 @@ export function ConversationList({
   conversations: ConversationSummary[] | null;
   /** How many are listed at most, when older ones are left out (ADR-238). */
   cutAt: number | null;
+  /** The archived ones are listed instead of the others. */
+  archived: boolean;
+  onArchived: (archived: boolean) => void;
   error: string | null;
   onRetry: () => void;
   activeId: string | null;
@@ -32,7 +38,9 @@ export function ConversationList({
         )}
       >
         <div className="flex items-center justify-between gap-2 p-3">
-          <span className="text-sm font-semibold">Conversations</span>
+          <span className="text-sm font-semibold">
+            {archived ? 'Conversations archivées' : 'Conversations'}
+          </span>
           <Link
             href="/chat"
             onClick={onClose}
@@ -49,13 +57,16 @@ export function ConversationList({
           )}
           {conversations === null && !error && <Spinner />}
           {conversations?.length === 0 && (
-            <li className="px-2 py-4 text-sm text-muted">Aucune conversation pour le moment.</li>
+            <li className="px-2 py-4 text-sm text-muted">
+              {archived ? 'Aucune conversation archivée.' : 'Aucune conversation pour le moment.'}
+            </li>
           )}
           {conversations?.map((c) => (
             <li key={c.id}>
               <Link
-                href={`/chat/${c.id}`}
+                href={conversationHref(c.id, archived)}
                 onClick={onClose}
+                aria-current={c.id === activeId ? 'page' : undefined}
                 className={cx(
                   'flex items-center gap-2 rounded-lg px-3 py-2 text-sm',
                   c.id === activeId
@@ -77,11 +88,27 @@ export function ConversationList({
           {conversations && cutAt !== null && (
             <li className="px-3 py-2">
               <ListCut>
-                Seules les {cutAt} conversations modifiées le plus récemment sont listées.
+                {archived
+                  ? `Seules les ${cutAt} conversations archivées modifiées le plus récemment sont listées.`
+                  : `Seules les ${cutAt} conversations modifiées le plus récemment sont listées.`}
               </ListCut>
             </li>
           )}
         </ul>
+        <div className="border-t border-line p-2">
+          <button
+            type="button"
+            onClick={() => onArchived(!archived)}
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+          >
+            {archived ? (
+              <MessagesSquare className="size-4" aria-hidden />
+            ) : (
+              <Archive className="size-4" aria-hidden />
+            )}
+            {archived ? 'Revenir aux conversations' : 'Voir les archivées'}
+          </button>
+        </div>
       </aside>
       {open && (
         <button

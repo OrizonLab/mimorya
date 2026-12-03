@@ -25,6 +25,8 @@ pub struct ConversationSummary {
     /// conversation is opened there, ADR-135): its author's messages there
     /// follow it, and are answered there.
     pub gateway: Option<String>,
+    /// Archived by its owner: listed apart, until restored.
+    pub archived: bool,
 }
 
 impl ConversationSummary {
@@ -35,6 +37,7 @@ impl ConversationSummary {
             title: c.title.clone(),
             updated_at: iso(&c.updated_at),
             gateway,
+            archived: c.archived_at.is_some(),
         }
     }
 }

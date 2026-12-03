@@ -98,8 +98,8 @@ pub use model_escalation::{
 pub use model_presets::{ModelPresetChoice, ModelPresetView, ModelPresetsView};
 pub use model_supply::{CreditPayment, ModelSupplyView, SupplyFormulaView, SupplyRunsView};
 pub use policies::{
-    ConditionAttribute, NewPolicy, Policies, PolicyEffect, PolicyUpdate, PolicyView,
-    RestrictablePermission,
+    ConditionAttribute, NewPolicy, PermissionName, Policies, PolicyEffect, PolicyUpdate,
+    PolicyView, RestrictablePermission,
 };
 pub use policy_proposals::{
     NewPolicyProposal, PolicyProposalView, PolicyProposals, ProposalPerson, ProposalStatus,

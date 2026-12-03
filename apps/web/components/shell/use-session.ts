@@ -60,15 +60,19 @@ export function useCurrentUser(pathname: string): {
 
 /**
  * Number of approvals the user may decide (theirs, or as a manager, ADR-059),
- * refreshed periodically and on navigation.
+ * refreshed periodically and on navigation; `null` when there is none. Among
+ * a list cut (ADR-238), at least as many: `+` says so.
  */
-export function usePendingApprovals(enabled: boolean, pathname: string): number {
-  const [pending, setPending] = useState(0);
+export function usePendingApprovals(enabled: boolean, pathname: string): string | null {
+  const [pending, setPending] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
     api
       .get<ApprovalList>('/approvals')
-      .then((r) => setPending(r.approvals.filter((a) => a.canDecide).length))
+      .then((r) => {
+        const count = r.approvals.filter((a) => a.canDecide).length;
+        setPending(count === 0 ? null : `${count}${r.cutAt === null ? '' : '+'}`);
+      })
       .catch(() => undefined);
   }, []);
 

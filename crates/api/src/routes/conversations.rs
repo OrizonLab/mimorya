@@ -15,6 +15,8 @@ use mimorya_db::repositories::conversations::{
 };
 use mimorya_db::repositories::gateway_threads::conversations_held;
 use mimorya_db::repositories::runs::list_runs_for_conversation;
+use serde::Deserialize;
+use validator::Validate;
 
 use crate::app::AppState;
 use crate::contract::{
@@ -22,7 +24,7 @@ use crate::contract::{
     ConversationSummary, Done, HistorySummary, Message, MessageAccepted, NewConversation,
     NewMessage,
 };
-use crate::http::{ApiResult, Body, PathId};
+use crate::http::{ApiResult, Body, PathId, Query};
 use crate::plugins::Auth;
 use crate::services::AuthIdentity;
 use crate::services::listing::{most_recent, read_limit};
@@ -40,12 +42,22 @@ pub fn routes() -> Router<AppState> {
         .route("/conversations/{id}/messages", post(post_message))
 }
 
+#[derive(Deserialize, Validate)]
+#[serde(deny_unknown_fields)]
+struct ListQuery {
+    /// The archived ones instead of the others.
+    #[serde(default)]
+    archived: bool,
+}
+
 async fn list(
     State(state): State<AppState>,
     Auth(identity): Auth,
+    Query(query): Query<ListQuery>,
 ) -> ApiResult<Json<ConversationList>> {
     let mut tx = state.db.begin(identity.tenant_id).await?;
-    let rows = list_conversations(&mut tx, identity.user_id, read_limit(CONVERSATION_PAGE)).await?;
+    let (user, limit) = (identity.user_id, read_limit(CONVERSATION_PAGE));
+    let rows = list_conversations(&mut tx, user, query.archived, limit).await?;
     let (rows, cut_at) = most_recent(rows, CONVERSATION_PAGE);
     let ids: Vec<_> = rows.iter().map(|c| c.id).collect();
     let mut held = conversations_held(&mut tx, &ids).await?;

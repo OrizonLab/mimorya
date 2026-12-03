@@ -63,6 +63,7 @@ pub mod notification_settings;
 pub mod org;
 pub mod org_units;
 pub mod password_resets;
+pub mod permission_uses;
 pub mod personal_access;
 pub mod personal_activity;
 pub mod personal_content;

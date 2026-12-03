@@ -64,6 +64,14 @@ pub struct RestrictablePermission {
     pub per_resource: bool,
 }
 
+/// A permission and its label, to name it wherever a policy or a proposal
+/// does, offered or not (ADR-239).
+#[derive(Debug, Serialize, TS)]
+pub struct PermissionName {
+    pub permission: String,
+    pub label: String,
+}
+
 /// An attribute a condition can read.
 #[derive(Debug, Serialize, TS)]
 pub struct ConditionAttribute {
@@ -80,6 +88,9 @@ pub struct Policies {
     /// Domains a policy may restrict as a whole (`domain:*`).
     pub domains: Vec<String>,
     pub attributes: Vec<ConditionAttribute>,
+    /// The label of every permission of the platform and its connector
+    /// types: a decided proposal may name one no longer offered.
+    pub labels: Vec<PermissionName>,
 }
 
 /// Body of `POST /admin/policies`: a deny policy.

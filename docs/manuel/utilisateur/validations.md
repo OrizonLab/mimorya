@@ -21,7 +21,8 @@ exécutés tels quels : rien ne peut les changer entre votre décision et l'exé
 - L'assistant ne peut jamais valider lui-même : `approval:decide` ne lui est jamais
   confiée.
 - Le nombre affiché à côté de « Validations » dans le menu compte seulement les actions
-  que vous pouvez décider.
+  que vous pouvez décider. Il est suivi d'un « + » (par exemple « 100+ ») quand la liste ne
+  montre que les plus récentes : il y en a au moins autant.
 
 ## Quand l'assistant demande une validation
 

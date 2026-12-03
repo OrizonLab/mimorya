@@ -3,10 +3,11 @@
 import { PanelLeft } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ApprovalCard } from '@/components/approvals';
-import { ErrorNote, Failure, ListCut, Spinner } from '@/components/ui';
+import { cx, ErrorNote, Failure, ListCut, Spinner } from '@/components/ui';
 import { useCan, useMe } from '@/lib/me-context';
 import { ActivityPanel } from './activity-panel';
 import { Composer } from './composer';
+import { ConversationHeader } from './conversation-header';
 import { ConversationList } from './conversation-list';
 import { GatewayNote } from './gateway-note';
 import { HistorySummaryNote } from './history-summary-note';
@@ -14,11 +15,18 @@ import { MessageItem } from './message-item';
 import { useConversation } from './use-conversation';
 import { Welcome } from './welcome';
 
-export function ChatView({ conversationId }: { conversationId: string | null }) {
+export function ChatView({
+  conversationId,
+  archived,
+}: {
+  conversationId: string | null;
+  /** The archived conversations are listed instead of the others. */
+  archived: boolean;
+}) {
   const me = useMe();
   // Without the right to converse, nothing is sent: the composer says so.
   const mayConverse = useCan('agent:use');
-  const chat = useConversation(conversationId);
+  const chat = useConversation(conversationId, archived);
   const { detail, activity, busy, pendingApprovals } = chat;
   const [input, setInput] = useState('');
   const [listOpen, setListOpen] = useState(false);
@@ -53,6 +61,8 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
       <ConversationList
         conversations={chat.conversations}
         cutAt={chat.conversationsCut}
+        archived={archived}
+        onArchived={chat.listArchived}
         error={chat.listError}
         onRetry={chat.reloadConversations}
         activeId={conversationId}
@@ -60,19 +70,42 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
         onClose={() => setListOpen(false)}
       />
       <section className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-2 border-b border-line px-4 py-2 md:hidden">
+        <div
+          className={cx(
+            'flex items-center gap-2 border-b border-line px-4 py-2',
+            !detail && 'md:hidden',
+          )}
+        >
           <button
             type="button"
             onClick={() => setListOpen(true)}
-            className="flex items-center gap-2 text-sm text-muted"
+            aria-label={detail ? 'Conversations' : undefined}
+            className="flex items-center gap-2 text-sm text-muted md:hidden"
           >
-            <PanelLeft className="size-4" aria-hidden /> Conversations
+            <PanelLeft className="size-4" aria-hidden />
+            {!detail && 'Conversations'}
           </button>
+          {detail && (
+            <ConversationHeader
+              key={detail.conversation.id}
+              conversation={detail.conversation}
+              onChanged={chat.changed}
+            />
+          )}
         </div>
         <div className="flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
             {!conversationId && <Welcome onPick={setInput} />}
             {conversationId && !detail && !chat.error && <Spinner />}
+            {detail?.conversation.archived && (
+              <p
+                role="note"
+                className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-muted"
+              >
+                Cette conversation est archivée : elle n’est plus dans la liste de vos
+                conversations, mais parmi les archivées. Désarchivez-la pour y écrire de nouveau.
+              </p>
+            )}
             {detail?.conversation.gateway && <GatewayNote gateway={detail.conversation.gateway} />}
             {detail && detail.messagesLeftOut > 0 && (
               <ListCut>
@@ -120,7 +153,7 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
           onSend={() => void send()}
           busy={busy}
           sending={chat.sending}
-          disabled={!me.assistant.available || !mayConverse}
+          disabled={!me.assistant.available || !mayConverse || !!detail?.conversation.archived}
         />
       </section>
     </div>

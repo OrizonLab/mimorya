@@ -93,7 +93,8 @@ une autorisation OAuth ». Ajoutez-le alors sans jeton, puis déclarez OAuth.
      « Irréversible » ;
    - les permissions qu'il exige. « Utiliser les connecteurs » est toujours cochée et ne se
      retire pas. Seules les permissions que l'assistant peut détenir sont proposées, 10 au plus
-     par outil ;
+     par outil ; celles du connecteur de démonstration ne le sont que dans une entreprise
+     qui l'a, ou qui les nomme encore ;
    - pour un serveur MCP seulement, « Description lue par l’assistant (vide : celle du
      serveur) » : 1 000 caractères au plus, du texte visible, des retours à la ligne et des
      tabulations.

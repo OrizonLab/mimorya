@@ -34,7 +34,8 @@ l'écran qui s'ouvre après la connexion.
    un retour à la ligne sans envoyer.
 
 La conversation est créée et rejoint la liste. Son titre reprend les 80 premiers
-caractères de votre premier message ; il ne se modifie pas depuis l'écran.
+caractères de votre premier message ; vous pouvez le changer (voir
+[Renommer ou archiver une conversation](#renommer-ou-archiver-une-conversation)).
 
 ## Poursuivre une conversation
 
@@ -56,6 +57,30 @@ L'assistant relit la conversation avant de répondre : ses derniers messages mot
   attend une validation, le champ affiche « Traitement en cours… » et reste bloqué. Pour
   autre chose en attendant, ouvrez une nouvelle conversation.
 - Un message fait au plus 8 000 caractères.
+
+## Renommer ou archiver une conversation
+
+Le titre de la conversation ouverte s'affiche en haut, avec deux boutons :
+
+- « Renommer » : écrivez le nouveau titre (120 caractères au plus) et cliquez sur
+  « Enregistrer », ou sur « Annuler » pour garder l'ancien ;
+- « Archiver » : la conversation quitte la liste « Conversations ». Une note le dit en
+  tête : « Cette conversation est archivée : elle n’est plus dans la liste de vos
+  conversations, mais parmi les archivées. Désarchivez-la pour y écrire de nouveau. »,
+  et le champ du bas est bloqué.
+
+Le bouton « Voir les archivées », en bas de la liste, montre les conversations archivées,
+sous le titre « Conversations archivées » : elles restent listées quand vous en ouvrez une,
+puis une autre. « Revenir aux conversations » revient aux autres. Dans une conversation
+archivée, « Désarchiver » la remet dans la liste, et vous pouvez de nouveau y écrire.
+
+- Archiver ne supprime rien : messages, demandes et sources restent.
+- Renommer, archiver et désarchiver comptent comme une activité : la conversation
+  remonte en tête de sa liste, et sa durée de conservation repart de ce moment (voir
+  « Bon à savoir »).
+- Une conversation tenue dans Telegram ou Teams et archivée ici n'y est plus tenue : votre
+  prochain message au bot ouvre une conversation nouvelle. Une conversation tenue dans un
+  fil Slack reste tenue dans ce fil.
 
 ## Suivre une demande en direct
 
@@ -215,8 +240,8 @@ validation dans leur conversation, comme dans « Validations ».
   - « Conversation introuvable » : l'adresse ne correspond à aucune de vos conversations.
 - **Conservation** : une conversation restée sans activité pendant la durée de
   conservation de votre entreprise (24 mois si elle n'en a pas réglé d'autre) est
-  supprimée entière, avec ses demandes et leurs étapes. L'écran ne propose ni de
-  supprimer ni d'archiver une conversation.
+  supprimée entière, avec ses demandes et leurs étapes, qu'elle soit archivée ou non.
+  L'écran ne propose pas de supprimer une conversation.
 - **Suivi détaillé** : chaque demande se retrouve, étape par étape, avec son coût, dans
   [Historique](historique.md).
 

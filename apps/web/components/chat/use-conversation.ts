@@ -28,9 +28,11 @@ const ACTIVE: ReadonlySet<RunStatus> = new Set<RunStatus>([
 
 /**
  * State of the chat screen: the conversation list, the open conversation,
- * its active run (streamed) and the approvals that run is waiting for.
+ * its active run (streamed) and the approvals that run is waiting for. The
+ * archived conversations are listed instead of the others while the address
+ * says so (`?archived=1`), kept from one conversation to the next.
  */
-export function useConversation(conversationId: string | null) {
+export function useConversation(conversationId: string | null, showArchived: boolean) {
   const router = useRouter();
   const [conversations, setConversations] = useState<ConversationSummary[] | null>(null);
   // How many are listed at most, when older ones are left out (ADR-238).
@@ -43,17 +45,33 @@ export function useConversation(conversationId: string | null) {
   const [listError, setListError] = useState<string | null>(null);
   const [approvalsError, setApprovalsError] = useState<string | null>(null);
 
+  // Only the latest load is shown: the list may be switched meanwhile.
+  const listLoad = useRef(0);
   const loadConversations = useCallback(() => {
+    const load = ++listLoad.current;
     setListError(null);
     api
-      .get<ConversationList>('/conversations')
+      .get<ConversationList>(showArchived ? '/conversations?archived=true' : '/conversations')
       .then((r) => {
+        if (load !== listLoad.current) return;
         setConversations(r.conversations);
         setConversationsCut(r.cutAt);
       })
       // Said as such: an empty list would claim there is no conversation.
-      .catch((e: unknown) => setListError(loadFailure(e)));
-  }, []);
+      .catch((e: unknown) => {
+        if (load === listLoad.current) setListError(loadFailure(e));
+      });
+  }, [showArchived]);
+
+  /** Lists the archived conversations, or the others, by the address. */
+  const listArchived = useCallback(
+    (archived: boolean) => {
+      setConversations(null);
+      setConversationsCut(null);
+      router.replace(conversationHref(conversationId, archived));
+    },
+    [conversationId, router],
+  );
 
   // A failure is kept apart: the run waits on these, which can be loaded
   // again. Loaded when the run's stream announces a wait, live or replayed
@@ -150,9 +168,27 @@ export function useConversation(conversationId: string | null) {
     [],
   );
 
+  /**
+   * The open conversation renamed, archived or restored: its title and
+   * state read again, and the list. Its messages, its request under way and
+   * the validations that request waits for are left as they are.
+   */
+  const changed = useCallback(async () => {
+    loadConversations();
+    if (!conversationId) return;
+    try {
+      const d = await api.get<ConversationDetail>(`/conversations/${conversationId}`);
+      setDetail((shown) => (shown ? { ...shown, conversation: d.conversation } : shown));
+    } catch (e) {
+      setError(loadFailure(e));
+    }
+  }, [conversationId, loadConversations]);
+
   return {
     conversations,
     conversationsCut,
+    listArchived,
+    changed,
     listError,
     reloadConversations: loadConversations,
     detail,
@@ -179,4 +215,10 @@ function localMessage(content: string, runId: string): Message {
     createdAt: new Date().toISOString(),
     metadata: {},
   };
+}
+
+/** The address of a conversation, or of a new one, with the archived listed or not. */
+export function conversationHref(id: string | null, archived: boolean): string {
+  const path = id ? `/chat/${id}` : '/chat';
+  return archived ? `${path}?archived=1` : path;
 }

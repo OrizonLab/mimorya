@@ -4,7 +4,8 @@
 //! older entry more, they are cut, that entry left out and the limit said.
 //! Among validations, one still waiting for a decision is listed before
 //! decided ones, however old. What the reader is not shown, a proposal they
-//! may not validate, counts neither in the cut nor in what is listed.
+//! may not validate or a request they may not decide, counts neither in the
+//! cut nor in what is listed.
 
 mod support;
 
@@ -228,4 +229,58 @@ async fn proposals_a_reader_may_not_validate_count_for_nothing() {
     let (cut, cut_at) = listed(&lucas, "/memory", "items").await;
     assert_eq!((cut.len(), cut_at), (200, Value::from(200)));
     assert!(!has(&cut, "title", "La plus ancienne"));
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn validations_a_reader_may_not_decide_count_for_nothing() {
+    let api = TestApi::start().await;
+    let lucas = api.sign_in(user::LUCAS).await;
+    let all = "/approvals?status=all";
+    insert(
+        "insert into agent_runs (tenant_id, initiated_by_user_id, on_behalf_of_user_id, \
+         objective, budget, status) select $1, $2, $2, 'Demande de Lucas', '{}', 'completed' \
+         from generate_series(1, $3)",
+        tenant::ID,
+        user::LUCAS,
+        1,
+    )
+    .await;
+    let run = "(select id from agent_runs where objective = 'Demande de Lucas' and tenant_id = $1)";
+    // Fifty waiting for Julien's request, named to Lucas, who may not
+    // decide for him: listed first, were he shown them.
+    let hidden = format!(
+        "insert into approvals (tenant_id, run_id, requested_for_user_id, approver_user_id, \
+         routing, tool_name, tool_call_id, action_summary, payload, risk, reason, status) \
+         select $1, {run}, '{julien}', $2, 'manager', 'demo_tool', 'cachee-' || rank, \
+         'Cachée ' || rank, '{{}}', 'write', 'raison', 'pending' \
+         from generate_series(1, $3) as rank",
+        julien = user::JULIEN,
+    );
+    insert(&hidden, tenant::ID, user::LUCAS, 50).await;
+    let (before, _) = listed(&lucas, all, "approvals").await;
+    assert!(!has(&before, "actionSummary", "Cachée 1"));
+
+    // His own, decided, older, up to the limit with those he read before.
+    let own = format!(
+        "insert into approvals (tenant_id, run_id, requested_for_user_id, tool_name, \
+         tool_call_id, action_summary, payload, risk, reason, status, created_at) \
+         select $1, {run}, $2, 'demo_tool', 'appel-' || rank, 'Action ' || rank, '{{}}', \
+         'write', 'raison', 'approved', now() - make_interval(days => 1, mins => rank) \
+         from generate_series(1, $3) as rank"
+    );
+    let missing = 100 - i32::try_from(before.len()).unwrap();
+    insert(&own, tenant::ID, user::LUCAS, missing).await;
+    let (whole, cut_at) = listed(&lucas, all, "approvals").await;
+    assert_eq!((whole.len(), cut_at), (100, Value::Null));
+    assert!(!has(&whole, "actionSummary", "Cachée 1"));
+    // One more of his own, older still: cut, as many listed as said.
+    let oldest = own
+        .replace("'appel-' || rank", "'appel-ancien'")
+        .replace("'Action ' || rank", "'La plus ancienne'")
+        .replace("days => 1, mins => rank", "days => 2");
+    insert(&oldest, tenant::ID, user::LUCAS, 1).await;
+    let (cut, cut_at) = listed(&lucas, all, "approvals").await;
+    assert_eq!((cut.len(), cut_at), (100, Value::from(100)));
+    assert!(!has(&cut, "actionSummary", "La plus ancienne"));
 }
