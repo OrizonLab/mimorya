@@ -35,6 +35,7 @@ mod session;
 mod sso;
 mod stored;
 mod typescript;
+mod welcome;
 
 pub use account_links::{AccountLinkStart, AccountLinkView, AccountLinks, LinkedAccount};
 pub use account_mail::{AccountMail, LinkedMailAccount, MailAccountLink, MailAccountView};
@@ -106,6 +107,7 @@ pub use session::{
     AssistantStatus, AuthOptions, Credentials, Me, MeTenant, MeUser, OrgUnitRef, PasswordUpdate,
 };
 pub use sso::{SsoDiscovery, SsoLink, SsoLinkLookup, SsoLookup, SsoProvider, SsoStart};
+pub use welcome::{Welcome, WelcomeSuggestion};
 
 pub(crate) use stored::stored_text;
 use typescript::Declarations;
@@ -132,6 +134,7 @@ pub fn typescript() -> String {
     declarations.add::<AccountGateways>();
     declarations.add::<GatewayLinkPreview>();
     declarations.add::<TelegramLink>();
+    declarations.add::<Welcome>();
     declarations.add::<ConversationList>();
     declarations.add::<ConversationCreated>();
     declarations.add::<ConversationDetail>();

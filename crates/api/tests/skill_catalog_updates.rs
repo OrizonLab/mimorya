@@ -4,8 +4,9 @@
 //! skills prepares it as a draft version, the version active untouched, the
 //! cases the company lacks added and its own never changed, audited
 //! without the content. A version already taken, a skill the company wrote
-//! itself or does not hold, another company's skill and anyone else than a
-//! company-wide administrator of the skills are refused.
+//! itself, added from another pack or does not hold, another company's skill
+//! and anyone else than a company-wide administrator of the skills are
+//! refused.
 
 mod support;
 
@@ -13,7 +14,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use axum::http::StatusCode;
-use mimorya_core::demo::user;
+use mimorya_core::demo::{tenant, user};
 use mimorya_db::testing::OTHER_TENANT_ID;
 use serde_json::{Value, json};
 use support::accounts::{activate, create_partial_admin};
@@ -279,7 +280,30 @@ async fn only_a_skill_added_from_the_catalogue_is_prepared() {
     let written = prepare(&paul, PACK, NAME).await;
     assert_eq!(written.status, StatusCode::CONFLICT, "{}", written.text());
     assert!(written.text().contains("écrite par votre entreprise"));
-    remove(&paul, own.json()["id"].as_str().unwrap()).await;
+    // Added from another pack, since withdrawn: said so, never replaced.
+    let id = own.json()["id"].as_str().unwrap().to_owned();
+    let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
+    sqlx::query("update skills set catalog_pack = 'ancien-paquet' where id = $1::uuid")
+        .bind(&id)
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    let elsewhere = prepare(&paul, PACK, NAME).await;
+    assert_eq!(
+        elsewhere.status,
+        StatusCode::CONFLICT,
+        "{}",
+        elsewhere.text()
+    );
+    assert!(
+        elsewhere
+            .text()
+            .contains("ajoutée d’un autre paquet du catalogue"),
+        "{}",
+        elsewhere.text()
+    );
+    remove(&paul, &id).await;
     let _ = fs::remove_dir_all(folder);
 }
 

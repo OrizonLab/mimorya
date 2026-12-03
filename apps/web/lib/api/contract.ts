@@ -3722,7 +3722,8 @@ export type SkillStatus = "draft" | "active" | "retired";
 export type SkillUpdate = { description: string, };
 
 /**
- * `POST /admin/skills/{id}/versions`.
+ * `POST /admin/skills/{id}/versions`, and `POST /admin/skill-catalog/updates`
+ * (ADR-235): the number of the draft version written.
  */
 export type SkillVersionCreated = { version: number, };
 
@@ -3973,3 +3974,23 @@ judged: boolean, };
  * Checks of a candidate answer; a failed attempt may be followed by another.
  */
 export type VerificationEvent = { attempt: number, passed: boolean, issues: Array<string>, };
+
+/**
+ * `GET /welcome`.
+ */
+export type Welcome = {
+/**
+ * Those of the company's active skills added from the catalogue, in
+ * the catalogue's order, `WELCOME_SUGGESTIONS` at most; none when the
+ * agent may not read the skills for the person on the web.
+ */
+suggestions: Array<WelcomeSuggestion>, };
+
+/**
+ * A request a skill covers, as a person would make it.
+ */
+export type WelcomeSuggestion = {
+/**
+ * The skill's name.
+ */
+skill: string, text: string, };

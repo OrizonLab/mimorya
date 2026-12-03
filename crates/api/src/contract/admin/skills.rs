@@ -128,7 +128,8 @@ pub struct SkillDetail {
     pub cases: Vec<SkillEvalCaseView>,
 }
 
-/// `POST /admin/skills/{id}/versions`.
+/// `POST /admin/skills/{id}/versions`, and `POST /admin/skill-catalog/updates`
+/// (ADR-235): the number of the draft version written.
 #[derive(Debug, Serialize, TS)]
 pub struct SkillVersionCreated {
     pub version: i32,

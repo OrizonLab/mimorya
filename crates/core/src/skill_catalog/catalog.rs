@@ -1,13 +1,18 @@
 //! The catalogue a platform offers (ADR-234): its own packs, then those its
 //! operator adds. An operator's pack is read as a built-in one is, and must
 //! keep the catalogue whole: no key already taken, no skill whose name is
-//! already another's, since a name is one skill within a company.
+//! already another's, since a name is one skill within a company. The
+//! skills a company holds from it suggest their requests on the
+//! conversations' welcome (ADR-236).
 
 use super::builtin::builtin_packs;
 use super::pack::{CatalogPack, CatalogSkill};
 
 /// Packs an operator may add.
 pub const MAX_OPERATOR_PACKS: usize = 20;
+/// Skills' suggestions the conversations' welcome shows (ADR-236): it keeps
+/// a place for the platform's own.
+pub const WELCOME_SUGGESTIONS: usize = 2;
 
 /// The packs a company may add skills from, in the order it reads them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,5 +76,22 @@ impl SkillCatalog {
         let pack = self.packs.iter().find(|p| p.key == pack)?;
         let skill = pack.skills.iter().find(|s| s.name == name)?;
         Some((pack, skill))
+    }
+
+    /// The catalogue's skills among `held`, each named by its pack and its
+    /// name, in the catalogue's order, [`WELCOME_SUGGESTIONS`] at most
+    /// (ADR-236): those whose suggestion the welcome shows. A skill added
+    /// from a pack the catalogue no longer offers is none of them.
+    pub fn suggested<'a>(&'a self, held: &[(&str, &str)]) -> Vec<&'a CatalogSkill> {
+        self.packs
+            .iter()
+            .flat_map(|pack| pack.skills.iter().map(move |skill| (pack, skill)))
+            .filter(|(pack, skill)| {
+                held.iter()
+                    .any(|(key, name)| *key == pack.key && *name == skill.name)
+            })
+            .map(|(_, skill)| skill)
+            .take(WELCOME_SUGGESTIONS)
+            .collect()
     }
 }

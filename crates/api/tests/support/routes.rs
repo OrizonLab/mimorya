@@ -6,6 +6,7 @@
 /// Every route needing an identity (placeholder identifiers): keep it in step
 /// with the router when a route is added.
 pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
+    ("GET", "/welcome"),
     ("GET", "/conversations"),
     ("POST", "/conversations"),
     ("GET", "/conversations/{id}"),

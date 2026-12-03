@@ -1,8 +1,9 @@
 //! What a company has of the platform's catalogue of skills (ADR-233): the
 //! skills it holds, by name, to tell the catalogue's apart from its own,
 //! the catalogue's version each took last, against which a newer one is
-//! offered (ADR-235), and the mark a skill or a version written from the
-//! catalogue carries.
+//! offered (ADR-235), the mark a skill or a version written from the
+//! catalogue carries, and the active skills whose request the welcome
+//! suggests (ADR-236).
 
 use sqlx::PgConnection;
 use uuid::Uuid;
@@ -40,6 +41,17 @@ pub async fn held_skills(conn: &mut PgConnection) -> sqlx::Result<Vec<HeldSkill>
     sqlx::query_as(&format!("{HELD} order by s.name"))
         .fetch_all(conn)
         .await
+}
+
+/// The company's active skills added from the catalogue, each by its pack
+/// and its name (ADR-236).
+pub async fn active_catalog_skills(conn: &mut PgConnection) -> sqlx::Result<Vec<(String, String)>> {
+    sqlx::query_as(
+        "select catalog_pack, name from skills \
+         where status = 'active' and catalog_pack is not null order by name",
+    )
+    .fetch_all(conn)
+    .await
 }
 
 /// The company's skill `name`, when it has one.

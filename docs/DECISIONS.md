@@ -17771,7 +17771,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     évaluer ce que la nouvelle version ajoute ; ceux que la limite laisse sont comptés ;
   - **refus** : une compétence absente du catalogue ou que l'entreprise n'a pas (404), une
     compétence du même nom écrite par l'entreprise (409 : elle n'a pas été ajoutée du
-    catalogue), une version du catalogue déjà prise (409), qui n'est pas administrateur des
+    catalogue) ou ajoutée d'un autre paquet, celui d'un exploitant retiré depuis (409), une
+    version du catalogue déjà prise (409), qui n'est pas administrateur des
     compétences sur toute l'entreprise (403, audité) ;
   - **trace** : `skill.catalog_version_prepared` (nom, paquet, versions du catalogue avant et
     après, version écrite, cas ajoutés et laissés, nombre de critères, escalade), jamais le
@@ -17795,3 +17796,52 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     « Procédures maison » de `apps/web/e2e/skill-packs` en version 2, compétence ajoutée en
     version 1 et retirée laissée au démarrage par `e2e_server/catalog_updates.rs`, version
     préparée, relue après rechargement).
+
+## ADR-236 — Une plateforme simple pour une PME (étape 3d) : l'accueil suggère les compétences de l'entreprise
+
+- **Statut** : accepté (2026-12-03)
+- **Contexte** : l'accueil des conversations propose trois demandes écrites par la plateforme,
+  les mêmes pour toutes les entreprises réelles, d'autres pour celle de démonstration
+  (ADR-227). Une compétence du catalogue porte une demande qu'elle couvre, telle qu'une
+  personne la ferait (`suggestion`, ADR-233), que l'administrateur lit dans le catalogue mais
+  qu'aucun collaborateur ne voit. Une PME qui ajoute « Rapport d'intervention » veut que ses
+  techniciens sachent qu'ils peuvent le demander.
+- **Décision** :
+  - **ce que suggère l'accueil** (`GET /welcome`) : les demandes des compétences actives de
+    l'entreprise ajoutées du catalogue, dans l'ordre du catalogue (ses paquets, puis leurs
+    compétences), deux au plus (`WELCOME_SUGGESTIONS`, `SkillCatalog::suggested`). Le texte
+    est celui de la version courante du catalogue : il dit ce que couvre la compétence, que
+    la version active de l'entreprise reprend. Une compétence écrite par l'entreprise n'a pas
+    de suggestion et n'en donne pas ; une compétence retirée ou en brouillon non plus ; une
+    compétence ajoutée d'un paquet de l'exploitant retiré depuis non plus ;
+  - **pour qui** : la route exige `agent:use`, comme une conversation. Les suggestions ne
+    sont données que si l'assistant peut lire les compétences pour la personne : `skill:read`
+    vérifié pour l'acteur agent sur le canal web, comme au départ d'une de ses demandes
+    dans l'application (`agent_reads_skills`, commun avec `readable_skills`). Sinon la liste
+    est vide : la compétence ne lui servirait pas. Une politique qui retire les compétences
+    à l'assistant, ou à l'assistant sur le web, retire donc aussi leurs suggestions, même à
+    qui les lit lui-même ;
+  - **l'écran** : les suggestions des compétences d'abord, puis celles de la plateforme pour
+    arriver à deux, chaque texte une fois, puis toujours, en dernier, « Retiens que je
+    préfère des synthèses courtes, sous forme de tableau. », que ne couvre aucune compétence
+    et qui fait découvrir la mémoire. Elles sont montrées une fois l'API lue ; sur un échec,
+    celles de la plateforme. Qui ne peut pas converser voit celles de la plateforme sans que
+    rien ne soit lu. Les suggestions sont réunies dans un groupe nommé « Suggestions » ;
+  - rien n'est écrit ni audité : la route lit les compétences actives venues du catalogue
+    (`active_catalog_skills`), sans donnée personnelle.
+- **Conséquences** :
+  - une compétence ajoutée du catalogue se voit dès l'accueil de chaque collaborateur, sans
+    qu'aucun administrateur ait à l'annoncer ;
+  - une entreprise sans compétence du catalogue garde l'accueil d'avant ;
+  - l'accueil lit les compétences de l'entreprise à chaque ouverture d'une conversation
+    nouvelle : une lecture courte, bornée par le nombre de ses compétences ;
+  - tests : `crates/core/src/skill_catalog/tests.rs` (ordre du catalogue, paquet autre ou
+    retiré, deux au plus), `crates/api/tests/welcome_suggestions.rs` (compétences ajoutées
+    suggérées dans l'ordre du catalogue avec son texte, compétence écrite par l'entreprise et
+    compétence retirée jamais suggérées ; personne pour qui l'assistant ne peut pas lire les
+    compétences ; refus écrit pour l'assistant, puis pour le canal web, alors que la personne
+    lit les compétences ; personne qui ne peut pas converser refusée ; compétence active d'une
+    autre entreprise jamais suggérée), `apps/web/e2e/welcome-skills.spec.ts` (compétence
+    ajoutée par Paul suggérée en premier à Marc, la mémoire en dernier, choisie dans le
+    champ ; retirée, les suggestions de la démonstration revenues après rechargement ; API en
+    échec, celles de la plateforme).

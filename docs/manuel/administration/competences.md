@@ -72,7 +72,11 @@ nom, le nombre de ses cas d'évaluation et de ses critères de qualité.
 2. Elle rejoint aussitôt les compétences de l'entreprise, sa version 1 active, avec ses
    critères de qualité et ses cas d'évaluation ; sa note de version dit d'où elle vient
    (« Version 1 du catalogue « BTP et maintenance » »). L'assistant la voit dès la demande
-   suivante, et le catalogue la marque « Ajoutée ».
+   suivante, et le catalogue la marque « Ajoutée ». Tant qu'elle reste active, sa demande
+   « Par exemple » est suggérée à l'accueil des conversations de chaque collaborateur qui
+   peut converser, si l'assistant peut lire les compétences pour lui : deux compétences au
+   plus, dans l'ordre du catalogue (voir
+   [Conversations](../utilisateur/conversations.md#exemples)).
 
 Elle est ensuite une compétence de l'entreprise comme une autre : vous pouvez en écrire une
 nouvelle version, l'évaluer, la retirer ou la supprimer. Retirée, le catalogue la marque

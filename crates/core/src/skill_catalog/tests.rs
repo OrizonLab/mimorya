@@ -245,3 +245,40 @@ fn an_operator_s_packs_follow_the_platform_s_and_keep_the_catalogue_whole() {
     assert!(SkillCatalog::with_operator_packs(many(MAX_OPERATOR_PACKS)).is_ok());
     assert!(SkillCatalog::with_operator_packs(many(MAX_OPERATOR_PACKS + 1)).is_err());
 }
+
+#[test]
+fn the_welcome_suggests_the_held_skills_in_the_catalogue_s_order() {
+    let catalog = SkillCatalog::builtin();
+    let names = |held: &[(&str, &str)]| -> Vec<String> {
+        let suggested = catalog.suggested(held);
+        suggested.iter().map(|s| s.name.clone()).collect()
+    };
+    // The catalogue's order, whatever the order held.
+    let held = [
+        ("btp-maintenance", "rapport-intervention"),
+        ("tous-metiers", "synthese-document"),
+    ];
+    assert_eq!(names(&held), ["synthese-document", "rapport-intervention"]);
+    // A skill named by another pack than its own, or by a pack the
+    // catalogue no longer offers, suggests nothing.
+    let stray = [
+        ("tous-metiers", "rapport-intervention"),
+        ("retire", "synthese-document"),
+        ("btp-maintenance", "inconnue"),
+    ];
+    assert!(names(&stray).is_empty());
+    // As many as the welcome shows, and no more.
+    let many = [
+        ("conseil-services", "relance-paiement"),
+        ("btp-maintenance", "preparation-chantier"),
+        ("tous-metiers", "reponse-email-client"),
+        ("tous-metiers", "compte-rendu-reunion"),
+    ];
+    assert_eq!(WELCOME_SUGGESTIONS, 2);
+    assert_eq!(
+        names(&many),
+        ["compte-rendu-reunion", "reponse-email-client"]
+    );
+    let (_, skill) = catalog.find("tous-metiers", "synthese-document").unwrap();
+    assert_eq!(catalog.suggested(&held)[0].suggestion, skill.suggestion);
+}
