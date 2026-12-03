@@ -26,6 +26,11 @@ const CHANGED =
   'Les durées de conservation ont changé depuis l’ouverture de cette page : ' +
   'rechargez-la pour voir les durées actuelles';
 
+/** A field's help, as it begins with whose its duration is. */
+function whose(text: string): RegExp {
+  return new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} `);
+}
+
 /** Durations, as a change asks them. */
 type Durations = Omit<RetentionUpdate, 'replaces'>;
 const PLATFORM: Durations = { conversationMonths: 24, episodeMonths: 12, departedDays: 30 };
@@ -77,10 +82,13 @@ test('a shortening is asked first, then waits its week', async ({ page }) => {
   const episodes = form.getByLabel('Mémoires épisodiques (mois)');
   await expect(conversations).toHaveValue('24');
   await expect(episodes).toHaveValue('12');
-  await expect(form.getByLabel('Mémoires personnelles d’un compte désactivé (jours)')).toHaveValue(
-    '30',
-  );
-  await expect(form.getByText(PLATFORM_OWN, { exact: true })).toHaveCount(3);
+  const departed = form.getByLabel('Mémoires personnelles d’un compte désactivé (jours)');
+  await expect(departed).toHaveValue('30');
+  // Whose the conversations' duration is depends on the files played
+  // before: no route forgets a company's choice, and the simple view's
+  // test shortens it then sets it back (admin-views.spec.ts). The test
+  // reads whose the two others are, which only this file changes.
+  await expect(departed).toHaveAccessibleDescription(whose(PLATFORM_OWN));
   // Who reaches a field hears its help: whose it is and its bounds.
   await expect(episodes).toHaveAccessibleDescription(
     `${PLATFORM_OWN} De 1 à 36 mois ; plateforme : 12 mois.`,
@@ -116,9 +124,8 @@ test('a shortening is asked first, then waits its week', async ({ page }) => {
   await expect(waiting).toHaveText(
     new RegExp(`à partir du (${days.join('|')}),?\\s\\d{2}:\\d{2}, et garde d’ici là 12 mois\\.$`),
   );
-  // Episodes alone are the company's; the others still the platform's.
-  await expect(form.getByText(OWN, { exact: true })).toHaveCount(1);
-  await expect(form.getByText(PLATFORM_OWN, { exact: true })).toHaveCount(2);
+  // Episodes are the company's; the departed accounts' still the platform's.
+  await expect(departed).toHaveAccessibleDescription(whose(PLATFORM_OWN));
   // The field's help says the waiting shortening too.
   await expect(episodes).toHaveAccessibleDescription(
     new RegExp(
@@ -131,7 +138,8 @@ test('a shortening is asked first, then waits its week', async ({ page }) => {
   await page.getByRole('tab', { name: TAB }).click();
   await expect(episodes).toHaveValue('6');
   await expect(waiting).toBeVisible();
-  await expect(form.getByText(OWN, { exact: true })).toHaveCount(1);
+  await expect(episodes).toHaveAccessibleDescription(whose(OWN));
+  await expect(departed).toHaveAccessibleDescription(whose(PLATFORM_OWN));
   await noError(page);
 
   // Conversations shortened, the waiting episodes left as they are: only

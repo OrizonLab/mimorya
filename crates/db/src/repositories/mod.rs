@@ -43,6 +43,7 @@ pub mod gateways;
 pub mod identity_providers;
 pub mod inbound_hooks;
 pub mod installation;
+pub mod interface_settings;
 pub mod invitations;
 pub mod knowledge_shares;
 pub mod llm_settings;

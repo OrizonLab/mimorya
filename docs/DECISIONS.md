@@ -17478,3 +17478,71 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     changement du service de décision, confirmations, formule de l'exploitant avec et sans
     escalade, clé effacée au retour sur la fourniture, permission),
     `apps/web/e2e/model-presets.spec.ts` (choix, confirmation, retour, téléphone).
+
+## ADR-231 — Une plateforme simple pour une PME (étape 2b) : l'administration simple ou avancée
+
+- **Statut** : accepté (2026-12-02)
+- **Contexte** : l'administration montre jusqu'à quatorze onglets. Le gérant d'une PME n'a
+  besoin, pour démarrer et tenir son espace, que de quelques-uns ; les autres (rôles,
+  politiques, circuit de validation, partages, journal d'audit, connexion, conservation,
+  registre) servent à une organisation plus grande, ou à un rôle précis comme le délégué à
+  la protection des données. Deuxième moitié de l'étape 2 (ADR-229, ADR-230).
+- **Décision** :
+  - **une vue simple** montre « Organisation », « Utilisateurs », « Modèle d’IA »,
+    « Connecteurs », « Compétences » et « Consommation », dans cet ordre, parmi ceux que les
+    permissions ouvrent ; le bouton « Afficher l’administration avancée » montre aussi les
+    autres. Aucune permission
+    ne change : un onglet masqué reste ouvert à l'API comme avant ;
+  - **le choix est mémorisé par personne**, côté serveur (table `user_interface_settings`,
+    migration 0103), et non dans le navigateur : il suit la personne d'un appareil à
+    l'autre. Il se lit avec le profil (`/auth/me`, `advancedAdministration`), se choisit par
+    `PUT /account/interface` (corps strict, la personne seule, tracé
+    `account.interface_configured`), figure dans l'export des données de la personne
+    (`interface`) et part avec son compte (clé vers `users`, `ON DELETE CASCADE`) ; sans
+    ligne, la vue simple ;
+  - **qui n'administre rien de la vue simple** voit directement tous ses onglets, sans
+    bouton. Administrer la vue simple se lit dans les permissions, non dans les onglets
+    visibles : `org:manage`, `user:manage`, `user:erase`, `settings:manage`,
+    `connector:manage`, `skill:manage` ou `usage:read` (`SIMPLE_ADMINISTRATION`,
+    `lib/admin-sections.ts`). Lire « Organisation » et « Utilisateurs », comme tout
+    collaborateur par son rôle de base (`org:read`, `user:read`), ne compte pas ; gérer les
+    comptes ou l'organisation compte, même sans aucun autre onglet de la vue simple. Un
+    délégué à la protection des données, un auditeur, un administrateur des seules
+    politiques ou qui ne règle que la conservation voit donc ses onglets sans avoir à passer
+    en vue avancée ;
+  - **la vue simple signale ce qui ne doit pas attendre dans un onglet avancé** que la
+    personne peut ouvrir, par une alerte qui y mène : une autorisation proposée par un
+    autre administrateur, qui expire si personne ne la décide (ADR-168) ; une durée de
+    conservation raccourcie qui s'appliquera, et supprimera alors des données (ADR-196).
+    L'alerte lit les mêmes routes que ces onglets, avec les mêmes permissions ; une lecture
+    qui échoue ne montre rien, l'onglet le dira. L'onglet qu'elle ouvre s'ajoute à ceux de
+    la vue simple le temps de la visite et prend le focus du clavier, l'alerte disparue avec
+    lui ;
+  - les réserves de l'audit de l'étape 2a sont reprises : la question d'un préréglage
+    refusé reste dite quand le niveau change entre-temps, le refus d'une clé sur la
+    fourniture passe avant ceux de la clé elle-même, le cas d'un fournisseur sans clé est
+    testé, et le manuel dit comment une entreprise fournie revient de sa propre clé.
+- **Conséquences** :
+  - une nouvelle sorte d'alerte s'ajoute à `AdvancedAlerts`, d'une route que l'onglet lit
+    déjà ; un onglet nouveau dit s'il est de la vue simple (`simple` dans
+    `lib/admin-sections.ts`) ;
+  - les parcours de bout en bout qui ouvrent un onglet avancé passent d'abord en vue
+    avancée (`administrationView`, `support/admin.ts`) ;
+  - tests : `crates/api/tests/interface_settings.rs` (choix par personne, profil, export,
+    corps strict), `apps/web/e2e/admin-views.spec.ts` (vue simple et son ordre, vue avancée
+    gardée après rechargement, alertes de la conservation et d'une autorisation proposée par
+    un autre administrateur, chacune menant à son onglet qui prend le focus, administrateur
+    des seules politiques et délégué à la protection des données qui voient leurs onglets
+    sans choix, gestionnaire des seuls comptes, qui choisit, téléphone),
+    `apps/web/e2e/model-presets.spec.ts` (un niveau refusé parce qu'un réglage a changé
+    entre-temps : le formulaire repart du niveau lu et dit encore le refus, montré hors du
+    choix), `crates/api/tests/model_presets.rs` (une clé, même mal formée, refusée sur la
+    fourniture), et les tests d'isolation et de suppression des tables, qui lisent la
+    nouvelle ;
+  - chaque page du manuel d'un onglet avancé dit qu'il apparaît avec « Afficher
+    l’administration avancée », et « Premiers pas » dit la vue de chaque onglet ;
+  - **la relecture des textes de l'administration**, que l'ADR-229 renvoyait à l'étape 2,
+    devient l'**étape 2c**, avant l'étape 3 : les six onglets de la vue simple et les refus
+    de leurs routes suivent la charte (`docs/REDACTION_INTERFACE.md`), et les deux contrôles
+    du vocabulaire ne laissent plus de côté que les onglets avancés, qui peuvent rester
+    techniques. Jusque-là, ils laissent toute l'administration de côté, leur raison le dit.

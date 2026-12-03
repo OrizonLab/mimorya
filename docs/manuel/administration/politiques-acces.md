@@ -9,6 +9,10 @@ unités, son habilitation, ses attributs), la ressource et le contexte.
 
 ## Qui y a accès
 
+C'est un onglet de la vue avancée : si vous administrez aussi un onglet de la vue simple,
+il apparaît avec le bouton « Afficher l’administration avancée » (voir
+[Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
+
 - `policy:manage` (« Gérer les politiques d’accès »), sur toute l'entreprise, ouvre
   l'onglet et toutes ses actions. Le rôle « Administrateur technique » la contient.
 - Approuver ou refuser une proposition demande un **autre** administrateur des politiques

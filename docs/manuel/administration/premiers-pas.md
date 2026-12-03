@@ -11,24 +11,52 @@ détaille.
 
 L'entrée « Administration » du menu apparaît dès qu'au moins un de ses onglets vous est
 ouvert. Chaque onglet s'ouvre avec l'une des permissions suivantes ; l'API vérifie les
-mêmes.
+mêmes. La colonne « Vue » dit dans quelle vue il se trouve (voir
+[Vue simple et vue avancée](#vue-simple-et-vue-avancée)).
 
-| Onglet                       | Permission(s) qui l'ouvrent    | Page du manuel                                       |
-| ---------------------------- | ------------------------------ | ---------------------------------------------------- |
-| « Organisation »             | `org:read`                     | [Organisation](organisation.md)                      |
-| « Utilisateurs »             | `user:read`                    | [Utilisateurs](utilisateurs.md)                      |
-| « Rôles »                    | `role:manage`                  | [Rôles](roles.md)                                    |
-| « Politiques d’accès »       | `policy:manage`                | [Politiques d’accès](politiques-acces.md)            |
-| « Circuit de validation »    | `policy:manage`                | [Circuit de validation](circuit-validation.md)       |
-| « Partage de connaissances » | `policy:manage`                | [Partage de connaissances](partage-connaissances.md) |
-| « Journal d’audit »          | `audit:read` ou `audit:export` | [Journal d’audit](journal-audit.md)                  |
-| « Consommation »             | `usage:read`                   | [Consommation](consommation.md)                      |
-| « Modèle d’IA »              | `settings:manage`              | [Modèle d’IA](modele-ia.md)                          |
-| « Connexion »                | `settings:manage`              | [Connexion](connexion.md)                            |
-| « Conservation des données » | `retention:manage`             | [Conservation des données](conservation-donnees.md)  |
-| « Registre des traitements » | `compliance:read`              | [Registre des traitements](registre-traitements.md)  |
-| « Connecteurs »              | `connector:manage`             | [Connecteurs](connecteurs.md)                        |
-| « Compétences »              | `skill:manage`                 | [Compétences](competences.md)                        |
+| Onglet                       | Permission(s) qui l'ouvrent    | Vue     | Page du manuel                                       |
+| ---------------------------- | ------------------------------ | ------- | ---------------------------------------------------- |
+| « Organisation »             | `org:read`                     | simple  | [Organisation](organisation.md)                      |
+| « Utilisateurs »             | `user:read`                    | simple  | [Utilisateurs](utilisateurs.md)                      |
+| « Modèle d’IA »              | `settings:manage`              | simple  | [Modèle d’IA](modele-ia.md)                          |
+| « Connecteurs »              | `connector:manage`             | simple  | [Connecteurs](connecteurs.md)                        |
+| « Compétences »              | `skill:manage`                 | simple  | [Compétences](competences.md)                        |
+| « Consommation »             | `usage:read`                   | simple  | [Consommation](consommation.md)                      |
+| « Rôles »                    | `role:manage`                  | avancée | [Rôles](roles.md)                                    |
+| « Politiques d’accès »       | `policy:manage`                | avancée | [Politiques d’accès](politiques-acces.md)            |
+| « Circuit de validation »    | `policy:manage`                | avancée | [Circuit de validation](circuit-validation.md)       |
+| « Partage de connaissances » | `policy:manage`                | avancée | [Partage de connaissances](partage-connaissances.md) |
+| « Journal d’audit »          | `audit:read` ou `audit:export` | avancée | [Journal d’audit](journal-audit.md)                  |
+| « Connexion »                | `settings:manage`              | avancée | [Connexion](connexion.md)                            |
+| « Conservation des données » | `retention:manage`             | avancée | [Conservation des données](conservation-donnees.md)  |
+| « Registre des traitements » | `compliance:read`              | avancée | [Registre des traitements](registre-traitements.md)  |
+
+## Vue simple et vue avancée
+
+L'administration s'ouvre en **vue simple** : « Organisation », « Utilisateurs », « Modèle
+d’IA », « Connecteurs », « Compétences » et « Consommation », parmi ceux que vos permissions
+vous ouvrent. Le bouton « Afficher l’administration avancée » montre aussi les
+autres onglets ; « Revenir à l’administration simple » les masque de nouveau. Votre choix
+est gardé pour votre compte, d'une connexion à l'autre et d'un appareil à l'autre ; il
+figure dans l'export de vos données.
+
+- **Qui n'administre rien de la vue simple** voit directement tous ses onglets, sans bouton.
+  Administrer la vue simple, c'est gérer l'organisation (`org:manage`) ou les comptes
+  (`user:manage`, `user:erase`), régler le modèle (`settings:manage`), les connecteurs
+  (`connector:manage`) ou les compétences (`skill:manage`), ou lire la consommation
+  (`usage:read`) ; lire « Organisation » et « Utilisateurs », comme tout collaborateur, ne
+  compte pas. Un délégué à la protection des données qui n'a que « Registre des
+  traitements », ou un administrateur des seules politiques d'accès, voit donc ses onglets
+  directement, avec « Organisation » et « Utilisateurs ».
+- **Ce qui ne doit pas attendre dans un onglet avancé** est signalé en vue simple, sous le
+  titre, par une alerte qui y mène (« Ouvrir « … » ») :
+  - « Politiques d’accès » : des autorisations proposées par un autre administrateur
+    attendent votre décision (elles expirent sinon) ;
+  - « Conservation des données » : une durée raccourcie s'appliquera à une date donnée, et
+    les données plus anciennes seront alors supprimées.
+
+  L'onglet ouvert par l'alerte s'ajoute à ceux de la vue simple, le temps de la visite, et
+  prend le focus du clavier.
 
 À savoir :
 
@@ -69,7 +97,9 @@ reçoit un lien d'invitation, valable sept jours, qu'il vous transmet.
 
 Suivez ces étapes dans l'ordre. Chacune est facultative dans l'absolu, mais l'ordre évite
 de revenir en arrière : les rôles avant les comptes, les comptes avant les responsables
-d'unité, les responsables avant le circuit de validation.
+d'unité, les responsables avant le circuit de validation. Les étapes 3, 5, 9, 12 et 13 se
+font dans des onglets de la vue avancée : cliquez d'abord sur « Afficher l’administration
+avancée ».
 
 1. **Activez votre compte.** Ouvrez le lien d'invitation et choisissez votre mot de passe.
    Activez ensuite votre second facteur dans « Mon compte » (voir

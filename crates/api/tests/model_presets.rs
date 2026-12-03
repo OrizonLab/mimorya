@@ -11,76 +11,18 @@ mod support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::admin::{CONFIRMATION_CHANGED, CONFIRMATION_NEEDED, NO_KEY_ON_SUPPLY};
-use mimorya_api::services::provisioning::{CapChoice, SupplyChange};
 use mimorya_core::demo::user;
 use mimorya_core::model_supply::SupplyFormula;
 use serde_json::{Value, json};
-use sqlx::PgPool;
+use support::TestApi;
 use support::accounts::{activate, create_partial_admin};
-use support::llm::{API_KEY, ENDPOINT, MASTER_KEY, OPERATOR_KEY, REVIEW_MODEL};
+use support::llm::{API_KEY, ENDPOINT, OPERATOR_KEY, REVIEW_MODEL};
 use support::model_escalation::{ESCALATION, escalation, own_provider};
-use support::model_supply::supply;
+use support::model_presets::{
+    ADVISOR, HAIKU, KEPT, OPUS, PRESET, PRESETS, SONNET, applied, asked, choice, confirmed,
+    current, decision_settings, on_formula, reset, settings,
+};
 use support::refusals::{entries_since, latest_entry};
-use support::{Client, TestApi, owner_url};
-
-const PRESETS: &str = "/admin/llm/presets";
-const PRESET: &str = "/admin/llm/preset";
-const HAIKU: &str = "claude-haiku-5-5";
-const SONNET: &str = "claude-sonnet-5-5";
-const OPUS: &str = "claude-opus-5-5";
-const KEPT: [(&str, &str); 2] = [
-    ("MIMORYA_MASTER_KEY", MASTER_KEY),
-    ("MIMORYA_TENANT_LLM_ENDPOINTS", ENDPOINT),
-];
-/// The operator opens Anthropic's advisor: a preset still never turns it on.
-const ADVISOR: (&str, &str) = ("MIMORYA_ANTHROPIC_ADVISOR", "true");
-
-/// The demo company on `formula`, as by `mimorya-admin`.
-async fn on_formula(formula: SupplyFormula) {
-    let owner = PgPool::connect(owner_url()).await.unwrap();
-    let cap = CapChoice::Default;
-    supply(&owner, SupplyChange::Formula { formula, cap }).await;
-}
-
-async fn current(paul: &Client<'_>) -> String {
-    let view = paul.get(PRESETS).await.json();
-    view["current"].as_str().unwrap().to_string()
-}
-
-fn choice(preset: &str, api_key: Option<&str>, confirmed: Option<&str>) -> Value {
-    json!({ "preset": preset, "apiKey": api_key, "confirmed": confirmed })
-}
-
-/// `preset` applied once its question, as the view asks it, is accepted.
-async fn confirmed(paul: &Client<'_>, preset: &str, api_key: Option<&str>) {
-    let said = asked(paul, preset).await;
-    let said = said.as_str().expect("a question asked");
-    applied(paul, choice(preset, api_key, Some(said))).await;
-}
-
-/// What the screen asks before applying `preset`, if anything.
-async fn asked(paul: &Client<'_>, preset: &str) -> Value {
-    let view = paul.get(PRESETS).await.json();
-    let found = view["presets"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|p| p["key"] == preset);
-    found.unwrap()["confirmation"].clone()
-}
-
-async fn applied(paul: &Client<'_>, body: Value) {
-    let done = paul.put(PRESET, body.clone()).await;
-    assert_eq!(done.status, StatusCode::OK, "{body}: {}", done.text());
-}
-
-/// The company's own conversation model and its escalation, as the API
-/// reads them back.
-async fn settings(paul: &Client<'_>) -> (Value, Value) {
-    let llm = paul.get("/admin/llm").await.json();
-    let escalation = paul.get(ESCALATION).await.json();
-    (llm["settings"].clone(), escalation["settings"].clone())
-}
 
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
@@ -304,6 +246,15 @@ async fn on_the_operator_s_model_only_its_preset_applies_without_a_key() {
         .await;
     assert_eq!(keyed.status, StatusCode::BAD_REQUEST, "{}", keyed.text());
     assert_eq!(keyed.error_message(), NO_KEY_ON_SUPPLY);
+    // Even malformed, a key is refused for being sent, not for its form.
+    let malformed = paul
+        .put(
+            PRESET,
+            choice("quality", Some("pas une clé"), Some(said.as_str().unwrap())),
+        )
+        .await;
+    assert_eq!(malformed.status, StatusCode::BAD_REQUEST);
+    assert_eq!(malformed.error_message(), NO_KEY_ON_SUPPLY);
     // Another question than the one asked now: nothing is applied.
     let stale = paul
         .put(
@@ -320,6 +271,33 @@ async fn on_the_operator_s_model_only_its_preset_applies_without_a_key() {
     assert_eq!(current(&paul).await, "quality");
     let written = entries_since(&api, since).await;
     assert!(written.contains("\"ownProviderRemoved\":true"), "{written}");
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn a_provider_without_a_key_is_said_removed_not_its_key() {
+    let env = [
+        KEPT[0],
+        KEPT[1],
+        ("LLM_PROVIDER", "anthropic"),
+        ("ANTHROPIC_API_KEY", OPERATOR_KEY),
+    ];
+    let api = TestApi::start_named_priced_with(OPUS, &env).await;
+    on_formula(SupplyFormula::Capped).await;
+    let paul = api.sign_in(user::PAUL).await;
+    // A local server of the operator's list, which takes no key.
+    let local = json!({ "provider": "ollama", "model": "llama3", "baseUrl": ENDPOINT });
+    let chosen = paul.put("/admin/llm", local).await;
+    assert_eq!(chosen.status, StatusCode::OK, "{}", chosen.text());
+    let said = asked(&paul, "quality").await;
+    let said = said.as_str().unwrap();
+    assert!(
+        said.contains("Le fournisseur de votre entreprise sera retiré"),
+        "{said}"
+    );
+    assert!(!said.contains("clé"), "{said}");
+    confirmed(&paul, "quality", None).await;
+    assert_eq!(settings(&paul).await.0, Value::Null);
 }
 
 #[tokio::test]
@@ -374,28 +352,4 @@ async fn only_an_administrator_of_the_settings_company_wide_reads_or_applies_a_p
         assert_eq!(refused.status, StatusCode::FORBIDDEN);
     }
     assert_eq!(current(&paul).await, "unset");
-}
-
-/// What the company set of its decision service: its engine, its key, its
-/// usages and when it last changed them (ADR-213).
-async fn decision_settings(paul: &Client<'_>) -> Value {
-    let view = paul.get("/admin/decisions").await.json();
-    json!([
-        view["engine"],
-        view["hasJevKey"],
-        view["usages"],
-        view["updatedAt"]
-    ])
-}
-
-/// Back to no model of the company's own, without escalation.
-async fn reset(paul: &Client<'_>) {
-    for path in [ESCALATION, "/admin/llm/verification", "/admin/llm"] {
-        let removed = paul.delete(path).await;
-        assert!(
-            [StatusCode::OK, StatusCode::NOT_FOUND].contains(&removed.status),
-            "{path}: {}",
-            removed.text()
-        );
-    }
 }

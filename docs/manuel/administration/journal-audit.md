@@ -9,6 +9,10 @@ et de la conformité.
 
 ## Qui y a accès
 
+C'est un onglet de la vue avancée : si vous administrez aussi un onglet de la vue simple,
+il apparaît avec le bouton « Afficher l’administration avancée » (voir
+[Vue simple et vue avancée](premiers-pas.md#vue-simple-et-vue-avancée)).
+
 L'onglet s'ouvre à qui détient l'une de ces deux permissions, chacune sur toute l'entreprise
 (elles ne s'attribuent pas sur une seule unité) :
 

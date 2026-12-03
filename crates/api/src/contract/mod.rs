@@ -18,6 +18,7 @@ mod errors;
 mod gateways;
 mod health;
 mod inbound_hooks;
+mod interface;
 mod links;
 mod memory;
 mod missions;
@@ -64,6 +65,7 @@ pub use inbound_hooks::{
     DeliveryOutcome, InboundHook, InboundHookList, InboundHookToken, InboundHookUpdate,
     LastDelivery, NewInboundHook, hook_path, hook_url,
 };
+pub use interface::InterfaceSettings;
 pub use links::{InvitationDetails, LinkPassword, LinkToken, ResetDetails, ResetLinkRequest};
 pub use memory::{
     ManualMemory, ManualMemoryKind, MemoryItem, MemoryKind, MemoryList, MemoryReview, MemoryScope,
@@ -230,6 +232,7 @@ macro_rules! request_bodies {
             SecondFactorEnrolmentRequest,
             SecondFactorCodeInput,
             NotificationSettings,
+            InterfaceSettings,
             GatewayLinkCode,
             ResetLinkRequest,
             LinkToken,

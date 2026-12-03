@@ -19,11 +19,11 @@ const CRATES: [&str; 4] = ["api", "agent", "core", "connectors"];
 const APART: [(&str, &str); 14] = [
     (
         "api/src/services/admin/",
-        "the administration, read again at step 2 (ADR-229)",
+        "the administration, its simple view read again at step 2c (ADR-231)",
     ),
     (
         "api/src/routes/admin/",
-        "the administration, read again at step 2",
+        "the administration, its simple view read again at step 2c",
     ),
     ("api/src/bin/", "the operator's commands"),
     (
@@ -53,11 +53,11 @@ const APART: [(&str, &str); 14] = [
     ),
     (
         "agent/src/llm/escalation.rs",
-        "the model's settings, read again at step 2",
+        "the « Modèle d’IA » tab's escalation, read again at step 2c (ADR-231)",
     ),
     (
         "agent/src/decision/usage.rs",
-        "the decision service's settings, read again at step 2",
+        "the decision service's settings (« Modèle d’IA »), read again at step 2c (ADR-231)",
     ),
     (
         "agent/src/runtime/delegation/prompt.rs",

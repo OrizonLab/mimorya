@@ -4,8 +4,10 @@
 // confirmation, writes its model and escalation, read back from the API.
 // A setting changed in the advanced settings makes it « Personnalisé »
 // again, and going back to a preset asks first: dismissed, nothing changes.
-// On a phone, the choices fit the screen. Whatever happens, the company is
-// back on the platform's model, without escalation, afterwards.
+// Refused because an advanced setting changed meanwhile, the refusal is said
+// though the form starts over on « Personnalisé ». On a phone, the choices
+// fit the screen. Whatever happens, the company is back on the platform's
+// model, without escalation, afterwards.
 import type { Page } from '@playwright/test';
 import type {
   LlmView,
@@ -36,6 +38,23 @@ async function modelTab(page: Page) {
   await page.goto('/admin');
   await page.getByRole('tab', { name: 'Modèle d’IA' }).click();
   await expect(page.getByText('Chargement…')).toHaveCount(0);
+}
+
+/** Writes an escalation no preset sets: to `model`, with this monthly budget. */
+async function customEscalation(page: Page, model: string, monthlyBudgetMicros: number) {
+  const changed = await page.request.put(ESCALATION, {
+    headers: WRITE,
+    data: {
+      model,
+      afterFailure: true,
+      router: false,
+      advisor: false,
+      routes: { conversation: 'main', mission: 'main', scheduledTask: 'main', hook: 'main' },
+      monthlyBudgetMicros,
+      maxPerRun: 3,
+    } satisfies ModelEscalationUpdate,
+  });
+  expect(changed.status()).toBe(200);
 }
 
 function level(page: Page) {
@@ -86,19 +105,7 @@ test('a preset is taken, read back, and left for custom settings with a confirma
   await expect(level(page).getByRole('radio', { name: /Économique/ })).toBeChecked();
 
   // An advanced setting changed: custom again.
-  const changed = await page.request.put(ESCALATION, {
-    headers: WRITE,
-    data: {
-      model: 'claude-sonnet-5-5',
-      afterFailure: true,
-      router: false,
-      advisor: false,
-      routes: { conversation: 'main', mission: 'main', scheduledTask: 'main', hook: 'main' },
-      monthlyBudgetMicros: 30_000_000,
-      maxPerRun: 3,
-    } satisfies ModelEscalationUpdate,
-  });
-  expect(changed.status()).toBe(200);
+  await customEscalation(page, 'claude-sonnet-5-5', 30_000_000);
   await page.reload();
   await page.getByRole('tab', { name: 'Modèle d’IA' }).click();
   await expect(level(page).getByRole('radio', { name: /Personnalisé/ })).toBeChecked();
@@ -122,6 +129,22 @@ test('a preset is taken, read back, and left for custom settings with a confirma
     .check();
   await expect(page.getByText('Modèle utilisé par vos conversations')).toBeVisible();
   await noError(page);
+
+  // « Économique » chosen from « Équilibré », which it replaces without a
+  // question; meanwhile, an advanced setting changes: refused, the form
+  // starts over on « Personnalisé », and says why.
+  await level(page)
+    .getByRole('radio', { name: /Économique/ })
+    .check();
+  await customEscalation(page, 'claude-opus-5-5', 40_000_000);
+  await page.getByRole('button', { name: 'Appliquer « Économique »' }).click();
+  await expect(
+    page.getByText(
+      'Ce préréglage remplacerait des réglages ou une clé enregistrés : confirmez-le pour l’appliquer.',
+    ),
+  ).toBeVisible();
+  await expect(level(page).getByRole('radio', { name: /Personnalisé/ })).toBeChecked();
+  expect((await presets(page)).current).toBe('custom');
 });
 
 test.describe('on a phone', () => {

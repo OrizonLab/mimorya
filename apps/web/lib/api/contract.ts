@@ -1588,6 +1588,16 @@ token: string, };
 export type InboundHookUpdate = { title?: string, instruction?: string, enabled?: boolean, };
 
 /**
+ * `PUT /account/interface`, and what the personal export holds of it.
+ */
+export type InterfaceSettings = {
+/**
+ * The administration opens in its advanced view, every tab shown;
+ * otherwise in its simple one.
+ */
+advancedAdministration: boolean, };
+
+/**
  * `POST /auth/invitation`: who the invitation is for.
  */
 export type InvitationDetails = { email: string, displayName: string, company: string, expiresAt: string, };
@@ -1977,7 +1987,11 @@ grants: Array<string>,
 /**
  * Permissions of the catalog held somewhere.
  */
-permissions: Array<string>, assistant: AssistantStatus, };
+permissions: Array<string>, assistant: AssistantStatus,
+/**
+ * The administration opens in its advanced view (ADR-231).
+ */
+advancedAdministration: boolean, };
 
 export type MeTenant = { id: string, name: string,
 /**
@@ -2868,6 +2882,10 @@ export type PersonAuthorizations = { servers: Array<PersonAuthorizationView>, };
  * `GET /account/export`: everything exported, as of `exportedAt`.
  */
 export type PersonalExport = { exportedAt: string, account: ExportAccount, notifications: NotificationSettings,
+/**
+ * How the person opens the administration (ADR-231).
+ */
+interface: InterfaceSettings,
 /**
  * The sessions opened in the person's name, still kept (30 days past
  * their end, ADR-185).

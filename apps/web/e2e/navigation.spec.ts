@@ -2,6 +2,7 @@
 // page error nor a policy violation (the fixture checks the last two),
 // including each administration tab.
 import type { Page } from '@playwright/test';
+import { administrationView } from './support/admin';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 
 const PAGES = [
@@ -41,6 +42,8 @@ async function loadedWithoutError(page: Page) {
 
 test('every screen of an administrator loads', async ({ page }) => {
   await signIn(page, demo.paul);
+  // Every tab, the advanced view's included (ADR-231).
+  await administrationView(page, true);
   await expect(page.getByLabel('Votre message')).toBeVisible();
   for (const [path, title] of PAGES) {
     await page.goto(path);

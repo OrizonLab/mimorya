@@ -24,6 +24,7 @@ use crate::contract::{
 use crate::http::{ApiError, ApiResult, Body};
 use crate::plugins::{AuthPendingPasswordChange, MaybeAuth, RequestContext};
 use crate::services::account;
+use crate::services::interface_settings::own_advanced_administration;
 use crate::services::permission_catalog::permission_catalog;
 use crate::services::second_factor::{Opened, open_after_password, second_factor_required};
 use crate::services::sso::required_provider;
@@ -221,5 +222,6 @@ async fn me(
             name: state.config.brand.names.assistant.clone(),
             available: state.llm.available(access.subject.tenant_id).await,
         },
+        advanced_administration: own_advanced_administration(&state.db, &access).await?,
     }))
 }

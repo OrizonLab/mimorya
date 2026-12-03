@@ -23,7 +23,7 @@ use content::{
 };
 use links::{ExportAuthorization, ExportIdentity, ExportLink, ExportMailAccount};
 
-use super::NotificationSettings;
+use super::{InterfaceSettings, NotificationSettings};
 use crate::http::iso;
 
 /// `GET /account/export`: everything exported, as of `exportedAt`.
@@ -33,6 +33,8 @@ pub struct PersonalExport {
     pub exported_at: String,
     pub account: ExportAccount,
     pub notifications: NotificationSettings,
+    /// How the person opens the administration (ADR-231).
+    pub interface: InterfaceSettings,
     /// The sessions opened in the person's name, still kept (30 days past
     /// their end, ADR-185).
     pub sessions: Vec<ExportSession>,
