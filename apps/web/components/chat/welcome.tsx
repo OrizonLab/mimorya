@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ErrorNote } from '@/components/ui';
 import { useCan, useMe } from '@/lib/me-context';
 import { SuggestionButtons, WelcomeSuggestions } from './welcome-suggestions';
@@ -24,6 +25,8 @@ const MEMORY = 'Retiens que je préfère des synthèses courtes, sous forme de t
 export function Welcome({ onPick }: { onPick: (text: string) => void }) {
   const me = useMe();
   const mayConverse = useCan('agent:use');
+  // Who may set the model is led to it (ADR-237); the API decides.
+  const setsModel = useCan('settings:manage');
   const requests = me.tenant.demo ? DEMO_REQUESTS : REQUESTS;
   return (
     <div className="py-8">
@@ -44,6 +47,14 @@ export function Welcome({ onPick }: { onPick: (text: string) => void }) {
       {mayConverse && !me.assistant.available && (
         <div className="mt-4">
           <ErrorNote message="Aucun modèle d’IA n’est disponible pour votre entreprise : les conversations sont désactivées. Un administrateur le configure dans « Administration > Modèle d’IA »." />
+          {setsModel && (
+            <Link
+              href="/admin?tab=llm"
+              className="mt-2 inline-block text-sm font-medium text-accent underline"
+            >
+              Choisir le modèle d’IA
+            </Link>
+          )}
         </div>
       )}
       {/* The company's skills are read only for whoever may converse (ADR-236). */}

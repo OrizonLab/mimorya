@@ -6,7 +6,7 @@
 use chrono::Utc;
 use mimorya_core::DomainError;
 use mimorya_db::TenantTx;
-use mimorya_db::repositories::interface_settings::advanced_administration;
+use mimorya_db::repositories::interface_settings::interface_choices;
 use mimorya_db::repositories::mail_accounts::exported_mail_accounts;
 use mimorya_db::repositories::notification_settings::notification_settings;
 use mimorya_db::repositories::personal_access::{
@@ -61,6 +61,7 @@ pub(super) async fn read_export(
         exported_runs(snapshot, user_id).await?,
         exported_tool_calls(snapshot, user_id).await?,
     );
+    let interface = interface_choices(snapshot, user_id).await?;
     Ok(PersonalExport {
         exported_at,
         account,
@@ -70,7 +71,8 @@ pub(super) async fn read_export(
             mission_ends: chosen.mission_ends,
         },
         interface: InterfaceSettings {
-            advanced_administration: advanced_administration(snapshot, user_id).await?,
+            advanced_administration: interface.advanced_administration,
+            getting_started_hidden: interface.getting_started_hidden,
         },
         sessions: into_all(exported_sessions(snapshot, user_id).await?),
         sign_ins: into_all(exported_sign_ins(snapshot, user_id).await?),

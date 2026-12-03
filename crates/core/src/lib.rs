@@ -17,6 +17,7 @@ pub mod demo;
 pub mod documents;
 pub mod error;
 pub mod gateways;
+pub mod getting_started;
 pub mod identity_providers;
 pub mod knowledge_shares;
 pub mod memory;

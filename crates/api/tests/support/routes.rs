@@ -127,6 +127,7 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("PUT", "/admin/evaluation-settings"),
     ("DELETE", "/admin/evaluation-settings"),
     ("GET", "/admin/model-supply"),
+    ("GET", "/admin/getting-started"),
     ("GET", "/admin/model-escalation"),
     ("PUT", "/admin/model-escalation"),
     ("DELETE", "/admin/model-escalation"),

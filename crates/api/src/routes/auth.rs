@@ -24,7 +24,7 @@ use crate::contract::{
 use crate::http::{ApiError, ApiResult, Body};
 use crate::plugins::{AuthPendingPasswordChange, MaybeAuth, RequestContext};
 use crate::services::account;
-use crate::services::interface_settings::own_advanced_administration;
+use crate::services::interface_settings::own_interface_choices;
 use crate::services::permission_catalog::permission_catalog;
 use crate::services::second_factor::{Opened, open_after_password, second_factor_required};
 use crate::services::sso::required_provider;
@@ -197,6 +197,7 @@ async fn me(
         id,
         path: access.org_tree().path_label(id),
     });
+    let interface = own_interface_choices(&state.db, &access).await?;
     Ok(Json(Me {
         user: MeUser {
             id: access.profile.id,
@@ -222,6 +223,7 @@ async fn me(
             name: state.config.brand.names.assistant.clone(),
             available: state.llm.available(access.subject.tenant_id).await,
         },
-        advanced_administration: own_advanced_administration(&state.db, &access).await?,
+        advanced_administration: interface.advanced_administration,
+        getting_started_hidden: interface.getting_started_hidden,
     }))
 }
