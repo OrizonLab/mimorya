@@ -1,7 +1,8 @@
 //! Connection pools and tenant-bound transactions. Row-level security policies
 //! read `app.tenant_id`, which is transaction-local: it cannot leak to another
 //! request through the connection pool. Tenant data is only reached through
-//! `Database::begin`.
+//! `Database::begin`, which opens a transaction that a cancelled request
+//! cannot leave open on its connection.
 
 use std::ops::{Deref, DerefMut};
 use std::str::FromStr;
@@ -48,21 +49,44 @@ impl Database {
     /// Starts a transaction bound to a tenant. Dropping it without `commit`
     /// rolls everything back.
     pub async fn begin(&self, tenant_id: Uuid) -> sqlx::Result<TenantTx> {
-        bound(self.pool.begin().await?, tenant_id).await
+        bound(open(&self.pool, None).await?, tenant_id).await
     }
 
     /// A read-only transaction whose reads all see the same snapshot: rows
     /// read together (a configuration and its secret) match each other.
     pub async fn begin_snapshot(&self, tenant_id: Uuid) -> sqlx::Result<TenantTx> {
-        let tx = self
-            .pool
-            .begin_with("begin isolation level repeatable read read only")
-            .await?;
+        let tx = open(&self.pool, Some(SNAPSHOT)).await?;
         bound(tx, tenant_id).await
     }
 
     pub async fn close(&self) {
         self.pool.close().await;
+    }
+}
+
+const SNAPSHOT: &str = "begin isolation level repeatable read read only";
+
+/// Opens a transaction in a task of its own: a caller dropped meanwhile (a
+/// request whose browser went elsewhere) drops a transaction sqlx knows of,
+/// which it rolls back. sqlx 0.8 leaves a `BEGIN` cancelled mid-flight open
+/// on the pooled connection, unknown to it: its next user ran in it, and a
+/// snapshot opened there failed, and aborted the connection for good.
+async fn open(
+    pool: &PgPool,
+    statement: Option<&'static str>,
+) -> sqlx::Result<Transaction<'static, Postgres>> {
+    let pool = pool.clone();
+    let opening = tokio::spawn(async move {
+        match statement {
+            Some(statement) => pool.begin_with(statement).await,
+            None => pool.begin().await,
+        }
+    });
+    match opening.await {
+        Ok(opened) => opened,
+        Err(failed) if failed.is_panic() => std::panic::resume_unwind(failed.into_panic()),
+        // The runtime shuts down: its pool with it.
+        Err(_) => Err(sqlx::Error::PoolClosed),
     }
 }
 
