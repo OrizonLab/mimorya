@@ -49,6 +49,7 @@ pub const PLATFORM_ROLE_TEMPLATES: &[RoleTemplate] = &[
             "audit:export",
             "usage:read",
             "compliance:read",
+            "value:read",
             "hook:manage",
         ],
     },

@@ -144,6 +144,9 @@ pub struct UsageSummary {
     /// The prices the operator gave for the models the platform does not
     /// price, in its order (ADR-243).
     pub operator_prices: Vec<OperatorModelPrice>,
+    /// Whether the reader sets the company's hourly cost: `settings:manage`
+    /// held on the whole company (ADR-245).
+    pub sets_hourly_cost: bool,
 }
 
 /// A version of Jev's price in USD per million tokens, as read on a date

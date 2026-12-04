@@ -99,10 +99,16 @@ mod tests {
     }
 
     #[test]
-    fn administration_is_every_non_delegable_permission_but_three() {
+    fn administration_is_every_non_delegable_permission_but_four() {
         // A new non-delegable permission must be placed knowingly: here, or
-        // among those that administer nothing.
-        let not_administration = ["approval:decide", "document:write", "hook:manage"];
+        // among those that administer nothing. Reading the « Bilan »
+        // (ADR-246) changes nothing of the company.
+        let not_administration = [
+            "approval:decide",
+            "document:write",
+            "hook:manage",
+            "value:read",
+        ];
         let expected: BTreeSet<&str> = PLATFORM_PERMISSIONS
             .iter()
             .map(|p| p.permission)

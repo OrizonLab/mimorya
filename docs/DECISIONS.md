@@ -18554,3 +18554,150 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
     - `apps/web/e2e/time-saved.spec.ts` : la question répondue puis changée à la largeur
       d'un téléphone, relue après rechargement ; le temps d'une compétence et le coût
       horaire réglés depuis l'administration, relus après rechargement.
+
+## ADR-246 — Le « Bilan » : ce que l'assistant rapporte, par unité, et « Mon bilan »
+
+- **Statut** : accepté (2026-12-04) · deuxième étape du « Bilan » (le rapport mensuel
+  suivra) · complète ADR-207, ADR-212, ADR-217 et ADR-245
+- **Contexte** : depuis l'étape 1 (ADR-245), la plateforme enregistre l'issue de chaque
+  demande, la réponse de la personne sur le temps gagné et le temps de chaque compétence.
+  Il reste à le montrer à la direction, qui ne voit aujourd'hui que le coût de l'IA
+  (« Consommation »). Les règles du chantier :
+  - rien n'est lu dans le contenu des conversations ;
+  - aucun classement ni aucune vue par personne pour la direction : les chiffres sont
+    agrégés par unité de l'organigramme, une unité de moins de cinq personnes actives sur
+    la période regroupée dans « Autres » ; chacun voit son propre bilan, et seulement le
+    sien ;
+  - le temps gagné est toujours une estimation, sa méthode accessible en un clic ; sans
+    donnée, l'écran le dit, aucun chiffre inventé ;
+  - les montants d'IA sont ceux que paie l'entreprise (ADR-212).
+
+- **Décision** :
+  - **une permission, « Consulter le bilan » (`value:read`)**, qui ne vaut que sur toute
+    l'entreprise et n'est pas délégable : l'assistant ne lit pas le bilan. Elle est dans
+    le rôle « Administrateur technique » (la migration `0109` l'ajoute à celui des
+    entreprises existantes) et attribuable à tout rôle : un rôle « Direction » créé par
+    l'entreprise, comme celui de la démonstration. Elle n'administre rien : elle n'est pas
+    une permission d'administration (`ADMINISTRATION_PERMISSIONS`), et le second facteur
+    exigé des administrateurs (ADR-201) ne la compte pas. Elle ouvre l'entrée « Bilan » du
+    menu, entre « Documents » et « Administration » ;
+  - **deux lectures, aucune autre** :
+    - `GET /api/value-report?period=…` : celle de l'entreprise, à qui détient `value:read`
+      sur toute l'entreprise, 403 sinon (un administrateur d'une seule unité compris) ;
+    - `GET /api/account/value-report?period=…` : celle de la personne connectée, ses
+      demandes et la consommation faite pour elle, rien d'autre. Aucun paramètre ne nomme
+      une personne : la requête est stricte (`deny_unknown_fields`), un `userId` ajouté
+      répond 400 ;
+  - **quatre périodes**, chacune comparée à une période aussi longue qui la précède, dans
+    le fuseau de la plateforme (ADR-207), calculées par le domaine
+    (`mimorya_core::value_report::spans`) :
+
+    | Période                 | Couvre                                  | Comparée à                                                              | Évolution             |
+    | ----------------------- | --------------------------------------- | ----------------------------------------------------------------------- | --------------------- |
+    | « Mois en cours »       | Du 1er du mois à maintenant             | Le mois précédent, du 1er au même instant (dernier jour s'il est court) | Par jour              |
+    | « Mois précédent »      | Le mois précédent entier                | Le mois d'avant, entier                                                 | Par jour              |
+    | « Trois derniers mois » | Le mois en cours et les deux précédents | Les trois mois d'avant, jusqu'au même instant                           | Par semaine, du lundi |
+    | « Douze derniers mois » | Le mois en cours et les onze précédents | Les douze mois d'avant, jusqu'au même instant                           | Par mois              |
+
+    « Trimestre » et « douze mois » comptent le mois en cours : un dirigeant y lit ce qui
+    se passe maintenant. Une période précédente remonte au plus à 24 mois, dans les
+    25 mois du registre (ADR-245) ;
+
+  - **les quatre chiffres** :
+    - « Demandes traitées » : les demandes terminées, une action refusée ou non ; ni
+      celles qui ont échoué, ni celles qui ont été arrêtées ;
+    - « Heures gagnées (estimation) » : la règle d'ADR-245, appliquée par le domaine
+      (`RequestOutcome::estimate`) aux comptes que lit la base, groupés par jour, unité,
+      compétence, issue, refus, réponse et temps de compétence, pour que la règle ne
+      s'écrive qu'une fois ;
+    - « Coût de l’IA » : la somme de la consommation de l'entreprise sur la période, au
+      montant qu'elle paie (`coalesce(billed_micros, cost_micros)`, ADR-212), en dollars ;
+    - le rapport entre les deux, **« Coût de l’IA par heure gagnée »**, en dollars. La
+      plateforme ne connaît aucun taux de change (ADR-245) : une valeur divisée par un coût
+      mêlerait deux devises. Les euros ne viennent que des heures gagnées, au coût horaire
+      moyen chargé de l'entreprise (« soit environ 83 €, à 40 € de l’heure ») ; sans lui,
+      l'écran ne dit que des heures, et le dirigeant compare le coût par heure à son propre
+      coût horaire.
+
+    Sans estimation sur la période, l'écran dit « Aucune estimation » et « Aucune heure
+    estimée » plutôt que zéro ; sans demande, « Aucune demande ne s’est terminée sur cette
+    période : il n’y a encore rien à mesurer. » ;
+
+  - **par unité** : une unité est montrée à part quand au moins cinq personnes
+    (`MIN_UNIT_PEOPLE`) y ont terminé une demande sur la période ; les autres unités, les
+    personnes sans unité et les unités supprimées depuis (la clé de l'issue se vide)
+    forment « Autres ». Le total de l'entreprise moins les unités montrées donnant
+    « Autres », celle-ci réunit cinq personnes ou aucune : tant qu'elle en réunirait de une
+    à quatre, la plus petite unité montrée la rejoint (`fold_smallest`), les personnes de
+    chacune relues par la base. Une demande compte dans l'unité principale de la personne à
+    sa fin (ADR-245). Les unités sont listées par nom, « Autres » en dernier, jamais
+    classées ; chaque ligne donne ses personnes actives, ses demandes et ses heures ;
+  - **compétences les plus utilisées** : dix au plus, par demandes, puis par heures, puis
+    par nom ; une demande est comptée sous la compétence que le registre a retenue pour
+    elle, celle qui fait gagner le plus. Une compétence supprimée quitte la liste, ses
+    demandes restent dans les totaux ;
+  - **validations et avis** : la part des actions validées et refusées parmi celles qu'une
+    personne a décidées, et celle des demandes avec un avis parmi celles qui pouvaient en
+    recevoir un ;
+  - **la méthode, en un clic** : « Comment le temps gagné est-il estimé ? », un
+    `<details>` natif, dit la règle, combien de demandes de la période sont estimées
+    d'après la réponse de la personne, d'après leur compétence, et combien sont comptées
+    zéro ;
+  - **des graphiques accessibles** : l'évolution montre une mesure à la fois (une seule
+    échelle), choisie par des boutons radio. Ses barres sont dessinées en CSS, sans
+    bibliothèque. Le dessin porte `role="img"` et un résumé en `aria-label`, chaque barre
+    sa valeur en infobulle. « Voir le tableau de l’évolution » donne les mêmes chiffres en
+    tableau, ses en-têtes dits en-têtes de colonne (`scope="col"`, comme ceux de tout
+    tableau de données de l'interface). Les barres des parts ne font que dessiner ce que leurs mots disent. Les
+    couleurs suivent l'accent de l'installation, et le noir du système en mode de contraste
+    forcé. Sur un téléphone (390 px), rien ne dépasse l'écran ;
+  - **l'export CSV des agrégats**, construit dans le navigateur à partir de ce que l'écran
+    a lu : une ligne par mesure (rubrique, élément, mesure, valeur), avec la marque d'ordre
+    des octets et des cellules qui ne commencent jamais par une formule. La construction
+    est partagée avec le registre des traitements (`lib/csv.ts`). Aucune ligne ne porte
+    sur une personne ;
+  - **« Mon bilan »**, dans « Mon compte », pour toute personne connectée : les mêmes
+    chiffres sur ses demandes et la consommation faite pour elle, sans unités. Il est en
+    heures seulement : le coût horaire moyen est un chiffre de la direction, et chacun
+    lirait sinon ce que l'entreprise estime de son heure. « Ce bilan n’est visible que par
+    vous. » ;
+  - **le CSE** : l'aide de l'écran et le manuel (`docs/manuel/utilisateur/bilan.md`)
+    disent d'informer le comité social et économique avant d'ouvrir le bilan, puisqu'il
+    porte sur l'activité des équipes. Le registre des traitements décrit déjà l'activité
+    « Temps gagné » (ADR-245) : par unité pour l'entreprise, pour chacun la sienne.
+
+- **Conséquences** :
+  - aucune donnée nouvelle : le bilan lit le registre des issues (ADR-245) et la
+    consommation (ADR-197), sous la RLS de l'entreprise, à chaque lecture ;
+  - un chiffre par personne n'existe nulle part pour la direction : ni route, ni
+    paramètre, ni ligne d'unité de moins de cinq personnes, ni « Autres » de une à quatre ;
+  - une entreprise de moins de cinq personnes actives ne voit qu'« Autres », c'est-à-dire
+    son total ;
+  - la carte « Coût horaire moyen » de « Consommation » n'est montrée qu'à qui peut
+    l'enregistrer : la réponse de l'onglet le dit (`setsHourlyCost`, `settings:manage` sur
+    toute l'entreprise), au lieu d'une permission lue par l'interface, qui la montrait
+    aussi à qui ne la détient que sur une unité ;
+  - tests :
+    - `crates/core/src/value_report/tests.rs` : les périodes et leurs comparaisons (mois
+      court, heure d'été, douze mois), les pas de l'évolution, la règle
+      d'estimation sur les comptes, les euros et le coût par heure, une unité de moins de
+      cinq personnes dans « Autres », « Autres » de une à quatre personnes qui prend la
+      plus petite unité, les compétences et les unités dans leur ordre ;
+    - `crates/api/tests/value_report.rs` : les chiffres de l'entreprise sur des données
+      connues, par unité, comparés, le coût au montant payé, sans coût horaire en heures
+      seulement, une compétence supprimée hors de la liste ; « Autres » de cinq personnes
+      ou d'aucune ; chacun lit le sien et pas celui d'un autre, sans coût horaire ni
+      unités, aucun paramètre ne nommant une personne ; le bilan de l'entreprise refusé à
+      qui n'a pas `value:read` ou ne l'a que sur une unité ; une période inconnue
+      refusée ; rien d'une autre entreprise, ni lu ni écrit ;
+    - `crates/api/tests/time_saved_settings.rs` : « Consommation » dit qu'il peut régler
+      le coût horaire à qui le peut, et pas à qui la lit seulement ;
+    - `crates/db/tests/value_report_roles.rs` : `value:read` ajoutée au seul rôle
+      « Administrateur technique » de chaque entreprise, une fois ;
+    - `crates/core/src/second_factor/requirement.rs` : `value:read` n'est pas une
+      permission d'administration ;
+    - `apps/web/e2e/value-report.spec.ts` : la direction ouvre « Bilan » depuis le menu,
+      lit la demande qu'elle vient de faire comptée, à la largeur d'un téléphone, la
+      méthode, l'évolution et son tableau, « Autres », le CSV et douze mois par mois, puis
+      « Mon bilan » ; sans la permission, ni entrée ni écran, et son propre bilan ;
+    - `apps/web/e2e/menu.spec.ts` : le menu de qui détient tout compte huit entrées.

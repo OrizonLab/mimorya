@@ -100,6 +100,8 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("PUT", "/admin/memory-settings"),
     ("GET", "/account/notifications"),
     ("GET", "/account/export"),
+    ("GET", "/account/value-report"),
+    ("GET", "/value-report"),
     ("GET", "/account/links"),
     ("GET", "/account/mail"),
     ("PUT", "/account/mail"),

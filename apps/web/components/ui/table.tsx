@@ -1,4 +1,7 @@
-/** Data table inside a card: column headers, then the caller's rows. */
+/**
+ * Data table inside a card: column headers, each named as such for a screen
+ * reader (`scope="col"`), then the caller's rows.
+ */
 import type { ReactNode, TdHTMLAttributes } from 'react';
 import { Card } from './card';
 import { cx } from './cx';
@@ -18,7 +21,7 @@ export function DataTable({
         <thead className="bg-surface-2 text-left text-xs text-muted">
           <tr>
             {columns.map((c) => (
-              <th key={c} className="px-4 py-2 font-medium">
+              <th key={c} scope="col" className="px-4 py-2 font-medium">
                 {c}
               </th>
             ))}

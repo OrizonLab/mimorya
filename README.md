@@ -197,7 +197,10 @@ plateforme jusqu'à ce qu'un administrateur l'efface, ADR-189), avec un jeton SC
 « Utilisateurs » (ADR-183, ADR-184). Le
 lien d'invitation (valable 7 jours) n'est affiché qu'une fois : transmettez-le par un canal
 sûr, l'administrateur y choisit son mot de passe puis construit son organisation depuis
-l'administration. Lancez ces commandes dans un terminal (par exemple
+l'administration. Il ouvre aussi le « Bilan » (`value:read`, ADR-246), ce que l'assistant
+apporte à l'entreprise, par unité de cinq personnes au moins, jamais par personne ; pour
+la direction, un rôle de l'entreprise qui contient cette permission, le CSE informé
+d'abord. Lancez ces commandes dans un terminal (par exemple
 `docker compose exec api mimorya-admin …`), pas comme une tâche dont la sortie est
 conservée par un collecteur de journaux : le lien y resterait. En développement :
 `pnpm db:migrate`.

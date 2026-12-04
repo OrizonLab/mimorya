@@ -24,6 +24,7 @@ pub(super) const PAGES: &[(&str, &str)] = pages![
     "utilisateur/historique",
     "utilisateur/memoire",
     "utilisateur/documents",
+    "utilisateur/bilan",
     "utilisateur/mon-compte",
     "utilisateur/messageries-instantanees",
     "administration/premiers-pas",

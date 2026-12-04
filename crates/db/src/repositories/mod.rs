@@ -102,4 +102,5 @@ pub mod tool_invocations;
 pub mod usage;
 pub mod user_identities;
 pub mod users;
+pub mod value_report;
 pub mod verified_domains;

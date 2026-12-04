@@ -1,0 +1,21 @@
+//! The « Bilan » (ADR-246): what the platform brought a company, or a
+//! person, over a period compared with the one before it, drawn from what
+//! it recorded of each request when it ended (ADR-245) and what the model
+//! cost, never from what was asked or answered. The company's figures are
+//! told by unit, a unit of fewer than five people active over the period
+//! told with the others; no figure stands for one person but one's own.
+
+mod figures;
+mod period;
+mod report;
+mod series;
+mod units;
+
+pub use figures::{Figures, OutcomeTally};
+pub use period::{ReportPeriod, Span, Spans, spans};
+pub use report::{DayTally, Drawn, Point, TOP_SKILLS, draw, ordered_units, top_skills};
+pub use series::Granularity;
+pub use units::{MIN_UNIT_PEOPLE, fold_smallest, shown_units, too_few};
+
+#[cfg(test)]
+mod tests;

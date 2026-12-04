@@ -5,6 +5,7 @@ import {
   History,
   MessageSquare,
   Settings,
+  TrendingUp,
   Workflow,
 } from 'lucide-react';
 import { visibleAdminSections } from '@/lib/admin-sections';
@@ -18,8 +19,9 @@ export interface NavItem {
 }
 
 /**
- * The menu (ADR-229): seven entries, the automations gathered under one,
- * what the assistant did under « Historique ».
+ * The menu (ADR-229): eight entries, the automations gathered under one,
+ * what the assistant did under « Historique », what it brought the company
+ * under « Bilan » for who holds `value:read` (ADR-246).
  */
 export const NAV_ITEMS: NavItem[] = [
   { href: '/chat', label: 'Conversations', icon: MessageSquare },
@@ -32,6 +34,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Documents',
     icon: FileText,
     visible: (me) => me.permissions.includes('document:read'),
+  },
+  {
+    href: '/value',
+    label: 'Bilan',
+    icon: TrendingUp,
+    visible: (me) => me.permissions.includes('value:read'),
   },
   {
     href: '/admin',

@@ -12,7 +12,7 @@ use mimorya_core::demo::{tenant, unit, user};
 use mimorya_db::testing::OTHER_TENANT_ID;
 use serde_json::{Value, json};
 use support::TestApi;
-use support::accounts::{activate, create_partial_admin};
+use support::accounts::{activate, create_partial_admin, holder_of};
 use support::time_saved::{SKILLS, end, remove, running, skill};
 use uuid::Uuid;
 
@@ -186,6 +186,14 @@ async fn the_hourly_cost_is_set_by_those_who_manage_the_settings() {
         assert_eq!(refusal.status, StatusCode::FORBIDDEN, "{}", refusal.text());
     }
     assert_eq!(paul.get(HOURLY_COST).await.json()["euros"], 45);
+    // The consumption tab offers it to who sets it, not to who reads the
+    // consumption alone.
+    let usage = paul.get("/admin/usage").await.json();
+    assert_eq!(usage["setsHourlyCost"], true);
+    let reader = holder_of(&api, &paul, "lecteur-consommation", &["usage:read"]).await;
+    let usage = reader.get("/admin/usage").await;
+    assert_eq!(usage.status, StatusCode::OK, "{}", usage.text());
+    assert_eq!(usage.json()["setsHourlyCost"], false);
 
     let cleared = paul.put(HOURLY_COST, json!({ "euros": null })).await;
     assert_eq!(cleared.status, StatusCode::OK, "{}", cleared.text());

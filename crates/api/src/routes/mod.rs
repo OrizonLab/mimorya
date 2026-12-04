@@ -39,6 +39,7 @@ mod scim;
 mod second_factor;
 mod second_factor_sign_in;
 mod sso;
+mod value_report;
 mod welcome;
 
 use axum::Router;
@@ -72,6 +73,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .merge(account_mail::routes())
         .merge(account_gateways::routes())
         .merge(welcome::routes())
+        .merge(value_report::routes())
         .merge(conversations::routes())
         .merge(runs::routes())
         .merge(run_events::routes())
