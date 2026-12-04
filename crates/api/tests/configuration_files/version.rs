@@ -1,7 +1,7 @@
 //! The guide names one version (ADR-224): the one it announces, installs,
 //! sets in `MIMORYA_VERSION` and updates to, so that the commit a version is
 //! laid on has its own guide extract that very version; going back names an
-//! earlier one.
+//! earlier one, and the guide names no other.
 
 use regex::Regex;
 
@@ -61,6 +61,20 @@ fn the_guide_installs_and_updates_to_the_version_it_announces() {
         precedence(&back[0]) < precedence(version),
         "going back names a version before {version}, not {}",
         back[0]
+    );
+    // Nowhere else does it name another: every tag (`v…`) and every
+    // pre-release it writes is the announced version, but going back. A
+    // tool's own version (`2.16.0`) or an address is neither.
+    let others: Vec<String> = Regex::new(&format!(r"\bv?{VERSION}"))
+        .unwrap()
+        .captures_iter(&guide)
+        .filter(|found| found[0].starts_with('v') || found[1].contains('-'))
+        .map(|found| found[1].to_string())
+        .filter(|named| named != version)
+        .collect();
+    assert_eq!(
+        others, back,
+        "the guide names no version but its own and going back"
     );
 }
 

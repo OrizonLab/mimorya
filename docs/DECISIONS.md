@@ -17021,7 +17021,7 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
 - **Complément (versions suivantes)** : le guide nomme une seule version, celle du commit
   qu'elle étiquette. Il l'annonce, l'installe (`git clone --branch`), la règle dans
   `MIMORYA_VERSION` et la fait extraire à la mise à jour ; le retour en arrière nomme la
-  précédente. Une version se pose donc sur le commit qui fait nommer au guide cette
+  précédente, et le guide n'en nomme aucune autre. Une version se pose donc sur le commit qui fait nommer au guide cette
   version, une fois ses images publiées, comme `v0.1.0-beta.2`, posée le 2026-12-02 sur
   `167078ee` (#302, ADR-227) : le travail « Release » du flux des images a nommé
   `0.1.0-beta.2` celles de `sha-167078ee6e10`. Ce commit laissait pourtant l'installation
@@ -17031,7 +17031,10 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   - test : `crates/api/tests/configuration_files/version.rs`,
     `the_guide_installs_and_updates_to_the_version_it_announces`, dont l'échec a été
     vérifié sur le guide de `v0.1.0-beta.2` (la mise à jour nommant une autre version que
-    l'installation) et sur un retour en arrière vers la version même ;
+    l'installation), sur un retour en arrière vers la version même et sur une autre
+    version écrite ailleurs dans le guide. Il vérifie que le retour en arrière nomme une
+    version antérieure, pas qu'elle soit la précédente, que seules les étiquettes posées
+    disent : cela se relit en posant l'étiquette ;
     `versions_come_in_their_order` ordonne les versions comme leurs étiquettes : numéros,
     préversion avant sa version, puis `alpha`, `beta`, `rc` et leur numéro.
 
