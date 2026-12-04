@@ -103,4 +103,5 @@ pub mod usage;
 pub mod user_identities;
 pub mod users;
 pub mod value_report;
+pub mod value_report_mailings;
 pub mod verified_domains;

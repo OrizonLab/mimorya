@@ -70,6 +70,7 @@ pub(super) async fn read_export(
             approvals: chosen.approvals,
             own_runs: chosen.own_runs,
             mission_ends: chosen.mission_ends,
+            monthly_report: chosen.monthly_report,
         },
         interface: InterfaceSettings {
             advanced_administration: interface.advanced_administration,

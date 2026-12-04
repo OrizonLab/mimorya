@@ -18733,3 +18733,98 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
       méthode, l'évolution et son tableau, « Autres », le CSV et douze mois par mois, puis
       « Mon bilan » ; sans la permission, ni entrée ni écran, et son propre bilan ;
     - `apps/web/e2e/menu.spec.ts` : le menu de qui détient tout compte huit entrées.
+
+## ADR-247 — Le rapport mensuel du « Bilan », par e-mail, à qui le demande
+
+- **Statut** : accepté (2026-12-04) · troisième et dernière étape du « Bilan » · complète
+  ADR-094, ADR-211, ADR-217, ADR-245 et ADR-246
+- **Contexte** : le « Bilan » (ADR-246) montre à la direction ce que l'assistant apporte,
+  à condition qu'elle l'ouvre. Un rapport qui arrive de lui-même chaque mois installe
+  l'habitude de le lire, au moment où le renouvellement se décide. Les règles du chantier
+  demeurent : rien du contenu des conversations, aucun chiffre d'une personne pour la
+  direction, le temps gagné toujours une estimation, les montants payés par l'entreprise.
+  Le demandeur veut en plus un envoi le premier jour ouvré du mois, aux seules personnes
+  qui ont la permission et l'ont activé dans « Mon compte » (désactivé par défaut), tracé
+  sans l'adresse comme les alertes de la fourniture (ADR-211).
+
+- **Décision** :
+  - **un choix de plus parmi les e-mails reçus** (ADR-094) : « Le rapport mensuel du
+    bilan », colonne `monthly_report` de `user_notification_settings`, fausse par défaut
+    (migration `0110`), contrairement aux trois autres, vraies par défaut. La lecture de
+    `GET /api/account/notifications` dit en plus si ce choix est offert
+    (`monthlyReportOffered`, `value:read` sur toute l'entreprise), et « Mon compte » ne
+    montre la case qu'alors ; le corps du `PUT` porte le choix, strict comme avant. Un
+    choix enregistré sans la permission n'envoie rien : la permission est relue à chaque
+    envoi ; qui la perd ne reçoit plus le rapport, même coché. Le choix suit le compte :
+    exporté avec ses données (ADR-187), supprimé avec lui ;
+  - **le premier jour ouvré du mois, à partir de 8 h** dans le fuseau de la plateforme
+    (ADR-207) : du lundi au vendredi, hors jours fériés de France métropolitaine (Code du
+    travail, art. L3133-1 : 1er janvier, lundi de Pâques, 1er et 8 mai, Ascension, lundi
+    de Pentecôte, 14 juillet, 15 août, 1er et 11 novembre, 25 décembre ; Pâques calculé
+    par l'algorithme de Meeus, `crates/core/src/working_days.rs`). Le rapport est celui du
+    mois écoulé ; il reste dû jusqu'à la fin du mois, pour qu'une plateforme arrêtée ce
+    matin-là l'envoie en repartant. Les jours fériés d'Alsace-Moselle et d'outre-mer ne
+    sont pas comptés : le rapport part alors un jour où l'entreprise ne travaille pas,
+    sans autre conséquence ;
+  - **une passe chaque minute**, dans la maintenance d'un processus qui exécute les runs,
+    un à la fois (verrou `value-report-mails`, ADR-086), comme les alertes de la fourniture
+    (ADR-211). Elle ne lit rien tant qu'aucun rapport n'est dû. Une fonction
+    `SECURITY DEFINER` minimale, `system_value_reports_due(reported, ended)`, donne les
+    entreprises actives, créées avant la fin du mois rapporté, dont le rapport de ce mois
+    n'est pas parti ; chacune est ensuite lue dans sa propre transaction, sous sa RLS ;
+  - **destinataires** : les comptes qui détiennent `value:read` sur toute l'entreprise
+    selon ses règles du moment (`company_wide_administrators`, comme ADR-102 et ADR-211 :
+    ni un compte désactivé, ni un rôle échu, ni qui n'a la permission que sur une unité)
+    et qui ont coché le rapport. Personne d'autre : ni qui l'a coché sans la permission,
+    ni qui l'a sans l'avoir coché ;
+  - **une fois par mois et par entreprise** : `tenant_value_report_mailings` garde, une
+    ligne par entreprise, le dernier mois dont le rapport est parti (jamais reculé). Le
+    mois est noté même pour un e-mail que le relais a refusé, et même sans destinataire :
+    qui coche la case après l'envoi reçoit le rapport du mois suivant, jamais un rappel ni
+    un rattrapage. Sans relais SMTP, rien n'est envoyé ni noté ;
+  - **le contenu**, en texte simple et en français (`services/value_report/monthly/mail.rs`) :
+    objet « Bilan de novembre 2026 : Néo Maintenance » ; les quatre chiffres du haut de
+    l'écran pour le mois écoulé, chacun suivi de celui du mois d'avant : demandes traitées,
+    heures gagnées estimées (et leur valeur en euros au coût horaire moyen, s'il est
+    saisi), coût de l'IA payé par l'entreprise (ADR-212), coût de l'IA par heure gagnée
+    (« aucune heure gagnée estimée » sans heure, aucun chiffre inventé) ; puis la règle
+    d'estimation en une phrase, le lien vers « Bilan », et comment ne plus le recevoir.
+    Les chiffres sont ceux de l'écran pour « Mois précédent » à l'instant de l'envoi, tirés
+    par le même code (ADR-246). Ni unité, ni personne, ni compétence, ni rien d'une
+    conversation ;
+  - **tracé sans l'adresse** : chaque envoi inscrit `value_report.mailed` au journal
+    d'audit, au nom de son destinataire (`on_behalf_of`), succès ou échec du relais, avec
+    le seul mois rapporté ; ni l'adresse, ni les chiffres, ni la réponse du relais ;
+  - **le registre des traitements** (ADR-217) le dit dans l'activité « Temps gagné » :
+    finalité (envoyer chaque mois le bilan de l'entreprise à qui le demande) et données
+    (le choix de le recevoir, chaque envoi sans l'adresse) ;
+  - **les retours dans les passerelles** (question « Cette réponse vous a-t-elle fait
+    gagner du temps ? » dans Slack, Telegram et Teams) restent à faire : ils sont notés
+    dans `docs/ROADMAP.md`.
+
+- **Conséquences** :
+  - aucune donnée nouvelle sur une personne hors son choix ; la ligne d'envoi par
+    entreprise ne porte que le mois ;
+  - le rapport ne dit rien qu'un destinataire ne lirait déjà dans « Bilan » ;
+  - tests :
+    - `crates/core/src/working_days.rs` : Pâques à ses dates connues, le premier jour
+      ouvré d'un mois repoussé par un jour férié (1er janvier, lundi de Pâques, 1er mai un
+      samedi, lundi de Pentecôte, Toussaint un dimanche) ou un week-end ;
+    - `crates/core/src/value_report/monthly.rs` : 8 h à Paris en heure d'hiver et d'été,
+      un jour férié et un week-end qui repoussent l'envoi, dû jusqu'à la fin du mois puis
+      plus, les noms des mois ;
+    - `crates/api/src/services/value_report/monthly/mail.rs` : les quatre chiffres à côté
+      du mois d'avant, les euros au coût horaire, sans coût horaire ni heure rien
+      d'inventé, les heures au dixième ;
+    - `crates/api/tests/value_report_mail.rs` : désactivé par défaut et offert à qui lit
+      le bilan seulement ; rien avant 8 h le premier jour ouvré, puis une fois, à la seule
+      personne qui a la permission et l'a demandé (ni à qui l'a demandé sans la
+      permission, ni à qui l'a sans l'avoir demandé), le mois suivant le sien, plus rien
+      une fois décoché ; tracé sans l'adresse ; les quatre chiffres justes sur des données
+      connues, le coût au montant payé, une demande échouée non comptée, rien d'une
+      personne ni d'une unité ; sans relais, rien d'envoyé ni de noté ;
+    - `crates/db/tests/definer_functions.rs` : la nouvelle fonction, appelée par le seul
+      rôle applicatif ;
+    - `apps/web/e2e/notification-settings.spec.ts` : la case absente pour qui ne lit pas
+      le bilan ; la direction la coche à la largeur d'un téléphone, relue après
+      rechargement.

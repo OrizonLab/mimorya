@@ -41,7 +41,8 @@ Suit une carte par traitement :
 - « Journal d’audit » ;
 - « Consommation » ;
 - « Temps gagné » : l'issue de chaque demande et la réponse de la personne à « Cette
-  réponse vous a-t-elle fait gagner du temps ? », gardées 25 mois.
+  réponse vous a-t-elle fait gagner du temps ? », gardées 25 mois ; le choix de recevoir le
+  rapport mensuel du bilan et chaque envoi, sans l'adresse.
 
 Chaque carte donne la finalité, les « Personnes concernées », les « Données », le cas échéant
 les « Données sensibles », puis ses destinataires dans un tableau à quatre colonnes :

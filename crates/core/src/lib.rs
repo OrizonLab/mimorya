@@ -42,5 +42,6 @@ pub mod time_saved;
 pub mod time_zone;
 pub mod tools;
 pub mod value_report;
+pub mod working_days;
 
 pub use error::{DomainError, ErrorCode, UnknownReference};

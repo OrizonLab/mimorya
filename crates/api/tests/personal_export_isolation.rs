@@ -96,7 +96,7 @@ async fn an_export_holds_exactly_the_person_s_own_data() {
     let chosen = marc
         .put(
             "/account/notifications",
-            json!({ "approvals": false, "ownRuns": true, "missionEnds": false }),
+            json!({ "approvals": false, "ownRuns": true, "missionEnds": false, "monthlyReport": false }),
         )
         .await;
     assert_eq!(chosen.status.as_u16(), 200, "{}", chosen.text());
@@ -122,7 +122,7 @@ async fn an_export_holds_exactly_the_person_s_own_data() {
     );
     assert_eq!(
         export["notifications"],
-        json!({ "approvals": false, "ownRuns": true, "missionEnds": false })
+        json!({ "approvals": false, "ownRuns": true, "missionEnds": false, "monthlyReport": false })
     );
     // What he wrote and set up.
     assert_eq!(

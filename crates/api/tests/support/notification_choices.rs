@@ -9,9 +9,23 @@ use super::{Client, TestApi};
 
 pub const NOTIFICATIONS: &str = "/account/notifications";
 
-/// The choice, as the API reads and takes it.
+/// The choice, as the API takes it, without the monthly report (ADR-247).
 pub fn chosen(approvals: bool, own_runs: bool, mission_ends: bool) -> Value {
-    json!({ "approvals": approvals, "ownRuns": own_runs, "missionEnds": mission_ends })
+    json!({
+        "approvals": approvals, "ownRuns": own_runs, "missionEnds": mission_ends,
+        "monthlyReport": false,
+    })
+}
+
+/// What `client` chose, as the API reads it, without whether the monthly
+/// report is theirs to ask for.
+pub async fn read_choice(client: &Client<'_>) -> Value {
+    let mut choice: Value = client.get(NOTIFICATIONS).await.json();
+    choice
+        .as_object_mut()
+        .unwrap()
+        .remove("monthlyReportOffered");
+    choice
 }
 
 /// Has `client` choose `choice`.

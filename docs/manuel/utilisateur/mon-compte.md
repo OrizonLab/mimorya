@@ -289,14 +289,17 @@ retirer une liaison (« Retirer la liaison »). Le détail de chaque messagerie 
 
 ## E-mails reçus
 
-Vous choisissez ici trois sortes d'e-mails. Tous sont reçus tant que vous n'avez rien
-décoché.
+Vous choisissez ici les e-mails que vous recevez. Les trois premiers sont reçus tant que
+vous n'avez rien décoché ; le rapport mensuel du bilan ne l'est que si vous le cochez, et
+sa case n'apparaît qu'à qui détient `value:read` (« Consulter le bilan ») sur toute
+l'entreprise.
 
 | Case                                                                            | Ce qu'elle couvre                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | « Les demandes qui attendent ma décision »                                      | Les validations qui vous attendent comme responsable, ou à la place d'un responsable absent, avec la relance la veille de leur échéance ; les compétences que l'assistant propose, si vous les administrez. |
 | « Mes tâches planifiées, missions et déclencheurs qui attendent ma validation » | Leur demande reste en pause jusqu'à votre décision, que vous trouvez dans leur conversation.                                                                                                                |
 | « La fin de mes missions »                                                      | Menées à bien ou arrêtées inachevées, sauf celles que vous arrêtez vous-même.                                                                                                                               |
+| « Le rapport mensuel du bilan »                                                 | Le premier jour ouvré du mois, à partir de 8 h, les quatre chiffres du « Bilan » de l'entreprise pour le mois écoulé, comparés au mois d'avant, avec un lien vers l'écran. Aucun contenu de conversation.   |
 
 1. Cochez ou décochez les cases.
 2. Cliquez sur « Enregistrer » (inactif tant que rien n'a changé).
@@ -304,7 +307,10 @@ décoché.
 La page confirme « Choix enregistré. ». Les e-mails d'invitation, de réinitialisation du
 mot de passe et d'absence déclarée pour vous par un administrateur sont toujours envoyés.
 
-Un e-mail décoché n'est pas envoyé plus tard : il compte comme donné. Les messages que
+Un e-mail décoché n'est pas envoyé plus tard : il compte comme donné. Le rapport mensuel
+part une fois par mois, aux personnes qui l'ont demandé à ce moment-là : coché après son
+envoi, vous recevez celui du mois suivant. Le détail est dans
+[Bilan](bilan.md#rapport-mensuel). Les messages que
 vous recevez dans Slack, Telegram ou Teams ne dépendent pas de ces cases : retirer la
 liaison de la messagerie les arrête.
 
@@ -360,4 +366,5 @@ faut pour cela la permission `user:erase` (voir
 - ADR-094 (e-mails reçus), ADR-116 à ADR-120 (Microsoft 365 relié), ADR-121 à ADR-124
   (Google Workspace relié), ADR-174 et ADR-175 (serveurs autorisés par chacun), ADR-187
   et ADR-188 (export de ses données), ADR-194 (accord Google révoqué), ADR-200 à ADR-203
-  (second facteur), ADR-205 (messagerie standard), ADR-245 et ADR-246 (mon bilan).
+  (second facteur), ADR-205 (messagerie standard), ADR-245 et ADR-246 (mon bilan), ADR-247
+  (rapport mensuel du bilan).

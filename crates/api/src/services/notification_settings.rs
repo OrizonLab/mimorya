@@ -5,7 +5,9 @@
 //! scheduled tasks' runs
 //! and missions' stages awaiting it; the end of their missions. All of
 //! them until they choose otherwise; invitations, password resets and an
-//! absence an administrator declares for them are always sent. A notice
+//! absence an administrator declares for them are always sent. The monthly
+//! report of the « Bilan » is sent only to who asks for it, and holds
+//! `value:read` on the whole company when it leaves (ADR-247). A notice
 //! its recipient chose not to receive is not sent, and audited as refused
 //! (`OPTED_OUT`, `optedOut` in its metadata, `deliver`): it counts as told,
 //! and is not tried again. Each change is audited.
@@ -106,6 +108,7 @@ pub async fn set_own_notification_settings(
         "approvals": chosen.approvals,
         "ownRuns": chosen.own_runs,
         "missionEnds": chosen.mission_ends,
+        "monthlyReport": chosen.monthly_report,
     }));
     append_audit(&mut tx, entry).await?;
     tx.commit().await?;

@@ -15,7 +15,10 @@
 //! (ADR-086); the authors of the missions over are told of their end, and
 //! the skills' administrators of the agent's proposals, and the other
 //! administrators of the policies of the allow policies proposed, each in
-//! one process at a time too (ADR-091, ADR-102, ADR-170); the evaluations of the skills asked for
+//! one process at a time too (ADR-091, ADR-102, ADR-170), as are the
+//! administrators of the settings of their supply near its end (ADR-211)
+//! and, on the first working day of a month, who asked for it of the
+//! monthly report of the « Bilan » (ADR-247); the evaluations of the skills asked for
 //! are played, in the background and one at a time (ADR-104); the people's
 //! connector sessions no run used for a while are released (ADR-174); the
 //! audit log's new entries are sealed in their company's chain, in one
@@ -61,6 +64,7 @@ use crate::services::runs::record_run_event;
 use crate::services::skill_evaluations::wake as play_skill_evaluations;
 use crate::services::skill_proposal_notice::announce_skill_proposals;
 use crate::services::supply_alerts::send_supply_alerts;
+use crate::services::value_report::send_monthly_reports;
 
 const STALE_AFTER: chrono::Duration = chrono::Duration::minutes(15);
 const SWEEP_INTERVAL: Duration = Duration::from_secs(60);
@@ -115,6 +119,12 @@ pub fn spawn_maintenance(services: AppState) -> JoinHandle<()> {
                 Ok(0) => {}
                 Ok(alerted) => tracing::info!(alerted, "Supply alerts sent"),
                 Err(error) => tracing::warn!(error = %error, "Supply alert sweep failed"),
+            }
+            // The « Bilan » of the month ended, to who asked for it (ADR-247).
+            match send_monthly_reports(&services, Utc::now()).await {
+                Ok(0) => {}
+                Ok(companies) => tracing::info!(companies, "Monthly reports sent"),
+                Err(error) => tracing::warn!(error = %error, "Monthly report sweep failed"),
             }
             // Played apart, for as long as they take (ADR-104).
             play_skill_evaluations(&services);
