@@ -1,5 +1,6 @@
 //! The signed-in user's own account: changing their password, choosing the
-//! e-mails they receive (ADR-094), downloading their own data (ADR-187).
+//! e-mails they receive (ADR-094, the monthly report of the « Bilan »:
+//! ADR-247), downloading their own data (ADR-187).
 
 use axum::extract::State;
 use axum::http::HeaderValue;
@@ -12,7 +13,9 @@ use mimorya_core::brand::file_prefix;
 use mimorya_db::repositories::notification_settings::NotificationSettingsRow;
 
 use crate::app::AppState;
-use crate::contract::{Done, InterfaceChange, NotificationSettings, PasswordUpdate};
+use crate::contract::{
+    Done, InterfaceChange, NotificationChoices, NotificationSettings, PasswordUpdate,
+};
 use crate::http::{ApiError, ApiResult, Body};
 use crate::plugins::{Auth, AuthPendingPasswordChange, RequestContext};
 use crate::services::account::{self, PasswordChange};
@@ -21,6 +24,7 @@ use crate::services::notification_settings::{
     own_notification_settings, set_own_notification_settings,
 };
 use crate::services::personal_export::export_own_data;
+use crate::services::value_report::VALUE_PERMISSION;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -92,16 +96,20 @@ async fn change_password(
     }
 }
 
+/// The person's choice, and whether the monthly report of the « Bilan » is
+/// theirs to ask for: who holds `value:read` on the whole company (ADR-247).
 async fn notifications(
     State(state): State<AppState>,
     Auth(identity): Auth,
-) -> ApiResult<Json<NotificationSettings>> {
+) -> ApiResult<Json<NotificationChoices>> {
     let access = state.access.context(identity).await?;
     let chosen = own_notification_settings(&state.db, &access).await?;
-    Ok(Json(NotificationSettings {
+    Ok(Json(NotificationChoices {
         approvals: chosen.approvals,
         own_runs: chosen.own_runs,
         mission_ends: chosen.mission_ends,
+        monthly_report: chosen.monthly_report,
+        monthly_report_offered: access.holds(VALUE_PERMISSION),
     }))
 }
 
@@ -134,6 +142,7 @@ async fn choose_notifications(
         approvals: body.approvals,
         own_runs: body.own_runs,
         mission_ends: body.mission_ends,
+        monthly_report: body.monthly_report,
     };
     set_own_notification_settings(&state.db, &access, chosen).await?;
     Ok(Json(Done::OK))

@@ -75,7 +75,7 @@ pub use memory::{
     MemorySource, MemorySpace, MemoryStatus, ReviewDecision,
 };
 pub use missions::{Mission, MissionList, MissionStatus, NewMission};
-pub use notifications::NotificationSettings;
+pub use notifications::{NotificationChoices, NotificationSettings};
 pub use person_authorizations::{
     PersonAuthorizationState, PersonAuthorizationView, PersonAuthorizations,
 };
@@ -137,6 +137,7 @@ pub fn typescript() -> String {
     declarations.add::<AccountLinks>();
     declarations.add::<AccountLinkStart>();
     declarations.add::<AccountMail>();
+    declarations.add::<NotificationChoices>();
     declarations.add::<PersonAuthorizations>();
     declarations.add::<AccountGateways>();
     declarations.add::<GatewayLinkPreview>();

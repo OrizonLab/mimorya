@@ -4,10 +4,15 @@
 //! never anyone else's. Drawn in one read-only snapshot of the company,
 //! every count of the same instant, from what the platform recorded of
 //! each request (ADR-245) and what the model cost it, the amount it pays
-//! (ADR-212), at each request; never from what was asked or answered.
+//! (ADR-212), at each request; never from what was asked or answered. Its
+//! monthly report leaves by e-mail to who asked for it (ADR-247,
+//! `monthly/`).
 
+mod monthly;
 mod reading;
 mod units;
+
+pub use monthly::{VALUE_REPORT_MAIL_SWEEP, VALUE_REPORT_MAILED, send_monthly_reports};
 
 use chrono::{DateTime, Utc};
 use mimorya_db::Database;
@@ -18,7 +23,8 @@ use crate::contract::{ReportPeriodView, ValueReport};
 use crate::services::AccessContext;
 use crate::services::admin::company_hourly_cost;
 
-const PERMISSION: &str = "value:read";
+/// Reading the company's « Bilan », and receiving its monthly report.
+pub const VALUE_PERMISSION: &str = "value:read";
 
 /// The company's « Bilan » for `period` at `now`, by unit, its hours in
 /// euros at its hourly cost when one is set.
@@ -28,7 +34,7 @@ pub async fn company_report(
     period: ReportPeriodView,
     now: DateTime<Utc>,
 ) -> anyhow::Result<ValueReport> {
-    access.require_tenant_wide(PERMISSION)?;
+    access.require_tenant_wide(VALUE_PERMISSION)?;
     let tenant_id = access.subject.tenant_id;
     let mut tx = db.begin_snapshot(tenant_id).await?;
     let hourly_cost = company_hourly_cost(&mut tx, tenant_id).await?;

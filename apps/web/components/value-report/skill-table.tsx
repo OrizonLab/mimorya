@@ -5,8 +5,9 @@ import { formatHours, formatNumber } from '@/lib/format';
 /**
  * The skills the requests used most, each request counted under the one
  * that gave it its time (ADR-245). In the company's « Bilan », only those
- * `minPeople` people or more used over the period (ADR-246), so that no
- * line stands for one person; in one's own (`minPeople` null), all.
+ * `minPeople` people or more had a request handled with over the period
+ * (ADR-246), so that no line stands for one person; in one's own
+ * (`minPeople` null), all.
  */
 export function SkillTable({
   skills,

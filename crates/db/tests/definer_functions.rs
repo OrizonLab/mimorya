@@ -5,7 +5,7 @@
 
 mod support;
 
-const EXPECTED: [&str; 55] = [
+const EXPECTED: [&str; 56] = [
     "auth_audit_export_token",
     "auth_domain_held_elsewhere",
     "auth_find_identity_provider",
@@ -61,6 +61,7 @@ const EXPECTED: [&str; 55] = [
     "system_unnotified_mission_runs",
     "system_unnotified_scheduled_runs",
     "system_unreplied_gateway_events",
+    "system_value_reports_due",
 ];
 
 #[derive(sqlx::FromRow)]

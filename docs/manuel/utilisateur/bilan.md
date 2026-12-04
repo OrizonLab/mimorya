@@ -141,6 +141,24 @@ tableur, nommé d'après les jours de la période (par exemple
 et sa valeur. Le fichier ne contient que les agrégats de l'écran, jamais le chiffre d'une
 personne ni le contenu d'une conversation.
 
+## Rapport mensuel
+
+Qui détient `value:read` sur toute l'entreprise peut recevoir chaque mois le bilan par
+e-mail : dans « Mon compte », section « E-mails reçus », cochez « Le rapport mensuel du
+bilan », puis « Enregistrer ». Il n'est envoyé à personne tant que personne ne l'a coché.
+
+- **Quand** : le premier jour ouvré du mois, à partir de 8 h (heure de Paris). Un samedi,
+  un dimanche ou un jour férié le repousse au jour ouvré suivant.
+- **Ce qu'il contient** : pour le mois écoulé, comparés au mois d'avant, les quatre
+  chiffres du haut de l'écran : demandes traitées, heures gagnées estimées (et leur valeur
+  en euros si le coût horaire moyen est saisi), coût de l'IA payé par l'entreprise, coût
+  de l'IA par heure gagnée ; puis comment le temps gagné est estimé et un lien vers
+  « Bilan ». Comme l'écran, il dit « aucune estimation » plutôt que zéro quand aucune
+  demande du mois n'a été estimée. Ni unité, ni personne, ni contenu de conversation.
+- **Une fois par mois** : un rapport coché après son envoi arrive le mois suivant. Qui
+  perd `value:read` ne le reçoit plus, même coché.
+- **Tracé** : chaque envoi est inscrit au journal d'audit, sans l'adresse ni les chiffres.
+
 ## Bon à savoir
 
 - **Une estimation, pas une mesure.** Le temps gagné dépend des réponses des personnes et
@@ -173,7 +191,10 @@ personne ni le contenu d'une conversation.
 ## Références
 
 - ADR-245 (issue des demandes, avis de la personne, temps des compétences), ADR-246
-  (écran « Bilan » et « Mon bilan »), ADR-212 (montants payés par l'entreprise).
+  (écran « Bilan » et « Mon bilan »), ADR-247 (rapport mensuel), ADR-212 (montants payés
+  par l'entreprise).
 - `apps/web/app/(app)/value/page.tsx`, `apps/web/components/value-report/`,
   `crates/api/src/routes/value_report.rs`, `crates/api/src/services/value_report/`,
-  `crates/core/src/value_report/`, `crates/db/src/repositories/value_report.rs`.
+  `crates/core/src/value_report/`, `crates/db/src/repositories/value_report.rs`,
+  `crates/api/src/services/value_report/monthly/` (rapport mensuel),
+  `crates/core/src/working_days.rs` (jours ouvrés).

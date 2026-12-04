@@ -2,12 +2,22 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button, Card, Checkbox, ErrorNote, Loaded } from '@/components/ui';
-import { api, useAction, useApiData, type NotificationSettings } from '@/lib/api';
+import {
+  api,
+  useAction,
+  useApiData,
+  type NotificationChoices,
+  type NotificationSettings,
+} from '@/lib/api';
 import { useSyncedState } from '@/lib/use-synced-state';
 
 const NOTIFICATIONS = '/account/notifications';
 
-/** Each kind of e-mail one may choose not to receive, with what it is. */
+/**
+ * Each kind of e-mail one may choose to receive or not, with what it is;
+ * the monthly report only to who may read the company's « Bilan »
+ * (ADR-247).
+ */
 const KINDS: { key: keyof NotificationSettings; label: string; detail: string }[] = [
   {
     key: 'approvals',
@@ -26,30 +36,37 @@ const KINDS: { key: keyof NotificationSettings; label: string; detail: string }[
     label: 'La fin de mes missions',
     detail: 'Menées à bien ou arrêtées inachevées, sauf celles que vous arrêtez vous-même.',
   },
+  {
+    key: 'monthlyReport',
+    label: 'Le rapport mensuel du bilan',
+    detail:
+      'Le premier jour ouvré du mois, les quatre chiffres du « Bilan » de l’entreprise pour le mois écoulé, comparés au mois d’avant, avec un lien vers l’écran. Aucun contenu de conversation. Envoyé seulement si vous le demandez.',
+  },
 ];
 
 /** The e-mails the signed-in person receives from the platform (ADR-094). */
 export function NotificationForm() {
-  const state = useApiData<NotificationSettings>(NOTIFICATIONS);
+  const state = useApiData<NotificationChoices>(NOTIFICATIONS);
   return (
     <Loaded state={state}>
-      {(data) => <NotificationChoices data={data} onSaved={state.reload} />}
+      {(data) => <NotificationChoiceForm data={data} onSaved={state.reload} />}
     </Loaded>
   );
 }
 
-function NotificationChoices({
+function NotificationChoiceForm({
   data,
   onSaved,
 }: {
-  data: NotificationSettings;
+  data: NotificationChoices;
   onSaved: () => void;
 }) {
   // Started again from each reloaded choice (ADR-041).
   const [choice, setChoice] = useSyncedState(data);
   const [done, setDone] = useState(false);
   const action = useAction();
-  const unchanged = KINDS.every(({ key }) => choice[key] === data[key]);
+  const kinds = KINDS.filter(({ key }) => key !== 'monthlyReport' || data.monthlyReportOffered);
+  const unchanged = kinds.every(({ key }) => choice[key] === data[key]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -58,6 +75,7 @@ function NotificationChoices({
       approvals: choice.approvals,
       ownRuns: choice.ownRuns,
       missionEnds: choice.missionEnds,
+      monthlyReport: choice.monthlyReport,
     } satisfies NotificationSettings;
     if (await action.run(() => api.put(NOTIFICATIONS, body))) {
       setDone(true);
@@ -69,7 +87,7 @@ function NotificationChoices({
     <Card className="max-w-2xl p-4">
       <form aria-label="E-mails reçus" onSubmit={submit} className="flex flex-col gap-3">
         <p className="font-medium">E-mails reçus</p>
-        {KINDS.map(({ key, label, detail }) => (
+        {kinds.map(({ key, label, detail }) => (
           <div key={key} className="flex flex-col gap-0.5">
             <label className="flex items-center gap-2 text-sm">
               <Checkbox

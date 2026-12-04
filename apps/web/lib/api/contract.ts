@@ -2921,9 +2921,16 @@ botToken: string,
 enabled?: boolean, };
 
 /**
- * `GET /account/notifications`, and the body of its `PUT`: each kind of
- * e-mail, received or not. Invitations and password resets are always
- * sent.
+ * `GET /account/notifications`: what the person chose, and whether the
+ * monthly report is theirs to ask for (`value:read` on the whole
+ * company), its choice shown only then.
+ */
+export type NotificationChoices = { approvals: boolean, ownRuns: boolean, missionEnds: boolean, monthlyReport: boolean, monthlyReportOffered: boolean, };
+
+/**
+ * The body of `PUT /account/notifications`, and what a person's export
+ * tells of it: each kind of e-mail, received or not. Invitations and
+ * password resets are always sent.
  */
 export type NotificationSettings = {
 /**
@@ -2939,7 +2946,12 @@ ownRuns: boolean,
 /**
  * The end of their missions.
  */
-missionEnds: boolean, };
+missionEnds: boolean,
+/**
+ * The monthly report of the « Bilan » (ADR-247), sent only to who
+ * asked for it and holds `value:read` on the whole company.
+ */
+monthlyReport: boolean, };
 
 /**
  * Answer of `POST /admin/connectors/{id}/oauth/authorization`: where to

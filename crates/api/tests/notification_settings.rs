@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use support::manager_approvals::{applying, catch_up, due_in, paused_ago, route_to_managers};
 use support::mission_notices::{awaiting, end_notices, end_notified, tell_ends, told};
 use support::missions::{approving_review, entrust, executing, read, stop};
-use support::notification_choices::{NOTIFICATIONS, audited, choose, chosen};
+use support::notification_choices::{NOTIFICATIONS, audited, choose, chosen, read_choice};
 use support::queue::take_queued;
 use support::{Client, TestApi, email};
 use uuid::Uuid;
@@ -24,31 +24,19 @@ async fn each_person_chooses_their_own_e_mails() {
     let api = TestApi::start().await;
     let marc = api.sign_in(user::MARC).await;
     let nadia = api.sign_in(user::NADIA).await;
-    assert_eq!(
-        marc.get(NOTIFICATIONS).await.json(),
-        chosen(true, true, true)
-    );
+    assert_eq!(read_choice(&marc).await, chosen(true, true, true));
 
     choose(&marc, chosen(false, true, false)).await;
-    assert_eq!(
-        marc.get(NOTIFICATIONS).await.json(),
-        chosen(false, true, false)
-    );
+    assert_eq!(read_choice(&marc).await, chosen(false, true, false));
     // Another's choice stays theirs.
-    assert_eq!(
-        nadia.get(NOTIFICATIONS).await.json(),
-        chosen(true, true, true)
-    );
+    assert_eq!(read_choice(&nadia).await, chosen(true, true, true));
     let unknown = marc
-        .put(NOTIFICATIONS, json!({ "approvals": true, "ownRuns": true, "missionEnds": true, "userId": user::NADIA }))
+        .put(NOTIFICATIONS, json!({ "approvals": true, "ownRuns": true, "missionEnds": true, "monthlyReport": false, "userId": user::NADIA }))
         .await;
     assert_eq!(unknown.status, StatusCode::BAD_REQUEST);
     let partial = marc.put(NOTIFICATIONS, json!({ "approvals": true })).await;
     assert_eq!(partial.status, StatusCode::BAD_REQUEST);
-    assert_eq!(
-        nadia.get(NOTIFICATIONS).await.json(),
-        chosen(true, true, true)
-    );
+    assert_eq!(read_choice(&nadia).await, chosen(true, true, true));
 
     let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
     let changes: Vec<(Uuid, Value)> = sqlx::query_as(
