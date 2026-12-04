@@ -38,7 +38,7 @@ async fn a_skill_s_time_is_set_by_those_who_manage_the_skills() {
     let id = skill(&paul, "relance-estimee", None).await;
     let path = format!("{SKILLS}/{id}/time-saved");
     let shown = paul.get(&format!("{SKILLS}/{id}")).await.json();
-    assert_eq!(shown["minutesSaved"], Value::Null);
+    assert_eq!(shown["skill"]["minutesSaved"], Value::Null);
     assert!(audited(&api, "skill.time_saved_set").await.is_empty());
 
     for refused in [0, 481] {
@@ -56,7 +56,7 @@ async fn a_skill_s_time_is_set_by_those_who_manage_the_skills() {
     // The same again changes nothing, and writes nothing.
     paul.put(&path, json!({ "minutesSaved": 20 })).await;
     let shown = paul.get(&format!("{SKILLS}/{id}")).await.json();
-    assert_eq!(shown["minutesSaved"], 20);
+    assert_eq!(shown["skill"]["minutesSaved"], 20);
 
     // Someone who does not manage the skills sets nothing.
     let refusal = marc.put(&path, json!({ "minutesSaved": 480 })).await;
@@ -99,7 +99,7 @@ async fn a_catalogue_skill_comes_with_its_time() {
     assert_eq!(added.status, StatusCode::CREATED, "{}", added.text());
     let id = added.json()["id"].as_str().unwrap().to_owned();
     let shown = paul.get(&format!("{SKILLS}/{id}")).await.json();
-    assert_eq!(shown["minutesSaved"], 15);
+    assert_eq!(shown["skill"]["minutesSaved"], 15);
     let entries = audited(&api, "skill.added_from_catalog").await;
     assert_eq!(entries.last().unwrap()["minutesSaved"], 15);
     remove(&paul, &id).await;
