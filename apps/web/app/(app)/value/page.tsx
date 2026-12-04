@@ -18,8 +18,11 @@ export default function ValuePage() {
             </p>
             <p>
               Ils sont regroupés par unité de l’organigramme : une unité de moins de cinq personnes
-              actives sur la période est comptée dans « Autres », qui en réunit cinq au moins. Aucun
-              chiffre ne porte sur une personne ; chacun voit le sien dans « Mon compte ».
+              actives sur la période est comptée dans « Autres », qui en réunit cinq au moins, et
+              une compétence que moins de cinq personnes ont utilisée n’est pas listée. Aucune ligne
+              ne nomme une personne ; mais un jour de l’évolution, une petite entreprise ou la
+              différence entre deux lectures peuvent ne refléter l’activité que de quelques
+              personnes. Chacun voit son propre bilan dans « Mon compte ».
             </p>
             <p>
               Ce bilan porte sur l’activité des équipes : informez votre CSE avant de l’ouvrir à la

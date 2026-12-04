@@ -2,6 +2,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use uuid::Uuid;
 
 use super::*;
+use crate::authz::{OrgTree, OrgUnit, OrgUnitType};
 use crate::time_saved::RequestOutcome;
 
 fn at(text: &str) -> DateTime<Utc> {
@@ -232,6 +233,54 @@ fn a_remainder_of_one_to_four_people_takes_the_smallest_unit_with_it() {
     assert!(fold_smallest(&mut shown, &people));
     assert!(shown.is_empty());
     assert!(!fold_smallest(&mut shown, &people));
+}
+
+#[test]
+fn a_skill_fewer_than_five_people_used_is_not_listed() {
+    let (shared, own) = (Uuid::new_v4(), Uuid::new_v4());
+    let people = [(shared, MIN_UNIT_PEOPLE), (own, 1)];
+    assert_eq!(shown_skills(&people), [shared]);
+    assert!(shown_skills(&[(own, MIN_UNIT_PEOPLE - 1)]).is_empty());
+}
+
+#[test]
+fn two_units_of_the_same_name_are_told_by_their_path() {
+    let unit = |name: &str, parent| OrgUnit {
+        id: Uuid::new_v4(),
+        parent_id: parent,
+        name: name.to_string(),
+        unit_type: OrgUnitType::Team,
+        lead_user_id: None,
+    };
+    let company = unit("Néo", None);
+    let (lyon, lille) = (
+        unit("Lyon", Some(company.id)),
+        unit("Lille", Some(company.id)),
+    );
+    let (first, second) = (
+        unit("Atelier", Some(lyon.id)),
+        unit("Atelier", Some(lille.id)),
+    );
+    let support = unit("Support", Some(company.id));
+    let gone = Uuid::new_v4();
+    let names = [
+        (first.id, "Atelier".to_string()),
+        (second.id, "Atelier".to_string()),
+        (support.id, "Support".to_string()),
+        (gone, "Support".to_string()),
+    ];
+    let ids = (first.id, second.id, support.id);
+    let tree = OrgTree::new(vec![company, lyon, lille, first, second, support]).unwrap();
+    assert_eq!(
+        unit_labels(&names, &tree),
+        [
+            (ids.0, "Néo › Lyon › Atelier".to_string()),
+            (ids.1, "Néo › Lille › Atelier".to_string()),
+            (ids.2, "Néo › Support".to_string()),
+            // Removed since: its name.
+            (gone, "Support".to_string()),
+        ]
+    );
 }
 
 #[test]

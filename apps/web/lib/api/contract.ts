@@ -4234,7 +4234,8 @@ units: Array<ValueUnit> | null,
  */
 minUnitPeople: number,
 /**
- * The skills the requests used most, ten at most.
+ * The skills the requests used most, ten at most; in the company's,
+ * only those five people or more used over the period.
  */
 skills: Array<ValueSkill>, };
 
@@ -4248,8 +4249,13 @@ export type ValueSkill = { name: string, requests: number, minutesSaved: number,
  */
 export type ValueUnit = {
 /**
+ * None for « Autres ».
+ */
+id: string | null,
+/**
  * None for « Autres »: the units of fewer people, the people without
- * a unit and the units since removed.
+ * a unit and the units since removed. Its path in the organisation
+ * chart when another unit shown has the same name.
  */
 name: string | null,
 /**

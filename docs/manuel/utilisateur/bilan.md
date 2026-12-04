@@ -20,8 +20,8 @@ compte » (voir [Mon bilan](mon-compte.md#mon-bilan)).
 
 Le bilan porte sur l'activité des équipes. Si votre entreprise a un comité social et
 économique (CSE), informez-le avant d'ouvrir le bilan à la direction : ce qu'il mesure,
-d'où viennent ses chiffres et ce qu'il ne montre pas (aucun chiffre par personne, aucun
-contenu de conversation). Le [registre des traitements](../administration/registre-traitements.md)
+d'où viennent ses chiffres et ce qu'il ne montre pas (aucune ligne par personne, aucun
+contenu de conversation), et ses limites (voir « Bon à savoir »). Le [registre des traitements](../administration/registre-traitements.md)
 décrit ce traitement, « Temps gagné ».
 
 ## D'où viennent les chiffres
@@ -53,12 +53,12 @@ rien à mesurer. »
 
 ## Les quatre chiffres
 
-| Chiffre                           | Ce qu'il compte                                                                                                                                                                                                           |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| « Demandes traitées »             | Les demandes terminées, qu'une action y ait été refusée ou non ; ni celles qui ont échoué, ni celles qui ont été arrêtées.                                                                                                |
-| « Heures gagnées (estimation) »   | Le temps gagné estimé (voir ci-dessous). Avec un coût horaire moyen saisi, il est converti en euros : « soit environ 83 €, à 40 € de l’heure ». Sans aucune estimation sur la période, l'écran dit « Aucune estimation ». |
-| « Coût de l’IA »                  | Ce que l'IA a coûté à l'entreprise, en dollars US : le montant qu'elle paie, jamais le coût de l'exploitant (voir [Consommation](../administration/consommation.md)).                                                     |
-| « Coût de l’IA par heure gagnée » | Le coût de l'IA divisé par les heures gagnées, en dollars US ; « Aucune heure estimée » sans heure gagnée.                                                                                                                |
+| Chiffre                           | Ce qu'il compte                                                                                                                                                                                                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| « Demandes traitées »             | Les demandes terminées, qu'une action y ait été refusée ou non ; ni celles qui ont échoué, ni celles qui ont été arrêtées.                                                                                                                                                                                   |
+| « Heures gagnées (estimation) »   | Le temps gagné estimé (voir ci-dessous). Avec un coût horaire moyen saisi, il est converti en euros : « soit environ 83 €, à 40 € de l’heure ». Sans aucune estimation sur la période, l'écran dit « Aucune estimation ».                                                                                    |
+| « Coût de l’IA »                  | Ce que l'IA a coûté à l'entreprise, en dollars US : le montant qu'elle paie, jamais le coût de l'exploitant (voir [Consommation](../administration/consommation.md)). Sur sa propre clé, une estimation aux prix publics des modèles, ou à ceux que donne l'exploitant ; un modèle non tarifé compte pour 0. |
+| « Coût de l’IA par heure gagnée » | Le coût de l'IA divisé par les heures gagnées, en dollars US ; « Aucune heure estimée » sans heure gagnée.                                                                                                                                                                                                   |
 
 Sous chaque chiffre, « Période précédente : » donne celui de la période comparée, et son
 évolution en pourcentage quand elle se calcule.
@@ -103,17 +103,24 @@ heures gagnées. Les unités sont listées par nom, jamais classées.
   La plus petite unité y est alors ajoutée, jusqu'à ce qu'il en réunisse cinq.
 - Une demande compte dans l'unité principale de la personne au moment où elle s'est
   terminée.
+- Deux unités de même nom sont désignées par leur place dans l'organigramme
+  (« Lyon › Atelier », « Lille › Atelier »).
 
-Aucun chiffre ne porte sur une personne. Dans une entreprise où moins de cinq personnes
-font des demandes, seule la ligne « Autres » apparaît.
+Aucune ligne ne nomme une personne. Dans une entreprise où moins de cinq personnes font
+des demandes, seule la ligne « Autres » apparaît : c'est toute l'entreprise, comme les
+chiffres du haut.
 
 ## Compétences les plus utilisées
 
 Les dix compétences les plus utilisées sur la période, avec leurs demandes et le temps
 qu'elles ont fait gagner. Une demande est comptée sous la compétence qui lui a donné son
-temps : celle dont le temps est le plus grand, quand elle en a utilisé plusieurs. Une
-compétence supprimée depuis n'est plus listée ; ses demandes restent comptées dans les
-totaux.
+temps : celle dont le temps est le plus grand, quand elle en a utilisé plusieurs.
+
+Dans le bilan de l'entreprise, une compétence que moins de cinq personnes ont utilisée sur
+la période n'est pas listée : sa ligne serait sinon le chiffre de ces seules personnes,
+celle par exemple que tient seule la personne chargée de la paie. Dans « Mon bilan »,
+chacun voit toutes les siennes. Une compétence non listée, ou supprimée depuis, garde ses
+demandes dans les totaux.
 
 ## Validations et avis
 
@@ -139,7 +146,14 @@ personne ni le contenu d'une conversation.
   part des demandes avec un avis le dit.
 - **Des chiffres à partir de la mise à jour qui les enregistre.** Les demandes terminées
   avant cette mise à jour ne sont pas comptées.
-- **Un compte effacé** : ses demandes restent comptées dans son unité, sans lui.
+- **Un compte effacé** : ses demandes restent comptées dans son unité, sans lui ; il ne
+  compte plus parmi les personnes actives.
+- **Ce que le seuil de cinq personnes ne couvre pas.** Il porte sur les lignes des unités
+  et des compétences, sur toute la période. Un point de l'évolution, un jour où une seule
+  personne a travaillé, une entreprise de moins de cinq personnes, ou la différence entre
+  deux lectures (le mois en cours relu quelques minutes plus tard, un trimestre moins ses
+  mois) peuvent ne refléter l'activité que de quelques personnes. Dites-le au CSE ; le
+  bilan sert à suivre l'apport de l'assistant, pas le travail de chacun.
 
 ## Voir aussi
 

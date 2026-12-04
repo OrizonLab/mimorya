@@ -18631,18 +18631,26 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
     à quatre, la plus petite unité montrée la rejoint (`fold_smallest`), les personnes de
     chacune relues par la base. Une demande compte dans l'unité principale de la personne à
     sa fin (ADR-245). Les unités sont listées par nom, « Autres » en dernier, jamais
-    classées ; chaque ligne donne ses personnes actives, ses demandes et ses heures ;
+    classées ; deux unités de même nom, sur deux sites par exemple, sont nommées par leur
+    chemin dans l'organigramme (`unit_labels`), chaque ligne portant aussi l'identifiant de
+    son unité ; chaque ligne donne ses personnes actives, ses demandes et ses heures ;
   - **compétences les plus utilisées** : dix au plus, par demandes, puis par heures, puis
     par nom ; une demande est comptée sous la compétence que le registre a retenue pour
-    elle, celle qui fait gagner le plus. Une compétence supprimée quitte la liste, ses
-    demandes restent dans les totaux ;
+    elle, celle qui fait gagner le plus. Dans le bilan de l'entreprise, une compétence
+    n'est listée que si cinq personnes au moins l'ont utilisée sur la période
+    (`shown_skills`, mêmes `MIN_UNIT_PEOPLE` que les unités, les personnes de chaque
+    compétence comptées par la base) : la compétence « Préparer la paie » de la seule
+    gestionnaire de paie donnerait sinon à la direction ses demandes et le temps qu'elle a
+    dit gagner. Dans « Mon bilan », chacun voit toutes les siennes. Une compétence non
+    listée, ou supprimée, garde ses demandes dans les totaux ;
   - **validations et avis** : la part des actions validées et refusées parmi celles qu'une
     personne a décidées, et celle des demandes avec un avis parmi celles qui pouvaient en
     recevoir un ;
   - **la méthode, en un clic** : « Comment le temps gagné est-il estimé ? », un
     `<details>` natif, dit la règle, combien de demandes de la période sont estimées
     d'après la réponse de la personne, d'après leur compétence, et combien sont comptées
-    zéro ;
+    zéro ; et, comme « Consommation », que le coût sur la propre clé de l'entreprise est
+    estimé aux prix publics, un modèle non tarifé comptant pour 0 ;
   - **des graphiques accessibles** : l'évolution montre une mesure à la fois (une seule
     échelle), choisie par des boutons radio. Ses barres sont dessinées en CSS, sans
     bibliothèque. Le dessin porte `role="img"` et un résumé en `aria-label`, chaque barre
@@ -18668,9 +18676,20 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
 
 - **Conséquences** :
   - aucune donnée nouvelle : le bilan lit le registre des issues (ADR-245) et la
-    consommation (ADR-197), sous la RLS de l'entreprise, à chaque lecture ;
-  - un chiffre par personne n'existe nulle part pour la direction : ni route, ni
-    paramètre, ni ligne d'unité de moins de cinq personnes, ni « Autres » de une à quatre ;
+    consommation (ADR-197), sous la RLS de l'entreprise, à chaque lecture, dans une
+    transaction en lecture seule à instantané unique (`begin_snapshot`) : les personnes des
+    unités et les demandes sont comptées au même instant, et « Autres » ne peut tenir les
+    chiffres d'une personne terminant une demande entre deux lectures ;
+  - une ligne par personne n'existe nulle part pour la direction : ni route, ni
+    paramètre, ni ligne d'unité ou de compétence de moins de cinq personnes, ni « Autres »
+    de une à quatre (sauf à être toute l'entreprise, comme ses totaux) ;
+  - limite acceptée : le seuil porte sur les lignes de la période entière. Un point de
+    l'évolution (un jour où une seule personne a travaillé), une entreprise de moins de
+    cinq personnes, ou la différence entre deux lectures (le mois en cours relu quelques
+    minutes plus tard, un trimestre moins ses mois) peuvent refléter l'activité de peu de
+    personnes. Les masquer demanderait de compter les personnes de chaque point et de
+    chaque différence possible, sans protéger contre la soustraction ; le manuel le dit
+    pour l'information du CSE, et le bilan reste un suivi de l'apport de l'assistant ;
   - une entreprise de moins de cinq personnes actives ne voit qu'« Autres », c'est-à-dire
     son total ;
   - la carte « Coût horaire moyen » de « Consommation » n'est montrée qu'à qui peut
@@ -18682,10 +18701,13 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
       court, heure d'été, douze mois), les pas de l'évolution, la règle
       d'estimation sur les comptes, les euros et le coût par heure, une unité de moins de
       cinq personnes dans « Autres », « Autres » de une à quatre personnes qui prend la
-      plus petite unité, les compétences et les unités dans leur ordre ;
+      plus petite unité, une compétence de moins de cinq personnes non listée, deux unités
+      de même nom nommées par leur chemin, les compétences et les unités dans leur ordre ;
     - `crates/api/tests/value_report.rs` : les chiffres de l'entreprise sur des données
       connues, par unité, comparés, le coût au montant payé, sans coût horaire en heures
-      seulement, une compétence supprimée hors de la liste ; « Autres » de cinq personnes
+      seulement, une compétence d'une seule personne absente du bilan de l'entreprise et
+      présente dans le sien, une compétence supprimée hors de la liste, l'identifiant de
+      chaque unité ; « Autres » de cinq personnes
       ou d'aucune ; chacun lit le sien et pas celui d'un autre, sans coût horaire ni
       unités, aucun paramètre ne nommant une personne ; le bilan de l'entreprise refusé à
       qui n'a pas `value:read` ou ne l'a que sur une unité ; une période inconnue

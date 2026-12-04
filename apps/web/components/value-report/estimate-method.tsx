@@ -31,7 +31,9 @@ export function EstimateMethod({ report, own }: { report: ValueReport; own: bool
         </p>
         <p>
           Le coût de l’IA est le montant que paie l’entreprise, en dollars : il n’est pas converti
-          en euros.
+          en euros. Sur sa propre clé, c’est une estimation à partir des prix publics des modèles,
+          ou de ceux que donne l’exploitant, les modèles non tarifés comptant pour 0 ; sur le modèle
+          de la plateforme, le montant refacturé par l’exploitant.
           {own
             ? ' Il compte ici les appels faits pour vos seules demandes.'
             : report.hourlyCostEuros === null

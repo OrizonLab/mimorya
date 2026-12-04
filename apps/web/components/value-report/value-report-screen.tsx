@@ -51,7 +51,7 @@ function Report({ report, own }: { report: ValueReport; own: boolean }) {
       <EstimateMethod report={report} own={own} />
       <Evolution report={report} />
       {report.units && <UnitTable units={report.units} minPeople={report.minUnitPeople} />}
-      <SkillTable skills={report.skills} />
+      <SkillTable skills={report.skills} minPeople={own ? null : report.minUnitPeople} />
       <Shares figures={report.current} />
       <div>
         <Button type="button" variant="secondary" onClick={download}>

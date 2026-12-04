@@ -2,57 +2,51 @@
 //! their tallies and costs read in the company's transaction, drawn by the
 //! domain (`mimorya_core::value_report`); the company's units shown apart
 //! when five people or more made a request there, the others together,
-//! five or none; the units and skills named.
-
-use std::collections::HashMap;
+//! five or none (`units.rs`); its skills listed when five people or more
+//! used them, one's own all of theirs; the units and skills named.
 
 use chrono::{DateTime, Utc};
+use mimorya_core::authz::OrgTree;
 use mimorya_core::time_saved::RequestOutcome;
 use mimorya_core::time_zone::PLATFORM_TIME_ZONE;
 use mimorya_core::value_report::{
     DayTally, Drawn, Figures, Granularity, MIN_UNIT_PEOPLE, OutcomeTally, ReportPeriod, Span, draw,
-    fold_smallest, ordered_units, shown_units, spans, too_few, top_skills,
+    shown_skills, spans, top_skills,
 };
 use mimorya_db::TenantTx;
 use mimorya_db::repositories::value_report::{
-    OutcomeTallyRow, daily_costs, outcome_tallies, people_outside, skill_names, unit_names,
-    unit_people,
+    OutcomeTallyRow, daily_costs, outcome_tallies, skill_names, skill_people,
 };
 use uuid::Uuid;
 
+use super::units::{unit_lines, units};
 use crate::contract::{
     ReportPeriodView, SeriesGranularityView, ValueFigures, ValuePoint, ValueReport, ValueSkill,
-    ValueUnit,
 };
 
 /// Whose figures a « Bilan » tells.
-pub(super) enum Whose {
-    /// The company's, by unit, at its hourly cost.
-    Company { hourly_cost: Option<i32> },
+pub(super) enum Whose<'a> {
+    /// The company's, by unit as `tree` names them, at its hourly cost.
+    Company {
+        hourly_cost: Option<i32>,
+        tree: &'a OrgTree,
+    },
     /// One person's, theirs alone.
     Person(Uuid),
 }
 
-/// The company's units over a period: those shown apart, the people of
-/// each, and those of the others together.
-struct Units {
-    shown: Vec<Uuid>,
-    people: HashMap<Uuid, i64>,
-    others: i64,
-}
-
 pub(super) async fn report(
     tx: &mut TenantTx,
-    whose: Whose,
+    whose: Whose<'_>,
     period: ReportPeriodView,
     now: DateTime<Utc>,
 ) -> anyhow::Result<ValueReport> {
     let chosen = report_period(period);
     let spans = spans(chosen, now);
     let granularity = chosen.granularity();
-    let (person, hourly_cost) = match whose {
-        Whose::Company { hourly_cost } => (None, hourly_cost),
-        Whose::Person(user_id) => (Some(user_id), None),
+    let (person, hourly_cost, tree) = match whose {
+        Whose::Company { hourly_cost, tree } => (None, hourly_cost, Some(tree)),
+        Whose::Person(user_id) => (Some(user_id), None, None),
     };
     let units = match person {
         None => Some(units(tx, &spans.current).await?),
@@ -62,11 +56,11 @@ pub(super) async fn report(
     let current = drawn(tx, &spans.current, granularity, person, shown).await?;
     let previous = drawn(tx, &spans.previous, granularity, person, &[]).await?;
 
-    let unit_lines = match &units {
-        Some(units) => Some(unit_lines(tx, units, &current).await?),
-        None => None,
+    let unit_lines = match (&units, tree) {
+        (Some(units), Some(tree)) => Some(unit_lines(tx, tree, units, &current).await?),
+        _ => None,
     };
-    let skills = skill_lines(tx, &current).await?;
+    let skills = skill_lines(tx, &spans.current, person, &current).await?;
     Ok(ValueReport {
         period,
         first_day: spans.current.first_day.to_string(),
@@ -127,59 +121,20 @@ fn day_tally(row: &OutcomeTallyRow) -> DayTally {
     }
 }
 
-/// The units shown apart over `span`; while « Autres » would hold one to
-/// four people, the smallest of them joins it.
-async fn units(tx: &mut TenantTx, span: &Span) -> anyhow::Result<Units> {
-    let people = unit_people(tx, span.start, span.end).await?;
-    let mut shown = shown_units(&people);
-    loop {
-        let others = people_outside(tx, span.start, span.end, &shown).await?;
-        if !too_few(others) || !fold_smallest(&mut shown, &people) {
-            return Ok(Units {
-                shown,
-                people: people.into_iter().collect(),
-                others,
-            });
-        }
-    }
-}
-
-/// The units shown apart, by name, then « Autres » when anyone is there.
-async fn unit_lines(
+/// The skills the requests used most: in the company's, those five people
+/// or more used over `span`, so that no line stands for one person; in
+/// one's own, all of one's. A skill left out, or since removed, keeps its
+/// requests counted in the totals.
+async fn skill_lines(
     tx: &mut TenantTx,
-    units: &Units,
+    span: &Span,
+    person: Option<Uuid>,
     current: &Drawn,
-) -> anyhow::Result<Vec<ValueUnit>> {
-    let names: HashMap<Uuid, String> = unit_names(tx, &units.shown).await?.into_iter().collect();
-    let mut lines = Vec::new();
-    for unit in &units.shown {
-        // A unit removed meanwhile is left out, its requests still in the
-        // totals.
-        let Some(name) = names.get(unit) else {
-            continue;
-        };
-        let figures = current.units.get(&Some(*unit)).copied().unwrap_or_default();
-        let people = units.people.get(unit).copied().unwrap_or(0);
-        lines.push((Some(name.clone()), (people, figures)));
-    }
-    if let Some(figures) = current.units.get(&None) {
-        lines.push((None, (units.others, *figures)));
-    }
-    Ok(ordered_units(lines)
-        .into_iter()
-        .map(|(name, (people, figures))| ValueUnit {
-            name,
-            people,
-            requests: figures.requests,
-            minutes_saved: figures.minutes_saved,
-        })
-        .collect())
-}
-
-/// The skills the requests used most; a skill since removed is no longer
-/// listed, its requests still counted in the totals.
-async fn skill_lines(tx: &mut TenantTx, current: &Drawn) -> anyhow::Result<Vec<ValueSkill>> {
-    let ids: Vec<Uuid> = current.skills.keys().copied().collect();
+) -> anyhow::Result<Vec<ValueSkill>> {
+    let ids: Vec<Uuid> = match person {
+        Some(_) => current.skills.keys().copied().collect(),
+        None => shown_skills(&skill_people(tx, span.start, span.end).await?),
+    };
     let named: Vec<(String, Figures)> = skill_names(tx, &ids)
         .await?
         .into_iter()

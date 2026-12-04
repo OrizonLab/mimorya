@@ -1,8 +1,9 @@
 //! The « Bilan » (ADR-246) on known figures: the company's, by unit, to who
 //! holds `value:read` company-wide, a unit of fewer than five people told
-//! with the others, the others five people or none, compared with the
-//! period before it; each person's own, theirs alone; no route gives a
-//! person's figures to anyone else, and no company's to another.
+//! with the others, the others five people or none, a skill fewer than
+//! five people used not listed, compared with the period before it; each
+//! person's own, theirs alone; no route gives a person's figures to anyone
+//! else, and no company's to another.
 
 mod support;
 
@@ -29,16 +30,19 @@ fn moments() -> (DateTime<Utc>, DateTime<Utc>) {
 }
 
 /// The north team's five people, the south team's two, Claire without a
-/// unit, two requests failed elsewhere, two skills; their requests and
-/// calls in the previous month, one in the month before.
+/// unit, two requests failed elsewhere, two skills (the first the north
+/// team's five used, the second Claire's alone); their requests and calls
+/// in the previous month, one in the month before.
 async fn known_figures(api: &TestApi, alpha: Uuid, beta: Uuid) {
     let (at, before) = moments();
     let neo = tenant::ID;
     let north = Some(unit::TEAM_NORTH);
     let south = Some(unit::TEAM_SOUTH);
     let requests = [
+        // Answered: the answer wins over the skill.
         Request {
             answer: Some(30),
+            skill: Some((alpha, 20)),
             ..Request::of(user::JULIEN, north)
         },
         Request {
@@ -161,14 +165,21 @@ async fn the_company_s_figures_are_told_by_unit_and_compared() {
         [json!(["Équipe Nord", 5, 4, 50]), json!([null, 5, 3, 75]),]
     );
     assert!(!report.to_string().contains("Équipe Sud"));
+    assert_eq!(report["units"][0]["id"], unit::TEAM_NORTH.to_string());
+    assert_eq!(report["units"][1]["id"], Value::Null);
 
-    // Each request counted under the skill that gave it its time.
+    // Each request counted under the skill that gave it its time; the one
+    // Claire alone used is not listed, its request still in the totals.
     assert_eq!(
         report["skills"],
-        json!([
-            { "name": "bilan-alpha", "requests": 3, "minutesSaved": 20 },
-            { "name": "bilan-beta", "requests": 1, "minutesSaved": 15 },
-        ])
+        json!([{ "name": "bilan-alpha", "requests": 4, "minutesSaved": 50 }])
+    );
+    assert!(!report.to_string().contains("bilan-beta"));
+    // Hers in her own.
+    let claire = api.sign_in(user::CLAIRE).await.get(OWN).await.json();
+    assert_eq!(
+        claire["skills"],
+        json!([{ "name": "bilan-beta", "requests": 1, "minutesSaved": 15 }])
     );
     // Every day of the month, the requests on theirs.
     let series = report["series"].as_array().unwrap();

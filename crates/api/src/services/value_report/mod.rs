@@ -1,12 +1,13 @@
 //! The « Bilan » (ADR-246): what the platform brought the company over a
 //! period, compared with the one before it, for who holds `value:read`
 //! company-wide, its figures told by unit; and to each person their own,
-//! never anyone else's. Drawn in one transaction of the company from what
-//! the platform recorded of each request (ADR-245) and what the model cost
-//! it, the amount it pays (ADR-212), at each request; never from what was
-//! asked or answered.
+//! never anyone else's. Drawn in one read-only snapshot of the company,
+//! every count of the same instant, from what the platform recorded of
+//! each request (ADR-245) and what the model cost it, the amount it pays
+//! (ADR-212), at each request; never from what was asked or answered.
 
 mod reading;
+mod units;
 
 use chrono::{DateTime, Utc};
 use mimorya_db::Database;
@@ -29,9 +30,13 @@ pub async fn company_report(
 ) -> anyhow::Result<ValueReport> {
     access.require_tenant_wide(PERMISSION)?;
     let tenant_id = access.subject.tenant_id;
-    let mut tx = db.begin(tenant_id).await?;
+    let mut tx = db.begin_snapshot(tenant_id).await?;
     let hourly_cost = company_hourly_cost(&mut tx, tenant_id).await?;
-    let drawn = report(&mut tx, Whose::Company { hourly_cost }, period, now).await?;
+    let whose = Whose::Company {
+        hourly_cost,
+        tree: access.org_tree(),
+    };
+    let drawn = report(&mut tx, whose, period, now).await?;
     tx.commit().await?;
     Ok(drawn)
 }
@@ -46,7 +51,7 @@ pub async fn own_report(
     period: ReportPeriodView,
     now: DateTime<Utc>,
 ) -> anyhow::Result<ValueReport> {
-    let mut tx = db.begin(tenant_id).await?;
+    let mut tx = db.begin_snapshot(tenant_id).await?;
     let drawn = report(&mut tx, Whose::Person(user_id), period, now).await?;
     tx.commit().await?;
     Ok(drawn)

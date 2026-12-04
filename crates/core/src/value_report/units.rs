@@ -1,23 +1,37 @@
-//! The units the company's « Bilan » shows apart (ADR-246): those where at
-//! least five people made a request over the period. The others, the
-//! people without a unit and the units since removed are told together,
-//! under « Autres », so that no figure stands for one person. Since the
-//! company's total less the units shown apart gives « Autres », it holds
-//! five people or none: while from one to four are there, the smallest
-//! unit shown apart joins them.
+//! The units and skills the company's « Bilan » shows apart (ADR-246):
+//! those where at least five people made a request over the period. The
+//! other units, the people without a unit and the units since removed are
+//! told together, under « Autres », so that no line stands for one person.
+//! Since the company's total less the units shown apart gives « Autres », it
+//! holds five people or none: while from one to four are there, the
+//! smallest unit shown apart joins them. A skill fewer people used is not
+//! listed, its requests counted in the totals. Two units of the same name
+//! are told apart by their path in the organisation chart.
 
 use uuid::Uuid;
 
-/// The people a unit needs over the period to be shown apart.
+use crate::authz::OrgTree;
+
+/// The people a unit, or a skill, needs over the period to be shown apart.
 pub const MIN_UNIT_PEOPLE: i64 = 5;
 
 /// The units of `people` (each with the people who made a request there)
 /// shown apart, before « Autres » is counted.
 pub fn shown_units(people: &[(Uuid, i64)]) -> Vec<Uuid> {
+    enough_people(people)
+}
+
+/// The skills of `people` (each with the people whose requests it gave
+/// their time to) the company's « Bilan » lists.
+pub fn shown_skills(people: &[(Uuid, i64)]) -> Vec<Uuid> {
+    enough_people(people)
+}
+
+fn enough_people(people: &[(Uuid, i64)]) -> Vec<Uuid> {
     people
         .iter()
         .filter(|(_, count)| *count >= MIN_UNIT_PEOPLE)
-        .map(|(unit, _)| *unit)
+        .map(|(id, _)| *id)
         .collect()
 }
 
@@ -49,4 +63,22 @@ pub fn fold_smallest(shown: &mut Vec<Uuid>, people: &[(Uuid, i64)]) -> bool {
         }
         None => false,
     }
+}
+
+/// The units shown apart, each by its name, or by its path in `tree` when
+/// another of `names` has the same: two lines never read alike. A unit no
+/// longer in `tree` keeps its name.
+pub fn unit_labels(names: &[(Uuid, String)], tree: &OrgTree) -> Vec<(Uuid, String)> {
+    names
+        .iter()
+        .map(|(id, name)| {
+            let shared = names.iter().filter(|(_, other)| other == name).count() > 1;
+            let path = if shared {
+                tree.path_label(*id)
+            } else {
+                String::new()
+            };
+            (*id, if path.is_empty() { name.clone() } else { path })
+        })
+        .collect()
 }

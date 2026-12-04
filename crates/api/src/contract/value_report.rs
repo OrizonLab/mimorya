@@ -5,6 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+use uuid::Uuid;
 use validator::Validate;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
@@ -82,8 +83,11 @@ pub struct ValuePoint {
 #[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct ValueUnit {
+    /// None for « Autres ».
+    pub id: Option<Uuid>,
     /// None for « Autres »: the units of fewer people, the people without
-    /// a unit and the units since removed.
+    /// a unit and the units since removed. Its path in the organisation
+    /// chart when another unit shown has the same name.
     pub name: Option<String>,
     /// The people who made a request there over the period.
     pub people: i64,
@@ -121,6 +125,7 @@ pub struct ValueReport {
     pub units: Option<Vec<ValueUnit>>,
     /// The people a unit needs over the period to be shown apart.
     pub min_unit_people: i64,
-    /// The skills the requests used most, ten at most.
+    /// The skills the requests used most, ten at most; in the company's,
+    /// only those five people or more used over the period.
     pub skills: Vec<ValueSkill>,
 }
