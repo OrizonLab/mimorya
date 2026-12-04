@@ -1,7 +1,8 @@
 //! A skill of the platform's catalogue added to the company (ADR-233): an
 //! administrator holding `skill:manage` on the whole company adds it in one
 //! click, and gets the company's own skill, its first version active and its
-//! evaluation cases, as if written by hand. It then lives as any other: a
+//! evaluation cases, as if written by hand, with the time one use of it is
+//! estimated to save (ADR-245). It then lives as any other: a
 //! new version, a retirement, a deletion. A name the company already uses
 //! is refused, as the active skills' limit is.
 
@@ -14,7 +15,7 @@ use mimorya_db::repositories::skill_catalog::mark_from_catalog;
 use mimorya_db::repositories::skill_eval_cases::{EvalCaseText, insert_eval_case};
 use mimorya_db::repositories::skills::{
     NewSkill, NewSkillVersion, activate_skill_version, count_active_skills, insert_skill,
-    insert_skill_version, skill_name_taken,
+    insert_skill_version, set_skill_minutes, skill_name_taken,
 };
 use serde_json::json;
 use uuid::Uuid;
@@ -79,6 +80,8 @@ pub async fn add_catalog_skill(
     )
     .await?;
     mark_from_catalog(&mut tx, id, &pack.key, version, skill.version).await?;
+    // The catalogue's estimate, which the administrators may change.
+    set_skill_minutes(&mut tx, id, skill.minutes_saved).await?;
     if !activate_skill_version(&mut tx, id, version, user_id).await? {
         anyhow::bail!("the version just written is not there");
     }
@@ -100,6 +103,7 @@ pub async fn add_catalog_skill(
             "cases": skill.cases.len(),
             "qualityCriteria": skill.quality_criteria.len(),
             "modelEscalation": skill.model_escalation,
+            "minutesSaved": skill.minutes_saved,
         })),
     )
     .await?;

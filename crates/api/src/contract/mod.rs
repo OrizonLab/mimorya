@@ -34,6 +34,7 @@ mod second_factor;
 mod session;
 mod sso;
 mod stored;
+mod time_saved;
 mod typescript;
 mod welcome;
 
@@ -107,6 +108,7 @@ pub use session::{
     AssistantStatus, AuthOptions, Credentials, Me, MeTenant, MeUser, OrgUnitRef, PasswordUpdate,
 };
 pub use sso::{SsoDiscovery, SsoLink, SsoLinkLookup, SsoLookup, SsoProvider, SsoStart};
+pub use time_saved::{RequestFeedback, TimeSavedInput};
 pub use welcome::{Welcome, WelcomeSuggestion};
 
 pub(crate) use stored::stored_text;
@@ -139,6 +141,7 @@ pub fn typescript() -> String {
     declarations.add::<ConversationCreated>();
     declarations.add::<ConversationDetail>();
     declarations.add::<MessageAccepted>();
+    declarations.add::<RequestFeedback>();
     declarations.add::<RunList>();
     declarations.add::<RunDetail>();
     declarations.add::<ApprovalList>();
@@ -181,6 +184,7 @@ pub fn typescript() -> String {
     declarations.add::<admin::KnowledgeShares>();
     declarations.add::<admin::ApprovalRoutingView>();
     declarations.add::<admin::AutonomyView>();
+    declarations.add::<admin::HourlyCostView>();
     declarations.add::<admin::LlmView>();
     declarations.add::<admin::LlmTestResult>();
     declarations.add::<admin::EmbeddingView>();
@@ -246,6 +250,7 @@ macro_rules! request_bodies {
             NewConversation,
             ConversationChanges,
             NewMessage,
+            TimeSavedInput,
             ApprovalVerdict,
             Absence,
             NewScheduledTask,
@@ -273,6 +278,7 @@ macro_rules! request_bodies {
             admin::NewKnowledgeShare,
             admin::NewSkill,
             admin::SkillUpdate,
+            admin::SkillTimeSaved,
             admin::NewSkillVersion,
             admin::SkillActivation,
             admin::SkillRejection,
@@ -309,6 +315,7 @@ macro_rules! request_bodies {
             admin::DomainProofRequest,
             admin::ApprovalRoutingUpdate,
             admin::AutonomyUpdate,
+            admin::HourlyCostUpdate,
             admin::AuditChainCheck,
             admin::NewBearerToken
         )

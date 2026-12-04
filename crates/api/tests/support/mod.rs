@@ -98,6 +98,7 @@ pub mod teams_validations;
 pub mod telegram;
 pub mod telegram_conversations;
 pub mod telegram_validations;
+pub mod time_saved;
 pub mod token_endpoints;
 pub mod usage_records;
 pub mod usage_roles;

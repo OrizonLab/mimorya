@@ -72,6 +72,7 @@ pub mod personal_data;
 pub mod policy_proposal_notices;
 pub mod policy_proposals;
 pub mod rate_limits;
+pub mod request_outcomes;
 pub mod retention;
 pub mod retention_durations;
 pub mod role_assignments;

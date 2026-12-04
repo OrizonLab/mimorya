@@ -20,6 +20,7 @@ mod embedding;
 mod evaluation_settings;
 mod gateways;
 mod getting_started;
+mod hourly_cost;
 mod identity_providers;
 mod knowledge_shares;
 mod llm;
@@ -117,6 +118,10 @@ pub fn routes(state: &AppState) -> Router<AppState> {
             get(approval_routing::show).put(approval_routing::update),
         )
         .route("/admin/autonomy", get(autonomy::show).put(autonomy::update))
+        .route(
+            "/admin/hourly-cost",
+            get(hourly_cost::show).put(hourly_cost::update),
+        )
         .route(
             "/admin/llm",
             get(llm::show).put(llm::configure).delete(llm::reset),
@@ -256,6 +261,7 @@ pub fn routes(state: &AppState) -> Router<AppState> {
             put(skills::activate).delete(skills::retire),
         )
         .route("/admin/skills/{id}/rejection", post(skills::reject))
+        .route("/admin/skills/{id}/time-saved", put(skills::time_saved))
         .route("/admin/skills/{id}/cases", post(skill_eval_cases::create))
         .route(
             "/admin/skill-cases/{id}",

@@ -1,13 +1,15 @@
 //! What the assistant did for the person, in their export (ADR-187): the
 //! runs made on their behalf with the tools each called, the validations
-//! asked of them, those they gave on others' runs, and what was consumed
-//! for them month by month.
+//! asked of them, those they gave on others' runs, what was consumed for
+//! them month by month, and what each of their requests came to, with their
+//! answer on the time it saved them (ADR-245).
 
 use std::collections::HashMap;
 
 use mimorya_db::repositories::personal_activity::{
     ExportedApproval, ExportedDecision, ExportedRun, ExportedToolCall, ExportedUsage,
 };
+use mimorya_db::repositories::request_outcomes::RequestOutcomeRow;
 use serde::Serialize;
 use serde_json::Value;
 use ts_rs::TS;
@@ -150,6 +152,39 @@ impl From<ExportedUsage> for ExportUsage {
             input_tokens: usage.input_tokens,
             output_tokens: usage.output_tokens,
             cost_micros: usage.cost_micros,
+        }
+    }
+}
+
+/// What a request came to (ADR-245): kept twenty-five months, after its
+/// conversation if that goes first.
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportOutcome {
+    pub run_id: Uuid,
+    /// `completed`, `failed` or `cancelled`.
+    pub outcome: String,
+    pub actions_approved: i32,
+    pub actions_refused: i32,
+    /// The time the skill it loaded was estimated to save then, in minutes.
+    pub skill_minutes: Option<i32>,
+    /// The person's answer, in minutes.
+    pub time_saved_answer: Option<i32>,
+    pub answered_at: Option<String>,
+    pub finished_at: String,
+}
+
+impl From<RequestOutcomeRow> for ExportOutcome {
+    fn from(outcome: RequestOutcomeRow) -> Self {
+        Self {
+            run_id: outcome.run_id,
+            outcome: outcome.outcome,
+            actions_approved: outcome.actions_approved,
+            actions_refused: outcome.actions_refused,
+            skill_minutes: outcome.skill_minutes,
+            time_saved_answer: outcome.feedback_minutes,
+            answered_at: iso_opt(outcome.feedback_at),
+            finished_at: iso(&outcome.finished_at),
         }
     }
 }

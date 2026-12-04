@@ -38,6 +38,7 @@ pub mod skill_evaluations;
 pub mod skill_proposals;
 pub mod skill_quality;
 pub mod skill_rules;
+pub mod time_saved;
 pub mod time_zone;
 pub mod tools;
 

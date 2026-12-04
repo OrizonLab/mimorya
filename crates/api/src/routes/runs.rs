@@ -1,19 +1,26 @@
 //! Runs executed on behalf of the signed-in user, with their trace and the
-//! sub-agents each handed tasks to (ADR-098).
+//! sub-agents each handed tasks to (ADR-098), and their answer to « Cette
+//! réponse vous a-t-elle fait gagner du temps ? » on a request that came to
+//! its end (ADR-245): theirs alone, changed as often as they like.
 
 use axum::extract::State;
-use axum::routing::get;
+use axum::routing::{get, put};
 use axum::{Json, Router};
 use mimorya_core::DomainError;
+use mimorya_core::time_saved::TimeSavedAnswer;
 use mimorya_db::repositories::approval_views::list_approval_views_for_run;
+use mimorya_db::repositories::request_outcomes::answer;
 use mimorya_db::repositories::run_events::list_run_events;
 use mimorya_db::repositories::runs::{get_run, list_runs};
 use mimorya_db::repositories::sub_runs::list_sub_runs;
 use mimorya_db::repositories::tool_invocations::list_tool_invocations;
 
 use crate::app::AppState;
-use crate::contract::{Approval, RunDetail, RunList, RunListItem, RunView, ToolInvocation};
-use crate::http::{ApiResult, PathId};
+use crate::contract::{
+    Approval, RequestFeedback, RunDetail, RunList, RunListItem, RunView, TimeSavedInput,
+    ToolInvocation,
+};
+use crate::http::{ApiResult, Body, PathId};
 use crate::plugins::Auth;
 use crate::services::listing::{most_recent, read_limit};
 use crate::services::runs::{can_decide, can_withdraw};
@@ -25,6 +32,27 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/runs", get(list))
         .route("/runs/{id}", get(detail))
+        .route("/runs/{id}/time-saved", put(time_saved))
+}
+
+/// The person's answer on a request of theirs that came to its end; any
+/// other is unknown to them.
+async fn time_saved(
+    State(state): State<AppState>,
+    Auth(identity): Auth,
+    PathId(id): PathId,
+    Body(body): Body<TimeSavedInput>,
+) -> ApiResult<Json<RequestFeedback>> {
+    let minutes = TimeSavedAnswer::checked(body.minutes)?.minutes();
+    let mut tx = state.db.begin(identity.tenant_id).await?;
+    if !answer(&mut tx, identity.user_id, id, minutes).await? {
+        return Err(DomainError::not_found("Demande introuvable").into());
+    }
+    tx.commit().await?;
+    Ok(Json(RequestFeedback {
+        run_id: id,
+        minutes: Some(minutes),
+    }))
 }
 
 async fn list(State(state): State<AppState>, Auth(identity): Auth) -> ApiResult<Json<RunList>> {

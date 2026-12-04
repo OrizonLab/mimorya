@@ -50,6 +50,7 @@ impl CatalogPackView {
                     quality_criteria: skill.quality_criteria.clone(),
                     cases: i32::try_from(skill.cases.len())?,
                     model_escalation: skill.model_escalation,
+                    minutes_saved: skill.minutes_saved,
                     held,
                 })
             })
@@ -78,6 +79,8 @@ pub struct CatalogSkillView {
     pub cases: i32,
     /// Whether it asks for the company's escalation model (ADR-207).
     pub model_escalation: bool,
+    /// The time one use is estimated to save, in minutes (ADR-245).
+    pub minutes_saved: Option<i32>,
     /// The company's skill of that name, when it has one.
     pub held: Option<CatalogHeldSkill>,
 }

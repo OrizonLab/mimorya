@@ -6,6 +6,7 @@
       "name": "compte-rendu-reunion",
       "description": "Rédiger le compte rendu d’une réunion à partir de notes prises en vrac : décisions, actions avec responsable et échéance, points ouverts.",
       "version": 1,
+      "minutesSaved": 15,
       "suggestion": "Rédige le compte rendu de ma réunion à partir de ces notes : …",
       "qualityCriteria": [
         "Chaque action nomme un responsable et une échéance, ou dit qu’ils restent à fixer.",
@@ -46,6 +47,7 @@
       "name": "reponse-email-client",
       "description": "Préparer la réponse à l’e-mail d’un client (demande, réclamation, relance) : ton courtois, engagements tenables, rien promis sans accord.",
       "version": 1,
+      "minutesSaved": 5,
       "suggestion": "Prépare une réponse à cet e-mail de client : …",
       "qualityCriteria": [
         "La réponse répond à chaque question ou demande de l’e-mail du client.",
@@ -86,6 +88,7 @@
       "name": "synthese-document",
       "description": "Résumer un document long (contrat, rapport, cahier des charges) en une page : objet, points clés, chiffres, échéances et points d’attention.",
       "version": 1,
+      "minutesSaved": 15,
       "suggestion": "Fais-moi la synthèse de ce document en une page : …",
       "qualityCriteria": [
         "La synthèse ne cite aucun chiffre, aucune date ni aucune obligation absents du document.",

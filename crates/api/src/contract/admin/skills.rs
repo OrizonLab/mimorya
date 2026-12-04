@@ -38,6 +38,8 @@ pub struct SkillView {
     pub latest_version: Option<i32>,
     /// The agent's proposals awaiting a decision (ADR-100).
     pub proposals: i64,
+    /// The time one use of it is estimated to save, in minutes (ADR-245).
+    pub minutes_saved: Option<i32>,
     pub updated_at: String,
 }
 
@@ -51,6 +53,7 @@ impl SkillView {
             active_version: s.active_version,
             latest_version: s.latest_version,
             proposals: s.proposals,
+            minutes_saved: s.minutes_saved,
             updated_at: iso(&s.updated_at),
         })
     }

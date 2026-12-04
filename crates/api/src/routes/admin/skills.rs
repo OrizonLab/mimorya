@@ -13,14 +13,14 @@ use mimorya_db::repositories::skills::{get_skill, list_skill_versions, list_skil
 use crate::app::AppState;
 use crate::contract::admin::{
     NewSkill, NewSkillVersion, SkillActivation, SkillDetail, SkillEvalCaseView, SkillList,
-    SkillRejection, SkillUpdate, SkillVersionCreated, SkillVersionView, SkillView,
+    SkillRejection, SkillTimeSaved, SkillUpdate, SkillVersionCreated, SkillVersionView, SkillView,
 };
 use crate::contract::{Created, Done};
 use crate::http::{ApiResult, Body, PathId};
 use crate::plugins::Auth;
 use crate::services::admin::{
     SkillInput, VersionInput, activate_skill, add_skill_version, create_skill, delete_skill,
-    reject_skill_proposal, retire_skill, update_skill,
+    reject_skill_proposal, retire_skill, set_skill_time, update_skill,
 };
 
 const PERMISSION: &str = "skill:manage";
@@ -92,6 +92,18 @@ pub async fn update(
 ) -> ApiResult<Json<Done>> {
     let access = state.access.context(identity).await?;
     update_skill(&state.db, &access, id, body.description).await?;
+    Ok(Json(Done::OK))
+}
+
+/// The time one use of the skill is estimated to save (ADR-245).
+pub async fn time_saved(
+    State(state): State<AppState>,
+    Auth(identity): Auth,
+    PathId(id): PathId,
+    Body(body): Body<SkillTimeSaved>,
+) -> ApiResult<Json<Done>> {
+    let access = state.access.context(identity).await?;
+    set_skill_time(&state.db, &access, id, body.minutes_saved).await?;
     Ok(Json(Done::OK))
 }
 

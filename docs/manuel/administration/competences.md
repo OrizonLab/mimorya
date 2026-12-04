@@ -66,11 +66,13 @@ vous est proposée (voir [Reprendre la nouvelle version d'une compétence du
 catalogue](#reprendre-la-nouvelle-version-dune-compétence-du-catalogue)).
 
 Chaque compétence dit ce qu'elle fait, une demande qu'elle couvre (« Par exemple : … »), son
-nom, le nombre de ses cas d'évaluation et de ses critères de qualité.
+nom, le nombre de ses cas d'évaluation et de ses critères de qualité, et le temps qu'elle est
+estimée faire gagner à chaque utilisation (« temps gagné estimé : 15 min par utilisation »).
 
 1. Cliquez sur « Ajouter » à côté de la compétence.
 2. Elle rejoint aussitôt les compétences de l'entreprise, sa version 1 active, avec ses
-   critères de qualité et ses cas d'évaluation ; sa note de version dit d'où elle vient
+   critères de qualité, ses cas d'évaluation et son temps gagné par utilisation ; sa note de
+   version dit d'où elle vient
    (« Version 1 du catalogue « BTP et maintenance » »). L'assistant la voit dès la demande
    suivante, et le catalogue la marque « Ajoutée ». Tant qu'elle reste active, sa demande
    « Par exemple » est suggérée à l'accueil des conversations de chaque collaborateur qui
@@ -215,6 +217,27 @@ retirez-en une d’abord ».
 - **Changer la description** (icône de crayon, « Modifier la description de … ») : modifiez
   « Description (une ligne, lue par l’assistant) », puis « Enregistrer la description ». Elle vaut
   pour toutes les versions.
+
+## Le temps gagné par une compétence
+
+Chaque compétence peut porter le temps qu'une utilisation fait gagner, en minutes : un badge
+le dit sur sa carte (« Temps gagné : 15 min par utilisation »), ou « Temps gagné non saisi ».
+Il sert à estimer le temps que l'assistant fait gagner : une demande terminée qui a utilisé la
+compétence compte ce temps, sauf si la personne a dit elle-même, sous la réponse, le temps
+gagné (voir [Conversations](../utilisateur/conversations.md#dire-le-temps-gagné)). Une demande
+échouée, annulée ou dont une action a été refusée ne compte rien.
+
+- Une compétence du catalogue arrive avec le temps qu'il déclare, une estimation prudente :
+  le temps du travail fait à la main, moins celui d'expliquer la demande et de relire la
+  réponse (de 5 à 20 minutes).
+- Une compétence écrite par l'entreprise n'en a pas tant que vous ne l'avez pas saisi.
+
+Pour le changer, cliquez sur l'icône d'horloge (« Modifier le temps gagné par … »), saisissez
+« Temps gagné par utilisation, en minutes » (de 1 à 480), puis « Enregistrer le temps
+gagné ». Videz le champ pour le retirer. Le nouveau temps compte pour les demandes suivantes :
+celles déjà terminées gardent le leur. Chaque changement est inscrit au journal d'audit
+(`skill.time_saved_set`) avec l'ancienne valeur. Une nouvelle version du catalogue ne change
+pas le temps que vous avez réglé.
 
 ## Les propositions de l'assistant
 
@@ -361,10 +384,10 @@ Voir [Modèle d'IA](modele-ia.md).
   ADR-105 (évaluations), ADR-106 et ADR-107 (critères de qualité), ADR-153 et ADR-156
   (proposition évaluée sans les connecteurs qui joignent l'extérieur), ADR-154 et ADR-155
   (coût des évaluations), ADR-207 (modèle d'escalade), ADR-213 (choix des compétences par le
-  service de décision).
+  service de décision), ADR-245 (temps gagné par une compétence).
 - `apps/web/components/admin/skills/`.
 - `crates/api/src/routes/admin/skills.rs`, `skill_eval_cases.rs`, `skill_evaluations.rs` ;
-  `crates/api/src/services/admin/` (`skills.rs`, `skill_proposals.rs`,
+  `crates/api/src/services/admin/` (`skills.rs`, `skill_time.rs`, `skill_proposals.rs`,
   `skill_eval_cases.rs`, `skill_evaluations.rs`), `crates/api/src/services/skill_evaluations/`,
   `crates/api/src/services/skill_proposal_notice/`.
 - `crates/core/src/skill_rules.rs`, `skill_quality.rs`, `skill_eval_cases.rs`,

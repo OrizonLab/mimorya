@@ -16,8 +16,9 @@ use std::time::Duration;
 
 use mimorya_db::Database;
 use mimorya_db::repositories::retention::{
-    PurgedAudit, PurgedConversations, PurgedMemories, PurgedUsage, purge_ended_sessions,
-    purge_idle_conversations, purge_old_usage, purge_retained_memories,
+    PurgedAudit, PurgedConversations, PurgedMemories, PurgedOutcomes, PurgedUsage,
+    purge_ended_sessions, purge_idle_conversations, purge_old_outcomes, purge_old_usage,
+    purge_retained_memories,
 };
 use tokio::time::Instant;
 
@@ -39,6 +40,10 @@ const CONVERSATION_BATCHES: usize = 25;
 pub const USAGE_BATCH: i32 = 5000;
 /// The statements a pass gives them, at most.
 const USAGE_BATCHES: usize = 20;
+/// The request outcomes one statement deletes, at most (ADR-245).
+pub const OUTCOME_BATCH: i32 = 5000;
+/// The statements a pass gives them, at most.
+const OUTCOME_BATCHES: usize = 20;
 /// The audit entries one company's transactions delete in a statement, at
 /// most, the database's bound.
 pub const AUDIT_BATCH: i32 = MAX_PURGE_BATCH;
@@ -55,6 +60,8 @@ pub struct Retained {
     pub conversations: Vec<PurgedConversations>,
     /// The companies that lost consumption records, and how many.
     pub usage: Vec<PurgedUsage>,
+    /// The companies that lost request outcomes, and how many.
+    pub outcomes: Vec<PurgedOutcomes>,
     /// The companies whose audit chain lost its oldest places, and how many.
     pub audit: Vec<PurgedAudit>,
 }
@@ -90,12 +97,14 @@ impl Retention {
                     .sum();
                 let conversations: i32 = retained.conversations.iter().map(Lost::count).sum();
                 let usage: i32 = retained.usage.iter().map(Lost::count).sum();
+                let outcomes: i32 = retained.outcomes.iter().map(Lost::count).sum();
                 let audit: i32 = retained.audit.iter().map(Lost::count).sum();
                 tracing::info!(
                     sessions = retained.sessions,
                     memories,
                     conversations,
                     usage,
+                    outcomes,
                     audit,
                     "Retention applied"
                 );
@@ -156,6 +165,10 @@ pub async fn apply_retention(
         purge_old_usage(db.pool(), USAGE_BATCH)
     })
     .await;
+    let outcomes = in_batches("Old request outcomes", OUTCOME_BATCHES, OUTCOME_BATCH, || {
+        purge_old_outcomes(db.pool(), OUTCOME_BATCH)
+    })
+    .await;
     let audit = match key {
         Some(key) => {
             in_batches("Old audit entries", AUDIT_BATCHES, AUDIT_BATCH, || {
@@ -171,6 +184,7 @@ pub async fn apply_retention(
         memories,
         conversations,
         usage,
+        outcomes,
         audit,
     }))
 }

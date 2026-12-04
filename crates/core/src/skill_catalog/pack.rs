@@ -1,7 +1,8 @@
 //! A pack of the catalogue read from its files (ADR-233): `pack.json` says
 //! the pack's title and description and, for each skill, what the company
 //! gets with it (description, welcome suggestion, quality criteria and
-//! evaluation cases, and the catalogue's version of it); `<skill>.md` is its
+//! evaluation cases, the catalogue's version of it, and the time one use of
+//! it is estimated to save, ADR-245); `<skill>.md` is its
 //! content. Each part is checked by the rules an administrator's own skill
 //! passes (`skill_rules`, its bounds included), so that a pack adds nothing
 //! the administration would refuse.
@@ -15,6 +16,7 @@ use crate::skill_rules::{
     MAX_CONTENT_CHARS, MAX_DESCRIPTION_CHARS, MIN_DESCRIPTION_CHARS, content_problem, line_problem,
     name_problem, normalized_content,
 };
+use crate::time_saved::checked_skill_minutes;
 
 /// The file that describes a pack.
 pub const MANIFEST: &str = "pack.json";
@@ -51,6 +53,9 @@ pub struct CatalogSkill {
     pub quality_criteria: Vec<String>,
     pub model_escalation: bool,
     pub cases: Vec<EvalCase>,
+    /// The time one use of it is estimated to save, in minutes, if the pack
+    /// says it: the platform's packs always do (ADR-245).
+    pub minutes_saved: Option<i32>,
 }
 
 #[derive(Deserialize)]
@@ -72,6 +77,8 @@ struct SkillManifest {
     #[serde(default)]
     model_escalation: bool,
     cases: Vec<CaseManifest>,
+    #[serde(default)]
+    minutes_saved: Option<i32>,
 }
 
 #[derive(Deserialize)]
@@ -172,7 +179,13 @@ fn read_skill(skill: SkillManifest, content: Option<&str>) -> Result<CatalogSkil
                 .is_empty()
                 .then(|| "au moins un critère de qualité".to_owned())
         })
-        .or_else(|| (skill.version < 1).then(|| "sa version commence à 1".to_owned()));
+        .or_else(|| (skill.version < 1).then(|| "sa version commence à 1".to_owned()))
+        .or_else(|| {
+            skill
+                .minutes_saved
+                .and_then(|minutes| checked_skill_minutes(minutes).err())
+                .map(|refused| refused.message)
+        });
     if let Some(problem) = problem {
         return Err(problem);
     }
@@ -186,6 +199,7 @@ fn read_skill(skill: SkillManifest, content: Option<&str>) -> Result<CatalogSkil
         quality_criteria,
         model_escalation: skill.model_escalation,
         cases,
+        minutes_saved: skill.minutes_saved,
     })
 }
 

@@ -14,6 +14,7 @@ use mimorya_db::repositories::conversations::{
     list_messages, update_conversation,
 };
 use mimorya_db::repositories::gateway_threads::conversations_held;
+use mimorya_db::repositories::request_outcomes::answerable;
 use mimorya_db::repositories::runs::list_runs_for_conversation;
 use serde::Deserialize;
 use validator::Validate;
@@ -22,7 +23,7 @@ use crate::app::AppState;
 use crate::contract::{
     ConversationChanges, ConversationCreated, ConversationDetail, ConversationList,
     ConversationSummary, Done, HistorySummary, Message, MessageAccepted, NewConversation,
-    NewMessage,
+    NewMessage, RequestFeedback,
 };
 use crate::http::{ApiResult, Body, PathId, Query};
 use crate::plugins::Auth;
@@ -119,6 +120,8 @@ async fn detail(
     let messages = list_messages(&mut tx, id, MESSAGE_PAGE).await?;
     let runs = list_runs_for_conversation(&mut tx, id, RUN_PAGE).await?;
     let gateway = conversations_held(&mut tx, &[id]).await?.remove(&id);
+    let run_ids: Vec<uuid::Uuid> = runs.iter().map(|run| run.id).collect();
+    let feedback = answerable(&mut tx, identity.user_id, &run_ids).await?;
     let summary = match conversation_summary(&mut tx, id).await? {
         Some(summary) => {
             let after = Some(summary.through_message_id);
@@ -138,6 +141,10 @@ async fn detail(
             .saturating_sub(i64::try_from(messages.len()).unwrap_or(i64::MAX)),
         runs: runs.iter().map(Into::into).collect(),
         history_summary: summary,
+        feedback: feedback
+            .into_iter()
+            .map(|(run_id, minutes)| RequestFeedback { run_id, minutes })
+            .collect(),
     }))
 }
 
