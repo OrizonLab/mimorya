@@ -122,6 +122,12 @@ fn record(slug: &str, suspended: bool, contact: Option<ContactInput>) -> Company
             categories: vec!["Comptes et connexion", "Assistance"],
             supplied: vec![supplied.clone()],
             transfers: vec![supplied],
+            to_check: vec![Recipient {
+                name: "Serveur MCP (mcp.acme.example)".into(),
+                role: "Connecteur « Docs »".into(),
+                place: Place::DeclaredByCompany,
+                chosen_by: ChosenBy::Company,
+            }],
             measures: vec!["Échanges chiffrés (TLS)".into()],
         },
     }
@@ -151,6 +157,9 @@ fn tells_each_company_s_record_after_what_the_operator_completes() {
         "  Délégué à la protection des données : Claire Dubois\n",
         "  - Comptes et connexion\n",
         "  - Anthropic (fourni par vous) : Modèle des conversations. Groupe établi hors de",
+        "Transferts hors de l’Union européenne connus de la plateforme :\n",
+        "  - Serveur MCP (mcp.acme.example) (choisi par l’entreprise) : Connecteur « Docs ». \
+         Service déclaré par l’entreprise",
         "  - Échanges chiffrés (TLS)\n",
         "== Entreprise « Acme Industrie » (sigle beta, suspendue)\n",
         "Responsable du traitement : coordonnées non enregistrées (mimorya-admin \

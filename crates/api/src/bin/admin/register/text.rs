@@ -41,13 +41,15 @@ fn company_told(company: &CompanyRecord) -> String {
     for category in &record.categories {
         text.push_str(&format!("  - {category}\n"));
     }
-    text.push_str("Services que vous fournissez pour ces traitements :\n");
+    text.push_str("Services que vous fournissez ou désignez pour ces traitements :\n");
     text.push_str(&recipients_told(&record.supplied, "  Aucun.\n"));
-    text.push_str("Transferts hors de l’Union européenne :\n");
-    text.push_str(&recipients_told(
-        &record.transfers,
-        "  Aucun que la plateforme connaisse.\n",
-    ));
+    text.push_str("Transferts hors de l’Union européenne connus de la plateforme :\n");
+    text.push_str(&recipients_told(&record.transfers, "  Aucun.\n"));
+    text.push_str(
+        "Services dont la plateforme ne connaît pas la localisation, à vérifier avec \
+         l’entreprise :\n",
+    );
+    text.push_str(&recipients_told(&record.to_check, "  Aucun.\n"));
     text.push_str("Mesures de sécurité :\n");
     for measure in &record.measures {
         text.push_str(&format!("  - {measure}\n"));

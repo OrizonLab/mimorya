@@ -1,7 +1,9 @@
 //! The operator's record as processor (RGPD art. 30, 2, ADR-244): drawn for
 //! every company, in the order of their slugs, or for the one a slug names,
 //! each from its own settings with the contact details recorded for it,
-//! which no other company's record ever holds. The details are recorded and
+//! which no other company's record ever holds; the operator's command,
+//! building its services from the configuration, draws the same. The
+//! details are recorded and
 //! removed by the operator, audited without what they say; another
 //! company's transaction neither reads nor writes them. An unknown slug is
 //! refused.
@@ -9,7 +11,8 @@
 mod support;
 
 use mimorya_api::services::provisioning::{
-    CompanyStatusChange, change_company_status, clear_controller_contact, set_controller_contact,
+    CompanyStatusChange, change_company_status, clear_controller_contact, processor_register_with,
+    set_controller_contact,
 };
 use mimorya_core::ErrorCode;
 use mimorya_core::demo::tenant;
@@ -25,6 +28,7 @@ use support::processing_register::start;
 const SLUG: &str = "acme-exploitant";
 const REPLACED: &str = "acme-coordonnees";
 const GUARDED: &str = "acme-gardee";
+const COMMAND: &str = "acme-commande";
 
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
@@ -82,6 +86,45 @@ async fn each_company_is_drawn_with_the_contact_recorded_for_it_and_none_other()
 
     let unknown = refusal(draw(&api, Some("inconnue")).await);
     assert_eq!(unknown.code, ErrorCode::NotFound);
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn the_operator_s_command_draws_what_the_application_draws() {
+    let api = start().await;
+    let services = &api.app.services;
+    create(&api, COMMAND, "jeanne@acme-commande.example").await;
+    supplied(COMMAND).await;
+    set_controller_contact(&services.db, COMMAND, input())
+        .await
+        .unwrap();
+
+    // Its services built from the configuration alone, as from the
+    // command line: the operator's model on its key is named all the same.
+    let command = processor_register_with(&services.db, &services.config, Some(COMMAND))
+        .await
+        .unwrap();
+    let application = draw(&api, Some(COMMAND)).await.unwrap();
+    assert_eq!(command.len(), 1);
+    assert_eq!(command[0].slug, COMMAND);
+    assert_eq!(command[0].record, application[0].record);
+    let record = &command[0].record;
+    assert!(
+        record
+            .supplied
+            .iter()
+            .any(|r| r.name == "Anthropic" && r.chosen_by == ChosenBy::Operator),
+        "{:?}",
+        record.supplied
+    );
+    assert!(record.transfers.iter().any(|r| r.name == "Anthropic"));
+
+    let all = processor_register_with(&services.db, &services.config, None)
+        .await
+        .unwrap();
+    assert!(all.iter().any(|company| company.slug == tenant::SLUG));
+    let unknown = processor_register_with(&services.db, &services.config, Some("inconnue")).await;
+    assert_eq!(refusal(unknown).code, ErrorCode::NotFound);
 }
 
 #[tokio::test]

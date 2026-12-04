@@ -17,7 +17,7 @@ use mimorya_db::repositories::controller_contacts::controller_contact;
 use mimorya_db::repositories::tenants::{all_tenant_ids, tenant_identity};
 use uuid::Uuid;
 
-use super::controller_contact::company;
+use super::controller_contact::{UNKNOWN, company};
 use crate::config::AppConfig;
 use crate::secrets::SecretStore;
 use crate::services::admin::{RegisterSources, register_facts};
@@ -40,13 +40,21 @@ pub async fn processor_register(
     sources: &RegisterSources<'_>,
     slug: Option<&str>,
 ) -> anyhow::Result<Vec<CompanyRecord>> {
-    let companies = match slug {
-        Some(slug) => vec![company(sources.db, slug).await?],
-        None => all_tenant_ids(sources.db.pool()).await?,
-    };
+    if let Some(slug) = slug {
+        let tenant_id = company(sources.db, slug).await?;
+        // Deleted meanwhile by the operator.
+        let record = company_record(sources, tenant_id)
+            .await?
+            .ok_or_else(|| DomainError::not_found(UNKNOWN))?;
+        return Ok(vec![record]);
+    }
+    let companies = all_tenant_ids(sources.db.pool()).await?;
     let mut records = Vec::with_capacity(companies.len());
     for tenant_id in companies {
-        records.push(company_record(sources, tenant_id).await?);
+        // One deleted since it was listed has nothing left to record.
+        if let Some(record) = company_record(sources, tenant_id).await? {
+            records.push(record);
+        }
     }
     Ok(records)
 }
@@ -97,17 +105,17 @@ pub async fn processor_register_with(
     processor_register(&sources, slug).await
 }
 
+/// The record of the company `tenant_id`, or nothing if it is gone.
 async fn company_record(
     sources: &RegisterSources<'_>,
     tenant_id: Uuid,
-) -> anyhow::Result<CompanyRecord> {
+) -> anyhow::Result<Option<CompanyRecord>> {
     let mut tx = sources.db.begin(tenant_id).await?;
     let identity = tenant_identity(&mut tx, tenant_id).await?;
     let contact = controller_contact(&mut tx).await?;
     tx.commit().await?;
-    // Deleted meanwhile by the operator.
     let Some((slug, name, status)) = identity else {
-        return Err(DomainError::not_found("Aucune entreprise ne porte ce sigle").into());
+        return Ok(None);
     };
     let facts = register_facts(sources, tenant_id, name).await?;
     let contact = contact.map(|row| ControllerContact {
@@ -117,9 +125,9 @@ async fn company_record(
         representative: row.representative,
         protection_officer: row.protection_officer,
     });
-    Ok(CompanyRecord {
+    Ok(Some(CompanyRecord {
         slug,
         suspended: status == "suspended",
         record: processor_record(register(&facts), contact),
-    })
+    }))
 }

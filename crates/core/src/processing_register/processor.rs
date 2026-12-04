@@ -1,10 +1,10 @@
 //! The operator's record as processor (RGPD art. 30, 2, ADR-244), for one
 //! company it processes data for: the controller and its contact details,
 //! the categories of processing carried out on its behalf, the services the
-//! operator supplies for them, the transfers outside the European Union
-//! and the security measures. Drawn from the company's own register, as it
-//! stands: a service named in several activities is named once, with each
-//! use.
+//! operator supplies for them, the transfers outside the European Union,
+//! the services whose place the platform does not know, and the security
+//! measures. Drawn from the company's own register, as it stands: a service
+//! named in several activities is named once, with each use.
 
 use super::Register;
 use super::controller::ControllerContact;
@@ -20,12 +20,17 @@ pub struct ProcessorRecord {
     pub contact: Option<ControllerContact>,
     /// The categories of processing: the activities of its register.
     pub categories: Vec<&'static str>,
-    /// The services the operator supplies for it: its own servers and its
-    /// processors (its model on its key, its e-mail relay).
+    /// The services the operator supplies for it: its processors (its
+    /// model on its key, its e-mail relay) and the servers it designates or
+    /// runs, the company's choice among them too (a model server it lists).
     pub supplied: Vec<Recipient>,
     /// The services outside the European Union its data go to, whoever
     /// chose them.
     pub transfers: Vec<Recipient>,
+    /// The services whose place the platform does not know: declared by
+    /// the company, or of a provider this build does not know. Where they
+    /// stand is to check with the company.
+    pub to_check: Vec<Recipient>,
     pub measures: Vec<String>,
 }
 
@@ -55,16 +60,18 @@ pub fn processor_record(register: Register, contact: Option<ControllerContact>) 
             .iter()
             .map(|activity| activity.name)
             .collect(),
-        supplied: once_each(
-            recipients
-                .iter()
-                .filter(|recipient| recipient.chosen_by == ChosenBy::Operator),
-        ),
+        supplied: once_each(recipients.iter().filter(|recipient| {
+            recipient.chosen_by == ChosenBy::Operator
+                || matches!(recipient.place, Place::OperatorServer | Place::Operator)
+        })),
         transfers: once_each(
             recipients
                 .iter()
                 .filter(|recipient| recipient.place == Place::OutsideEuropeanUnion),
         ),
+        to_check: once_each(recipients.iter().filter(|recipient| {
+            matches!(recipient.place, Place::DeclaredByCompany | Place::Unknown)
+        })),
         measures: register.measures,
     }
 }

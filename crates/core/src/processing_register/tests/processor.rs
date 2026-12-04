@@ -39,6 +39,7 @@ fn a_bare_company_has_its_categories_and_measures_and_nothing_supplied_or_transf
     assert_eq!(record.measures, measures);
     assert!(record.supplied.is_empty());
     assert!(record.transfers.is_empty());
+    assert!(record.to_check.is_empty());
 }
 
 #[test]
@@ -160,4 +161,50 @@ fn contact_details_are_refused_empty_too_long_or_hiding_characters() {
     let mut typed = input();
     typed.legal_name = "é".repeat(200);
     assert!(ControllerContact::checked(typed).is_ok());
+}
+
+#[test]
+fn a_server_the_operator_lists_is_supplied_and_a_declared_service_is_to_check() {
+    let mut facts = bare();
+    // The company chose a model server among those the operator lists.
+    facts.runs_model = Some(ModelService {
+        provider: "ollama".into(),
+        server_host: Some("ollama.interne".into()),
+        chosen_by: ChosenBy::Company,
+    });
+    facts.embeddings = Some(own("inconnu"));
+    facts.connectors = vec![ConnectorFact {
+        kind: ConnectorKind::Mcp,
+        name: "Docs".into(),
+        enabled: true,
+        kept: KeptData::default(),
+        hosts: vec!["mcp.acme.example".into()],
+    }];
+    let record = processor_record(register(&facts), None);
+
+    let supplied: Vec<(&str, ChosenBy)> = record
+        .supplied
+        .iter()
+        .map(|r| (r.name.as_str(), r.chosen_by))
+        .collect();
+    assert_eq!(
+        supplied,
+        [(
+            "Serveur de modèles désigné par l’exploitant (ollama.interne), API Ollama",
+            ChosenBy::Company
+        )]
+    );
+    assert!(record.transfers.is_empty());
+    let to_check: Vec<(&str, Place)> = record
+        .to_check
+        .iter()
+        .map(|r| (r.name.as_str(), r.place))
+        .collect();
+    assert_eq!(
+        to_check,
+        [
+            ("Fournisseur « inconnu »", Place::Unknown),
+            ("Serveur MCP (mcp.acme.example)", Place::DeclaredByCompany),
+        ]
+    );
 }

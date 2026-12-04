@@ -18331,15 +18331,21 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     reprend son registre tel qu'il se tire à cet instant, comme l'écran de l'entreprise :
     - les coordonnées enregistrées, ou la commande qui les enregistre ;
     - les catégories de traitements : les traitements de son registre ;
-    - les services que l'exploitant fournit pour elle : ses serveurs et ses propres
-      sous-traitants (son modèle sur sa clé, son relais d'e-mails) ;
-    - les transferts hors de l'Union européenne, quel que soit qui a choisi le service ;
+    - les services que l'exploitant fournit ou désigne pour elle : ses propres
+      sous-traitants (son modèle sur sa clé, son relais d'e-mails), ses serveurs et ceux
+      qu'il désigne, même choisis par l'entreprise (un serveur de modèles de sa liste,
+      ADR-024), marqués « choisi par l'entreprise » ;
+    - les transferts hors de l'Union européenne connus de la plateforme, quel que soit qui
+      a choisi le service ;
+    - les services dont la plateforme ne connaît pas la localisation (déclarés par
+      l'entreprise, ou d'un fournisseur inconnu), à vérifier avec elle ;
     - les mesures de sécurité.
 
     Un service nommé dans plusieurs traitements l'est une fois, avec chacun de ses usages.
     Le même service choisi par l'entreprise et fourni par l'exploitant compte pour deux. Une
     entreprise suspendue est tirée aussi, marquée comme telle : ses données sont encore
-    là ;
+    là. Une entreprise supprimée entre la liste et sa lecture est laissée ; nommée par
+    `--slug`, elle est refusée comme un sigle inconnu ;
 
   - **ce que l'exploitant seul peut dire** précède les entreprises
     (`PROCESSOR_TO_COMPLETE`) : ses propres coordonnées, son hébergement, le contrat de
@@ -18372,6 +18378,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
         transféré ;
       - chaque service une fois, avec chacun de ses usages ; hors de l'Union, quel que
         soit qui l'a choisi ;
+      - un serveur de modèles de la liste de l'exploitant, choisi par l'entreprise, est
+        parmi ceux qu'il fournit ou désigne ; un serveur MCP déclaré et un fournisseur
+        inconnu sont à vérifier ;
       - le même service choisi par l'entreprise et fourni par l'exploitant compte pour
         deux ;
       - coordonnées rognées, gardées avec leurs parties facultatives ; refusées vides,
@@ -18385,6 +18394,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
         d'Acme ;
       - une entreprise par son sigle, suspendue, tirée quand même ; un sigle inconnu
         refusé ;
+      - la commande, ses services construits depuis la seule configuration, tire le même
+        registre que l'application : le modèle de l'exploitant sur sa clé y est fourni par
+        lui et transféré hors de l'Union ;
       - coordonnées refusées invalides ou pour un sigle inconnu, enregistrées, remplacées
         puis retirées, chaque changement tracé sans aucune valeur, un second retrait ne
         traçant rien ;

@@ -17,7 +17,7 @@ use uuid::Uuid;
 
 use super::system_entry;
 
-const UNKNOWN: &str = "Aucune entreprise ne porte ce sigle";
+pub(super) const UNKNOWN: &str = "Aucune entreprise ne porte ce sigle";
 
 /// Records the contact details `input` gives for the company whose slug is
 /// `slug`, replacing those it had: its identifier.
