@@ -48,13 +48,14 @@ impl TimeSavedAnswer {
 
     /// The answer that counts `minutes`, if one does.
     pub fn of_minutes(minutes: i32) -> Option<Self> {
-        Self::ALL.into_iter().find(|answer| answer.minutes() == minutes)
+        Self::ALL
+            .into_iter()
+            .find(|answer| answer.minutes() == minutes)
     }
 
     /// The answer that counts `minutes`, or why not, in French.
     pub fn checked(minutes: i32) -> Result<Self, DomainError> {
-        Self::of_minutes(minutes).ok_or_else(|| {
-            DomainError::validation("Réponse inconnue : 0, 5, 15, 30 ou 60 minutes")
-        })
+        Self::of_minutes(minutes)
+            .ok_or_else(|| DomainError::validation("Réponse inconnue : 0, 5, 15, 30 ou 60 minutes"))
     }
 }

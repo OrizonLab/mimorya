@@ -20,11 +20,11 @@ use mimorya_db::repositories::personal_content::{
     exported_conversations, exported_memories, exported_messages, exported_missions,
     exported_summaries, exported_tasks, exported_threads, exported_triggers,
 };
-use mimorya_db::repositories::request_outcomes::exported_outcomes;
 use mimorya_db::repositories::personal_data::{
     exported_absences, exported_authorizations, exported_identities, exported_leads,
     exported_links, exported_profile, exported_roles, exported_units,
 };
+use mimorya_db::repositories::request_outcomes::exported_outcomes;
 use mimorya_db::repositories::second_factors::second_factor_state;
 use uuid::Uuid;
 

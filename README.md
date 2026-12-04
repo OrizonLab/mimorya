@@ -337,8 +337,11 @@ minuscules, chiffres et tirets (`procedures-maison`), contient :
   (`name`, celui de son fichier), une description d'une ligne (`description`, de 10 à 300
   caractères), une version (`version`, 1 puis 2…), une demande qu'elle couvre, montrée en
   exemple (`suggestion`), ses critères de qualité (`qualityCriteria`), ses cas d'évaluation
-  (`cases`, de 1 à 10 : `name`, `request` et ses `criteria`) et, si elle en a besoin, le
-  modèle d'escalade (`modelEscalation`, `true`). Les paquets de la plateforme,
+  (`cases`, de 1 à 10 : `name`, `request` et ses `criteria`), si elle en a besoin le
+  modèle d'escalade (`modelEscalation`, `true`) et, facultatif, le temps qu'une utilisation
+  fait gagner (`minutesSaved`, de 1 à 480 minutes, ADR-245), copié dans l'entreprise qui
+  l'ajoute et qui compte pour une demande sans avis de sa personne : restez prudent. Les
+  paquets de la plateforme,
   `crates/core/src/skill_catalog/packs/`, en sont des exemples ;
 - un fichier `<nom>.md` par compétence : la procédure que suit l'assistant, 20 000
   caractères au plus.

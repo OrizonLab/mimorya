@@ -44,9 +44,9 @@ export function TimeSavedForm({
         />
       </Field>
       <p id={hintId} className="text-xs text-muted">
-        Une estimation prudente : le temps qu’une personne passerait sans l’assistant, moins celui de
-        relire sa réponse. Laissé vide, la compétence ne compte aucun temps gagné. Une demande dont
-        la personne a dit le temps gagné compte sa réponse plutôt que celui-ci.
+        Une estimation prudente : le temps qu’une personne passerait sans l’assistant, moins celui
+        de relire sa réponse. Laissé vide, la compétence ne compte aucun temps gagné. Une demande
+        dont la personne a dit le temps gagné compte sa réponse plutôt que celui-ci.
       </p>
       {action.error && <ErrorNote message={action.error} />}
       <div className="flex gap-2">

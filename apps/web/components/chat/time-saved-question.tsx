@@ -46,7 +46,11 @@ export function TimeSavedQuestion({ feedback }: { feedback: RequestFeedback }) {
 
   return (
     <div className="flex flex-col gap-1 px-1 text-xs text-muted">
-      <div role="group" aria-labelledby={questionId} className="flex flex-wrap items-center gap-1.5">
+      <div
+        role="group"
+        aria-labelledby={questionId}
+        className="flex flex-wrap items-center gap-1.5"
+      >
         <span id={questionId} className="mr-1 inline-flex items-center gap-1">
           <Clock className="size-3" aria-hidden />
           Cette réponse vous a-t-elle fait gagner du temps ?
@@ -71,11 +75,9 @@ export function TimeSavedQuestion({ feedback }: { feedback: RequestFeedback }) {
           </button>
         ))}
       </div>
-      <p
-        role="status"
-        className={cx(error ? 'text-danger' : given === null && 'sr-only')}
-      >
-        {error ?? (given !== null ? 'Merci, votre réponse est notée ; vous pouvez la changer.' : '')}
+      <p role="status" className={cx(error ? 'text-danger' : given === null && 'sr-only')}>
+        {error ??
+          (given !== null ? 'Merci, votre réponse est notée ; vous pouvez la changer.' : '')}
       </p>
     </div>
   );

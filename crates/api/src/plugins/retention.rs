@@ -165,9 +165,12 @@ pub async fn apply_retention(
         purge_old_usage(db.pool(), USAGE_BATCH)
     })
     .await;
-    let outcomes = in_batches("Old request outcomes", OUTCOME_BATCHES, OUTCOME_BATCH, || {
-        purge_old_outcomes(db.pool(), OUTCOME_BATCH)
-    })
+    let outcomes = in_batches(
+        "Old request outcomes",
+        OUTCOME_BATCHES,
+        OUTCOME_BATCH,
+        || purge_old_outcomes(db.pool(), OUTCOME_BATCH),
+    )
     .await;
     let audit = match key {
         Some(key) => {

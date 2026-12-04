@@ -80,7 +80,9 @@ test('a person says, then changes, the time an answer saved them, on a telephone
   }
   await answer('~15 min').click();
   await expect(answer('~15 min')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('status').filter({ hasText: 'votre réponse est notée' })).toBeVisible();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'votre réponse est notée' }),
+  ).toBeVisible();
 
   // Kept by the API, then changed.
   await page.reload();

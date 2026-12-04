@@ -122,7 +122,6 @@ pub use gateways::{
 };
 pub use getting_started::getting_started;
 pub use google_workspace::{NewGoogleWorkspace, create_google_workspace_connector};
-pub(crate) use hourly_cost::company_hourly_cost;
 pub use hourly_cost::{hourly_cost, set_hourly_cost};
 pub use identity_providers::{
     ProviderChanges, ProviderDeclaration, change_identity_provider, declare_identity_provider,

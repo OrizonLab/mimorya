@@ -535,6 +535,10 @@ cases: number,
  */
 modelEscalation: boolean,
 /**
+ * The time one use is estimated to save, in minutes (ADR-245).
+ */
+minutesSaved: number | null,
+/**
  * The company's skill of that name, when it has one.
  */
 held: CatalogHeldSkill | null, };
@@ -728,7 +732,12 @@ messagesLeftOut: number, runs: Array<RunRef>,
 /**
  * The summary of its earlier messages, once there is one (ADR-145).
  */
-historySummary: HistorySummary | null, };
+historySummary: HistorySummary | null,
+/**
+ * Its requests listed that came to their end, which the person may
+ * say saved them time, with their answer (ADR-245).
+ */
+feedback: Array<RequestFeedback>, };
 
 /**
  * `GET /conversations`.
@@ -1300,6 +1309,24 @@ role: string, content: string, createdAt: string, };
 export type ExportMission = { title: string, description: string, status: string, createdAt: string, finishedAt: string | null, result: string | null, };
 
 /**
+ * What a request came to (ADR-245): kept twenty-five months, after its
+ * conversation if that goes first.
+ */
+export type ExportOutcome = { runId: string,
+/**
+ * `completed`, `failed` or `cancelled`.
+ */
+outcome: string, actionsApproved: number, actionsRefused: number,
+/**
+ * The time the skill it loaded was estimated to save then, in minutes.
+ */
+skillMinutes: number | null,
+/**
+ * The person's answer, in minutes.
+ */
+timeSavedAnswer: number | null, answeredAt: string | null, finishedAt: string, };
+
+/**
  * The account as the company's identity provider made it through SCIM.
  */
 export type ExportProvisioning = { externalId: string | null, createdAt: string, removedAt: string | null, };
@@ -1587,6 +1614,17 @@ llm: boolean, };
  * (ADR-149).
  */
 export type HistorySummary = { summary: string, throughMessageId: string, foldedMessages: number, notReplayed: number, };
+
+/**
+ * Body of `PUT /admin/hourly-cost`: whole euros, or none to remove it.
+ */
+export type HourlyCostUpdate = { euros: number | null, };
+
+/**
+ * `GET /admin/hourly-cost`: the company's average loaded hourly cost, in
+ * whole euros, if one is set, and its bounds.
+ */
+export type HourlyCostView = { euros: number | null, min: number, max: number, };
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -3055,7 +3093,12 @@ approvals: Array<ExportApproval>,
 /**
  * The decisions the person gave on others' runs: theirs alone.
  */
-decisions: Array<ExportDecision>, usage: Array<ExportUsage>, absences: Array<ExportAbsence>, linkedAccounts: Array<ExportLink>, messagingIdentities: Array<ExportIdentity>, serverAuthorizations: Array<ExportAuthorization>,
+decisions: Array<ExportDecision>, usage: Array<ExportUsage>,
+/**
+ * What each request made for the person came to, and their answer on
+ * the time it saved them (ADR-245).
+ */
+requestOutcomes: Array<ExportOutcome>, absences: Array<ExportAbsence>, linkedAccounts: Array<ExportLink>, messagingIdentities: Array<ExportIdentity>, serverAuthorizations: Array<ExportAuthorization>,
 /**
  * The account linked at the company's standard mail (ADR-205).
  */
@@ -3209,6 +3252,17 @@ export type RegisterRecipient = { name: string,
  * What it receives the data for.
  */
 role: string, place: RecipientPlaceView, placeLabel: string, chosenBy: RecipientChoiceView, chosenByLabel: string, };
+
+/**
+ * A request of the conversation that came to its end, which the person it
+ * served may say saved them time, and their answer.
+ */
+export type RequestFeedback = { runId: string,
+/**
+ * The minutes answered (0 for « Non », then 5, 15, 30 and 60 for
+ * « 1 h ou plus »); none before they answer.
+ */
+minutes: number | null, };
 
 /**
  * `POST /auth/password-reset/link`: the account whose password is reset.
@@ -3821,6 +3875,12 @@ export type SkillRejection = { version: number, };
 export type SkillStatus = "draft" | "active" | "retired";
 
 /**
+ * Body of `PUT /admin/skills/{id}/time-saved`: from 1 to 480 minutes, or
+ * none.
+ */
+export type SkillTimeSaved = { minutesSaved: number | null, };
+
+/**
  * Body of `PATCH /admin/skills/{id}`.
  */
 export type SkillUpdate = { description: string, };
@@ -3864,7 +3924,11 @@ export type SkillView = { id: string, name: string, description: string, status:
 /**
  * The agent's proposals awaiting a decision (ADR-100).
  */
-proposals: number, updatedAt: string, };
+proposals: number,
+/**
+ * The time one use of it is estimated to save, in minutes (ADR-245).
+ */
+minutesSaved: number | null, updatedAt: string, };
 
 /**
  * `POST /auth/sso/discover`.
@@ -3958,6 +4022,11 @@ description: string,
  * the server's name (ADR-057).
  */
 replacedDescription: string | null, enabled: boolean, risk: ToolRisk, permissions: Array<string>, };
+
+/**
+ * Body of `PUT /runs/{id}/time-saved`: 0, 5, 15, 30 or 60.
+ */
+export type TimeSavedInput = { minutes: number, };
 
 export type ToolCallEvent = { toolCallId: string, toolName: string, title: string, decision: ToolDecision, reason?: string,
 /**

@@ -37,7 +37,9 @@ fn every_built_in_pack_reads_and_passes_its_checks() {
             );
             assert!(!skill.quality_criteria.is_empty(), "{}", skill.name);
             // A prudent time per use, which the ADR justifies (ADR-245).
-            let minutes = skill.minutes_saved.unwrap_or_else(|| panic!("{}", skill.name));
+            let minutes = skill
+                .minutes_saved
+                .unwrap_or_else(|| panic!("{}", skill.name));
             assert!((5..=20).contains(&minutes), "{}: {minutes}", skill.name);
         }
     }
@@ -292,10 +294,15 @@ fn a_pack_may_say_the_time_a_skill_saves_within_its_bounds() {
     let without = read(MANIFEST_OK, &content).unwrap();
     assert_eq!(without.skills[0].minutes_saved, None);
     let with = MANIFEST_OK.replace(r#""version": 1,"#, r#""version": 1, "minutesSaved": 15,"#);
-    assert_eq!(read(&with, &content).unwrap().skills[0].minutes_saved, Some(15));
+    assert_eq!(
+        read(&with, &content).unwrap().skills[0].minutes_saved,
+        Some(15)
+    );
     for refused in [0, 481] {
-        let manifest =
-            MANIFEST_OK.replace(r#""version": 1,"#, &format!(r#""version": 1, "minutesSaved": {refused},"#));
+        let manifest = MANIFEST_OK.replace(
+            r#""version": 1,"#,
+            &format!(r#""version": 1, "minutesSaved": {refused},"#),
+        );
         let problem = read(&manifest, &content).unwrap_err();
         assert!(problem.contains("de 1 à 480 minutes"), "{problem}");
     }

@@ -18,11 +18,12 @@ const HOURLY_COST: &str = "/admin/hourly-cost";
 /// The metadata of the audit entries `action` wrote, oldest first.
 async fn audited(api: &TestApi, action: &str) -> Vec<Value> {
     let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
-    let entries = sqlx::query_scalar("select metadata from audit_log where action = $1 order by id")
-        .bind(action)
-        .fetch_all(&mut *tx)
-        .await
-        .unwrap();
+    let entries =
+        sqlx::query_scalar("select metadata from audit_log where action = $1 order by id")
+            .bind(action)
+            .fetch_all(&mut *tx)
+            .await
+            .unwrap();
     tx.commit().await.unwrap();
     entries
 }
@@ -42,7 +43,12 @@ async fn a_skill_s_time_is_set_by_those_who_manage_the_skills() {
 
     for refused in [0, 481] {
         let refusal = paul.put(&path, json!({ "minutesSaved": refused })).await;
-        assert_eq!(refusal.status, StatusCode::BAD_REQUEST, "{}", refusal.text());
+        assert_eq!(
+            refusal.status,
+            StatusCode::BAD_REQUEST,
+            "{}",
+            refusal.text()
+        );
         assert!(refusal.error_message().contains("de 1 à 480 minutes"));
     }
     let set = paul.put(&path, json!({ "minutesSaved": 20 })).await;
@@ -114,7 +120,12 @@ async fn the_hourly_cost_is_set_by_those_who_manage_the_settings() {
 
     for refused in [0, 1001] {
         let refusal = paul.put(HOURLY_COST, json!({ "euros": refused })).await;
-        assert_eq!(refusal.status, StatusCode::BAD_REQUEST, "{}", refusal.text());
+        assert_eq!(
+            refusal.status,
+            StatusCode::BAD_REQUEST,
+            "{}",
+            refusal.text()
+        );
         assert!(refusal.error_message().contains("de 1 à 1000 euros"));
     }
     let set = paul.put(HOURLY_COST, json!({ "euros": 45 })).await;

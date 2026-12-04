@@ -2,13 +2,7 @@
 
 import { useId, type FormEvent } from 'react';
 import { Button, Card, ErrorNote, Field, Input, Loaded } from '@/components/ui';
-import {
-  api,
-  useAction,
-  useApiData,
-  type HourlyCostUpdate,
-  type HourlyCostView,
-} from '@/lib/api';
+import { api, useAction, useApiData, type HourlyCostUpdate, type HourlyCostView } from '@/lib/api';
 import { useSyncedState } from '@/lib/use-synced-state';
 
 const HOURLY_COST = '/admin/hourly-cost';
@@ -21,9 +15,7 @@ const HOURLY_COST = '/admin/hourly-cost';
 export function HourlyCostSection() {
   const state = useApiData<HourlyCostView>(HOURLY_COST);
   return (
-    <Loaded state={state}>
-      {(data) => <HourlyCostForm data={data} onSaved={state.reload} />}
-    </Loaded>
+    <Loaded state={state}>{(data) => <HourlyCostForm data={data} onSaved={state.reload} />}</Loaded>
   );
 }
 

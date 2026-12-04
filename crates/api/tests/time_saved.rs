@@ -64,7 +64,10 @@ async fn a_request_records_what_it_and_its_sub_agents_came_to() {
     assert_eq!(recorded.org_unit_id, unit_of(&api, user::MARC).await);
     assert!(recorded.org_unit_id.is_some());
     assert_eq!(recorded.outcome, "completed");
-    assert_eq!((recorded.actions_approved, recorded.actions_refused), (2, 0));
+    assert_eq!(
+        (recorded.actions_approved, recorded.actions_refused),
+        (2, 0)
+    );
     assert_eq!(recorded.skill_id, Some(long.parse().unwrap()));
     assert_eq!(recorded.skill_minutes, Some(25));
     assert_eq!(recorded.feedback_minutes, None);
@@ -108,7 +111,10 @@ async fn a_person_answers_on_their_own_request_that_came_to_its_end() {
     let paul = api.sign_in(user::PAUL).await;
     api.script(vec![ScriptedStep::text("Voici le point de la semaine.")]);
     let conversation = marc.post("/conversations", json!({})).await.json();
-    let id = conversation["conversation"]["id"].as_str().unwrap().to_owned();
+    let id = conversation["conversation"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
     let started = marc
         .post(
             &format!("/conversations/{id}/messages"),
@@ -159,7 +165,10 @@ async fn a_person_answers_on_their_own_request_that_came_to_its_end() {
         let refusal = answer(&marc, run, 5).await;
         assert_eq!(refusal.status, StatusCode::NOT_FOUND, "{}", refusal.text());
     }
-    assert_eq!(outcome(&api, neo, refused).await.unwrap().feedback_minutes, None);
+    assert_eq!(
+        outcome(&api, neo, refused).await.unwrap().feedback_minutes,
+        None
+    );
 }
 
 #[tokio::test]
@@ -198,7 +207,10 @@ async fn the_ledger_stays_with_its_company() {
     let refusal = answer(&marc, foreign, 30).await;
     assert_eq!(refusal.status, StatusCode::NOT_FOUND);
     assert_eq!(
-        outcome(&api, OTHER_TENANT_ID, foreign).await.unwrap().feedback_minutes,
+        outcome(&api, OTHER_TENANT_ID, foreign)
+            .await
+            .unwrap()
+            .feedback_minutes,
         None
     );
 }

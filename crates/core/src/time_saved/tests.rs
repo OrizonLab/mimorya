@@ -1,7 +1,12 @@
 use super::*;
 use crate::ErrorCode;
 
-fn outcome(completed: bool, refused: i32, feedback: Option<i32>, skill: Option<i32>) -> RequestOutcome {
+fn outcome(
+    completed: bool,
+    refused: i32,
+    feedback: Option<i32>,
+    skill: Option<i32>,
+) -> RequestOutcome {
     RequestOutcome {
         completed,
         actions_refused: refused,
@@ -13,14 +18,20 @@ fn outcome(completed: bool, refused: i32, feedback: Option<i32>, skill: Option<i
 #[test]
 fn the_person_s_answer_comes_first_then_the_skill_then_nothing() {
     let answered = outcome(true, 0, Some(15), Some(30)).estimate();
-    assert_eq!((answered.minutes, answered.source), (15, EstimateSource::Answer));
+    assert_eq!(
+        (answered.minutes, answered.source),
+        (15, EstimateSource::Answer)
+    );
     // « Non » is an answer: the skill's time does not replace it.
     let no = outcome(true, 0, Some(0), Some(30)).estimate();
     assert_eq!((no.minutes, no.source), (0, EstimateSource::Answer));
     let skill = outcome(true, 0, None, Some(30)).estimate();
     assert_eq!((skill.minutes, skill.source), (30, EstimateSource::Skill));
     let nothing = outcome(true, 0, None, None).estimate();
-    assert_eq!((nothing.minutes, nothing.source), (0, EstimateSource::Nothing));
+    assert_eq!(
+        (nothing.minutes, nothing.source),
+        (0, EstimateSource::Nothing)
+    );
 }
 
 #[test]
@@ -64,7 +75,10 @@ fn a_skill_saves_a_minute_to_a_day_and_an_hour_costs_one_to_a_thousand_euros() {
     assert_eq!(checked_hourly_cost(45), Ok(45));
     for refused in [0, 1001] {
         let error = checked_hourly_cost(refused).unwrap_err();
-        assert_eq!(error.message, "Le coût horaire moyen compte de 1 à 1000 euros");
+        assert_eq!(
+            error.message,
+            "Le coût horaire moyen compte de 1 à 1000 euros"
+        );
     }
 }
 
