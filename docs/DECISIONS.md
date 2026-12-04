@@ -18786,8 +18786,10 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
     objet « Bilan de novembre 2026 : Néo Maintenance » ; les quatre chiffres du haut de
     l'écran pour le mois écoulé, chacun suivi de celui du mois d'avant : demandes traitées,
     heures gagnées estimées (et leur valeur en euros au coût horaire moyen, s'il est
-    saisi), coût de l'IA payé par l'entreprise (ADR-212), coût de l'IA par heure gagnée
-    (« aucune heure gagnée estimée » sans heure, aucun chiffre inventé) ; puis la règle
+    saisi ; « aucune estimation », sans euros, quand aucune demande du mois n'a d'avis ni
+    de temps de compétence, comme l'écran), coût de l'IA payé par l'entreprise (ADR-212),
+    coût de l'IA par heure gagnée (« aucune heure estimée » sans heure, aucun chiffre
+    inventé) ; puis la règle
     d'estimation en une phrase, le lien vers « Bilan », et comment ne plus le recevoir.
     Les chiffres sont ceux de l'écran pour « Mois précédent » à l'instant de l'envoi, tirés
     par le même code (ADR-246). Ni unité, ni personne, ni compétence, ni rien d'une
@@ -18814,15 +18816,17 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
       un jour férié et un week-end qui repoussent l'envoi, dû jusqu'à la fin du mois puis
       plus, les noms des mois ;
     - `crates/api/src/services/value_report/monthly/mail.rs` : les quatre chiffres à côté
-      du mois d'avant, les euros au coût horaire, sans coût horaire ni heure rien
-      d'inventé, les heures au dixième ;
+      du mois d'avant, les euros au coût horaire, « aucune estimation » sans euros quand
+      rien n'est estimé, un avis « Non » compté zéro heure, les heures au dixième ;
     - `crates/api/tests/value_report_mail.rs` : désactivé par défaut et offert à qui lit
       le bilan seulement ; rien avant 8 h le premier jour ouvré, puis une fois, à la seule
       personne qui a la permission et l'a demandé (ni à qui l'a demandé sans la
       permission, ni à qui l'a sans l'avoir demandé), le mois suivant le sien, plus rien
       une fois décoché ; tracé sans l'adresse ; les quatre chiffres justes sur des données
       connues, le coût au montant payé, une demande échouée non comptée, rien d'une
-      personne ni d'une unité ; sans relais, rien d'envoyé ni de noté ;
+      personne ni d'une unité ; sans relais, rien d'envoyé ni de noté ; un processus qui
+      n'exécute pas les runs n'envoie rien, et rien ne part tant qu'un autre tient le
+      verrou de la passe, puis une seule fois ;
     - `crates/db/tests/definer_functions.rs` : la nouvelle fonction, appelée par le seul
       rôle applicatif ;
     - `apps/web/e2e/notification-settings.spec.ts` : la case absente pour qui ne lit pas

@@ -87,8 +87,12 @@ pub fn monthly_report_mail(report: &MonthlyReportMail<'_>) -> Mail {
 }
 
 /// The hours saved, and their value in euros when the company set its
-/// hourly cost.
+/// hourly cost; when no request was estimated, as on the screen, that none
+/// was rather than zero (ADR-246).
 fn hours_worth(figures: &ValueFigures) -> String {
+    if figures.estimated_by_answer + figures.estimated_by_skill == 0 {
+        return "aucune estimation".into();
+    }
     let hours = hours(figures.minutes_saved);
     match figures.value_euros {
         Some(euros) => format!("{hours}, soit {}\u{a0}€", grouped(euros)),
@@ -100,7 +104,7 @@ fn hours_worth(figures: &ValueFigures) -> String {
 fn per_hour(figures: &ValueFigures) -> String {
     figures
         .cost_per_hour_micros
-        .map_or_else(|| "aucune heure gagnée estimée".into(), dollars)
+        .map_or_else(|| "aucune heure estimée".into(), dollars)
 }
 
 /// Dollars to the thousandth, as the screen writes them.
@@ -137,6 +141,7 @@ fn grouped(value: i64) -> String {
 mod tests {
     use super::*;
 
+    /// A month whose requests were all estimated.
     fn figures(requests: i64, minutes: i64, euros: Option<i64>, cost: i64) -> ValueFigures {
         ValueFigures {
             requests,
@@ -144,7 +149,7 @@ mod tests {
             value_euros: euros,
             cost_micros: cost,
             cost_per_hour_micros: (minutes > 0).then(|| cost * 60 / minutes),
-            estimated_by_answer: 0,
+            estimated_by_answer: requests,
             estimated_by_skill: 0,
             answerable: 0,
             answered: 0,
@@ -189,16 +194,32 @@ mod tests {
     }
 
     #[test]
-    fn without_an_hourly_cost_nor_hours_it_says_so_and_invents_nothing() {
-        let sent = mail(&figures(3, 0, None, 1_500_000), &figures(0, 0, None, 0));
+    fn without_an_estimate_it_says_so_and_invents_nothing() {
+        // Requests none was estimated for, a month without any, and the
+        // hourly cost set: neither hours nor euros.
+        let unestimated = ValueFigures {
+            estimated_by_answer: 0,
+            ..figures(3, 0, Some(0), 1_500_000)
+        };
+        let sent = mail(&unestimated, &figures(0, 0, Some(0), 0));
         for line in [
-            "Heures gagnées, estimation : 0\u{a0}h (octobre 2026 : 0\u{a0}h)",
-            "Coût de l’IA par heure gagnée : aucune heure gagnée estimée \
-             (octobre 2026 : aucune heure gagnée estimée)",
+            "Heures gagnées, estimation : aucune estimation (octobre 2026 : aucune estimation)",
+            "Coût de l’IA par heure gagnée : aucune heure estimée \
+             (octobre 2026 : aucune heure estimée)",
         ] {
             assert!(sent.text.contains(line), "{line}\n{}", sent.text);
         }
         assert!(!sent.text.contains('€'), "{}", sent.text);
+    }
+
+    #[test]
+    fn a_time_said_saved_of_none_is_an_estimate_of_zero() {
+        // « Non » answered: zero hours, worth nothing; without an hourly
+        // cost, hours alone.
+        let said_none = mail(&figures(2, 0, Some(0), 0), &figures(1, 30, None, 0));
+        let line =
+            "Heures gagnées, estimation : 0\u{a0}h, soit 0\u{a0}€ (octobre 2026 : 0,5\u{a0}h)";
+        assert!(said_none.text.contains(line), "{}", said_none.text);
     }
 
     #[test]

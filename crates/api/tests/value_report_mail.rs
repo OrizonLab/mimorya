@@ -4,14 +4,17 @@
 //! and asked for it in « Mon compte », off by default; not to who asked
 //! without the right, nor to who has it without asking. Its four figures
 //! beside the month before, the amounts the company pays, nothing of a
-//! conversation nor of a person; audited without the address.
+//! conversation nor of a person; audited without the address. Only by a
+//! process that executes runs, one at a time.
 
 mod support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Datelike, Days, Months, NaiveDate, TimeDelta, TimeZone, Utc};
 use mimorya_api::mail::Mail;
-use mimorya_api::services::value_report::{VALUE_REPORT_MAILED, send_monthly_reports};
+use mimorya_api::services::value_report::{
+    VALUE_REPORT_MAIL_SWEEP, VALUE_REPORT_MAILED, send_monthly_reports,
+};
 use mimorya_core::demo::{tenant, unit, user};
 use mimorya_core::time_zone::PLATFORM_TIME_ZONE;
 use mimorya_core::value_report::month_name;
@@ -57,6 +60,19 @@ async fn pass(api: &TestApi, now: DateTime<Utc>) -> Vec<Mail> {
     api.mail.sent()[before..].to_vec()
 }
 
+/// The months whose report left for the company, as of `month(0)`.
+async fn recorded_since(api: &TestApi) -> i64 {
+    let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
+    let recorded =
+        sqlx::query_scalar("select count(*) from tenant_value_report_mailings where month >= $1")
+            .bind(month(0))
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
+    tx.commit().await.unwrap();
+    recorded
+}
+
 fn subject(reported: NaiveDate) -> String {
     format!("Bilan de {} : {}", month_name(reported), tenant::NAME)
 }
@@ -71,10 +87,14 @@ async fn ask(client: &Client<'_>, monthly_report: bool) {
     assert_eq!(set.status, StatusCode::OK, "{}", set.text());
 }
 
-/// The company as if no report had ever left.
+/// The company as if the report due now had left, and none since: the
+/// maintenance of the API under test, on today's clock, sends nothing.
 async fn forget() {
     owner_runs(
-        "delete from tenant_value_report_mailings where tenant_id = $1",
+        "insert into tenant_value_report_mailings (tenant_id, month) \
+         values ($1, (date_trunc('month', now() at time zone 'Europe/Paris') \
+         - interval '1 month')::date) \
+         on conflict (tenant_id) do update set month = excluded.month",
         &[tenant::ID],
     )
     .await;
@@ -219,12 +239,33 @@ async fn without_a_relay_nothing_leaves_nor_is_recorded() {
         .await
         .unwrap();
     assert_eq!(companies, 0);
-    let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
-    let recorded: i64 = sqlx::query_scalar("select count(*) from tenant_value_report_mailings")
-        .fetch_one(&mut *tx)
-        .await
-        .unwrap();
-    tx.commit().await.unwrap();
-    assert_eq!(recorded, 0);
+    assert_eq!(recorded_since(&api).await, 0);
     ask(&claire, false).await;
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn one_process_that_executes_runs_sends_at_a_time() {
+    let api = TestApi::start_with_mailer().await;
+    forget().await;
+    let claire = api.sign_in(user::CLAIRE).await;
+    ask(&claire, true).await;
+    let morning = report_morning(month(1));
+    let services = &api.app.services;
+    // A process that executes no runs sends nothing.
+    assert_eq!(send_monthly_reports(services, morning).await.unwrap(), 0);
+    assert!(api.mail.sent().is_empty());
+    assert_eq!(recorded_since(&api).await, 0);
+    // Under way elsewhere: skipped, nothing sent nor recorded.
+    let held = services.db.try_sweep_lock(VALUE_REPORT_MAIL_SWEEP).await;
+    let held = held.unwrap().expect("free");
+    assert!(pass(&api, morning).await.is_empty());
+    assert_eq!(recorded_since(&api).await, 0);
+    held.release().await;
+    // Free again: sent once.
+    assert_eq!(pass(&api, morning).await.len(), 1);
+    assert!(pass(&api, morning).await.is_empty());
+    assert_eq!(recorded_since(&api).await, 1);
+    ask(&claire, false).await;
+    forget().await;
 }

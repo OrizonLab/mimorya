@@ -49,12 +49,12 @@ export function NotificationForm() {
   const state = useApiData<NotificationChoices>(NOTIFICATIONS);
   return (
     <Loaded state={state}>
-      {(data) => <NotificationChoices data={data} onSaved={state.reload} />}
+      {(data) => <NotificationChoiceForm data={data} onSaved={state.reload} />}
     </Loaded>
   );
 }
 
-function NotificationChoices({
+function NotificationChoiceForm({
   data,
   onSaved,
 }: {

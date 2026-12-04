@@ -153,7 +153,8 @@ bilan », puis « Enregistrer ». Il n'est envoyé à personne tant que personne
   chiffres du haut de l'écran : demandes traitées, heures gagnées estimées (et leur valeur
   en euros si le coût horaire moyen est saisi), coût de l'IA payé par l'entreprise, coût
   de l'IA par heure gagnée ; puis comment le temps gagné est estimé et un lien vers
-  « Bilan ». Ni unité, ni personne, ni contenu de conversation.
+  « Bilan ». Comme l'écran, il dit « aucune estimation » plutôt que zéro quand aucune
+  demande du mois n'a été estimée. Ni unité, ni personne, ni contenu de conversation.
 - **Une fois par mois** : un rapport coché après son envoi arrive le mois suivant. Qui
   perd `value:read` ne le reçoit plus, même coché.
 - **Tracé** : chaque envoi est inscrit au journal d'audit, sans l'adresse ni les chiffres.

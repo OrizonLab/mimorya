@@ -41,8 +41,8 @@ pub const VALUE_REPORT_MAILED: &str = "value_report.mailed";
 pub const VALUE_REPORT_MAIL_SWEEP: &str = "value-report-mails";
 
 /// Sends the report due at `now` to who asked for it in each company where
-/// it has not left; for how many companies. Only in a process that executes
-/// runs, and one at a time.
+/// it has not left; for how many companies it left. Only in a process that
+/// executes runs, and one at a time.
 pub async fn send_monthly_reports(
     services: &Services,
     now: DateTime<Utc>,
@@ -71,17 +71,19 @@ async fn send_all(
     now: DateTime<Utc>,
 ) -> anyhow::Result<usize> {
     let due = value_reports_due(services.db.pool(), reported, month_start(now)).await?;
+    let mut left = 0;
     for tenant_id in &due {
         // One company failing leaves the others to be sent theirs.
-        if let Err(error) = send(services, mailer, *tenant_id, reported, now).await {
-            tracing::warn!(
+        match send(services, mailer, *tenant_id, reported, now).await {
+            Ok(()) => left += 1,
+            Err(error) => tracing::warn!(
                 tenant_id = %tenant_id,
                 error = format!("{error:#}"),
                 "Monthly report not sent to the company"
-            );
+            ),
         }
     }
-    Ok(due.len())
+    Ok(left)
 }
 
 /// Sends the company's report of `reported` to who asked for it, then
