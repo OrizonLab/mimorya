@@ -1,6 +1,7 @@
 //! How the register reads the company's settings: its models and the
 //! server each is reached at, the usages of its decision service, its
-//! connectors and the hosts they reach, its durations. Only a host is ever
+//! connectors and the hosts they reach, its gateways, what a disabled one
+//! keeps of people, its durations. Only a host is ever
 //! taken from an address: never its credentials, path or parameters.
 
 use mimorya_agent::decision::{DecisionMode, DecisionUsage};
@@ -8,14 +9,19 @@ use mimorya_agent::llm::embedding::embedding_uses_listed_endpoint;
 use mimorya_agent::llm::{default_endpoint, official_endpoint, uses_listed_endpoint};
 use mimorya_connectors::standard_mail::{MAIL_SERVER, MailServerConfig};
 use mimorya_core::account_links::{GOOGLE_WORKSPACE, MICROSOFT365};
+use mimorya_core::gateways::GatewayKind;
 use mimorya_core::processing_register::{
-    ChosenBy, ConnectorFact, ConnectorKind, DecisionUses, KeptData, ModelService, RetentionFact,
+    ChosenBy, ConnectorFact, ConnectorKind, DecisionUses, GatewayFact, GatewayKept, KeptData,
+    ModelService, RetentionFact,
 };
 use mimorya_core::retention::RetentionKind;
 use mimorya_db::repositories::account_links::count_account_links;
 use mimorya_db::repositories::connector_person_authorizations::count_person_authorizations;
 use mimorya_db::repositories::connectors::ConnectorInstanceRow;
 use mimorya_db::repositories::embedding_settings::EmbeddingSettingsRow;
+use mimorya_db::repositories::gateway_identities::count_gateway_identities;
+use mimorya_db::repositories::gateway_threads::count_gateway_threads;
+use mimorya_db::repositories::gateways::list_gateways;
 use mimorya_db::repositories::llm_settings::LlmSettingsRow;
 use mimorya_db::repositories::mail_accounts::count_mail_accounts;
 use mimorya_db::repositories::retention_durations::StoredRetention;
@@ -159,6 +165,33 @@ pub(super) async fn kept_by(
         mail_accounts: count_mail_accounts(conn, row.id).await?,
         person_authorizations: count_person_authorizations(conn, row.id).await?,
     })
+}
+
+/// The company's gateways, disabled ones too, each with what it keeps of
+/// people when disabled, counted (ADR-242); a kind this build does not
+/// describe is left out, as before.
+pub(super) async fn gateways(conn: &mut PgConnection) -> sqlx::Result<Vec<GatewayFact>> {
+    let mut gateways = Vec::new();
+    for row in list_gateways(conn).await? {
+        let Some(kind) = GatewayKind::of(&row.kind) else {
+            continue;
+        };
+        let kept = if row.enabled {
+            GatewayKept::default()
+        } else {
+            GatewayKept {
+                identities: count_gateway_identities(conn, row.id).await?,
+                threads: count_gateway_threads(conn, row.id).await?,
+            }
+        };
+        gateways.push(GatewayFact {
+            kind,
+            name: row.name,
+            enabled: row.enabled,
+            kept,
+        });
+    }
+    Ok(gateways)
 }
 
 /// The duration of `kind` the purge applies, as the retention screen reads

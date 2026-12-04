@@ -1,13 +1,16 @@
 //! The register's unit tests: what a company without services has, its
 //! durations, its measures; its models and decisions (`models.rs`); what
-//! reaches out of the platform (`reach.rs`).
+//! reaches out of the platform (`reach.rs`), its gateways, disabled ones
+//! too (`gateways.rs`).
 
+mod gateways;
 mod models;
 mod reach;
 
 use chrono::{TimeZone, Utc};
 
 use super::*;
+use crate::gateways::GatewayKind;
 use crate::retention::RetentionKind;
 use crate::second_factor::Requirement;
 
@@ -27,6 +30,25 @@ pub(super) fn bare() -> RegisterFacts {
         mail_relay: None,
         retention: Vec::new(),
         second_factor: Requirement::Optional,
+    }
+}
+
+/// A gateway keeping, when disabled, `(identities, threads)`.
+pub(super) fn gateway(
+    kind: GatewayKind,
+    name: &str,
+    enabled: bool,
+    kept: (i64, i64),
+) -> GatewayFact {
+    let (identities, threads) = kept;
+    GatewayFact {
+        kind,
+        name: name.into(),
+        enabled,
+        kept: GatewayKept {
+            identities,
+            threads,
+        },
     }
 }
 

@@ -11,7 +11,6 @@ mod reading;
 #[cfg(test)]
 mod tests;
 
-use mimorya_core::gateways::GatewayKind;
 use mimorya_core::identity_providers::ProviderKind;
 use mimorya_core::processing_register::{
     IdentityFact, MailRelay, Register, RegisterFacts, register,
@@ -23,15 +22,14 @@ use mimorya_db::repositories::bearer_tokens::{TokenTable, count_tokens};
 use mimorya_db::repositories::connectors::list_connector_instances;
 use mimorya_db::repositories::decision_settings::decision_usages;
 use mimorya_db::repositories::embedding_settings::get_embedding_settings;
-use mimorya_db::repositories::gateways::list_gateways;
 use mimorya_db::repositories::identity_providers::list_identity_providers;
 use mimorya_db::repositories::llm_settings::{ModelPurpose, get_llm_settings};
 use mimorya_db::repositories::retention_durations::retention_durations;
 use mimorya_db::repositories::second_factor_settings::second_factor_requirement;
 
 use self::reading::{
-    chosen_model, connector, decision_uses, embedding_model, host, kept_by, platform_model,
-    retention,
+    chosen_model, connector, decision_uses, embedding_model, gateways, host, kept_by,
+    platform_model, retention,
 };
 use crate::mail::MailSettings;
 use crate::services::embeddings::EmbeddingResolution;
@@ -71,7 +69,9 @@ pub async fn processing_register(
         let kept = kept_by(&mut tx, &row).await?;
         connectors.push(connector(&row, kept));
     }
-    let gateways = list_gateways(&mut tx).await?;
+    // Disabled ones too: the identities linked there and the threads of
+    // their conversations stay stored (ADR-242).
+    let gateways = gateways(&mut tx).await?;
     let providers = list_identity_providers(&mut tx).await?;
     let scim = count_tokens(&mut tx, TokenTable::Scim).await? > 0;
     let audit_export = count_tokens(&mut tx, TokenTable::AuditExport).await? > 0;
@@ -113,11 +113,7 @@ pub async fn processing_register(
         decisions,
         jev,
         connectors,
-        gateways: gateways
-            .iter()
-            .filter(|gateway| gateway.enabled)
-            .filter_map(|gateway| GatewayKind::of(&gateway.kind))
-            .collect(),
+        gateways,
         identity_providers: providers
             .iter()
             .filter(|provider| provider.enabled)

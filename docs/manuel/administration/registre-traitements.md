@@ -35,7 +35,9 @@ Suit une carte par traitement :
 - « Connecteurs et comptes reliés », quand un connecteur est activé, ou quand un connecteur
   désactivé garde encore des données de personnes (comptes reliés, comptes de messagerie,
   autorisations données par chacun) ;
-- « Passerelles de conversation », quand une passerelle (Slack, Telegram, Teams) est activée ;
+- « Passerelles de conversation », quand une passerelle (Slack, Telegram, Teams) est activée,
+  ou quand une passerelle désactivée garde encore des identités reliées ou des fils de
+  conversation ;
 - « Journal d’audit » ;
 - « Consommation ».
 
@@ -113,8 +115,12 @@ destinataire), en colonnes : « Responsable du traitement », « Traitement », 
   plus vrai hier n'y est plus ; pour garder un état daté, téléchargez-le.
 - **Durées** : ce sont celles que la purge applique. Un raccourcissement en attente est dit
   avec le jour où il s'appliquera.
-- **Exclus** : une passerelle ou un fournisseur d'identité désactivé n'apparaît pas, même si
-  une passerelle désactivée garde encore les identités reliées.
+- **Passerelle désactivée** : elle ne prend ni n'écrit aucun message, son service n'est donc
+  pas nommé. Tant qu'elle garde des identités reliées (les comptes reliés de sa carte, dans
+  « Connecteurs ») ou des fils de conversation, qui portent l'identifiant de chacun chez le
+  service, une remarque du traitement des passerelles le dit, avec leur nombre, jamais qui,
+  et jusqu'à quand chacun reste. Sans l'un ni l'autre, elle n'apparaît pas.
+- **Exclu** : un fournisseur d'identité désactivé n'apparaît pas.
 
 ## Voir aussi
 
@@ -128,7 +134,7 @@ destinataire), en colonnes : « Responsable du traitement », « Traitement », 
 ## Références
 
 - ADR-217 (registre tiré des réglages), ADR-218 (écran et téléchargement), ADR-220 (ce que
-  garde un connecteur désactivé).
+  garde un connecteur désactivé), ADR-242 (ce que garde une passerelle désactivée).
 - `apps/web/components/admin/register/`.
 - `crates/api/src/routes/admin/processing_register.rs`,
   `crates/api/src/services/admin/processing_register/`,
