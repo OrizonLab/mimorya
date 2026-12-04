@@ -1,12 +1,13 @@
 //! The units and skills the company's « Bilan » shows apart (ADR-246):
-//! those where at least five people made a request over the period. The
+//! those where a request was handled for at least five people over the
+//! period, counted as people, never as requests. The
 //! other units, the people without a unit and the units since removed are
 //! told together, under « Autres », so that no line stands for one person.
 //! Since the company's total less the units shown apart gives « Autres », it
 //! holds five people or none: while from one to four are there, the
 //! smallest unit shown apart joins them. A skill fewer people used is not
-//! listed, its requests counted in the totals. Two units of the same name
-//! are told apart by their path in the organisation chart.
+//! listed, its requests counted in the totals. A unit whose name another
+//! unit of the company bears is told by its path in the organisation chart.
 
 use uuid::Uuid;
 
@@ -66,13 +67,18 @@ pub fn fold_smallest(shown: &mut Vec<Uuid>, people: &[(Uuid, i64)]) -> bool {
 }
 
 /// The units shown apart, each by its name, or by its path in `tree` when
-/// another of `names` has the same: two lines never read alike. A unit no
+/// another unit of the company, shown or not, has the same. A unit no
 /// longer in `tree` keeps its name.
 pub fn unit_labels(names: &[(Uuid, String)], tree: &OrgTree) -> Vec<(Uuid, String)> {
+    let bearing = |name: &str| {
+        let shown = names.iter().filter(|(_, other)| other == name).count();
+        let known = tree.all().iter().filter(|unit| unit.name == name).count();
+        shown.max(known)
+    };
     names
         .iter()
         .map(|(id, name)| {
-            let shared = names.iter().filter(|(_, other)| other == name).count() > 1;
+            let shared = bearing(name) > 1;
             let path = if shared {
                 tree.path_label(*id)
             } else {

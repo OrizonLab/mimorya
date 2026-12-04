@@ -4259,7 +4259,7 @@ id: string | null,
  */
 name: string | null,
 /**
- * The people who made a request there over the period.
+ * The people a request was handled for there over the period.
  */
 people: number, requests: number, minutesSaved: number, };
 

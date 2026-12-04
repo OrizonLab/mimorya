@@ -1,7 +1,8 @@
 //! The « Bilan » (ADR-246) on known figures: the company's, by unit, to who
 //! holds `value:read` company-wide, a unit of fewer than five people told
 //! with the others, the others five people or none, a skill fewer than
-//! five people used not listed, compared with the period before it; each
+//! five people used not listed, people counted (not requests, nor those
+//! that failed), compared with the period before it; each
 //! person's own, theirs alone; no route gives a person's figures to anyone
 //! else, and no company's to another.
 
@@ -30,9 +31,10 @@ fn moments() -> (DateTime<Utc>, DateTime<Utc>) {
 }
 
 /// The north team's five people, the south team's two, Claire without a
-/// unit, two requests failed elsewhere, two skills (the first the north
-/// team's five used, the second Claire's alone); their requests and calls
-/// in the previous month, one in the month before.
+/// unit, Isabelle and Paul elsewhere, each with a request handled; three
+/// requests failed; two skills (the first the north team's five used, the
+/// second Claire's alone); their requests and calls in the previous month,
+/// one in the month before.
 async fn known_figures(api: &TestApi, alpha: Uuid, beta: Uuid) {
     let (at, before) = moments();
     let neo = tenant::ID;
@@ -61,6 +63,11 @@ async fn known_figures(api: &TestApi, alpha: Uuid, beta: Uuid) {
             skill: Some((alpha, 20)),
             ..Request::of(user::NADIA, north)
         },
+        Request {
+            answer: Some(0),
+            skill: Some((alpha, 20)),
+            ..Request::of(user::NADIA, north)
+        },
         // An action refused: handled, no time.
         Request {
             approved: 1,
@@ -77,8 +84,7 @@ async fn known_figures(api: &TestApi, alpha: Uuid, beta: Uuid) {
             skill: Some((beta, 15)),
             ..Request::of(user::CLAIRE, None)
         },
-        // Failed, outside the units shown: people among the others,
-        // nothing counted.
+        // Failed, outside the units shown: nothing counted.
         Request {
             completed: false,
             ..Request::of(user::ISABELLE, Some(unit::ADMIN))
@@ -87,6 +93,8 @@ async fn known_figures(api: &TestApi, alpha: Uuid, beta: Uuid) {
             completed: false,
             ..Request::of(user::PAUL, None)
         },
+        Request::of(user::ISABELLE, Some(unit::ADMIN)),
+        Request::of(user::PAUL, None),
     ];
     for request in requests {
         recorded(api, neo, request, at).await;
@@ -139,16 +147,16 @@ async fn the_company_s_figures_are_told_by_unit_and_compared() {
     assert_eq!(
         report["current"],
         json!({
-            "requests": 7,
+            "requests": 10,
             "minutesSaved": 125,
             // 125 minutes at 40 euros an hour.
             "valueEuros": 83,
             "costMicros": 6_000_000,
             "costPerHourMicros": 2_880_000,
-            "estimatedByAnswer": 3,
+            "estimatedByAnswer": 4,
             "estimatedBySkill": 2,
-            "answerable": 6,
-            "answered": 3,
+            "answerable": 9,
+            "answered": 4,
             "actionsApproved": 1,
             "actionsRefused": 1,
         })
@@ -162,7 +170,7 @@ async fn the_company_s_figures_are_told_by_unit_and_compared() {
     assert_eq!(report["minUnitPeople"], 5);
     assert_eq!(
         names(&report["units"]),
-        [json!(["Équipe Nord", 5, 4, 50]), json!([null, 5, 3, 75]),]
+        [json!(["Équipe Nord", 5, 5, 50]), json!([null, 5, 5, 75]),]
     );
     assert!(!report.to_string().contains("Équipe Sud"));
     assert_eq!(report["units"][0]["id"], unit::TEAM_NORTH.to_string());
@@ -172,7 +180,7 @@ async fn the_company_s_figures_are_told_by_unit_and_compared() {
     // Claire alone used is not listed, its request still in the totals.
     assert_eq!(
         report["skills"],
-        json!([{ "name": "bilan-alpha", "requests": 4, "minutesSaved": 50 }])
+        json!([{ "name": "bilan-alpha", "requests": 5, "minutesSaved": 50 }])
     );
     assert!(!report.to_string().contains("bilan-beta"));
     // Hers in her own.
@@ -195,7 +203,7 @@ async fn the_company_s_figures_are_told_by_unit_and_compared() {
             &point["minutesSaved"],
             &point["costMicros"]
         ),
-        (&json!(7), &json!(125), &json!(6_000_000))
+        (&json!(10), &json!(125), &json!(6_000_000))
     );
 
     // Without an hourly cost, hours alone.
@@ -239,6 +247,42 @@ async fn the_others_are_five_people_or_none() {
     let report = paul.get(REPORT).await.json();
     assert_eq!(names(&report["units"]), [json!([null, 6, 6, 0])]);
     assert!(!report.to_string().contains("Équipe Nord"));
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn people_are_counted_not_requests_nor_those_that_failed() {
+    let api = TestApi::start().await;
+    let paul = api.sign_in(user::PAUL).await;
+    cleared(tenant::ID).await;
+    let solo = skill(&paul, "bilan-solo", Some(10)).await;
+    let with_solo = Some((solo.parse().unwrap(), 10));
+    let (at, _) = moments();
+    let north = Some(unit::TEAM_NORTH);
+    // Julien alone, five times, with the skill.
+    for _ in 0..5 {
+        let request = Request {
+            skill: with_solo,
+            ..Request::of(user::JULIEN, north)
+        };
+        recorded(&api, tenant::ID, request, at).await;
+    }
+    // The four others of his team with it too, and failed: the line would
+    // still be his.
+    for person in [user::LUCAS, user::EMMA, user::NADIA, user::HUGO] {
+        let failed = Request {
+            completed: false,
+            skill: with_solo,
+            ..Request::of(person, north)
+        };
+        recorded(&api, tenant::ID, failed, at).await;
+    }
+    let report = paul.get(REPORT).await.json();
+    // Neither his team nor the skill apart: only the company's total.
+    assert_eq!(names(&report["units"]), [json!([null, 1, 5, 50])]);
+    assert_eq!(report["skills"], json!([]));
+    assert!(!report.to_string().contains("Équipe Nord"));
+    remove(&paul, &solo).await;
 }
 
 #[tokio::test]

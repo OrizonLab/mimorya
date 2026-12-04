@@ -18624,7 +18624,11 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
     période : il n’y a encore rien à mesurer. » ;
 
   - **par unité** : une unité est montrée à part quand au moins cinq personnes
-    (`MIN_UNIT_PEOPLE`) y ont terminé une demande sur la période ; les autres unités, les
+    (`MIN_UNIT_PEOPLE`) y ont eu une demande traitée sur la période, comptées comme
+    personnes et non comme demandes ; une personne dont les demandes ont toutes échoué ou
+    été arrêtées ne compte pas, puisque la ligne ne compte que les demandes traitées
+    (quatre collègues ayant lancé puis arrêté une demande ne feraient sinon montrer que
+    celles de la cinquième) ; les autres unités, les
     personnes sans unité et les unités supprimées depuis (la clé de l'issue se vide)
     forment « Autres ». Le total de l'entreprise moins les unités montrées donnant
     « Autres », celle-ci réunit cinq personnes ou aucune : tant qu'elle en réunirait de une
@@ -18637,7 +18641,8 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
   - **compétences les plus utilisées** : dix au plus, par demandes, puis par heures, puis
     par nom ; une demande est comptée sous la compétence que le registre a retenue pour
     elle, celle qui fait gagner le plus. Dans le bilan de l'entreprise, une compétence
-    n'est listée que si cinq personnes au moins l'ont utilisée sur la période
+    n'est listée que si cinq personnes au moins l'ont utilisée dans une demande traitée
+    sur la période
     (`shown_skills`, mêmes `MIN_UNIT_PEOPLE` que les unités, les personnes de chaque
     compétence comptées par la base) : la compétence « Préparer la paie » de la seule
     gestionnaire de paie donnerait sinon à la direction ses demandes et le temps qu'elle a
@@ -18689,7 +18694,10 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
     minutes plus tard, un trimestre moins ses mois) peuvent refléter l'activité de peu de
     personnes. Les masquer demanderait de compter les personnes de chaque point et de
     chaque différence possible, sans protéger contre la soustraction ; le manuel le dit
-    pour l'information du CSE, et le bilan reste un suivi de l'apport de l'assistant ;
+    pour l'information du CSE, et le bilan reste un suivi de l'apport de l'assistant. De
+    même, le seuil ne résiste pas à une entente : quatre personnes qui utilisent une
+    compétence en répondant « Non » la font lister et peuvent déduire la part de la
+    cinquième ;
   - une entreprise de moins de cinq personnes actives ne voit qu'« Autres », c'est-à-dire
     son total ;
   - la carte « Coût horaire moyen » de « Consommation » n'est montrée qu'à qui peut
@@ -18706,7 +18714,9 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
     - `crates/api/tests/value_report.rs` : les chiffres de l'entreprise sur des données
       connues, par unité, comparés, le coût au montant payé, sans coût horaire en heures
       seulement, une compétence d'une seule personne absente du bilan de l'entreprise et
-      présente dans le sien, une compétence supprimée hors de la liste, l'identifiant de
+      présente dans le sien, cinq demandes d'une personne et les demandes échouées de
+      quatre autres ni son unité ni sa compétence montrées à part, une compétence
+      supprimée hors de la liste, l'identifiant de
       chaque unité ; « Autres » de cinq personnes
       ou d'aucune ; chacun lit le sien et pas celui d'un autre, sans coût horaire ni
       unités, aucun paramètre ne nommant une personne ; le bilan de l'entreprise refusé à

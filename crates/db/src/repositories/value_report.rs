@@ -1,7 +1,9 @@
 //! What the « Bilan » reads (ADR-246), in the company's transaction: the
 //! requests the ledger recorded over a period (ADR-245), counted together
-//! by day, unit, skill and what decides their estimate; the people who made
-//! one, by unit and by skill; what the model cost each day, the amount the company pays
+//! by day, unit, skill and what decides their estimate; the people a
+//! request was handled for, by unit and by skill, those whose requests all
+//! failed or were stopped not counted, since a line counts only handled
+//! requests; what the model cost each day, the amount the company pays
 //! (ADR-212); the names of the units and skills shown. A person's own reads
 //! only their requests and calls. Never a word of what was asked or
 //! answered.
@@ -54,7 +56,8 @@ pub async fn outcome_tallies(
     .await
 }
 
-/// The people who made a request from `start` to `end`, by unit.
+/// The people a request ending from `start` to `end` was handled for, by
+/// unit.
 pub async fn unit_people(
     conn: &mut PgConnection,
     start: DateTime<Utc>,
@@ -62,7 +65,8 @@ pub async fn unit_people(
 ) -> sqlx::Result<Vec<(Uuid, i64)>> {
     sqlx::query_as(
         "select org_unit_id, count(distinct user_id) from request_outcomes \
-         where finished_at >= $1 and finished_at < $2 and org_unit_id is not null \
+         where finished_at >= $1 and finished_at < $2 and outcome = 'completed' \
+         and org_unit_id is not null \
          group by org_unit_id",
     )
     .bind(start)
@@ -71,8 +75,8 @@ pub async fn unit_people(
     .await
 }
 
-/// The people whose requests from `start` to `end` a skill gave its time
-/// to, by skill.
+/// The people whose handled requests from `start` to `end` a skill gave
+/// its time to, by skill.
 pub async fn skill_people(
     conn: &mut PgConnection,
     start: DateTime<Utc>,
@@ -80,7 +84,8 @@ pub async fn skill_people(
 ) -> sqlx::Result<Vec<(Uuid, i64)>> {
     sqlx::query_as(
         "select skill_id, count(distinct user_id) from request_outcomes \
-         where finished_at >= $1 and finished_at < $2 and skill_id is not null \
+         where finished_at >= $1 and finished_at < $2 and outcome = 'completed' \
+         and skill_id is not null \
          group by skill_id",
     )
     .bind(start)
@@ -89,8 +94,9 @@ pub async fn skill_people(
     .await
 }
 
-/// The people who made a request from `start` to `end` outside the units
-/// `shown`: in another unit, in none, or in one since removed.
+/// The people a request ending from `start` to `end` was handled for
+/// outside the units `shown`: in another unit, in none, or in one since
+/// removed.
 pub async fn people_outside(
     conn: &mut PgConnection,
     start: DateTime<Utc>,
@@ -99,7 +105,7 @@ pub async fn people_outside(
 ) -> sqlx::Result<i64> {
     sqlx::query_scalar(
         "select count(distinct user_id) from request_outcomes \
-         where finished_at >= $1 and finished_at < $2 \
+         where finished_at >= $1 and finished_at < $2 and outcome = 'completed' \
          and (org_unit_id is null or not (org_unit_id = any($3)))",
     )
     .bind(start)

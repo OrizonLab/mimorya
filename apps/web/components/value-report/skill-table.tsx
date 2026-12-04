@@ -22,8 +22,8 @@ export function SkillTable({
       </h2>
       {minPeople !== null && (
         <p className="text-sm text-muted">
-          Une compétence que moins de {minPeople} personnes ont utilisée sur la période n’est pas
-          listée ; ses demandes restent comptées dans les totaux.
+          Une compétence que moins de {minPeople} personnes ont utilisée dans une demande traitée
+          sur la période n’est pas listée ; ses demandes restent comptées dans les totaux.
         </p>
       )}
       {skills.length === 0 ? (

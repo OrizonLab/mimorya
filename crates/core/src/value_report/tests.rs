@@ -281,6 +281,11 @@ fn two_units_of_the_same_name_are_told_by_their_path() {
             (gone, "Support".to_string()),
         ]
     );
+    // Its namesake told with the others: still by its path.
+    assert_eq!(
+        unit_labels(&[(ids.0, "Atelier".to_string())], &tree),
+        [(ids.0, "Néo › Lyon › Atelier".to_string())]
+    );
 }
 
 #[test]

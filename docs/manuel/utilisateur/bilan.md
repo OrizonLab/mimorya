@@ -93,10 +93,11 @@ d'écran.
 ## Par unité
 
 Le tableau « Par unité » donne, pour chaque unité de l'organigramme, les personnes actives
-(celles qui ont fait au moins une demande sur la période), les demandes traitées et les
+(celles dont au moins une demande a été traitée sur la période : une demande échouée ou
+arrêtée ne compte pas, puisque la ligne ne compte que les demandes traitées), les demandes traitées et les
 heures gagnées. Les unités sont listées par nom, jamais classées.
 
-- Une unité où moins de cinq personnes ont fait une demande sur la période est comptée
+- Une unité de moins de cinq personnes actives sur la période est comptée
   dans « Autres », avec les personnes sans unité et les unités supprimées depuis.
 - « Autres » réunit au moins cinq personnes, ou aucune : s'il en réunissait de une à
   quatre, le total de l'entreprise moins les unités montrées donnerait leurs chiffres.
@@ -104,7 +105,8 @@ heures gagnées. Les unités sont listées par nom, jamais classées.
 - Une demande compte dans l'unité principale de la personne au moment où elle s'est
   terminée.
 - Deux unités de même nom sont désignées par leur place dans l'organigramme
-  (« Lyon › Atelier », « Lille › Atelier »).
+  (« Néo Maintenance › Lyon › Atelier », « Néo Maintenance › Lille › Atelier »), même
+  quand l'une des deux est comptée dans « Autres ».
 
 Aucune ligne ne nomme une personne. Dans une entreprise où moins de cinq personnes font
 des demandes, seule la ligne « Autres » apparaît : c'est toute l'entreprise, comme les
@@ -116,7 +118,7 @@ Les dix compétences les plus utilisées sur la période, avec leurs demandes et
 qu'elles ont fait gagner. Une demande est comptée sous la compétence qui lui a donné son
 temps : celle dont le temps est le plus grand, quand elle en a utilisé plusieurs.
 
-Dans le bilan de l'entreprise, une compétence que moins de cinq personnes ont utilisée sur
+Dans le bilan de l'entreprise, une compétence que moins de cinq personnes ont utilisée dans une demande traitée sur
 la période n'est pas listée : sa ligne serait sinon le chiffre de ces seules personnes,
 celle par exemple que tient seule la personne chargée de la paie. Dans « Mon bilan »,
 chacun voit toutes les siennes. Une compétence non listée, ou supprimée depuis, garde ses
@@ -154,6 +156,10 @@ personne ni le contenu d'une conversation.
   deux lectures (le mois en cours relu quelques minutes plus tard, un trimestre moins ses
   mois) peuvent ne refléter l'activité que de quelques personnes. Dites-le au CSE ; le
   bilan sert à suivre l'apport de l'assistant, pas le travail de chacun.
+- **Une entente le contourne.** Les personnes sont comptées, pas les demandes : cinq
+  demandes d'une même personne restent une personne. Mais quatre personnes qui se mettent
+  d'accord pour utiliser une compétence, en répondant « Non » à la question du temps gagné,
+  la font lister et peuvent déduire la part de la cinquième.
 
 ## Voir aussi
 

@@ -89,7 +89,7 @@ pub struct ValueUnit {
     /// a unit and the units since removed. Its path in the organisation
     /// chart when another unit shown has the same name.
     pub name: Option<String>,
-    /// The people who made a request there over the period.
+    /// The people a request was handled for there over the period.
     pub people: i64,
     pub requests: i64,
     pub minutes_saved: i64,
