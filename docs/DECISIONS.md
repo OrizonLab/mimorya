@@ -18437,8 +18437,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     demandes : chaque étape, chaque occurrence est un run ;
   - **écrit par un déclencheur** sur `agent_runs` quand un run de premier niveau devient
     `completed`, `failed` ou `cancelled`, dans la transaction qui le termine. Tous les
-    chemins y passent : le moteur, le balayage des runs bloqués, une mission arrêtée, une
-    validation échue. Une demande reprise puis terminée de nouveau réécrit sa ligne ;
+    chemins y passent : le moteur, le balayage des runs bloqués, une mission arrêtée. Une
+    demande reprise puis terminée de nouveau réécrirait sa ligne, réponse gardée ; aucun
+    chemin n'y mène aujourd'hui ;
   - **ce qu'il garde**, rien de plus :
     - la personne servie et son unité principale à ce moment ;
     - l'issue ;
@@ -18515,9 +18516,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
 
 - **Conséquences** :
   - **données personnelles** : l'issue d'une demande et la réponse de la personne la
-    concernent. Elles sont dans son export (`requestOutcomes`, ADR-187) ; son compte
-    effacé, la ligne perd la personne (`ON DELETE SET NULL`) et ne garde que l'unité, pour
-    les chiffres de l'entreprise ; l'entreprise supprimée, elles partent avec elle. La
+    concernent. Elles sont dans son export (`requestOutcomes`, ADR-187), avec l'unité et
+    la compétence gardées ; son compte effacé, la ligne perd la personne (`ON DELETE SET
+NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entreprise supprimée, elles partent avec elle. La
     table porte la RLS et `tenant_isolation`, ses clés vers les comptes, les unités et les
     compétences sont composites ;
   - aucune vue par personne n'existe pour la direction : l'écran (étape 2) agrégera par
@@ -18538,12 +18539,16 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
         elle ; une demande échouée, avec une action refusée ou inconnue ne prend pas de
         réponse ;
       - le registre d'une autre entreprise n'est ni lu, ni écrit, ni répondu ;
-      - une issue de plus de 25 mois est supprimée, l'entreprise informée du nombre, la
-        plus récente gardée ;
+      - une issue de plus de 25 mois est supprimée par la passe de rétention,
+        l'entreprise informée du nombre, la plus récente gardée ;
     - `crates/api/tests/time_saved_settings.rs` : le temps d'une compétence réglé, ses
-      bornes, sa permission et sa trace ; celui du catalogue copié à l'ajout ; le coût
-      horaire réglé, ses bornes, sa permission et sa trace ; l'export d'une personne tient
-      ses issues, jamais celles d'une autre ;
+      bornes, sa permission (refusée à qui l'a sur une équipe seulement) et sa trace ; une
+      compétence d'une autre entreprise introuvable et inchangée ; celui du catalogue
+      copié à l'ajout ; le coût horaire réglé, ses bornes, sa permission (de même) et sa
+      trace ; l'export d'une personne tient ses issues, avec son unité et sa compétence,
+      jamais celles d'une autre ;
+    - `crates/api/tests/stale_runs.rs` : une demande échouée par le balayage des runs
+      bloqués est enregistrée comme telle, dans son entreprise ;
     - `crates/db/tests/definer_functions.rs` : `system_purge_old_outcomes` rejoint la
       liste ;
     - `apps/web/e2e/time-saved.spec.ts` : la question répondue puis changée à la largeur

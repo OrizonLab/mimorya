@@ -101,16 +101,18 @@ test('a person says, then changes, the time an answer saved them, on a telephone
 test('an administrator sets the time a skill saves and the hourly cost', async ({ page }) => {
   await openAdmin(page, 'Compétences');
   left.admin = page;
-  const card = page
+  // The row of the skill's name, its badges and its buttons; the form
+  // opens beneath it, alone on the page.
+  const header = page
     .locator('div')
     .filter({ has: page.getByRole('button', { name: SKILL, exact: true }) })
     .filter({ has: page.getByRole('button', { name: `Modifier le temps gagné par ${SKILL}` }) })
     .last();
-  await expect(card.getByText('Temps gagné non saisi')).toBeVisible();
-  await card.getByRole('button', { name: `Modifier le temps gagné par ${SKILL}` }).click();
-  await card.getByLabel('Temps gagné par utilisation, en minutes').fill('20');
-  await card.getByRole('button', { name: 'Enregistrer le temps gagné' }).click();
-  await expect(card.getByText('Temps gagné : 20 min par utilisation')).toBeVisible();
+  await expect(header.getByText('Temps gagné non saisi')).toBeVisible();
+  await header.getByRole('button', { name: `Modifier le temps gagné par ${SKILL}` }).click();
+  await page.getByLabel('Temps gagné par utilisation, en minutes').fill('20');
+  await page.getByRole('button', { name: 'Enregistrer le temps gagné' }).click();
+  await expect(header.getByText('Temps gagné : 20 min par utilisation')).toBeVisible();
   // The administration opens on its first tab again.
   await page.reload();
   await page.getByRole('tab', { name: 'Compétences' }).click();

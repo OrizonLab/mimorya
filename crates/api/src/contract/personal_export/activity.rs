@@ -164,9 +164,13 @@ pub struct ExportOutcome {
     pub run_id: Uuid,
     /// `completed`, `failed` or `cancelled`.
     pub outcome: String,
+    /// The person's primary unit when it ended; none since removed.
+    pub org_unit_id: Option<Uuid>,
     pub actions_approved: i32,
     pub actions_refused: i32,
-    /// The time the skill it loaded was estimated to save then, in minutes.
+    /// The skill it loaded estimated to save the most; none since removed.
+    pub skill_id: Option<Uuid>,
+    /// The time that skill was estimated to save then, in minutes.
     pub skill_minutes: Option<i32>,
     /// The person's answer, in minutes.
     pub time_saved_answer: Option<i32>,
@@ -179,8 +183,10 @@ impl From<RequestOutcomeRow> for ExportOutcome {
         Self {
             run_id: outcome.run_id,
             outcome: outcome.outcome,
+            org_unit_id: outcome.org_unit_id,
             actions_approved: outcome.actions_approved,
             actions_refused: outcome.actions_refused,
+            skill_id: outcome.skill_id,
             skill_minutes: outcome.skill_minutes,
             time_saved_answer: outcome.feedback_minutes,
             answered_at: iso_opt(outcome.feedback_at),

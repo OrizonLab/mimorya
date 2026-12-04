@@ -74,6 +74,8 @@ règle pas :
 - le journal d'audit : cinq ans, ses entrées les plus anciennes supprimées sans rompre sa
   vérification (voir [Journal d’audit](journal-audit.md)) ;
 - la consommation des modèles : cinq ans (voir [Consommation](consommation.md)).
+- l'issue de chaque demande et la réponse de la personne sur le temps gagné : 25 mois, de
+  quoi comparer douze mois aux douze précédents, quelle que soit la durée des conversations.
 
 ## Bon à savoir
 

@@ -1316,9 +1316,17 @@ export type ExportOutcome = { runId: string,
 /**
  * `completed`, `failed` or `cancelled`.
  */
-outcome: string, actionsApproved: number, actionsRefused: number,
+outcome: string,
 /**
- * The time the skill it loaded was estimated to save then, in minutes.
+ * The person's primary unit when it ended; none since removed.
+ */
+orgUnitId: string | null, actionsApproved: number, actionsRefused: number,
+/**
+ * The skill it loaded estimated to save the most; none since removed.
+ */
+skillId: string | null,
+/**
+ * The time that skill was estimated to save then, in minutes.
  */
 skillMinutes: number | null,
 /**

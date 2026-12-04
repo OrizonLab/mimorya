@@ -1,10 +1,10 @@
 -- What each request the assistant handled came to (ADR-245), so that a
 -- company sees what the platform brings it and each person what it brings
 -- them. Written when the request's run ends, whatever path ended it (its
--- engine, the sweep of stuck runs, a mission stopped, a validation
--- expired), and kept when the run itself goes with its conversation: a
--- company may keep its conversations a month (ADR-195), its figures are
--- compared over two years. Nothing of what was asked or answered is kept:
+-- engine, the sweep of stuck runs, a mission stopped), and kept when the
+-- run itself goes with its conversation: a company may keep its
+-- conversations a month (ADR-195), its figures are compared over two
+-- years. Nothing of what was asked or answered is kept:
 -- who the request served and the unit they belonged to then, how it ended,
 -- the actions validated and refused, the skill it loaded with the time
 -- that skill was estimated to save then, and the person's own answer to

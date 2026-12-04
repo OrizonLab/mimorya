@@ -8,10 +8,13 @@
 mod support;
 
 use axum::http::StatusCode;
-use mimorya_core::demo::{tenant, user};
+use mimorya_core::demo::{tenant, unit, user};
+use mimorya_db::testing::OTHER_TENANT_ID;
 use serde_json::{Value, json};
 use support::TestApi;
+use support::accounts::{activate, create_partial_admin};
 use support::time_saved::{SKILLS, end, remove, running, skill};
+use uuid::Uuid;
 
 const HOURLY_COST: &str = "/admin/hourly-cost";
 
@@ -26,6 +29,21 @@ async fn audited(api: &TestApi, action: &str) -> Vec<Value> {
             .unwrap();
     tx.commit().await.unwrap();
     entries
+}
+
+/// A skill of another company, without a time.
+async fn foreign_skill(api: &TestApi) -> Uuid {
+    let mut tx = api.app.services.db.begin(OTHER_TENANT_ID).await.unwrap();
+    let id = sqlx::query_scalar(
+        "insert into skills (tenant_id, name, description) \
+         values ($1, 'temps-ailleurs', 'Une procédure d’une autre entreprise') returning id",
+    )
+    .bind(OTHER_TENANT_ID)
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    id
 }
 
 #[tokio::test]
@@ -58,9 +76,34 @@ async fn a_skill_s_time_is_set_by_those_who_manage_the_skills() {
     let shown = paul.get(&format!("{SKILLS}/{id}")).await.json();
     assert_eq!(shown["skill"]["minutesSaved"], 20);
 
-    // Someone who does not manage the skills sets nothing.
-    let refusal = marc.put(&path, json!({ "minutesSaved": 480 })).await;
-    assert_eq!(refusal.status, StatusCode::FORBIDDEN, "{}", refusal.text());
+    // Someone who does not manage the skills sets nothing, nor someone
+    // who manages them for one team only.
+    let mut partial = create_partial_admin(&api, &paul, "temps-partiel").await;
+    let partial = activate(&api, &mut partial).await;
+    for client in [&marc, &partial] {
+        let refusal = client.put(&path, json!({ "minutesSaved": 480 })).await;
+        assert_eq!(refusal.status, StatusCode::FORBIDDEN, "{}", refusal.text());
+    }
+    let shown = paul.get(&format!("{SKILLS}/{id}")).await.json();
+    assert_eq!(shown["skill"]["minutesSaved"], 20);
+    // Another company's skill answers as one that exists nowhere, and
+    // keeps its time.
+    let foreign = foreign_skill(&api).await;
+    let absent = paul
+        .put(
+            &format!("{SKILLS}/{foreign}/time-saved"),
+            json!({ "minutesSaved": 5 }),
+        )
+        .await;
+    assert_eq!(absent.status, StatusCode::NOT_FOUND, "{}", absent.text());
+    let mut tx = api.app.services.db.begin(OTHER_TENANT_ID).await.unwrap();
+    let kept: Option<i32> = sqlx::query_scalar("select minutes_saved from skills where id = $1")
+        .bind(foreign)
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(kept, None);
     let cleared = paul.put(&path, json!({ "minutesSaved": null })).await;
     assert_eq!(cleared.status, StatusCode::OK, "{}", cleared.text());
     assert_eq!(
@@ -133,10 +176,16 @@ async fn the_hourly_cost_is_set_by_those_who_manage_the_settings() {
     paul.put(HOURLY_COST, json!({ "euros": 45 })).await;
     assert_eq!(paul.get(HOURLY_COST).await.json()["euros"], 45);
 
-    // Neither read nor set by someone who does not manage the settings.
-    assert_eq!(marc.get(HOURLY_COST).await.status, StatusCode::FORBIDDEN);
-    let refusal = marc.put(HOURLY_COST, json!({ "euros": 1 })).await;
-    assert_eq!(refusal.status, StatusCode::FORBIDDEN, "{}", refusal.text());
+    // Neither read nor set by someone who does not manage the settings,
+    // nor by someone who manages them for one team only.
+    let mut partial = create_partial_admin(&api, &paul, "cout-partiel").await;
+    let partial = activate(&api, &mut partial).await;
+    for client in [&marc, &partial] {
+        assert_eq!(client.get(HOURLY_COST).await.status, StatusCode::FORBIDDEN);
+        let refusal = client.put(HOURLY_COST, json!({ "euros": 1 })).await;
+        assert_eq!(refusal.status, StatusCode::FORBIDDEN, "{}", refusal.text());
+    }
+    assert_eq!(paul.get(HOURLY_COST).await.json()["euros"], 45);
 
     let cleared = paul.put(HOURLY_COST, json!({ "euros": null })).await;
     assert_eq!(cleared.status, StatusCode::OK, "{}", cleared.text());
@@ -180,4 +229,7 @@ async fn a_person_s_export_holds_the_outcomes_of_their_requests_alone() {
         .unwrap();
     assert_eq!(mine["outcome"], "completed");
     assert_eq!(mine["timeSavedAnswer"], Value::Null);
+    // What is kept on him: his unit then, and no skill loaded.
+    assert_eq!(mine["orgUnitId"], json!(unit::TECHNICAL));
+    assert_eq!(mine["skillId"], Value::Null);
 }

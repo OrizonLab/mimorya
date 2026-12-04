@@ -4,7 +4,8 @@
 //! run's own company, and broadcast. A run still making progress is left
 //! alone; a stuck run that wakes up after the sweep announces no second end.
 //! A run whose end cannot be announced is failed all the same, and the
-//! sweep goes on with the others.
+//! sweep goes on with the others. A swept request's outcome is recorded as
+//! failed (ADR-245).
 
 mod support;
 
@@ -15,6 +16,7 @@ use mimorya_agent::testing::{ScriptedReply, ScriptedStep};
 use mimorya_api::plugins::maintenance::sweep_stale_runs;
 use mimorya_core::autonomy::AutonomyLevel;
 use mimorya_core::demo::{tenant, user};
+use mimorya_db::repositories::request_outcomes::request_outcome;
 use mimorya_db::repositories::run_events::{list_run_events, run_end_recorded};
 use mimorya_db::repositories::runs::{NewRun, RunStatus, create_run, get_run};
 use serde_json::json;
@@ -111,6 +113,9 @@ async fn a_swept_run_announces_its_end_to_its_followers_in_its_own_company() {
         let swept = get_run(&mut tx, run).await.unwrap().unwrap();
         assert_eq!(swept.status(), RunStatus::Failed);
         assert_eq!(swept.error.as_deref(), Some(INTERRUPTED));
+        // Its outcome recorded as failed, in its own company (ADR-245).
+        let ended = request_outcome(&mut tx, run).await.unwrap().unwrap();
+        assert_eq!(ended.outcome, "failed");
         // Each company sees its own run's journal only.
         assert!(
             list_run_events(&mut tx, foreign, 0)

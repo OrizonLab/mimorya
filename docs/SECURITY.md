@@ -1013,6 +1013,13 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   passe horaire, les plus anciennes de toutes les entreprises d'abord ; la durée est celle
   de la plateforme, qu'aucune entreprise ne règle. Chaque entreprise qui perd des
   enregistrements le trouve dans son journal d'audit (`usage.purged`), le nombre seul.
+- **Issues des demandes** (ADR-245) : l'issue de chaque demande et la réponse de la
+  personne sur le temps gagné, gardées 25 mois (douze mois comparés aux douze précédents,
+  et le mois en cours), puis supprimées par la passe horaire
+  (`system_purge_old_outcomes`), les plus anciennes de toutes les entreprises d'abord ; la
+  durée est celle de la plateforme, la durée des conversations d'une entreprise ne la
+  raccourcit pas. Chaque entreprise trouve le nombre dans son journal d'audit
+  (`request_outcome.purged`). Un compte effacé, ses lignes ne gardent que son unité.
 - **Journal d'audit** (ADR-198) : gardé cinq ans, sans contenu de message. Ses places
   plus anciennes partent par la passe de rétention du processus qui détient la clé de la
   chaîne, un préfixe de la chaîne seul. Chaque place doit porter son sceau, recalculé

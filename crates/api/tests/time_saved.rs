@@ -10,11 +10,13 @@ mod support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;
+use mimorya_api::plugins::retention::apply_retention;
 use mimorya_core::demo::{tenant, user};
 use mimorya_db::repositories::retention::purge_old_outcomes;
 use mimorya_db::testing::{OTHER_TENANT_ID, OTHER_USER_ID};
 use serde_json::{Value, json};
 use support::TestApi;
+use support::queue::API;
 use support::time_saved::{
     answer, decided, end, execute, loaded, outcome, remove, running, skill, sub_run,
 };
@@ -218,7 +220,8 @@ async fn the_ledger_stays_with_its_company() {
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
 async fn outcomes_go_after_twenty_five_months_each_company_told_how_many() {
-    let api = TestApi::start().await;
+    // A process without maintenance: the test runs the pass itself.
+    let api = TestApi::start_with(API).await;
     let db = &api.app.services.db;
     let neo = tenant::ID;
     let old = running(&api, neo, user::MARC).await;
@@ -235,8 +238,13 @@ async fn outcomes_go_after_twenty_five_months_each_company_told_how_many() {
     )
     .await;
 
-    let purged = purge_old_outcomes(db.pool(), 100).await.unwrap();
-    let lost: Vec<(Uuid, i32)> = purged.iter().map(|p| (p.tenant_id, p.outcomes)).collect();
+    // The hourly pass takes them, and says how many each company lost.
+    let retained = apply_retention(db, None).await.unwrap().unwrap();
+    let lost: Vec<(Uuid, i32)> = retained
+        .outcomes
+        .iter()
+        .map(|p| (p.tenant_id, p.outcomes))
+        .collect();
     assert_eq!(lost, [(neo, 1)]);
     assert_eq!(outcome(&api, neo, old).await, None);
     assert!(outcome(&api, neo, recent).await.is_some());
