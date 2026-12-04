@@ -7,7 +7,8 @@
 //! recorded as the configuration asks for them, not listed by hand. The
 //! stack itself, started from the example, is in `starts`; behind a reverse
 //! proxy already on the server, in `behind_proxy`; what the guide says of
-//! the shell and of the development database, in `guide`.
+//! the shell and of the development database, in `guide`; the version it
+//! names, in `version`.
 
 #[path = "configuration_files/behind_proxy.rs"]
 mod behind_proxy;
@@ -17,6 +18,8 @@ mod guide;
 mod stack;
 #[path = "configuration_files/starts.rs"]
 mod starts;
+#[path = "configuration_files/version.rs"]
+mod version;
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;

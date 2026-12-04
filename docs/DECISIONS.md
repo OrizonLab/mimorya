@@ -17018,6 +17018,22 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
   segment en cours s'arrête au bout de cinq minutes. Si la base ne répond pas, ou si le
   segment n'est toujours pas archivé, le guide dit de ne pas aller plus loin, et renvoie à
   `archive-status.sh` et au plan de reprise, § 4.6.
+- **Complément (versions suivantes)** : le guide nomme une seule version, celle du commit
+  qu'elle étiquette. Il l'annonce, l'installe (`git clone --branch`), la règle dans
+  `MIMORYA_VERSION` et la fait extraire à la mise à jour ; le retour en arrière nomme la
+  précédente. Une version se pose donc sur le commit qui fait nommer au guide cette
+  version, une fois ses images publiées, comme `v0.1.0-beta.2`, posée le 2026-12-02 sur
+  `167078ee` (#302, ADR-227) : le travail « Release » du flux des images a nommé
+  `0.1.0-beta.2` celles de `sha-167078ee6e10`. Ce commit laissait pourtant l'installation
+  à `v0.1.0-beta.1`, la mise à jour seule nommant `v0.1.0-beta.2` : un serveur neuf
+  installé d'après lui aurait pris la version précédente. Le guide de `v0.1.0-beta.3` nomme
+  cette version aux quatre endroits et revient à `v0.1.0-beta.2`.
+  - test : `crates/api/tests/configuration_files/version.rs`,
+    `the_guide_installs_and_updates_to_the_version_it_announces`, dont l'échec a été
+    vérifié sur le guide de `v0.1.0-beta.2` (la mise à jour nommant une autre version que
+    l'installation) et sur un retour en arrière vers la version même ;
+    `versions_come_in_their_order` ordonne les versions comme leurs étiquettes : numéros,
+    préversion avant sa version, puis `alpha`, `beta`, `rc` et leur numéro.
 
 ## ADR-225 — Derrière un reverse proxy déjà installé
 
