@@ -151,6 +151,7 @@ pub use policy_proposals::{
     ProposalInput, approve_policy_proposal, propose_policy, reject_policy_proposal,
     withdraw_policy_proposal,
 };
+pub(crate) use processing_register::register_facts;
 pub use processing_register::{RegisterSources, processing_register};
 pub use reset_links::send_reset_link;
 pub use rest_connectors::{NewRestConnector, create_rest_connector, read_openapi};

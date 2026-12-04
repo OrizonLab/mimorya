@@ -51,6 +51,7 @@ pub mod model_presets;
 pub mod model_supply;
 pub mod notification_choices;
 pub mod old_audit;
+pub mod operator_register;
 pub mod owner;
 pub mod person_authorizations;
 pub mod person_identity;

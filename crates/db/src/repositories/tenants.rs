@@ -61,6 +61,26 @@ pub async fn find_tenant_by_slug(pool: &PgPool, slug: &str) -> sqlx::Result<Opti
         .await
 }
 
+/// Every company of the platform, by its identifier, in the order of their
+/// slugs: the operator's register reads each in its own transaction
+/// (ADR-244).
+pub async fn all_tenant_ids(pool: &PgPool) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar("select tenant_id from system_companies()")
+        .fetch_all(pool)
+        .await
+}
+
+/// The company's slug, name and status, read in its own transaction.
+pub async fn tenant_identity(
+    conn: &mut PgConnection,
+    id: Uuid,
+) -> sqlx::Result<Option<(String, String, String)>> {
+    sqlx::query_as("select slug, name, status from tenants where id = $1")
+        .bind(id)
+        .fetch_optional(conn)
+        .await
+}
+
 /// Moves the company from status `from` to `to`; false if it was not in
 /// `from` (changed meanwhile).
 pub async fn change_tenant_status(

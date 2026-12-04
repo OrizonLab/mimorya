@@ -4,6 +4,7 @@
 use mimorya_api::services::audit_chain::Anchor;
 use mimorya_api::services::provisioning::CompanyStatusChange;
 
+use super::register::{self, RegisterCommand};
 use super::supply::{self, SupplyCommand};
 pub use super::usage::USAGE;
 
@@ -31,6 +32,9 @@ pub enum Command {
     },
     /// How a company's model is supplied (ADR-208).
     Supply(SupplyCommand),
+    /// The operator's record as processor, and the contact details it
+    /// names (ADR-244).
+    Register(RegisterCommand),
     /// What the installation has ready and what it lacks (ADR-223).
     CheckInstall {
         mail_to: Option<String>,
@@ -92,6 +96,9 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         },
         command if supply::COMMANDS.contains(&command) => {
             Command::Supply(supply::parse(command, &mut options)?)
+        }
+        command if register::COMMANDS.contains(&command) => {
+            Command::Register(register::parse(command, &mut options)?)
         }
         other => return Err(format!("Commande inconnue : {other}")),
     };

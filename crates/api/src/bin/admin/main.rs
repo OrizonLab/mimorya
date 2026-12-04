@@ -4,12 +4,15 @@
 //! reactivate a company (ADR-191), withdraw what a suspended one declared
 //! at other services (ADR-193) and delete it (ADR-192), verify the sealed
 //! audit log against the seals logged (ADR-178), supply a company's model
-//! (ADR-208), check what the installation has ready (ADR-223). The link is
+//! (ADR-208), check what the installation has ready (ADR-223), draw the
+//! operator's own register as processor and record the contact details it
+//! names (ADR-244). The link is
 //! printed for the operator to transmit, and nowhere else.
 
 mod args;
 mod check;
 mod deletion;
+mod register;
 mod release;
 mod report;
 mod supply;
@@ -112,6 +115,12 @@ async fn run(command: Command) -> anyhow::Result<()> {
             deletion::delete(&slug, confirm.as_deref()).await?;
         }
         Command::Supply(command) => supply::run(command).await?,
+        Command::Register(command) => {
+            let (db, config) = connect().await?;
+            let done = register::run(command, &db, &config).await;
+            db.close().await;
+            done?;
+        }
         Command::CheckInstall {
             mail_to,
             call_model,
