@@ -174,7 +174,11 @@ Copiez la clé maître et `.env.production` entier dans votre gestionnaire de se
 perdue, la clé maître rend illisibles les clés de modèle et les jetons des entreprises, et
 le journal d'audit ne se vérifie plus. Pour la marque de l'installation (nom, couleurs,
 logo), voir le README, « Marque de l'installation » (ADR-222) ; pour offrir vos propres
-compétences aux entreprises, « Paquets de compétences de l'exploitant » (ADR-234).
+compétences aux entreprises, « Paquets de compétences de l'exploitant » (ADR-234). Un modèle
+que la plateforme ne tarife pas (servi par Ollama ou un fournisseur compatible OpenAI) compte
+pour rien tant que `MIMORYA_MODEL_PRICES` ne lui donne pas de prix (ADR-243). Chaque
+entreprise lit tous ces noms et ces prix dans « Consommation » : n'y mettez pas un nom
+propre à un client.
 
 ## 7. Démarrage
 
@@ -221,6 +225,7 @@ La commande dit chaque point `OK`, `À FAIRE` ou `ÉCHEC`, avec ce qu'il faut fa
 | Marque                   | `OK`, « Mimorya » ou la vôtre                              |
 | Catalogue de compétences | `OK`, 3 paquets de la plateforme, et les vôtres            |
 | Modèle de la plateforme  | `À FAIRE` tant qu'il n'est pas appelé                      |
+| Prix des modèles         | `OK`, le modèle de la plateforme a un prix                 |
 
 Une fois, vérifiez la clé d'Anthropic par un vrai appel (facturé, quelques jetons) :
 
@@ -282,7 +287,9 @@ secours, puis un premier exercice de restauration (§ 6, que la recette de la b�
 
 ## 11. Mettre à jour vers une nouvelle version
 
-1. Lisez ce que la version change (`docs/DECISIONS.md`, `docs/ROADMAP.md`).
+1. Lisez ce que la version change (`docs/DECISIONS.md`, `docs/ROADMAP.md`). Si elle tarifie
+   un modèle que `MIMORYA_MODEL_PRICES` tarifait, retirez son entrée de `.env.production` :
+   sinon le démarrage s'arrête en la nommant (ADR-243).
 2. Sauvegardez, puis notez l'instant, en UTC :
 
    ```bash

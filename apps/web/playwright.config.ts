@@ -64,6 +64,9 @@ export default defineConfig({
         MIMORYA_ANTHROPIC_ADVISOR: 'true',
         // …and TypeSafe's Jev, asked at a local TypeSafe (ADR-213).
         MIMORYA_TYPESAFE_JEV: 'true',
+        // Prices of two models the platform does not price (ADR-243),
+        // shown in the consumption (`operator-prices.spec.ts`).
+        MIMORYA_MODEL_PRICES: 'mistral-large-latest=2/6,llama3.1:70b=0/0',
         // A public test key (`PUBLIC_TEST_MASTER_KEYS`, refused in production),
         // so that the administration can store secrets (a token, an API key).
         MIMORYA_MASTER_KEY: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=',

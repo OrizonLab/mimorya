@@ -36,6 +36,14 @@ export function formatDate(value: string | null | undefined, timeZone?: string):
   });
 }
 
+/** A price in USD per million tokens, to the millionth: a price read to
+ * fewer digits than it is counted at would say another (ADR-243). */
+const PER_MTOK = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6 });
+
+export function formatPerMtok(dollars: number): string {
+  return PER_MTOK.format(dollars);
+}
+
 export function formatNumber(value: number): string {
   return value.toLocaleString('fr-FR');
 }

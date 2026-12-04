@@ -1,10 +1,11 @@
 //! Cost estimation in micro-dollars (1e-6 USD). Prices are per million
-//! tokens. Anthropic's list prices and Jev's are built in; any other model must be priced
-//! through configuration (unknown models are reported as unpriced, never
-//! guessed).
+//! tokens. Anthropic's list prices and Jev's are built in; any other model
+//! is priced by the operator (`operator_prices.rs`, ADR-243), or reported
+//! as unpriced, never guessed.
 
 use std::collections::HashMap;
 
+use super::operator_prices::OperatorPrice;
 use super::types::LlmUsage;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -98,6 +99,8 @@ pub const JEV_PRICES: &[(&str, ModelPrice)] = &[
 #[derive(Debug, Clone)]
 pub struct PriceTable {
     prices: HashMap<String, ModelPrice>,
+    /// The models the operator priced, as it gave them (ADR-243).
+    operator: Vec<OperatorPrice>,
 }
 
 impl Default for PriceTable {
@@ -115,7 +118,23 @@ impl PriceTable {
             .map(|(model, p)| ((*model).to_string(), *p))
             .collect();
         prices.extend(extra);
-        Self { prices }
+        Self {
+            prices,
+            operator: Vec::new(),
+        }
+    }
+
+    /// Built-in prices, and those the operator gave for other models
+    /// (`parse_operator_prices`, which refuses a model priced here).
+    pub fn with_operator(operator: Vec<OperatorPrice>) -> Self {
+        let extra = operator.iter().map(|p| (p.model.clone(), p.price));
+        let built = Self::new(extra.collect());
+        Self { operator, ..built }
+    }
+
+    /// The models the operator priced, in its order.
+    pub fn operator(&self) -> &[OperatorPrice] {
+        &self.operator
     }
 
     pub fn has(&self, model: &str) -> bool {
@@ -158,6 +177,12 @@ fn undated(model: &str) -> Option<&str> {
 }
 
 impl ModelPrice {
+    /// Its prices below any second tier, cache prices as they apply: given,
+    /// or from the input price.
+    pub fn first_tier(&self) -> TierPrice {
+        self.tier_for(0)
+    }
+
     /// The prices of a request whose prompt is `prompt_tokens` long.
     fn tier_for(&self, prompt_tokens: u64) -> TierPrice {
         match self.long_prompt {

@@ -2,13 +2,21 @@
 
 import { Card, Cell, DataTable, EmptyState, Loaded } from '@/components/ui';
 import { useApiData, type JevPrice, type UsageRow, type UsageSummary } from '@/lib/api';
-import { formatCost, formatDate, formatNumber, PLATFORM_TIME_ZONE } from '@/lib/format';
+import {
+  formatCost,
+  formatDate,
+  formatNumber,
+  formatPerMtok,
+  PLATFORM_TIME_ZONE,
+} from '@/lib/format';
 import { USAGE_KIND_LABELS, USAGE_ROLE_LABELS } from '@/lib/labels';
+import { OperatorPrices } from './operator-prices';
 
 /** What the company's use of models cost it: per model, with the role each
  * call played and the escalation's budget for the month (ADR-207); on the
- * platform's model, the amounts the operator re-invoices (ADR-210); and
- * Jev's dated price, where the operator opens it (ADR-213). */
+ * platform's model, the amounts the operator re-invoices (ADR-210);
+ * Jev's dated price, where the operator opens it (ADR-213); and the
+ * operator's prices of other models (ADR-243). */
 export function UsageTab() {
   const state = useApiData<UsageSummary>('/admin/usage?days=30');
   return (
@@ -21,8 +29,8 @@ export function UsageTab() {
               {formatCost(data.rows.reduce((sum, r) => sum + r.costMicros, 0))}
             </p>
             <p className="mt-1 text-xs text-muted">
-              Sur votre propre clé, estimation à partir des prix publics des modèles ; les modèles
-              non tarifés comptent pour 0.
+              Sur votre propre clé, estimation à partir des prix publics des modèles, ou de ceux que
+              donne l’exploitant ; les modèles non tarifés comptent pour 0.
               {data.rows.some((r) => r.onOperatorKey) &&
                 ' Sur le modèle de la plateforme, montants refacturés par l’exploitant.'}
             </p>
@@ -44,6 +52,7 @@ export function UsageTab() {
             </Card>
           )}
           {data.jevPrices.length > 0 && <JevPrices prices={data.jevPrices} />}
+          {data.operatorPrices.length > 0 && <OperatorPrices prices={data.operatorPrices} />}
           {data.rows.length === 0 ? (
             <EmptyState title="Aucune consommation sur la période" />
           ) : (
@@ -106,8 +115,6 @@ function RoleBreakdown({ rows }: { rows: UsageRow[] }) {
   );
 }
 
-const PER_MTOK = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 });
-
 /** Jev's price per million tokens, as read on its date at its source. */
 function JevPrices({ prices }: { prices: JevPrice[] }) {
   const [first] = prices;
@@ -120,11 +127,10 @@ function JevPrices({ prices }: { prices: JevPrice[] }) {
       <ul aria-label="Tarif de Jev" className="mt-2 flex flex-col gap-1 text-sm">
         {prices.map((price) => (
           <li key={price.model}>
-            {price.model} : {PER_MTOK.format(price.inputPerMtok)} $US par million de jetons en
-            entrée
+            {price.model} : {formatPerMtok(price.inputPerMtok)} $US par million de jetons en entrée
             {price.outputPerMtok === 0
               ? ', sortie gratuite'
-              : `, ${PER_MTOK.format(price.outputPerMtok)} $US en sortie`}
+              : `, ${formatPerMtok(price.outputPerMtok)} $US en sortie`}
           </li>
         ))}
       </ul>

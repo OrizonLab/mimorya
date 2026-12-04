@@ -2915,6 +2915,12 @@ export type OccurrenceOutcome = "started" | "still_running" | "missed" | "refuse
 export type OpenApiDescription = { document: string, };
 
 /**
+ * A model the operator priced, in USD per million tokens, its cache
+ * prices as they apply (given, or from its input price).
+ */
+export type OperatorModelPrice = { model: string, inputPerMtok: number, outputPerMtok: number, cacheReadPerMtok: number, cacheWritePerMtok: number, };
+
+/**
  * An account as the organisation screen names it.
  */
 export type OrgPerson = { id: string, displayName: string, jobTitle: string | null, };
@@ -4052,7 +4058,12 @@ escalation: EscalationSpending | null,
  * Jev's prices, where the operator opens it or the company asked it
  * (ADR-213).
  */
-jevPrices: Array<JevPrice>, };
+jevPrices: Array<JevPrice>,
+/**
+ * The prices the operator gave for the models the platform does not
+ * price, in its order (ADR-243).
+ */
+operatorPrices: Array<OperatorModelPrice>, };
 
 /**
  * `POST /admin/users`.

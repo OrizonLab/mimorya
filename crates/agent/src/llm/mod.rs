@@ -8,6 +8,7 @@ pub mod embedding;
 pub mod escalation;
 pub mod factory;
 pub mod openai_compatible;
+pub mod operator_prices;
 pub mod presets;
 pub mod pricing;
 pub mod router;
@@ -24,6 +25,9 @@ pub use escalation::{
     MIN_ESCALATION_BUDGET_MICROS, Mechanism, RunKind, check_escalation, escalation_problem,
 };
 pub use factory::{PROVIDER_KINDS, ProviderConfig, create_provider, default_endpoint};
+pub use operator_prices::{
+    MAX_OPERATOR_PRICES, MAX_PRICE_PER_MTOK, OperatorPrice, parse_operator_prices,
+};
 pub use presets::{
     DEFAULT_PRESET, ModelPreset, PRESET_PROVIDER, PRESETS, PresetDefinition, PresetEscalation,
     PresetSettings, model_name, preset_of,

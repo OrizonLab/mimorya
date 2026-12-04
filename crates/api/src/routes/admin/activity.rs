@@ -12,7 +12,7 @@ use validator::Validate;
 
 use crate::app::AppState;
 use crate::contract::admin::{
-    AuditEntry, AuditLog, EscalationSpending, JevPrice, UsageRow, UsageSummary,
+    AuditEntry, AuditLog, EscalationSpending, JevPrice, OperatorModelPrice, UsageRow, UsageSummary,
 };
 use crate::http::{ApiResult, Query, iso};
 use crate::plugins::Auth;
@@ -97,5 +97,25 @@ pub async fn usage(
             month_start: iso(&spending.month_start),
         }),
         jev_prices,
+        operator_prices: operator_prices(&state),
     }))
+}
+
+/// The prices the operator gave for other models (ADR-243), every one: a
+/// company reads what its costs were counted at before it chooses them.
+fn operator_prices(state: &AppState) -> Vec<OperatorModelPrice> {
+    let prices = state.llm.prices().operator();
+    prices
+        .iter()
+        .map(|priced| {
+            let tier = priced.price.first_tier();
+            OperatorModelPrice {
+                model: priced.model.clone(),
+                input_per_mtok: tier.input_per_mtok,
+                output_per_mtok: tier.output_per_mtok,
+                cache_read_per_mtok: tier.cache_read_per_mtok,
+                cache_write_per_mtok: tier.cache_write_per_mtok,
+            }
+        })
+        .collect()
 }

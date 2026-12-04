@@ -2,8 +2,9 @@
 
 L'onglet « Consommation » de l'administration dit ce que les modèles d'IA ont coûté à votre
 entreprise sur les 30 derniers jours : par modèle, par rôle de chaque appel, en nombre
-d'appels et de jetons. Il montre aussi la dépense du mois de l'escalade de modèle et, là où il
-sert, le tarif de Jev. Il s'adresse à qui suit le budget de la plateforme ; les réglages qui
+d'appels et de jetons. Il montre aussi la dépense du mois de l'escalade de modèle, là où il
+sert le tarif de Jev, et les prix que l'exploitant donne aux modèles que la plateforme ne
+tarifie pas. Il s'adresse à qui suit le budget de la plateforme ; les réglages qui
 pèsent sur ces montants sont dans l'onglet « Modèle d’IA ».
 
 ## Qui y a accès
@@ -18,7 +19,7 @@ L'onglet présente, de haut en bas :
 
 1. **« Coût sur 30 jours »** : la somme de toutes les lignes du tableau. La note qui suit
    rappelle que, sur votre propre clé, c'est une « estimation à partir des prix publics des
-   modèles ; les modèles non tarifés comptent pour 0 ». Quand des appels sont partis sur le
+   modèles, ou de ceux que donne l’exploitant ; les modèles non tarifés comptent pour 0 ». Quand des appels sont partis sur le
    modèle de la plateforme, elle ajoute : « Sur le modèle de la plateforme, montants refacturés
    par l’exploitant. »
 2. **« Escalade de modèle depuis le … »**, seulement si l'entreprise a réglé une escalade : ce
@@ -26,8 +27,12 @@ L'onglet présente, de haut en bas :
    le budget atteint, les demandes gardent le modèle principal.
 3. **« Tarif de Jev (TypeSafe), relevé le … »**, seulement si l'exploitant ouvre Jev ou si Jev
    a servi sur la période : son prix par million de jetons, la date du relevé et sa source.
-4. **« Répartition par rôle »** : le coût de chaque rôle sur la période.
-5. **Le tableau** : une ligne par modèle, rôle et clé, en colonnes « Modèle », « Rôle »,
+4. **« Tarifs donnés par l’exploitant »**, seulement si l'exploitant en a donné : pour chaque
+   modèle que la plateforme ne tarife pas (un modèle servi par Ollama ou par un fournisseur
+   compatible OpenAI, par exemple), son prix par million de jetons en entrée et en sortie, et
+   celui du cache, lu et écrit. Les appels à ces modèles sont comptés à ces prix.
+5. **« Répartition par rôle »** : le coût de chaque rôle sur la période.
+6. **Le tableau** : une ligne par modèle, rôle et clé, en colonnes « Modèle », « Rôle »,
    « Appels », « Jetons en entrée », « Jetons en sortie » et « Coût ». Le nom du modèle est suivi de
    son fournisseur et, pour un appel sur la clé de l'exploitant, de « modèle de la
    plateforme ».
@@ -57,8 +62,9 @@ compte ni le contrôle des réponses, ni les décisions.
 ## Bon à savoir
 
 - **Montants en USD**, comme tous les coûts et toutes les limites de la plateforme.
-- **Sur la propre clé de l'entreprise**, le coût est estimé au prix public du modèle. Un modèle
-  que la plateforme ne tarife pas compte pour 0 : l'onglet « Modèle d’IA » le signale par le
+- **Sur la propre clé de l'entreprise**, le coût est estimé au prix public du modèle, ou au prix
+  que l'exploitant a donné à un modèle dont la plateforme ne connaît pas le prix. Un modèle
+  qui n'a ni l'un ni l'autre compte pour 0 : l'onglet « Modèle d’IA » le signale par le
   badge « Coût non estimé : modèle absent de la grille ». Le montant réel est celui de la
   facture de votre fournisseur.
 - **Sur le modèle de la plateforme**, le coût est le montant que l'exploitant vous refacture.
@@ -86,8 +92,9 @@ compte ni le contrôle des réponses, ni les décisions.
 
 - ADR-197 (consommation gardée cinq ans), ADR-207 (rôles des appels, budget d'escalade),
   ADR-208 et ADR-210 (montants refacturés), ADR-212 (ce que l'entreprise paie), ADR-213 (tarif
-  de Jev, rôle « Décision »).
-- `apps/web/components/admin/usage-tab.tsx`, `apps/web/lib/labels.ts`
+  de Jev, rôle « Décision »), ADR-243 (tarifs donnés par l'exploitant).
+- `apps/web/components/admin/usage-tab.tsx`, `apps/web/components/admin/operator-prices.tsx`,
+  `apps/web/lib/labels.ts`
   (`USAGE_ROLE_LABELS`, `USAGE_KIND_LABELS`).
 - `crates/api/src/routes/admin/activity.rs`, `crates/db/src/repositories/usage.rs`,
   `crates/api/src/services/admin/model_escalation.rs`.

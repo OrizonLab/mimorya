@@ -78,6 +78,8 @@ x-backend-environment: &backend-environment
   MIMORYA_LLM_JUDGE: ${MIMORYA_LLM_JUDGE:-false}
   # Private model servers a company may choose (comma-separated).
   MIMORYA_TENANT_LLM_ENDPOINTS: ${MIMORYA_TENANT_LLM_ENDPOINTS:-}
+  # Prices of the models the platform does not price (ADR-243).
+  MIMORYA_MODEL_PRICES: ${MIMORYA_MODEL_PRICES:-}
   # The proxy the model providers, the embedding models and Jev are reached
   # through, if any: never what companies connect (MIMORYA_OUTBOUND_PROXY).
   HTTPS_PROXY: ${MIMORYA_MODEL_PROXY:-}

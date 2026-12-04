@@ -9,7 +9,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware::{from_fn, from_fn_with_state};
-use mimorya_agent::llm::create_provider;
+use mimorya_agent::llm::{PriceTable, create_provider};
 use mimorya_connectors::outbound::NetworkPolicy;
 use mimorya_connectors::slack::SLACK_API;
 use mimorya_connectors::teams::TeamsEndpoints;
@@ -141,7 +141,11 @@ pub async fn build_app(config: AppConfig, options: BuildOptions) -> anyhow::Resu
             secrets: SecretStore::new(config.secrets.clone()),
             listed_endpoints: config.tenant_llm_endpoints.clone(),
             factory: options.provider_factory.unwrap_or_else(default_factory),
-            prices: Arc::new(options.prices.unwrap_or_default()),
+            // The operator's prices beside the built-in ones (ADR-243).
+            prices: Arc::new(
+                (options.prices)
+                    .unwrap_or_else(|| PriceTable::with_operator(config.model_prices.clone())),
+            ),
             invalidations: invalidations.clone(),
             advisor_allowed: config.anthropic_advisor,
             decisions: DecisionConfig::new(&config, options.typesafe_api),
