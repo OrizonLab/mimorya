@@ -420,9 +420,9 @@ Nord ; envoyé par Lucas (technicien), sur ses propres interventions ; envoyé p
 - Configuration par entreprise : fournisseur et modèle par classe de tâche (`chat`,
   `planning`, `verification`, `summarize`, `embedding`), contraintes (régions,
   modèles autorisés, « local uniquement » pour certaines sensibilités).
-- Coûts : table de prix par modèle (prix d'Anthropic relevés et datés, dont le palier de
-  Claude Haiku 5.5 au-delà de 100 000 jetons de demande, et prix que l'exploitant donne
-  aux autres modèles dans `MIMORYA_MODEL_PRICES`, ADR-243) → `cost_micros` par
+- Coûts : table de prix par modèle (prix d'Anthropic et de Jev relevés et datés, dont le
+  palier de Claude Haiku 5.5 au-delà de 100 000 jetons de demande, et prix que l'exploitant
+  donne aux autres modèles dans `MIMORYA_MODEL_PRICES`, ADR-243) → `cost_micros` par
   appel, enregistré avec le rôle de l'appel (principal, escalade, classement, conseiller,
   contrôle, décision) ; budgets par run et quotas mensuels par entreprise (phase 3 pour la
   facturation).

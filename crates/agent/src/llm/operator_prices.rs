@@ -1,8 +1,8 @@
 //! Prices the operator gives for the models the platform does not price
 //! (ADR-243): a model served by Ollama or an OpenAI-compatible provider
 //! otherwise counts for nothing, in a company's escalation budget as in
-//! the operator's ceiling or credit. Read once at startup from
-//! `MIMORYA_MODEL_PRICES`: `model=input/output`, or
+//! the ceiling or credit of the companies the operator supplies. Read once
+//! at startup from `MIMORYA_MODEL_PRICES`: `model=input/output`, or
 //! `model=input/output/cache read/cache write`, in dollars per million
 //! tokens, entries separated by commas. A model the platform already
 //! prices (Anthropic's, Jev) is refused: its price is the provider's.
