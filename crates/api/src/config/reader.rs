@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use mimorya_agent::decision::{DEFAULT_JEV_MODEL, is_versioned_jev};
 use mimorya_agent::llm::anthropic::DEFAULT_BASE_URL as ANTHROPIC_OFFICIAL;
-use mimorya_agent::llm::{PROVIDER_KINDS, ProviderConfig};
+use mimorya_agent::llm::{OperatorPrice, PROVIDER_KINDS, ProviderConfig, parse_operator_prices};
 use mimorya_connectors::outbound::OutboundProxy;
 
 use super::Environment;
@@ -88,6 +88,14 @@ impl Reader<'_> {
             self.issue(key, "URL http(s) séparées par des virgules attendues");
         }
         endpoints
+    }
+
+    /// The prices the operator gives for other models
+    /// (`MIMORYA_MODEL_PRICES`, ADR-243), what is wrong with them said.
+    pub(super) fn model_prices(&mut self) -> Vec<OperatorPrice> {
+        let text = self.value("MIMORYA_MODEL_PRICES").unwrap_or_default();
+        parse_operator_prices(&text)
+            .unwrap_or_else(|problem| self.invalid("MIMORYA_MODEL_PRICES", &problem))
     }
 
     /// The operator's proxy (`MIMORYA_OUTBOUND_PROXY`, the hosts reached

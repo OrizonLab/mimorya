@@ -118,7 +118,8 @@ pub fn check_escalation(
     if !prices.has(model) {
         return Err(format!(
             "La plateforme ne connaît pas le prix de « {model} » : sans prix, le budget \
-             d’escalade ne pourrait pas borner ses appels"
+             d’escalade ne pourrait pas borner ses appels. L’exploitant de la plateforme peut \
+             lui en donner un"
         ));
     }
     if !(MIN_ESCALATION_BUDGET_MICROS..=MAX_ESCALATION_BUDGET_MICROS)

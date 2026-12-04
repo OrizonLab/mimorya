@@ -218,8 +218,9 @@ demande. Le modèle principal, plus économique, traite le reste.
 Il faut d'abord un modèle pour les conversations : votre propre fournisseur, ou le modèle de
 la plateforme que l'exploitant vous fournit. Le modèle d'escalade est pris chez le même
 fournisseur, avec la même clé et la même adresse : seul son nom change. Il doit différer du
-modèle principal et avoir un prix connu de la plateforme (aujourd'hui, ceux d'Anthropic) :
-sans prix, le budget ne pourrait pas borner ses appels.
+modèle principal et avoir un prix connu de la plateforme : ceux d'Anthropic, et ceux que
+l'exploitant de la plateforme a donnés à d'autres modèles, que l'onglet « Consommation »
+montre. Sans prix, le budget ne pourrait pas borner ses appels.
 
 1. Dans la carte « Escalade de modèle », indiquez le « Modèle d’escalade (modèle principal :
    …) », par exemple `claude-opus-5-5`.

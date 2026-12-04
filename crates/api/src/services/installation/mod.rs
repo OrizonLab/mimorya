@@ -3,13 +3,15 @@
 //! and told in French: the database and its migrations, the master key, the
 //! domain and its certificate, the mail relay (a test e-mail to an address
 //! given), the archive of the WAL, the workers listening, the brand, the
-//! skill catalogue, the platform's model. The model is called only when the operator asks
+//! skill catalogue, the platform's model and the prices of the models
+//! (ADR-243). The model is called only when the operator asks
 //! (`--call-model`): it costs a few tokens, and no test ever does.
 
 mod archive;
 mod database;
 mod mail;
 mod model;
+mod prices;
 mod settings;
 mod site;
 mod told;
@@ -106,6 +108,7 @@ pub async fn check(config: &AppConfig, probes: Probes) -> Report {
     findings.push(settings::brand(config));
     findings.push(settings::skill_packs(config));
     findings.push(model::platform(config, probes.model).await);
+    findings.push(prices::model_prices(config));
     if let Ok(db) = db {
         db.close().await;
     }

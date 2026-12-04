@@ -132,7 +132,7 @@ Repères à l'intérieur des crates :
   `agent/src/llm/<fournisseur>/`, `agent/src/llm/escalation.rs` (ce qu'une entreprise peut
   choisir comme escalade de modèle : modèle de son fournisseur propre, budget mensuel en USD,
   escalades par run, mécanismes livrés, règles du routeur par sorte de run (`escalation/routes.rs`), ADR-207), `agent/src/llm/presets.rs` (niveaux du modèle « Économique », « Équilibré », « Qualité » d'Anthropic, lus des réglages qu'ils reproduisent exactement, sinon « Personnalisé », jamais enregistrés, ADR-230), `agent/src/llm/advisor.rs` (advisor d'Anthropic : paires de modèles qu'Anthropic accepte, table datée, ce qui l'offre et l'outil donné à un run, ADR-207 ; son outil serveur, ses bêtas et ses consultations lues : `llm/anthropic/advisor.rs`), `agent/src/llm/pricing.rs` (prix datés,
-  palier de Claude Haiku 5.5), rôle de chaque appel (`ModelRole`, `router.rs`), `agent/src/llm/embedding/` (modèles d'embeddings de la
+  palier de Claude Haiku 5.5 ; prix que l'exploitant donne aux autres modèles, `MIMORYA_MODEL_PRICES`, `operator_prices.rs`, ADR-243), rôle de chaque appel (`ModelRole`, `router.rs`), `agent/src/llm/embedding/` (modèles d'embeddings de la
   mémoire sémantique, ADR-074), `agent/src/runtime/` (boucle, appels modèle, appels
   d'outils, revue de réponse, reprise après un arrêt du service, leçon tirée d'un run
   (`lesson.rs`, ADR-076), résumé des messages anciens d'une conversation

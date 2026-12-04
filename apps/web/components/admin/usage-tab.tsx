@@ -4,11 +4,13 @@ import { Card, Cell, DataTable, EmptyState, Loaded } from '@/components/ui';
 import { useApiData, type JevPrice, type UsageRow, type UsageSummary } from '@/lib/api';
 import { formatCost, formatDate, formatNumber, PLATFORM_TIME_ZONE } from '@/lib/format';
 import { USAGE_KIND_LABELS, USAGE_ROLE_LABELS } from '@/lib/labels';
+import { OperatorPrices } from './operator-prices';
 
 /** What the company's use of models cost it: per model, with the role each
  * call played and the escalation's budget for the month (ADR-207); on the
- * platform's model, the amounts the operator re-invoices (ADR-210); and
- * Jev's dated price, where the operator opens it (ADR-213). */
+ * platform's model, the amounts the operator re-invoices (ADR-210);
+ * Jev's dated price, where the operator opens it (ADR-213); and the
+ * operator's prices of other models (ADR-243). */
 export function UsageTab() {
   const state = useApiData<UsageSummary>('/admin/usage?days=30');
   return (
@@ -21,8 +23,8 @@ export function UsageTab() {
               {formatCost(data.rows.reduce((sum, r) => sum + r.costMicros, 0))}
             </p>
             <p className="mt-1 text-xs text-muted">
-              Sur votre propre clé, estimation à partir des prix publics des modèles ; les modèles
-              non tarifés comptent pour 0.
+              Sur votre propre clé, estimation à partir des prix publics des modèles, ou de ceux que
+              donne l’exploitant ; les modèles non tarifés comptent pour 0.
               {data.rows.some((r) => r.onOperatorKey) &&
                 ' Sur le modèle de la plateforme, montants refacturés par l’exploitant.'}
             </p>
@@ -44,6 +46,7 @@ export function UsageTab() {
             </Card>
           )}
           {data.jevPrices.length > 0 && <JevPrices prices={data.jevPrices} />}
+          {data.operatorPrices.length > 0 && <OperatorPrices prices={data.operatorPrices} />}
           {data.rows.length === 0 ? (
             <EmptyState title="Aucune consommation sur la période" />
           ) : (

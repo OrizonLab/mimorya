@@ -18220,3 +18220,66 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
         le traitement quitte le registre ;
       - à côté d'un bot Teams activé, seul Teams est nommé, la passerelle désactivée
         notée.
+
+## ADR-243 — Tarifs des modèles hors Anthropic, donnés par l'exploitant
+
+- **Statut** : accepté (2026-12-04) · complète ADR-207 et ADR-208
+- **Contexte** : la plateforme connaît les prix d'Anthropic et de Jev (`llm/pricing.rs`).
+  Tout autre modèle n'a pas de prix et compte pour rien :
+  - servi par Ollama ou par un fournisseur compatible OpenAI, sur la clé de l'entreprise,
+    son coût est montré nul dans « Consommation » ;
+  - une entreprise sur un tel fournisseur ne peut pas choisir d'escalade, puisque sans prix
+    le budget ne la bornerait pas (ADR-207) ;
+  - un modèle de la plateforme hors Anthropic, en formule 2 ou 3, consommerait sans rien
+    décompter du plafond ou du crédit de l'entreprise (ADR-208 supposait qu'il serait
+    d'Anthropic).
+
+  Ces prix changent souvent, et dépendent de l'offre de l'exploitant (un modèle local ne
+  lui coûte rien par jeton) : la plateforme ne peut pas les connaître.
+
+- **Décision** :
+  - **l'exploitant les donne** dans `MIMORYA_MODEL_PRICES`, lue au démarrage. Chaque entrée
+    est `modèle=entrée/sortie` ou `modèle=entrée/sortie/cache lu/cache écrit`, en dollars par
+    million de jetons, avec un point décimal. Les entrées sont séparées par des virgules.
+    Sans prix de cache, le cache lu vaut 10 % de l'entrée et le cache écrit 125 %, comme pour
+    un modèle d'Anthropic ;
+  - **une erreur empêche le démarrage**, dite en français avec l'entrée en cause :
+    - entrée illisible ;
+    - nom de modèle hors de 1 à 128 caractères (lettres, chiffres et `. _ : / @ + -`) ;
+    - prix hors de 0 à 1 000 USD par million de jetons ;
+    - plus de 100 modèles ;
+    - modèle donné deux fois, même sous son nom daté ;
+  - **un modèle que la plateforme tarife déjà est refusé** (Anthropic, Jev, même sous un nom
+    daté) : son prix est celui de son fournisseur, et le montant refacturé passe par le
+    coefficient de l'exploitant (ADR-208), pas par un autre prix ;
+  - **un prix de 0 est un prix** : un modèle local compte pour 0 et peut servir d'escalade,
+    alors bornée par son nombre d'escalades par run ;
+  - **les mêmes prix servent partout**, par la même table (`PriceTable::with_operator`) :
+    - coût des appels ;
+    - escalade : choix, budget et maintien du réglage ;
+    - montants refacturés et plafond ou crédit ;
+    - décisions et embeddings ;
+  - **une entreprise les lit** dans « Consommation », carte « Tarifs donnés par
+    l'exploitant », tous, dans l'ordre de l'exploitant, le cache tel qu'il s'applique. Une
+    entreprise qui choisit son modèle sait ainsi à quel prix ses appels seront comptés ;
+  - **le refus d'une escalade sans prix** dit que l'exploitant peut en donner un ;
+  - **`mimorya-admin check-install`** ajoute le point « Prix des modèles ». Il est « À FAIRE »
+    quand le modèle de la plateforme n'a pas de prix, puisque ses appels compteraient pour
+    rien dans le plafond ou le crédit des entreprises qu'il sert.
+- **Conséquences** :
+  - un prix retiré au redémarrage rend inutilisable une escalade qui en dépendait : le
+    réglage le dit (« ne connaît plus le prix »), comme ADR-207 le prévoyait ;
+  - les prix d'Anthropic et de Jev restent dans le code, datés ;
+  - tests :
+    - `crates/agent/src/llm/operator_prices_tests.rs` : entrées lues, cache par défaut, prix
+      nul compté 0, modèle de la plateforme refusé sous son nom daté ou non, modèle donné
+      deux fois, refus dits avec l'entrée, 100 modèles au plus ;
+    - `crates/api/src/config/tests.rs` : prix lus, une erreur arrêtant le démarrage ;
+    - `crates/api/src/services/installation/prices.rs` : modèle de la plateforme tarifé ou
+      dit compter pour rien ;
+    - `crates/api/tests/operator_model_prices.rs` : une entreprise sur un serveur compatible
+      OpenAI choisit en escalade un modèle que l'exploitant a tarifé, se voit refuser un
+      modèle sans prix, lit les prix dans sa consommation ; sans prix donnés, aucun n'est
+      montré ;
+    - `apps/web/e2e/operator-prices.spec.ts` : les prix du serveur de bout en bout montrés
+      dans « Consommation ».

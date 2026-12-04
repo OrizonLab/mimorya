@@ -47,8 +47,8 @@ mod users;
 pub use absences::{AbsenceRecorded, CollaboratorAbsence};
 pub use account_erasure::{AccountErasure, ErasedAccount};
 pub use activity::{
-    AuditActor, AuditEntry, AuditLog, AuditOutcome, JevPrice, UsageKind, UsageRole, UsageRow,
-    UsageSummary,
+    AuditActor, AuditEntry, AuditLog, AuditOutcome, JevPrice, OperatorModelPrice, UsageKind,
+    UsageRole, UsageRow, UsageSummary,
 };
 pub use approval_routing::{ApprovalRoutingUpdate, ApprovalRoutingView};
 pub use assignments::{Assignment, AssignmentScope, RoleGrant};

@@ -174,7 +174,9 @@ Copiez la clé maître et `.env.production` entier dans votre gestionnaire de se
 perdue, la clé maître rend illisibles les clés de modèle et les jetons des entreprises, et
 le journal d'audit ne se vérifie plus. Pour la marque de l'installation (nom, couleurs,
 logo), voir le README, « Marque de l'installation » (ADR-222) ; pour offrir vos propres
-compétences aux entreprises, « Paquets de compétences de l'exploitant » (ADR-234).
+compétences aux entreprises, « Paquets de compétences de l'exploitant » (ADR-234). Un modèle
+que la plateforme ne tarife pas (servi par Ollama ou un fournisseur compatible OpenAI) compte
+pour rien tant que `MIMORYA_MODEL_PRICES` ne lui donne pas de prix (ADR-243).
 
 ## 7. Démarrage
 
@@ -221,6 +223,7 @@ La commande dit chaque point `OK`, `À FAIRE` ou `ÉCHEC`, avec ce qu'il faut fa
 | Marque                   | `OK`, « Mimorya » ou la vôtre                              |
 | Catalogue de compétences | `OK`, 3 paquets de la plateforme, et les vôtres            |
 | Modèle de la plateforme  | `À FAIRE` tant qu'il n'est pas appelé                      |
+| Prix des modèles         | `OK`, le modèle de la plateforme a un prix                 |
 
 Une fois, vérifiez la clé d'Anthropic par un vrai appel (facturé, quelques jetons) :
 

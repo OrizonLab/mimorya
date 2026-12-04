@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use mimorya_agent::llm::ProviderConfig;
+use mimorya_agent::llm::{OperatorPrice, ProviderConfig};
 use mimorya_connectors::outbound::NetworkPolicy;
 
 use crate::mail::MailSettings;
@@ -86,6 +86,9 @@ pub struct AppConfig {
     /// Endpoints a company may choose for a local or private model server
     /// (`MIMORYA_TENANT_LLM_ENDPOINTS`): no other address is ever reached.
     pub tenant_llm_endpoints: Vec<String>,
+    /// The prices the operator gives for models the platform does not
+    /// price (`MIMORYA_MODEL_PRICES`, ADR-243); none by default.
+    pub model_prices: Vec<OperatorPrice>,
     /// What MCP connectors may reach (`MIMORYA_MCP_ALLOW_PRIVATE_NETWORK`,
     /// `MIMORYA_MCP_ALLOW_STDIO`): public HTTPS servers only by default; and
     /// the proxy what companies connect is reached through
@@ -153,6 +156,7 @@ impl std::fmt::Debug for AppConfig {
             .field("llm", &self.llm)
             .field("secrets", &self.secrets)
             .field("tenant_llm_endpoints", &self.tenant_llm_endpoints)
+            .field("model_prices", &self.model_prices)
             .field("mcp_network", &self.mcp_network)
             .field("mcp_start_timeout", &self.mcp_start_timeout)
             .field("mcp_start_patience", &self.mcp_start_patience)
@@ -224,6 +228,7 @@ impl AppConfig {
         let llm = reader.llm();
         let secrets = reader.master_key(env);
         let tenant_llm_endpoints = reader.endpoints("MIMORYA_TENANT_LLM_ENDPOINTS");
+        let model_prices = reader.model_prices();
         let allow_private_network = reader.boolean("MIMORYA_MCP_ALLOW_PRIVATE_NETWORK", false);
         let mcp_network = NetworkPolicy {
             allow_private_network,
@@ -280,6 +285,7 @@ impl AppConfig {
             llm,
             secrets,
             tenant_llm_endpoints,
+            model_prices,
             mcp_network,
             mcp_start_timeout,
             mcp_start_patience,

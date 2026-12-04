@@ -141,6 +141,9 @@ pub struct UsageSummary {
     /// Jev's prices, where the operator opens it or the company asked it
     /// (ADR-213).
     pub jev_prices: Vec<JevPrice>,
+    /// The prices the operator gave for the models the platform does not
+    /// price, in its order (ADR-243).
+    pub operator_prices: Vec<OperatorModelPrice>,
 }
 
 /// A version of Jev's price in USD per million tokens, as read on a date
@@ -153,6 +156,18 @@ pub struct JevPrice {
     pub output_per_mtok: f64,
     pub read_on: String,
     pub source: String,
+}
+
+/// A model the operator priced, in USD per million tokens, its cache
+/// prices as they apply (given, or from its input price).
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct OperatorModelPrice {
+    pub model: String,
+    pub input_per_mtok: f64,
+    pub output_per_mtok: f64,
+    pub cache_read_per_mtok: f64,
+    pub cache_write_per_mtok: f64,
 }
 
 #[cfg(test)]

@@ -364,3 +364,23 @@ fn jev_is_closed_by_default_its_version_pinned_and_its_delay_bounded() {
         assert!(error.contains(variable), "{value}: {error}");
     }
 }
+
+#[test]
+fn the_operator_s_prices_are_read_and_a_wrong_one_stops_the_start() {
+    let config = load(&[DB, ("MIMORYA_MODEL_PRICES", "mistral-large-latest=2/6")]).unwrap();
+    let models: Vec<&str> = config
+        .model_prices
+        .iter()
+        .map(|p| p.model.as_str())
+        .collect();
+    assert_eq!(models, ["mistral-large-latest"]);
+    assert!(load(&[DB]).unwrap().model_prices.is_empty());
+    let error = load(&[DB, ("MIMORYA_MODEL_PRICES", "claude-opus-5-5=1/2")])
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("MIMORYA_MODEL_PRICES"), "{error}");
+    assert!(
+        error.contains("a déjà le prix de son fournisseur"),
+        "{error}"
+    );
+}
