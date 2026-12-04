@@ -1,6 +1,7 @@
 //! What a test of a migration on data that already exists needs: a database
 //! of its own, beside the shared one, migrated up to the migration before
-//! the one it plays, then to the last, and dropped once the test is over.
+//! the one it plays, then to the last (or to its own, when a later one
+//! changes what it checks), and dropped once the test is over.
 
 use std::borrow::Cow;
 use std::str::FromStr;
@@ -61,6 +62,7 @@ impl OwnDatabase {
     }
 
     /// Every migration, those after the version it was migrated up to included.
+    #[allow(dead_code)] // a test whose migration a later one changes stops at its own
     pub async fn migrate_to_last(&self) {
         MIGRATOR.run(&self.pool).await.unwrap();
     }
