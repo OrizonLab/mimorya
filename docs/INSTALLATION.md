@@ -2,7 +2,7 @@
 
 Ce guide installe la plateforme sur un serveur neuf, Debian ou Ubuntu, pour une équipe puis
 deux ou trois entreprises pilotes. Il suit la pile de production (`compose.production.yml`,
-ADR-034) avec les images publiées, à une version donnée : `v0.1.0-beta.1`. Comptez une
+ADR-034) avec les images publiées, à une version donnée : `v0.1.0-beta.3`. Comptez une
 heure, DNS compris.
 
 Les commandes se lancent sur le serveur **en `root`** (`sudo -i` depuis votre compte
@@ -92,7 +92,7 @@ La pile monte des fichiers du dépôt (Caddy, initialisation de la base, archiva
 le dépôt s'extrait à la même version que les images.
 
 ```bash
-git clone --branch v0.1.0-beta.1 https://github.com/OrizonLab/mimorya.git /srv/mimorya
+git clone --branch v0.1.0-beta.3 https://github.com/OrizonLab/mimorya.git /srv/mimorya
 cd /srv/mimorya
 ```
 
@@ -164,7 +164,7 @@ passe sans elle (ADR-221) :
 | `POSTGRES_PASSWORD`         | la première valeur `openssl rand -hex 32`                    |
 | `MIMORYA_APP_DB_PASSWORD`   | la seconde                                                   |
 | `MIMORYA_MASTER_KEY`        | la valeur `openssl rand -base64 32`                          |
-| `MIMORYA_VERSION`           | `0.1.0-beta.1`                                               |
+| `MIMORYA_VERSION`           | `0.1.0-beta.3`                                               |
 | `ANTHROPIC_API_KEY`         | la clé d'API de votre compte Anthropic (console d'Anthropic) |
 | `LLM_MODEL`                 | `claude-sonnet-5-5`                                          |
 | `SMTP_URL`, `MAIL_FROM`     | votre relais d'e-mails et son expéditeur, ensemble           |
@@ -320,7 +320,7 @@ secours, puis un premier exercice de restauration (§ 6, que la recette de la b�
 
    ```bash
    git fetch --tags
-   git checkout v0.1.0-beta.2
+   git checkout v0.1.0-beta.3
    ```
 
 4. Redémarrez, puis vérifiez :
@@ -364,7 +364,7 @@ votre identité apportée le temps de la restauration :
    « Archivage en échec », comment y remédier ; reprenez ensuite à ce point.
 
 2. Revenez au dépôt et à `MIMORYA_VERSION` de la version précédente
-   (`git checkout v0.1.0-beta.1`).
+   (`git checkout v0.1.0-beta.2`).
 3. Mettez de côté le volume de la base, puis retirez-le : `docs/RECOVERY_PLAN.md`, § 4.3,
    étapes 1 et 2.
 4. Restaurez la sauvegarde du point 2 jusqu'à l'instant noté, puis démarrez et vérifiez :
