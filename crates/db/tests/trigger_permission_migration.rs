@@ -4,7 +4,8 @@
 //! gets it through « Déclencheurs existants », on their own resources; who
 //! holds it already (`*`), who owns no trigger, and a company without
 //! triggers get nothing more. Played on a database of its own, migrated up
-//! to the one before, then to the last.
+//! to the one before, then to this one: a later migration may give the
+//! same roles more (0109, `value:read`, ADR-246).
 
 #[path = "migration_support/mod.rs"]
 mod migration_support;
@@ -14,6 +15,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 const BEFORE: i64 = 100;
+const THIS: i64 = 101;
 
 async fn tenant(pool: &PgPool, slug: &str) -> Uuid {
     let id = Uuid::new_v4();
@@ -137,7 +139,7 @@ async fn every_trigger_keeps_working_and_nothing_else_changes() {
     role(&pool, quiet, "tenant_admin", &["user:manage"], true).await;
     role(&pool, quiet, "member", &["agent:use"], true).await;
 
-    database.migrate_to_last().await;
+    database.migrate_up_to(THIS).await;
 
     let admin_now = Some(vec!["user:manage".to_string(), "hook:manage".to_string()]);
     assert_eq!(permissions(&pool, company, "tenant_admin").await, admin_now);

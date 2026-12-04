@@ -3261,6 +3261,8 @@ export type RegisterRecipient = { name: string,
  */
 role: string, place: RecipientPlaceView, placeLabel: string, chosenBy: RecipientChoiceView, chosenByLabel: string, };
 
+export type ReportPeriodView = "current_month" | "previous_month" | "quarter" | "twelve_months";
+
 /**
  * A request of the conversation that came to its end, which the person it
  * served may say saved them time, and their answer.
@@ -3757,6 +3759,8 @@ recoveryCodesLeft: number, };
  */
 export type Sensitivity = "public" | "internal" | "confidential" | "restricted";
 
+export type SeriesGranularityView = "day" | "week" | "month";
+
 /**
  * A unit a share may name.
  */
@@ -4140,12 +4144,126 @@ jevPrices: Array<JevPrice>,
  * The prices the operator gave for the models the platform does not
  * price, in its order (ADR-243).
  */
-operatorPrices: Array<OperatorModelPrice>, };
+operatorPrices: Array<OperatorModelPrice>,
+/**
+ * Whether the reader sets the company's hourly cost: `settings:manage`
+ * held on the whole company (ADR-245).
+ */
+setsHourlyCost: boolean, };
 
 /**
  * `POST /admin/users`.
  */
 export type UserCreated = { id: string, invitation: IssuedInvitation, };
+
+/**
+ * What a period counts.
+ */
+export type ValueFigures = {
+/**
+ * Requests that came to their end.
+ */
+requests: number,
+/**
+ * The time they are estimated to have saved, in minutes.
+ */
+minutesSaved: number,
+/**
+ * Those minutes at the company's hourly cost, in whole euros; none
+ * without an hourly cost, and never in one's own.
+ */
+valueEuros: number | null,
+/**
+ * What the model cost, the amount the company pays (ADR-212), in
+ * millionths of a dollar.
+ */
+costMicros: number,
+/**
+ * That cost for each hour saved; none while no time is estimated.
+ */
+costPerHourMicros: number | null,
+/**
+ * Requests whose estimate is the person's answer.
+ */
+estimatedByAnswer: number,
+/**
+ * Requests whose estimate is the time of the skill they loaded.
+ */
+estimatedBySkill: number,
+/**
+ * Requests that ended without an action refused: the person could say
+ * whether they saved time.
+ */
+answerable: number,
+/**
+ * Those the person answered on.
+ */
+answered: number, actionsApproved: number, actionsRefused: number, };
+
+/**
+ * One point of the evolution.
+ */
+export type ValuePoint = {
+/**
+ * Its first day, `YYYY-MM-DD`.
+ */
+start: string, requests: number, minutesSaved: number, costMicros: number, };
+
+/**
+ * `GET /value-report` and `GET /account/value-report`.
+ */
+export type ValueReport = { period: ReportPeriodView,
+/**
+ * The days it covers, `YYYY-MM-DD`, in the platform's time zone.
+ */
+firstDay: string, lastDay: string,
+/**
+ * Those of the period it is compared with.
+ */
+previousFirstDay: string, previousLastDay: string,
+/**
+ * The company's hourly cost, in whole euros; never in one's own.
+ */
+hourlyCostEuros: number | null, current: ValueFigures, previous: ValueFigures, granularity: SeriesGranularityView, series: Array<ValuePoint>,
+/**
+ * The company's units, by name, « Autres » last; none in one's own.
+ */
+units: Array<ValueUnit> | null,
+/**
+ * The people a unit needs over the period to be shown apart.
+ */
+minUnitPeople: number,
+/**
+ * The skills the requests used most, ten at most; in the company's,
+ * only those five people or more had a request handled with over the
+ * period.
+ */
+skills: Array<ValueSkill>, };
+
+/**
+ * A skill and the requests it gave their time to.
+ */
+export type ValueSkill = { name: string, requests: number, minutesSaved: number, };
+
+/**
+ * A unit's figures, or those of the units shown with the others.
+ */
+export type ValueUnit = {
+/**
+ * None for « Autres ».
+ */
+id: string | null,
+/**
+ * None for « Autres »: the units of fewer people, the people without
+ * a unit and the units since removed. Its path in the organisation
+ * chart when another unit of the company, shown or not, has the same
+ * name.
+ */
+name: string | null,
+/**
+ * The people a request was handled for there over the period.
+ */
+people: number, requests: number, minutesSaved: number, };
 
 /**
  * Checks of a run's final answer.

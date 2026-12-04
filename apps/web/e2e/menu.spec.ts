@@ -1,5 +1,6 @@
-// The menu (ADR-229): seven entries, the automations gathered under one
-// with its tabs, what the assistant did under « Historique ». The former
+// The menu (ADR-229): eight entries for an administrator, the automations
+// gathered under one with its tabs, what the assistant did under
+// « Historique », what it brought the company under « Bilan » (ADR-246). The former
 // addresses of the screens it moved, kept in e-mails already sent, reach
 // them; the triggers' tab is shown to who holds their right only, and its
 // screen says why to anyone else; on a phone, the tabs scroll sideways and
@@ -37,6 +38,7 @@ const MENU = [
   'Historique',
   'Mémoire',
   'Documents',
+  'Bilan',
   'Administration',
 ];
 
@@ -44,7 +46,7 @@ function tabs(page: Page) {
   return page.getByRole('navigation', { name: 'Automatisations' });
 }
 
-test('the menu has its seven entries, and the automations their tabs', async ({ page }) => {
+test('the menu has its eight entries, and the automations their tabs', async ({ page }) => {
   await signIn(page, demo.paul);
   const menu = page.getByRole('navigation', { name: 'Navigation principale' });
   await expect(menu.getByRole('link')).toHaveText([...MENU, /Paul Renaud/]);

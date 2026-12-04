@@ -231,6 +231,7 @@ celui de votre entreprise, puis ces entrées :
 | « Historique »      | Suivre ce que l'assistant a fait pour vous, étape par étape                                                      | Tous                                     |
 | « Mémoire »         | Voir, ajouter et supprimer ce que l'assistant retient                                                            | Tous                                     |
 | « Documents »       | Consulter et déposer les documents de l'entreprise                                                               | `document:read`                          |
+| « Bilan »           | Voir ce que l'assistant apporte à l'entreprise, par unité (voir [Bilan](bilan.md))                               | `value:read` sur toute l'entreprise      |
 | « Administration »  | Régler l'entreprise                                                                                              | Une permission d'administration au moins |
 
 - À côté de « Validations », un nombre dit combien d'actions attendent votre décision. Il
@@ -240,7 +241,8 @@ celui de votre entreprise, puis ces entrées :
   [Mon compte](mon-compte.md) ; « Se déconnecter » ferme votre session.
 - Dans l'entreprise de démonstration, un badge « Données fictives » apparaît sous le nom
   de l'entreprise : tout ce qu'elle contient est inventé.
-- « Validations », « Automatisations », « Historique », « Mémoire » et « Documents » disent
+- « Validations », « Automatisations », « Historique », « Mémoire », « Documents » et
+  « Bilan » disent
   en une phrase, sous leur titre, à quoi ils servent ; « Comment ça marche ? » l'explique
   plus en détail (cliquez dessus, ou appuyez sur Entrée, pour l'ouvrir).
 - « Historique » s'appelait « Opérations », et les missions, tâches planifiées et

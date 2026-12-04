@@ -36,6 +36,7 @@ mod sso;
 mod stored;
 mod time_saved;
 mod typescript;
+mod value_report;
 mod welcome;
 
 pub use account_links::{AccountLinkStart, AccountLinkView, AccountLinks, LinkedAccount};
@@ -109,6 +110,10 @@ pub use session::{
 };
 pub use sso::{SsoDiscovery, SsoLink, SsoLinkLookup, SsoLookup, SsoProvider, SsoStart};
 pub use time_saved::{RequestFeedback, TimeSavedInput};
+pub use value_report::{
+    ReportPeriodView, ReportQuery, SeriesGranularityView, ValueFigures, ValuePoint, ValueReport,
+    ValueSkill, ValueUnit,
+};
 pub use welcome::{Welcome, WelcomeSuggestion};
 
 pub(crate) use stored::stored_text;
@@ -137,6 +142,7 @@ pub fn typescript() -> String {
     declarations.add::<GatewayLinkPreview>();
     declarations.add::<TelegramLink>();
     declarations.add::<Welcome>();
+    declarations.add::<ValueReport>();
     declarations.add::<ConversationList>();
     declarations.add::<ConversationCreated>();
     declarations.add::<ConversationDetail>();

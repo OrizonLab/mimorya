@@ -92,3 +92,33 @@ export function formatMinutes(minutes: number): string {
   if (hours === 0) return `${rest} min`;
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
+
+/** Minutes as hours to the tenth, as the « Bilan » tells them: « 2,1 h ». */
+export function formatHours(minutes: number): string {
+  return `${(minutes / 60).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} h`;
+}
+
+/** Whole euros: « 1 250 € ». */
+export function formatEuros(euros: number): string {
+  return euros.toLocaleString('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  });
+}
+
+/** `part` of `whole`, as a whole percentage: « 40 % »; none of nothing. */
+export function formatShare(part: number, whole: number): string | null {
+  if (whole <= 0) return null;
+  return `${Math.round((part / whole) * 100).toLocaleString('fr-FR')} %`;
+}
+
+/** A calendar day `YYYY-MM-DD`, as written: « 4 déc. 2026 ». */
+export function formatDay(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}

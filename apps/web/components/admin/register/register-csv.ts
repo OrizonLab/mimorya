@@ -1,4 +1,5 @@
 import type { ProcessingRegisterView, RegisterActivity } from '@/lib/api';
+import { csvText } from '@/lib/csv';
 import { PLATFORM_TIME_ZONE } from '@/lib/format';
 
 /** The columns of the downloaded register, one row per recipient. */
@@ -17,9 +18,6 @@ const COLUMNS = [
   'Remarques',
 ];
 
-/** Tells a spreadsheet the file is in UTF-8. */
-const BYTE_ORDER_MARK = '\uFEFF';
-
 /** The parts of a day, as the platform counts days. */
 const DAY = new Intl.DateTimeFormat('fr-FR', {
   timeZone: PLATFORM_TIME_ZONE,
@@ -36,9 +34,6 @@ function parisDay(instant: Date): string {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-/** A spreadsheet reads a cell opening with one of these as a formula. */
-const FORMULA_START = /^[=+\-@\t\r]/;
-
 /**
  * The register's activities as a CSV file a spreadsheet opens (ADR-218):
  * separated by semicolons, in UTF-8 with its byte order mark, one row per
@@ -52,8 +47,7 @@ export function registerCsv(register: ProcessingRegisterView): string {
   const rows = register.activities.flatMap((activity) =>
     activityRows(activity).map((row) => [register.controller, ...row]),
   );
-  const lines = [COLUMNS, ...rows].map((row) => row.map(cell).join(';'));
-  return `${BYTE_ORDER_MARK}${lines.join('\r\n')}\r\n`;
+  return csvText([COLUMNS, ...rows]);
 }
 
 /** The file's name, dated the day the register was drawn, in Paris. */
@@ -81,9 +75,4 @@ function activityRows(activity: RegisterActivity): string[][] {
     recipient.chosenByLabel,
     ...tail,
   ]);
-}
-
-function cell(value: string): string {
-  const text = FORMULA_START.test(value) ? `'${value}` : value;
-  return `"${text.replaceAll('"', '""')}"`;
 }

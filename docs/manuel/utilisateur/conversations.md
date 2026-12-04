@@ -170,6 +170,9 @@ vous a-t-elle fait gagner du temps ? », avec « Non », « ~5 min », « ~15 mi
 - Rien de la demande ni de la réponse n'est gardé pour cela : seulement son issue, le
   nombre d'actions validées et refusées, la compétence utilisée et votre réponse, 25 mois.
   Vous les retrouvez dans l'export de vos données, depuis [Mon compte](mon-compte.md).
+- Vos réponses comptent dans votre bilan, que vous seul lisez (« Mon bilan », dans
+  [Mon compte](mon-compte.md#mon-bilan)), et dans celui de l'entreprise, par unité de
+  cinq personnes au moins, jamais à votre nom (voir [Bilan](bilan.md)).
 - Dans Slack, Telegram ou Teams, la question n'est pas encore posée : ouvrez la
   conversation dans l'application pour y répondre.
 

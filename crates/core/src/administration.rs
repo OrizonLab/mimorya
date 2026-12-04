@@ -24,6 +24,7 @@ pub const TENANT_WIDE_PERMISSIONS: &[&str] = &[
     "audit:export",
     "usage:read",
     "compliance:read",
+    "value:read",
 ];
 
 pub fn is_tenant_wide(permission: &str) -> bool {

@@ -39,7 +39,8 @@ Installer ou exploiter le serveur relève d'autres guides : [installation](../IN
 | [Historique](utilisateur/historique.md)                             | Suivre ses demandes : étapes, outils appelés, assistants spécialisés, coûts                      |
 | [Mémoire](utilisateur/memoire.md)                                   | Ce que l'assistant retient de vous, de votre équipe et de l'entreprise, et les leçons            |
 | [Documents](utilisateur/documents.md)                               | Déposer des documents, leurs versions et leur classement, que l'assistant lit et cite            |
-| [Mon compte](utilisateur/mon-compte.md)                             | Mot de passe, second facteur, e-mails reçus, comptes reliés, export de ses données               |
+| [Bilan](utilisateur/bilan.md)                                       | Ce que l'assistant apporte : demandes, temps gagné estimé, coût de l'IA, par unité               |
+| [Mon compte](utilisateur/mon-compte.md)                             | Mot de passe, second facteur, son bilan, e-mails reçus, comptes reliés, export de ses données    |
 | [Messageries instantanées](utilisateur/messageries-instantanees.md) | Converser avec l'assistant depuis Slack, Telegram ou Teams, et y valider ses actions             |
 
 ## Administrer une entreprise

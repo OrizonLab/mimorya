@@ -42,6 +42,7 @@ pub mod skill_proposal_notice;
 pub mod sso;
 pub mod supply_alerts;
 pub mod tenant_cache;
+pub mod value_report;
 
 pub use access::{AccessContext, AccessService, AuthIdentity};
 pub use connectors::ConnectorService;

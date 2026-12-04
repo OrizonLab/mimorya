@@ -96,6 +96,7 @@ pub fn role_definitions() -> Vec<DemoRole> {
                 "document:read",
                 "document:write",
                 "usage:read",
+                "value:read",
             ],
         ),
         business(

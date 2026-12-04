@@ -11,6 +11,7 @@ import {
 } from '@/components/account';
 import { AccountSecondFactor } from '@/components/second-factor';
 import { Card, PageHeader } from '@/components/ui';
+import { OwnValueReport } from '@/components/value-report';
 import { useMe } from '@/lib/me-context';
 
 export default function AccountPage() {
@@ -36,6 +37,7 @@ export default function AccountPage() {
         <MailAccount />
         <ServerAuthorizations />
         <GatewayIdentities />
+        <OwnValueReport />
         <NotificationForm />
         <DataExport />
       </div>

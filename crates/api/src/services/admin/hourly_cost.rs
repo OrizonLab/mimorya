@@ -16,8 +16,12 @@ use crate::services::AccessContext;
 
 const PERMISSION: &str = "settings:manage";
 
-/// The company's hourly cost, in whole euros, if one is set.
-async fn company_hourly_cost(tx: &mut TenantTx, tenant_id: Uuid) -> anyhow::Result<Option<i32>> {
+/// The company's hourly cost, in whole euros, if one is set: the « Bilan »
+/// turns the hours saved into euros with it (ADR-246).
+pub(crate) async fn company_hourly_cost(
+    tx: &mut TenantTx,
+    tenant_id: Uuid,
+) -> anyhow::Result<Option<i32>> {
     let stored = tenant_setting(tx, tenant_id, HOURLY_COST_KEY).await?;
     Ok(stored_hourly_cost(stored.as_ref().and_then(Value::as_i64)))
 }

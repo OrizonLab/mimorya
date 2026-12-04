@@ -186,6 +186,10 @@ pub const PLATFORM_PERMISSIONS: &[PermissionInfo] = &[
         false,
         Holder,
     ),
+    // What the platform brought the company (ADR-246): its figures by
+    // unit, never by person, for its management without the rest of the
+    // administration.
+    info("value:read", "Consulter le bilan", false, Holder),
 ];
 
 /// Hard ceiling for agents: whatever the user's rights, an agent run can never

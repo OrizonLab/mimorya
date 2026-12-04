@@ -98,6 +98,7 @@ pub async fn usage(
         }),
         jev_prices,
         operator_prices: operator_prices(&state),
+        sets_hourly_cost: access.holds("settings:manage"),
     }))
 }
 

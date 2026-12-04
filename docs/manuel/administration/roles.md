@@ -36,11 +36,11 @@ plateforme, ni sur un rôle que vous détenez.
 Toute entreprise reçoit ces trois rôles à sa création. Ils ne se modifient ni ne se
 suppriment.
 
-| Rôle                               | Description (telle qu'affichée)                                                                                 | Permissions                                                                                                                                                                                                                                                                  |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| « Collaborateur »                  | « Accès de base : converser avec l’assistant, consulter l’organisation, la mémoire et les documents. »          | `agent:use`, `org:read`, `user:read`, `memory:read`, `document:read`, `mission:create`, `mission:read`, `skill:read`, `skill:propose`, `connector:use`                                                                                                                       |
-| « Administrateur technique »       | « Gère l’espace entreprise (comptes, rôles, connecteurs, compétences). Ne donne pas accès aux données métier. » | `org:read`, `org:manage`, `user:read`, `user:manage`, `user:erase`, `role:manage`, `policy:manage`, `connector:manage`, `skill:manage`, `settings:manage`, `retention:manage`, `memory:manage`, `audit:read`, `audit:export`, `usage:read`, `compliance:read`, `hook:manage` |
-| « Gestionnaire des connaissances » | « Alimente et valide la mémoire partagée et les documents de son périmètre. »                                   | `memory:read`, `memory:write`, `document:read`, `document:write`, `skill:read`, `skill:propose`                                                                                                                                                                              |
+| Rôle                               | Description (telle qu'affichée)                                                                                 | Permissions                                                                                                                                                                                                                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| « Collaborateur »                  | « Accès de base : converser avec l’assistant, consulter l’organisation, la mémoire et les documents. »          | `agent:use`, `org:read`, `user:read`, `memory:read`, `document:read`, `mission:create`, `mission:read`, `skill:read`, `skill:propose`, `connector:use`                                                                                                                                     |
+| « Administrateur technique »       | « Gère l’espace entreprise (comptes, rôles, connecteurs, compétences). Ne donne pas accès aux données métier. » | `org:read`, `org:manage`, `user:read`, `user:manage`, `user:erase`, `role:manage`, `policy:manage`, `connector:manage`, `skill:manage`, `settings:manage`, `retention:manage`, `memory:manage`, `audit:read`, `audit:export`, `usage:read`, `compliance:read`, `value:read`, `hook:manage` |
+| « Gestionnaire des connaissances » | « Alimente et valide la mémoire partagée et les documents de son périmètre. »                                   | `memory:read`, `memory:write`, `document:read`, `document:write`, `skill:read`, `skill:propose`                                                                                                                                                                                            |
 
 Chaque nouveau compte reçoit « Collaborateur » sur ses propres données. Le premier
 administrateur reçoit en plus « Administrateur technique » sur toute l'entreprise.
@@ -51,6 +51,13 @@ la contient pas. À la mise à jour qui l'a créée, chaque personne qui avait d
 déclencheur l'a reçue par un rôle de son entreprise, « Déclencheurs existants », sur ses
 propres ressources : aucun déclencheur n'a cessé de fonctionner. Ce rôle se retire ou se
 supprime comme les autres.
+
+« Consulter le bilan » (`value:read`) ouvre l'écran « Bilan » du menu, ce que
+l'assistant apporte à l'entreprise (voir [Bilan](../utilisateur/bilan.md)).
+« Administrateur technique » la contient ; pour l'ouvrir à la direction sans lui donner
+l'administration, créez un rôle « Direction » qui la contient et attribuez-le sur toute
+l'entreprise. Informez votre CSE avant de l'ouvrir : le bilan porte sur l'activité des
+équipes.
 
 Aucun de ces rôles ne contient « Valider les actions de son périmètre »
 (`approval:decide`). Si des responsables doivent valider les actions de leurs équipes,
@@ -162,6 +169,7 @@ toute l'entreprise.
 | `retention:manage` | « Régler la conservation des données »       | non       | oui        |
 | `usage:read`       | « Consulter la consommation »                | oui       | oui        |
 | `compliance:read`  | « Consulter le registre des traitements »    | non       | oui        |
+| `value:read`       | « Consulter le bilan »                       | non       | oui        |
 
 Dans une entreprise qui a le connecteur de démonstration `demo_interventions`, comme
 l'entreprise de démonstration, le formulaire liste aussi ses permissions, rangées sous
@@ -218,7 +226,8 @@ L'onglet les montre en orange, et le formulaire les marque « · jamais par l’
 
 - ADR-010 (moteur d'autorisation), ADR-014 (permissions non délégables), ADR-019
   (périmètre entreprise, pas d'auto-administration), ADR-021 (rôles personnalisés),
-  ADR-035 (droits relus à chaque étape), ADR-189 (`user:erase`), ADR-229 (`hook:manage`).
+  ADR-035 (droits relus à chaque étape), ADR-189 (`user:erase`), ADR-229 (`hook:manage`),
+  ADR-246 (`value:read`).
 - `apps/web/components/admin/roles/`, `apps/web/components/admin/users/grant-role-form.tsx`,
   `apps/web/lib/labels.ts`, `crates/api/src/routes/admin/roles.rs`,
   `crates/api/src/services/admin/roles.rs`, `crates/api/src/services/admin/assignments.rs`,

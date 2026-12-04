@@ -1,7 +1,7 @@
 # Mon compte
 
 « Mon compte » rassemble ce qui ne concerne que vous : votre mot de passe et votre second
-facteur, les comptes que vous reliez pour que l'assistant agisse en votre nom (Microsoft
+facteur, votre bilan, les comptes que vous reliez pour que l'assistant agisse en votre nom (Microsoft
 365, Google Workspace, messagerie de l'entreprise, serveurs que vous autorisez, Slack,
 Telegram, Teams), les e-mails que vous recevez de la plateforme et le téléchargement de
 vos données. Chacun y voit son propre compte, jamais celui d'un autre.
@@ -21,6 +21,7 @@ Les sections ne s'affichent que si elles vous concernent :
 | « Comptes reliés »                     | Votre entreprise a une application Microsoft 365 ou un client Google Workspace actif et vous avez `connector:use`, ou vous y avez déjà relié un compte. |
 | Messagerie de l'entreprise (à son nom) | Votre entreprise a une messagerie standard (IMAP, SMTP) active et vous avez `connector:use`, ou vous y avez déjà relié un compte.                       |
 | « Serveurs que vous autorisez »        | Votre entreprise a un serveur actif que chacun autorise pour soi et vous avez `connector:use`, ou vous en avez déjà autorisé un.                        |
+| « Mon bilan »                          | Toujours.                                                                                                                                               |
 | « Messageries reliées »                | Votre entreprise a déclaré une application Slack, un bot Telegram ou un bot Teams.                                                                      |
 | « E-mails reçus »                      | Toujours.                                                                                                                                               |
 | « Mes données »                        | Toujours.                                                                                                                                               |
@@ -127,6 +128,29 @@ administrateur de le réinitialiser. »
 
 Si votre entreprise exige un second facteur et que vous n'en avez pas, la plateforme vous
 le fait activer à votre prochaine connexion (voir [Prise en main](prise-en-main.md)).
+
+## Mon bilan
+
+« Mon bilan » montre ce que l'assistant vous apporte : vos demandes traitées, le temps
+qu'elles vous ont fait gagner, estimé, et ce que l'IA a coûté pour elles. Il reprend
+l'écran « Bilan » de la direction (voir [Bilan](bilan.md)), pour vous seul : « Ce bilan
+n’est visible que par vous. » Personne d'autre ne le lit, ni la direction ni votre
+administrateur.
+
+1. Choisissez la « Période » : « Mois en cours », « Mois précédent », « Trois derniers
+   mois » ou « Douze derniers mois ». Chacune est comparée à la période aussi longue qui la
+   précède.
+2. Lisez les quatre chiffres : « Demandes traitées », « Heures gagnées (estimation) »,
+   « Coût de l’IA » et « Coût de l’IA par heure gagnée ».
+3. Dessous : « Comment le temps gagné est-il estimé ? », l'évolution et son tableau, vos
+   compétences les plus utilisées, vos validations et vos avis.
+4. « Télécharger en CSV » enregistre ces chiffres (`mon-bilan-…-au-….csv`).
+
+Votre bilan est en heures : le coût horaire moyen que saisit l'entreprise n'y est pas
+appliqué. Le temps gagné vient de vos réponses à « Cette réponse vous a-t-elle fait gagner
+du temps ? », sous chaque réponse de l'assistant (voir [Conversations](conversations.md)) ;
+sans réponse, du temps donné à la compétence utilisée. Rien n'est lu dans vos
+conversations.
 
 ## Comptes reliés (Microsoft 365, Google Workspace)
 
@@ -322,6 +346,7 @@ faut pour cela la permission `user:erase` (voir
 ## Voir aussi
 
 - [Prise en main](prise-en-main.md) : se connecter, second facteur à la connexion.
+- [Bilan](bilan.md) : le bilan de l'entreprise, par unité.
 - [Messageries instantanées](messageries-instantanees.md) : Slack, Telegram et Teams.
 - [Tâches planifiées](taches-planifiees.md), [Déclencheurs](declencheurs.md),
   [Missions](missions.md) : les e-mails qui vous préviennent.
@@ -335,4 +360,4 @@ faut pour cela la permission `user:erase` (voir
 - ADR-094 (e-mails reçus), ADR-116 à ADR-120 (Microsoft 365 relié), ADR-121 à ADR-124
   (Google Workspace relié), ADR-174 et ADR-175 (serveurs autorisés par chacun), ADR-187
   et ADR-188 (export de ses données), ADR-194 (accord Google révoqué), ADR-200 à ADR-203
-  (second facteur), ADR-205 (messagerie standard).
+  (second facteur), ADR-205 (messagerie standard), ADR-245 et ADR-246 (mon bilan).
