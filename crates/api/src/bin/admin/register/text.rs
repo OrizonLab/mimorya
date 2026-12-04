@@ -1,10 +1,14 @@
 //! What `mimorya-admin processing-register` prints: the operator's record
 //! as processor (RGPD art. 30, 2, ADR-244), company by company, after what
-//! the operator alone completes.
+//! the operator alone completes. What a company wrote (its name, its
+//! connectors' names) is printed on one line, without what would hide in it
+//! or move the operator's terminal: a line break or an escape sequence never
+//! adds, nor erases, a line of the register.
 
 use chrono::Utc;
 use mimorya_api::mail::expiry_label;
 use mimorya_api::services::provisioning::CompanyRecord;
+use mimorya_core::plain_text::is_hidden;
 use mimorya_core::processing_register::{
     ChosenBy, ControllerContact, PROCESSOR_TO_COMPLETE, Recipient,
 };
@@ -34,12 +38,13 @@ fn company_told(company: &CompanyRecord) -> String {
     let suspended = if company.suspended { ", suspendue" } else { "" };
     let mut text = format!(
         "== Entreprise « {} » (sigle {}{suspended})\n",
-        record.controller, company.slug
+        shown(&record.controller),
+        shown(&company.slug)
     );
     text.push_str(&contact_told(record.contact.as_ref(), &company.slug));
     text.push_str("Catégories de traitements effectués pour son compte :\n");
     for category in &record.categories {
-        text.push_str(&format!("  - {category}\n"));
+        text.push_str(&format!("  - {}\n", shown(category)));
     }
     text.push_str("Services que vous fournissez ou désignez pour ces traitements :\n");
     text.push_str(&recipients_told(&record.supplied, "  Aucun.\n"));
@@ -52,7 +57,7 @@ fn company_told(company: &CompanyRecord) -> String {
     text.push_str(&recipients_told(&record.to_check, "  Aucun.\n"));
     text.push_str("Mesures de sécurité :\n");
     for measure in &record.measures {
-        text.push_str(&format!("  - {measure}\n"));
+        text.push_str(&format!("  - {}\n", shown(measure)));
     }
     text
 }
@@ -66,14 +71,17 @@ fn contact_told(contact: Option<&ControllerContact>, slug: &str) -> String {
     };
     let mut text = format!(
         "Responsable du traitement : {}, {} ; contact : {}\n",
-        contact.legal_name, contact.address, contact.contact
+        shown(&contact.legal_name),
+        shown(&contact.address),
+        shown(&contact.contact)
     );
     if let Some(representative) = &contact.representative {
-        text.push_str(&format!("  Représentant : {representative}\n"));
+        text.push_str(&format!("  Représentant : {}\n", shown(representative)));
     }
     if let Some(officer) = &contact.protection_officer {
         text.push_str(&format!(
-            "  Délégué à la protection des données : {officer}\n"
+            "  Délégué à la protection des données : {}\n",
+            shown(officer)
         ));
     }
     text
@@ -91,10 +99,22 @@ fn recipients_told(recipients: &[Recipient], none: &str) -> String {
         };
         text.push_str(&format!(
             "  - {} ({by}) : {}. {}\n",
-            recipient.name,
-            recipient.role,
+            shown(&recipient.name),
+            shown(&recipient.role),
             recipient.place.label()
         ));
     }
     text
+}
+
+/// `text` on one visible line: a space for each line break or tab, nothing
+/// for the other hidden characters (an escape, a direction override…).
+pub(super) fn shown(text: &str) -> String {
+    text.chars()
+        .filter_map(|c| match c {
+            c if c.is_whitespace() && is_hidden(c) => Some(' '),
+            c if is_hidden(c) => None,
+            c => Some(c),
+        })
+        .collect()
 }

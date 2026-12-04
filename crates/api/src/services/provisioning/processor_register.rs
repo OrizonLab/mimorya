@@ -61,12 +61,21 @@ pub async fn processor_register(
 
 /// `processor_register`, from the operator's command line: the model and
 /// embedding services the register names built from the API's
-/// configuration, as a process of the application builds them.
+/// configuration, as a process of the application builds them. Refused
+/// without the master key: a model a company calls on its own key would
+/// not open, and its transfers would be left out without a word.
 pub async fn processor_register_with(
     db: &Database,
     config: &AppConfig,
     slug: Option<&str>,
 ) -> anyhow::Result<Vec<CompanyRecord>> {
+    if config.secrets.is_none() {
+        return Err(DomainError::validation(
+            "MIMORYA_MASTER_KEY est obligatoire : sans elle, les modèles qu’une entreprise \
+             appelle sur sa propre clé ne peuvent pas être lus ; aucun registre n’a été tiré",
+        )
+        .into());
+    }
     // No process listens to it: nothing is changed.
     let (invalidations, _unheard) = Invalidations::new();
     // The register names services, never prices.

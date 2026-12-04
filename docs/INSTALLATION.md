@@ -291,8 +291,10 @@ docker compose exec api mimorya-admin processing-register
 
 Il commence par ce que vous seul complétez (vos coordonnées, votre hébergement, vos
 contrats, les garanties des transferts), puis donne pour chaque entreprise ses
-traitements, les services que vous fournissez, ses transferts hors de l'Union européenne
-et les mesures de sécurité. `--slug` le tire pour une seule entreprise.
+traitements, les services que vous fournissez ou désignez, ses transferts hors de l'Union
+européenne connus de la plateforme, les services dont elle ne connaît pas la localisation,
+à vérifier avec l'entreprise, et les mesures de sécurité. `--slug` le tire pour une seule
+entreprise. Il demande la clé maître, comme le service `api` qui l'exécute.
 
 ## 10. Les sauvegardes programmées
 

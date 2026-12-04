@@ -65,8 +65,9 @@ Commandes :
                    registre des traitements de l’exploitant, sous-traitant (RGPD,
                    article 30, paragraphe 2), tiré des réglages de chaque entreprise :
                    coordonnées de son responsable, catégories de traitements, services
-                   que vous fournissez, transferts hors de l’Union européenne, mesures
-                   de sécurité ; dans le service api, comme release-company
+                   que vous fournissez ou désignez, transferts hors de l’Union européenne,
+                   services à vérifier avec l’entreprise, mesures de sécurité ; dans le
+                   service api, comme release-company (MIMORYA_MASTER_KEY obligatoire)
                      [--slug <sigle>]   (une entreprise ; sans lui, toutes)
   set-company-contact
                    enregistre les coordonnées du responsable du traitement d’une

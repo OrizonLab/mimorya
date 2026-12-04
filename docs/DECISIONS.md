@@ -18358,8 +18358,15 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     `register_facts` sépare la lecture de la vérification de `compliance:read`, que seul
     l'écran demande. La commande construit les services du modèle et des embeddings depuis
     la configuration de l'API, comme `release-company` (ADR-193), et s'exécute dans le
-    service `api` (`MIMORYA_MASTER_KEY`). Les prix ne servent pas au registre : la table
-    est celle de la plateforme.
+    service `api`. Sans `MIMORYA_MASTER_KEY`, elle est refusée et ne tire rien, comme
+    `release-company` et `verify-audit` : le modèle qu'une entreprise appelle sur sa propre
+    clé ne s'ouvrirait pas, et son transfert serait tu. Les prix ne servent pas au
+    registre : la table est celle de la plateforme ;
+  - **ce qu'une entreprise a écrit** (son nom, le nom de ses connecteurs) est imprimé sur
+    une ligne : un saut de ligne ou une tabulation devient une espace, les autres
+    caractères invisibles (un échappement, un renversement du sens…) sont retirés. Un nom
+    n'ajoute ni n'efface jamais une ligne du registre, ni ne commande le terminal de
+    l'exploitant.
 
 - **Conséquences** :
   - **données personnelles** : les coordonnées peuvent nommer une personne (le délégué,
@@ -18387,7 +18394,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
         trop longues ou avec un caractère invisible ;
     - `crates/api/src/bin/admin/register/tests.rs` : les trois commandes et leurs refus ;
       le texte tiré, ce que l'exploitant complète d'abord, puis chaque entreprise, avec ou
-      sans coordonnées, suspendue ou non ;
+      sans coordonnées, suspendue ou non ; un nom d'entreprise ou un usage qui porte un
+      saut de ligne ou un échappement, imprimé sur sa ligne sans eux ;
     - `crates/api/tests/operator_register.rs` :
       - toutes les entreprises, dans l'ordre de leurs sigles, chacune avec ses coordonnées
         et son modèle fourni par l'exploitant ; celui de Néo Maintenance ne tient rien
@@ -18397,6 +18405,10 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
       - la commande, ses services construits depuis la seule configuration, tire le même
         registre que l'application : le modèle de l'exploitant sur sa clé y est fourni par
         lui et transféré hors de l'Union ;
+      - de même pour une entreprise qui a choisi son modèle sur sa propre clé et ses
+        embeddings à une adresse de l'exploitant : le transfert et le serveur désigné y
+        sont ; sans clé maître, la commande est refusée, pour une entreprise comme pour
+        toutes ;
       - coordonnées refusées invalides ou pour un sigle inconnu, enregistrées, remplacées
         puis retirées, chaque changement tracé sans aucune valeur, un second retrait ne
         traçant rien ;

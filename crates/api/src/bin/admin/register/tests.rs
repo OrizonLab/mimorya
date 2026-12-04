@@ -170,3 +170,23 @@ fn tells_each_company_s_record_after_what_the_operator_completes() {
     assert!(!told.contains("Représentant"));
     assert!(text::told(&[]).ends_with("\nAucune entreprise sur la plateforme.\n"));
 }
+
+#[test]
+fn prints_what_a_company_wrote_on_one_line_without_what_hides_in_it() {
+    assert_eq!(
+        text::shown("Docs\n  - Aucun.\u{1b}[1A\u{1b}[2K\u{202e}fin\tsuite"),
+        "Docs   - Aucun.[1A[2Kfin suite"
+    );
+    let mut forged = record("acme", false, None);
+    forged.record.controller = "Acme\r\n== Entreprise « Autre »".into();
+    forged.record.to_check[0].role = "Connecteur « Docs\n  - Aucun. »\u{1b}[2K".into();
+    let told = text::told(&[forged]);
+    assert!(!told.contains('\u{1b}') && !told.contains('\r'), "{told}");
+    assert!(told.contains("== Entreprise « Acme  == Entreprise « Autre » » (sigle acme)\n"));
+    assert!(told.contains(": Connecteur « Docs   - Aucun. »[2K. Service déclaré"));
+    let headers = told
+        .lines()
+        .filter(|line| line.starts_with("== Entreprise"));
+    assert_eq!(headers.count(), 1);
+    assert!(!told.contains("\n  - Aucun. »"));
+}

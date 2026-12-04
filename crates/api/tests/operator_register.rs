@@ -2,7 +2,8 @@
 //! every company, in the order of their slugs, or for the one a slug names,
 //! each from its own settings with the contact details recorded for it,
 //! which no other company's record ever holds; the operator's command,
-//! building its services from the configuration, draws the same. The
+//! building its services from the configuration, draws the same, a
+//! company's own key opened, and is refused without the master key. The
 //! details are recorded and
 //! removed by the operator, audited without what they say; another
 //! company's transaction neither reads nor writes them. An unknown slug is
@@ -10,18 +11,21 @@
 
 mod support;
 
+use axum::http::StatusCode;
 use mimorya_api::services::provisioning::{
     CompanyStatusChange, change_company_status, clear_controller_contact, processor_register_with,
     set_controller_contact,
 };
 use mimorya_core::ErrorCode;
-use mimorya_core::demo::tenant;
+use mimorya_core::demo::{tenant, user};
 use mimorya_core::processing_register::{ChosenBy, ControllerContact};
 use mimorya_db::repositories::controller_contacts::{
     NewControllerContact, controller_contact, delete_controller_contact, put_controller_contact,
 };
 use serde_json::json;
 use support::companies::{create, supplied};
+use support::embeddings::ENDPOINT;
+use support::llm::API_KEY;
 use support::operator_register::{audited, draw, input, of, refusal};
 use support::processing_register::start;
 
@@ -125,6 +129,58 @@ async fn the_operator_s_command_draws_what_the_application_draws() {
     assert!(all.iter().any(|company| company.slug == tenant::SLUG));
     let unknown = processor_register_with(&services.db, &services.config, Some("inconnue")).await;
     assert_eq!(refusal(unknown).code, ErrorCode::NotFound);
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn the_command_opens_each_company_s_own_choices_and_refuses_without_the_master_key() {
+    let api = start().await;
+    let services = &api.app.services;
+    // Néo's own models: Anthropic on its key, embeddings at the endpoint
+    // the operator lists.
+    let paul = api.sign_in(user::PAUL).await;
+    let own = json!({ "provider": "anthropic", "model": "claude-opus-5-5", "apiKey": API_KEY });
+    assert_eq!(paul.put("/admin/llm", own).await.status, StatusCode::OK);
+    let embeddings = json!({ "provider": "ollama", "model": "concepts", "baseUrl": ENDPOINT });
+    let saved = paul.put("/admin/embedding", embeddings).await;
+    assert_eq!(saved.status, StatusCode::OK, "{}", saved.text());
+
+    let command = processor_register_with(&services.db, &services.config, Some(tenant::SLUG))
+        .await
+        .unwrap();
+    let application = draw(&api, Some(tenant::SLUG)).await.unwrap();
+    assert_eq!(command[0].record, application[0].record);
+    let record = &command[0].record;
+    assert!(
+        record
+            .transfers
+            .iter()
+            .any(|r| r.name == "Anthropic" && r.chosen_by == ChosenBy::Company),
+        "{:?}",
+        record.transfers
+    );
+    let listed = "Serveur de modèles désigné par l’exploitant (embeddings.test), API Ollama";
+    assert!(
+        record
+            .supplied
+            .iter()
+            .any(|r| r.name == listed && r.chosen_by == ChosenBy::Company),
+        "{:?}",
+        record.supplied
+    );
+
+    // Without the master key, Néo's own key would not open and its
+    // transfer would be left out: no register is drawn.
+    let mut keyless = services.config.clone();
+    keyless.secrets = None;
+    for slug in [Some(tenant::SLUG), None] {
+        let refused = refusal(processor_register_with(&services.db, &keyless, slug).await);
+        assert_eq!(refused.code, ErrorCode::Validation);
+        assert!(
+            refused.message.contains("MIMORYA_MASTER_KEY"),
+            "{refused:?}"
+        );
+    }
 }
 
 #[tokio::test]
