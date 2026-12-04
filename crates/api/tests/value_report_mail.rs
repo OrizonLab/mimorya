@@ -262,9 +262,12 @@ async fn one_process_that_executes_runs_sends_at_a_time() {
     assert!(pass(&api, morning).await.is_empty());
     assert_eq!(recorded_since(&api).await, 0);
     held.release().await;
-    // Free again: sent once.
-    assert_eq!(pass(&api, morning).await.len(), 1);
-    assert!(pass(&api, morning).await.is_empty());
+    // Free again: both companies of the test base have their report
+    // recorded, once, the other with nobody who asked; Claire is sent hers.
+    let before = api.mail.sent().len();
+    assert_eq!(send_monthly_reports(services, morning).await.unwrap(), 2);
+    assert_eq!(send_monthly_reports(services, morning).await.unwrap(), 0);
+    assert_eq!(api.mail.sent().len(), before + 1);
     assert_eq!(recorded_since(&api).await, 1);
     ask(&claire, false).await;
     forget().await;
