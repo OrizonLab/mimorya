@@ -61,6 +61,24 @@ Commandes :
                    au plus cinq de chaque, « aucun » pour n’en garder aucune
                      --slug <sigle>  [--cap <parts>]  [--credit <parts>]   (l’une au moins,
                      par exemple --cap 80,95,100)
+  processing-register
+                   registre des traitements de l’exploitant, sous-traitant (RGPD,
+                   article 30, paragraphe 2), tiré des réglages de chaque entreprise :
+                   coordonnées de son responsable, catégories de traitements, services
+                   que vous fournissez ou désignez, transferts hors de l’Union européenne,
+                   services à vérifier avec l’entreprise, mesures de sécurité ; dans le
+                   service api, comme release-company (MIMORYA_MASTER_KEY obligatoire)
+                     [--slug <sigle>]   (une entreprise ; sans lui, toutes)
+  set-company-contact
+                   enregistre les coordonnées du responsable du traitement d’une
+                   entreprise, telles que votre contrat les donne ; remplace les
+                   précédentes, une option facultative omise étant retirée
+                     --slug <sigle>  --legal-name <raison sociale>  --address <adresse>
+                     --contact <adresse e-mail ou téléphone>
+                     [--representative <représentant>]  [--protection-officer <délégué>]
+  clear-company-contact
+                   retire les coordonnées du responsable d’une entreprise
+                     --slug <sigle>
   check-install    dit ce qui est prêt et ce qui manque : base et migrations, clé maître,
                    domaine et certificat, relais SMTP, archive des WAL, workers, marque,
                    catalogue de compétences, modèle de la plateforme ; échoue tant
@@ -72,7 +90,8 @@ Commandes :
   help             affiche cette aide
 
 create-company, invite, suspend-company, reactivate-company, release-company,
-verify-audit et check-install passent par DATABASE_APP_URL ; les liens mènent à WEB_ORIGIN.
+verify-audit, processing-register, set-company-contact, clear-company-contact et
+check-install passent par DATABASE_APP_URL ; les liens mènent à WEB_ORIGIN.
 delete-company, model-supply, set-model-supply, set-markup, add-credit et
 set-supply-alerts passent par DATABASE_URL (rôle propriétaire) : chaque changement est
 tracé dans le journal d’audit de l’entreprise.";

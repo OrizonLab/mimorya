@@ -1,10 +1,12 @@
 //! The register's unit tests: what a company without services has, its
 //! durations, its measures; its models and decisions (`models.rs`); what
 //! reaches out of the platform (`reach.rs`), its gateways, disabled ones
-//! too (`gateways.rs`).
+//! too (`gateways.rs`); the operator's record drawn from it, and the
+//! contact details it names (`processor.rs`).
 
 mod gateways;
 mod models;
+mod processor;
 mod reach;
 
 use chrono::{TimeZone, Utc};

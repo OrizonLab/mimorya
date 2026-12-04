@@ -4,7 +4,8 @@
 //! stored nowhere. A model is named where the company's data go now: the
 //! one its runs resolve to, the operator's on its key when its formula
 //! supplies it (ADR-208), at the server the operator set for it if any,
-//! nothing for a choice that cannot be used.
+//! nothing for a choice that cannot be used. The operator's record as
+//! processor is drawn from the same settings (ADR-244).
 
 mod reading;
 
@@ -26,6 +27,7 @@ use mimorya_db::repositories::identity_providers::list_identity_providers;
 use mimorya_db::repositories::llm_settings::{ModelPurpose, get_llm_settings};
 use mimorya_db::repositories::retention_durations::retention_durations;
 use mimorya_db::repositories::second_factor_settings::second_factor_requirement;
+use uuid::Uuid;
 
 use self::reading::{
     chosen_model, connector, decision_uses, embedding_model, gateways, host, kept_by,
@@ -54,7 +56,23 @@ pub async fn processing_register(
     access: &AccessContext,
 ) -> anyhow::Result<Register> {
     access.require_tenant_wide(PERMISSION)?;
-    let tenant_id = access.subject.tenant_id;
+    let facts = register_facts(
+        &sources,
+        access.subject.tenant_id,
+        access.tenant.name.clone(),
+    )
+    .await?;
+    Ok(register(&facts))
+}
+
+/// The settings of the company `tenant_id`, named `company`, the register
+/// is drawn from: for its own administration, or for the operator's record
+/// (ADR-244). The caller checks who may read them.
+pub(crate) async fn register_facts(
+    sources: &RegisterSources<'_>,
+    tenant_id: Uuid,
+    company: String,
+) -> anyhow::Result<RegisterFacts> {
     let models = sources.llm.resolve(tenant_id).await?;
     let embedder = sources.embeddings.resolve(tenant_id).await?;
     let jev = sources.llm.jev_opens(tenant_id).await?;
@@ -105,8 +123,8 @@ pub async fn processing_register(
             .iter()
             .map(|row| (row.usage.as_str(), row.mode.as_str())),
     );
-    let facts = RegisterFacts {
-        company: access.tenant.name.clone(),
+    Ok(RegisterFacts {
+        company,
         runs_model,
         review_model,
         embeddings,
@@ -138,6 +156,5 @@ pub async fn processing_register(
             .as_deref()
             .and_then(Requirement::parse)
             .unwrap_or_default(),
-    };
-    Ok(register(&facts))
+    })
 }

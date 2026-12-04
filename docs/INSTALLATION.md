@@ -277,6 +277,25 @@ Dans l'application, « Administration > Modèle d'IA > Réglages avancés > Esca
 modèle des demandes difficiles, `claude-opus-5-5`, son budget mensuel et ses mécanismes
 (ADR-207).
 
+Vous êtes le sous-traitant de chaque entreprise que vous hébergez : le RGPD (article 30,
+paragraphe 2) vous demande votre propre registre. La plateforme le tire des réglages de
+chaque entreprise (ADR-244). Enregistrez d'abord les coordonnées de son responsable, telles
+que votre contrat les donne, puis tirez le registre :
+
+```bash
+docker compose exec api mimorya-admin set-company-contact --slug equipe \
+  --legal-name 'Mon équipe SAS' --address '1 rue de la Paix, 75002 Paris' \
+  --contact rgpd@example.com
+docker compose exec api mimorya-admin processing-register
+```
+
+Il commence par ce que vous seul complétez (vos coordonnées, votre hébergement, vos
+contrats, les garanties des transferts), puis donne pour chaque entreprise ses
+traitements, les services que vous fournissez ou désignez, ses transferts hors de l'Union
+européenne connus de la plateforme, les services dont elle ne connaît pas la localisation,
+à vérifier avec l'entreprise, et les mesures de sécurité. `--slug` le tire pour une seule
+entreprise. Il demande la clé maître, comme le service `api` qui l'exécute.
+
 ## 10. Les sauvegardes programmées
 
 L'archive des WAL tourne déjà ; il reste à programmer les sauvegardes de base, leur

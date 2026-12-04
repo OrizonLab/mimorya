@@ -18291,3 +18291,127 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
       montré ;
     - `apps/web/e2e/operator-prices.spec.ts` : les prix du serveur de bout en bout montrés
       dans « Consommation ».
+
+## ADR-244 — Le registre de l'exploitant, sous-traitant, entreprise par entreprise
+
+- **Statut** : accepté (2026-12-04) · complète ADR-217
+- **Contexte** : chaque entreprise est responsable des traitements que la plateforme fait
+  pour elle. Son registre (ADR-217) est tiré de ses réglages. L'exploitant qui héberge la
+  plateforme est son sous-traitant. L'article 30, paragraphe 2, du RGPD lui demande aussi
+  un registre :
+  - le nom et les coordonnées de chaque responsable pour qui il agit, de son représentant
+    et de son délégué à la protection des données ;
+  - les catégories de traitements faits pour le compte de chacun ;
+  - les transferts hors de l'Union européenne et leurs garanties ;
+  - une description générale des mesures de sécurité.
+
+  Rien de cela n'était tiré par la plateforme : l'exploitant devait relire le registre de
+  chaque entreprise, qu'il ne peut pas ouvrir, et tenir à part les coordonnées que ses
+  contrats donnent.
+
+- **Décision** :
+  - **les coordonnées du responsable de chaque entreprise** sont une table,
+    `controller_contacts` : raison sociale, adresse, contact, représentant et délégué
+    facultatifs. Chaque valeur est une ligne visible, en forme canonique, sans caractère
+    invisible, bornée (200 ou 300 caractères) par le domaine
+    (`crates/core/src/processing_register/controller.rs`) et par la table ;
+  - **l'exploitant les écrit** par `mimorya-admin set-company-contact --slug … --legal-name
+… --address … --contact … [--representative …] [--protection-officer …]`, telles que
+    son contrat les donne. Elles remplacent les précédentes ; une option facultative omise
+    est retirée. `clear-company-contact` les retire. L'écriture se fait dans la
+    transaction de l'entreprise, sous sa sécurité au niveau des lignes, avec le rôle
+    applicatif comme les autres commandes de l'exploitant qui changent une entreprise
+    (ADR-191) ;
+  - **l'audit dit quelles parties facultatives sont là, jamais ce qu'elles disent** :
+    `controller_contact.set` (`{"representative": …, "protectionOfficer": …}`) et
+    `controller_contact.cleared`, par l'acteur `system`. Un retrait sans coordonnées ne
+    trace rien ;
+  - **`mimorya-admin processing-register [--slug …]` tire le registre de l'exploitant**,
+    de toutes les entreprises dans l'ordre de leurs sigles, ou d'une seule. Pour chacune, il
+    reprend son registre tel qu'il se tire à cet instant, comme l'écran de l'entreprise :
+    - les coordonnées enregistrées, ou la commande qui les enregistre ;
+    - les catégories de traitements : les traitements de son registre ;
+    - les services que l'exploitant fournit ou désigne pour elle : ses propres
+      sous-traitants (son modèle sur sa clé, son relais d'e-mails), ses serveurs et ceux
+      qu'il désigne, même choisis par l'entreprise (un serveur de modèles de sa liste,
+      ADR-024), marqués « choisi par l'entreprise » ;
+    - les transferts hors de l'Union européenne connus de la plateforme, quel que soit qui
+      a choisi le service ;
+    - les services dont la plateforme ne connaît pas la localisation (déclarés par
+      l'entreprise, ou d'un fournisseur inconnu), à vérifier avec elle ;
+    - les mesures de sécurité.
+
+    Un service nommé dans plusieurs traitements l'est une fois, avec chacun de ses usages.
+    Le même service choisi par l'entreprise et fourni par l'exploitant compte pour deux. Une
+    entreprise suspendue est tirée aussi, marquée comme telle : ses données sont encore
+    là. Une entreprise supprimée entre la liste et sa lecture est laissée ; nommée par
+    `--slug`, elle est refusée comme un sigle inconnu ;
+
+  - **ce que l'exploitant seul peut dire** précède les entreprises
+    (`PROCESSOR_TO_COMPLETE`) : ses propres coordonnées, son hébergement, le contrat de
+    l'article 28 avec chaque entreprise, les garanties de chaque transfert ;
+  - **la liste des entreprises** est une fonction `SECURITY DEFINER` minimale,
+    `system_companies()`, qui ne rend que leurs identifiants. Chaque entreprise est ensuite
+    lue dans sa propre transaction : son nom, son sigle, son état, ses coordonnées, ses
+    réglages ;
+  - **la lecture des réglages est partagée** avec l'écran de l'entreprise :
+    `register_facts` sépare la lecture de la vérification de `compliance:read`, que seul
+    l'écran demande. La commande construit les services du modèle et des embeddings depuis
+    la configuration de l'API, comme `release-company` (ADR-193), et s'exécute dans le
+    service `api`. Sans `MIMORYA_MASTER_KEY`, elle est refusée et ne tire rien, comme
+    `release-company` et `verify-audit` : le modèle qu'une entreprise appelle sur sa propre
+    clé ne s'ouvrirait pas, et son transfert serait tu. Les prix ne servent pas au
+    registre : la table est celle de la plateforme ;
+  - **ce qu'une entreprise a écrit** (son nom, le nom de ses connecteurs) est imprimé sur
+    une ligne : un saut de ligne ou une tabulation devient une espace, les autres
+    caractères invisibles (un échappement, un renversement du sens…) sont retirés. Un nom
+    n'ajoute ni n'efface jamais une ligne du registre, ni ne commande le terminal de
+    l'exploitant.
+
+- **Conséquences** :
+  - **données personnelles** : les coordonnées peuvent nommer une personne (le délégué,
+    le représentant). Elles viennent du contrat, ne sont lues que par l'exploitant, partent
+    avec l'entreprise (`ON DELETE CASCADE`, ADR-192) ou par `clear-company-contact`. Elles
+    ne sont rattachées à aucun compte : l'export de chacun (ADR-187) ne les contient pas.
+    La personne qu'elles nomment s'adresse à l'exploitant, qui les lit par
+    `processing-register --slug` ;
+  - **l'écran de l'entreprise ne les montre pas encore** : son registre garde « Coordonnées
+    du responsable… » dans ce qu'elle complète. Les montrer là, ou laisser l'entreprise les
+    écrire elle-même, est un lot ultérieur ;
+  - aucune route de l'application ne lit ni n'écrit la table ;
+  - tests :
+    - `crates/core/src/processing_register/tests/processor.rs` :
+      - une entreprise sans service a ses catégories et ses mesures, rien de fourni ni de
+        transféré ;
+      - chaque service une fois, avec chacun de ses usages ; hors de l'Union, quel que
+        soit qui l'a choisi ;
+      - un serveur de modèles de la liste de l'exploitant, choisi par l'entreprise, est
+        parmi ceux qu'il fournit ou désigne ; un serveur MCP déclaré et un fournisseur
+        inconnu sont à vérifier ;
+      - le même service choisi par l'entreprise et fourni par l'exploitant compte pour
+        deux ;
+      - coordonnées rognées, gardées avec leurs parties facultatives ; refusées vides,
+        trop longues ou avec un caractère invisible ;
+    - `crates/api/src/bin/admin/register/tests.rs` : les trois commandes et leurs refus ;
+      le texte tiré, ce que l'exploitant complète d'abord, puis chaque entreprise, avec ou
+      sans coordonnées, suspendue ou non ; un nom d'entreprise ou un usage qui porte un
+      saut de ligne ou un échappement, imprimé sur sa ligne sans eux ;
+    - `crates/api/tests/operator_register.rs` :
+      - toutes les entreprises, dans l'ordre de leurs sigles, chacune avec ses coordonnées
+        et son modèle fourni par l'exploitant ; celui de Néo Maintenance ne tient rien
+        d'Acme ;
+      - une entreprise par son sigle, suspendue, tirée quand même ; un sigle inconnu
+        refusé ;
+      - la commande, ses services construits depuis la seule configuration, tire le même
+        registre que l'application : le modèle de l'exploitant sur sa clé y est fourni par
+        lui et transféré hors de l'Union ;
+      - de même pour une entreprise qui a choisi son modèle sur sa propre clé et ses
+        embeddings à une adresse de l'exploitant : le transfert et le serveur désigné y
+        sont ; sans clé maître, la commande est refusée, pour une entreprise comme pour
+        toutes ;
+      - coordonnées refusées invalides ou pour un sigle inconnu, enregistrées, remplacées
+        puis retirées, chaque changement tracé sans aucune valeur, un second retrait ne
+        traçant rien ;
+      - depuis la transaction d'une autre entreprise, elles ne sont ni lues, ni retirées,
+        ni écrites ;
+    - `crates/db/tests/definer_functions.rs` : `system_companies` rejoint la liste.

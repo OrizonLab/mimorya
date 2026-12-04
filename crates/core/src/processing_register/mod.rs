@@ -5,12 +5,16 @@
 //! the company's settings each time it is asked for, never stored, so it
 //! never lags behind them. The platform states what it knows; what the
 //! company alone knows (its legal bases, its data protection officer, the
-//! guarantees of each transfer) is listed for it to complete.
+//! guarantees of each transfer) is listed for it to complete. The operator
+//! draws its own record as processor from it, company by company
+//! (`processor.rs`, ADR-244).
 
 mod activities;
+mod controller;
 mod facts;
 mod measures;
 mod model_recipients;
+mod processor;
 mod recipients;
 mod retention;
 
@@ -18,10 +22,12 @@ mod retention;
 mod tests;
 
 pub use activities::{Activity, ActivityKind};
+pub use controller::{ContactInput, ControllerContact};
 pub use facts::{
     ChosenBy, ConnectorFact, ConnectorKind, DecisionUses, GatewayFact, GatewayKept, IdentityFact,
     KeptData, MailRelay, ModelService, RegisterFacts, RetentionFact,
 };
+pub use processor::{PROCESSOR_TO_COMPLETE, ProcessorRecord, processor_record};
 pub use recipients::{Place, Recipient};
 
 /// The register of a company.

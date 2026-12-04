@@ -134,11 +134,16 @@ mimorya-admin set-model-supply --slug acme --formula prepaid            # clé d
 mimorya-admin set-markup --slug acme --percent 15                       # coefficient de refacturation
 mimorya-admin add-credit --slug acme --amount 500 --reference FAC-2026-0042   # versement ; négatif pour une correction
 mimorya-admin set-supply-alerts --slug acme --cap 80,95 --credit 20,5    # parts qui alertent les administrateurs (ADR-211)
+mimorya-admin set-company-contact --slug acme --legal-name 'Acme Industrie SAS' \
+  --address '1 rue de la Paix, 75002 Paris' --contact rgpd@acme.example   # responsable du traitement (ADR-244)
+mimorya-admin clear-company-contact --slug acme   # retire ces coordonnées
+mimorya-admin processing-register              # registre de l'exploitant, sous-traitant, entreprise par entreprise
 ```
 
-`create-company`, `invite`, `suspend-company`, `reactivate-company`, `release-company` et
-`verify-audit` utilisent `DATABASE_APP_URL` comme l'API, les deux premières `WEB_ORIGIN`,
-les deux dernières `MIMORYA_MASTER_KEY`. Une suspension est tracée dans le journal d'audit de l'entreprise, et
+`create-company`, `invite`, `suspend-company`, `reactivate-company`, `release-company`,
+`verify-audit`, `set-company-contact`, `clear-company-contact` et `processing-register`
+utilisent `DATABASE_APP_URL` comme l'API, les deux premières `WEB_ORIGIN`, `release-company`,
+`verify-audit` et `processing-register` `MIMORYA_MASTER_KEY`. Une suspension est tracée dans le journal d'audit de l'entreprise, et
 annoncée à chaque processus, qui oublie l'accès, le modèle et les embeddings de l'entreprise
 et ferme les instances de ses connecteurs : au mieux, comme toute invalidation (ADR-085).
 `delete-company` passe par le rôle propriétaire (`DATABASE_URL`), seul à pouvoir supprimer

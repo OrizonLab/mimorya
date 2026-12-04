@@ -21,6 +21,7 @@ pub mod connector_person_authorizations;
 pub mod connector_person_renewals;
 pub mod connector_renewals;
 pub mod connectors;
+pub mod controller_contacts;
 pub mod conversation_summaries;
 pub mod conversations;
 pub mod decision_settings;
