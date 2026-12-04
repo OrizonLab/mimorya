@@ -42,6 +42,7 @@ mod skill_catalog;
 mod skill_eval_cases;
 mod skill_evaluations;
 mod skills;
+mod time_saved;
 mod users;
 
 pub use absences::{AbsenceRecorded, CollaboratorAbsence};
@@ -140,6 +141,7 @@ pub use skills::{
     NewSkill, NewSkillVersion, SkillActivation, SkillDetail, SkillList, SkillRejection,
     SkillStatus, SkillUpdate, SkillVersionCreated, SkillVersionStatus, SkillVersionView, SkillView,
 };
+pub use time_saved::{HourlyCostUpdate, HourlyCostView, SkillTimeSaved};
 pub use users::{
     AccountStatus, AccountUpdate, Directory, DirectoryRights, DirectoryUser, InvitationIssued,
     IssuedInvitation, NewAccount, ResetLinkSent, Sensitivity, StatusChange, TemporaryPassword,

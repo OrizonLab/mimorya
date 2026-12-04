@@ -218,7 +218,8 @@ Partent avec le compte : ses conversations, ses mémoires personnelles, ses tâc
 déclencheurs, ses missions, les demandes faites pour lui, ses comptes reliés et ses
 sessions. Ce qu'il a laissé à l'entreprise reste, sans plus le nommer : documents déposés,
 mémoires d'unité ou d'entreprise, compétences, décisions prises sur les validations des
-autres, consommation. Le journal d'audit garde les entrées qui le nommaient.
+autres, consommation, et l'issue de ses demandes, comptée dans son unité pour le bilan
+de l'entreprise. Le journal d'audit garde les entrées qui le nommaient.
 
 Une carte « Compte effacé : … » dit ce qui est parti, par exemple « Sont partis avec lui
 2 conversations (14 messages), 1 mémoire personnelle et 3 demandes faites pour lui. ». Le

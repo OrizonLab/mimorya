@@ -37,6 +37,7 @@ mod gateway_withdrawal;
 mod gateways;
 mod getting_started;
 mod google_workspace;
+mod hourly_cost;
 mod identity_providers;
 mod invitations;
 mod knowledge_shares;
@@ -71,6 +72,7 @@ mod skill_catalog_updates;
 mod skill_eval_cases;
 mod skill_evaluations;
 mod skill_proposals;
+mod skill_time;
 mod skills;
 mod teams_gateway;
 mod telegram_gateway;
@@ -120,6 +122,7 @@ pub use gateways::{
 };
 pub use getting_started::getting_started;
 pub use google_workspace::{NewGoogleWorkspace, create_google_workspace_connector};
+pub use hourly_cost::{hourly_cost, set_hourly_cost};
 pub use identity_providers::{
     ProviderChanges, ProviderDeclaration, change_identity_provider, declare_identity_provider,
     remove_identity_provider,
@@ -167,6 +170,7 @@ pub use skill_catalog_updates::prepare_catalog_version;
 pub use skill_eval_cases::{EvalCaseInput, change_eval_case, create_eval_case, remove_eval_case};
 pub use skill_evaluations::launch_evaluation;
 pub use skill_proposals::reject_skill_proposal;
+pub use skill_time::set_skill_time;
 pub use skills::{
     SkillInput, VersionInput, activate_skill, add_skill_version, create_skill, delete_skill,
     retire_skill, update_skill,

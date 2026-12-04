@@ -18415,3 +18415,142 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
       - depuis la transaction d'une autre entreprise, elles ne sont ni lues, ni retirées,
         ni écrites ;
     - `crates/db/tests/definer_functions.rs` : `system_companies` rejoint la liste.
+
+## ADR-245 — Ce que l'assistant fait gagner : l'issue de chaque demande, l'avis de la personne, le temps des compétences
+
+- **Statut** : accepté (2026-12-04) · première étape du « Bilan » (l'écran et le rapport
+  mensuel suivront) · complète ADR-052, ADR-195, ADR-212 et ADR-217
+- **Contexte** : un dirigeant de PME renouvellera s'il voit ce que l'assistant apporte. Il
+  ne voit aujourd'hui que ce qu'il coûte (« Consommation »). Ce qui a été fait et le temps
+  gagné ne sont mesurés nulle part. La bêta est en cours : les chiffres doivent s'accumuler
+  dès maintenant, avant que l'écran qui les montre existe. Les règles du chantier :
+  - rien n'est lu dans le contenu des conversations : les chiffres viennent de ce qui est
+    déjà enregistré (demandes, actions validées, compétences chargées) et de l'avis de la
+    personne ;
+  - le temps gagné est une estimation, jamais un chiffre inventé : sans donnée, rien ;
+  - les montants d'IA sont ceux que paie l'entreprise (ADR-212).
+
+- **Décision** :
+  - **un registre des issues** (`request_outcomes`), une ligne par demande, c'est-à-dire
+    par run de premier niveau (celui d'un sous-agent appartient à son parent, une
+    évaluation n'en ouvre pas). Une mission ou une tâche planifiée compte comme ses
+    demandes : chaque étape, chaque occurrence est un run ;
+  - **écrit par un déclencheur** sur `agent_runs` quand un run de premier niveau devient
+    `completed`, `failed` ou `cancelled`, dans la transaction qui le termine. Tous les
+    chemins y passent : le moteur, le balayage des runs bloqués, une mission arrêtée. Une
+    demande reprise puis terminée de nouveau réécrirait sa ligne, réponse gardée ; aucun
+    chemin n'y mène aujourd'hui ;
+  - **ce qu'il garde**, rien de plus :
+    - la personne servie et son unité principale à ce moment ;
+    - l'issue ;
+    - le nombre d'actions validées et refusées, de la demande et de ses sous-agents ;
+    - parmi les compétences qu'ils ont chargées (`skill_read` réussi), celle dont le temps
+      estimé est le plus grand, avec ce temps tel qu'il était alors : une demande ne
+      gagne son temps qu'une fois, et une estimation changée ensuite ne compte que pour les
+      demandes suivantes ;
+    - la réponse de la personne et sa date ;
+    - la date de fin.
+
+    Rien de la demande ni de la réponse ;
+
+  - **il survit au run** : aucune clé vers `agent_runs`, puisqu'un run part avec sa
+    conversation, gardée parfois un mois seulement (ADR-195), alors que les chiffres se
+    comparent sur deux ans. Le registre est gardé **25 mois** (douze mois comparés aux
+    douze précédents, et le mois en cours), puis supprimé par la passe de rétention
+    (`system_purge_old_outcomes`, par lots de 5 000, les plus anciennes de toutes les
+    entreprises d'abord), chaque entreprise informée du nombre dans son journal
+    (`request_outcome.purged`). Cette durée est celle de la plateforme : la durée des
+    conversations d'une entreprise ne raccourcit pas ses chiffres ;
+  - **la question**, sous la dernière réponse d'une demande terminée sans action refusée :
+    « Cette réponse vous a-t-elle fait gagner du temps ? », avec « Non », « ~5 min »,
+    « ~15 min », « ~30 min » et « 1 h ou plus » (0, 5, 15, 30 et 60 minutes). Facultative,
+    discrète, jamais rappelée ; une réponse par demande, changée en pressant une autre.
+    Chaque réponse est un bouton qui dit s'il est la réponse donnée (`aria-pressed`) : des
+    boutons radio enverraient une réponse à chaque flèche du clavier. Seule la personne
+    servie répond, sur `PUT /api/runs/{id}/time-saved` ; une demande d'un autre, échouée,
+    annulée, avec une action refusée, inconnue ou d'une autre entreprise répond 404 ;
+  - **l'estimation d'une demande** : la réponse de la personne, sinon le temps de la
+    compétence utilisée, sinon zéro. Une demande échouée, annulée ou dont une action a été
+    refusée compte zéro, et la question ne lui est pas posée. « 1 h ou plus » compte une
+    heure : l'estimation reste prudente ;
+  - **le temps d'une compétence** : de 1 à 480 minutes, ou aucun. Celles du catalogue le
+    déclarent dans `pack.json` (`minutesSaved`), et l'ajout depuis le catalogue le copie.
+    Une compétence écrite par l'entreprise n'en a pas tant qu'il n'est pas saisi.
+    L'administrateur de toute l'entreprise qui détient `skill:manage` l'ajuste, depuis la
+    carte de la compétence. Chaque changement est tracé avec l'ancienne valeur
+    (`skill.time_saved_set`), un changement vers la même valeur ne l'est pas. Une version
+    plus récente du catalogue ne change pas la valeur de l'entreprise ;
+  - **les valeurs du catalogue sont prudentes** : le temps du travail fait à la main, moins
+    celui d'expliquer la demande et de relire la réponse, pris au bas de la fourchette, et
+    jamais plus de 20 minutes :
+
+    | Compétence                | Minutes | Raison                                                                                                                   |
+    | ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+    | `compte-rendu-reunion`    | 15      | Mettre au propre des notes d'une réunion d'une heure prend de 20 à 40 minutes ; la relecture en garde 5 à 10.            |
+    | `reponse-email-client`    | 5       | Une réponse courte se rédige en 10 minutes ; il faut relire et souvent retoucher.                                        |
+    | `synthese-document`       | 15      | Lire et résumer un document de quelques pages prend de 20 à 30 minutes ; la synthèse doit être vérifiée contre le texte. |
+    | `rapport-intervention`    | 10      | Un rapport à partir des notes du technicien prend de 15 à 20 minutes ; relecture comprise, 10 restent.                   |
+    | `preparation-chantier`    | 10      | La liste de préparation se fait en 15 à 20 minutes ; le conducteur de travaux la vérifie.                                |
+    | `trame-devis-travaux`     | 15      | Structurer un devis prend de 20 à 30 minutes ; les prix restent à saisir et à vérifier.                                  |
+    | `proposition-commerciale` | 20      | Une proposition se rédige en 30 à 45 minutes ; la relecture et l'adaptation en gardent 10 à 25.                          |
+    | `relance-paiement`        | 5       | Une relance se rédige en 10 minutes ; il faut vérifier les montants et les dates.                                        |
+    | `note-synthese-client`    | 15      | Une note pour un client se rédige en 20 à 30 minutes ; elle doit être relue avec soin.                                   |
+
+    Un paquet de l'exploitant (ADR-234) peut déclarer le sien, dans les mêmes bornes ;
+
+  - **le coût horaire moyen chargé** : un nombre entier d'euros, de 1 à 1 000, gardé dans
+    les réglages de l'entreprise (`hourlyCostEuros`), réglé par qui détient
+    `settings:manage` sur toute l'entreprise, depuis l'onglet « Consommation », tracé avec
+    l'ancienne valeur (`hourly_cost.updated`). Il convertit les heures gagnées en euros ;
+    sans lui, l'écran ne dira que des heures. Les montants d'IA restent en dollars, la
+    devise que facture le fournisseur ou l'exploitant (ADR-212) : la plateforme ne connaît
+    aucun taux de change et n'en invente pas. Comment le Bilan les rapproche est décidé à
+    son étape ;
+  - **les passerelles** (Slack, Telegram, Teams) ne posent pas encore la question : chaque
+    service a ses boutons et réécrit ses messages autrement (ADR-129, ADR-136, ADR-141).
+    La question est notée 🔜 dans `ROADMAP.md`. Une conversation tenue dans une passerelle
+    se lit aussi dans l'application, où la question est posée ;
+  - **le registre des traitements** (ADR-217) compte l'activité « Temps gagné » dès
+    maintenant, puisque les issues s'enregistrent dès maintenant : son but, ses données,
+    25 mois.
+
+- **Conséquences** :
+  - **données personnelles** : l'issue d'une demande et la réponse de la personne la
+    concernent. Elles sont dans son export (`requestOutcomes`, ADR-187), avec l'unité et
+    la compétence gardées ; son compte effacé, la ligne perd la personne (`ON DELETE SET
+NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entreprise supprimée, elles partent avec elle. La
+    table porte la RLS et `tenant_isolation`, ses clés vers les comptes, les unités et les
+    compétences sont composites ;
+  - aucune vue par personne n'existe pour la direction : l'écran (étape 2) agrégera par
+    unité, et chacun ne verra que son propre bilan ;
+  - tests :
+    - `crates/core/src/time_saved/tests.rs` : l'estimation (réponse, sinon compétence,
+      sinon zéro ; rien pour une demande échouée ou avec une action refusée), les réponses
+      offertes et leurs minutes, les bornes du temps d'une compétence et du coût horaire ;
+    - `crates/core/src/skill_catalog/tests.rs` : chaque compétence du catalogue déclare de
+      5 à 20 minutes ; un paquet peut le dire, dans ses bornes ;
+    - `crates/api/tests/time_saved.rs` :
+      - une demande enregistre son issue avec ses sous-agents : unité, actions validées,
+        compétence qui fait gagner le plus avec son temps d'alors, gardé quand
+        l'estimation change puis quand la compétence part ; un sous-agent et une demande
+        en pause n'enregistrent rien ; échouée ou annulée, elle est enregistrée comme telle ;
+      - la personne répond, puis change sa réponse, relue dans la conversation ; une
+        réponse hors de celles offertes est refusée ; un administrateur ne répond pas pour
+        elle ; une demande échouée, avec une action refusée ou inconnue ne prend pas de
+        réponse ;
+      - le registre d'une autre entreprise n'est ni lu, ni écrit, ni répondu ;
+      - une issue de plus de 25 mois est supprimée par la passe de rétention,
+        l'entreprise informée du nombre, la plus récente gardée ;
+    - `crates/api/tests/time_saved_settings.rs` : le temps d'une compétence réglé, ses
+      bornes, sa permission (refusée à qui l'a sur une équipe seulement) et sa trace ; une
+      compétence d'une autre entreprise introuvable et inchangée ; celui du catalogue
+      copié à l'ajout ; le coût horaire réglé, ses bornes, sa permission (de même) et sa
+      trace ; l'export d'une personne tient ses issues, avec son unité et sa compétence,
+      jamais celles d'une autre ;
+    - `crates/api/tests/stale_runs.rs` : une demande échouée par le balayage des runs
+      bloqués est enregistrée comme telle, dans son entreprise ;
+    - `crates/db/tests/definer_functions.rs` : `system_purge_old_outcomes` rejoint la
+      liste ;
+    - `apps/web/e2e/time-saved.spec.ts` : la question répondue puis changée à la largeur
+      d'un téléphone, relue après rechargement ; le temps d'une compétence et le coût
+      horaire réglés depuis l'administration, relus après rechargement.

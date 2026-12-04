@@ -24,6 +24,7 @@ use mimorya_db::repositories::personal_data::{
     exported_absences, exported_authorizations, exported_identities, exported_leads,
     exported_links, exported_profile, exported_roles, exported_units,
 };
+use mimorya_db::repositories::request_outcomes::exported_outcomes;
 use mimorya_db::repositories::second_factors::second_factor_state;
 use uuid::Uuid;
 
@@ -91,6 +92,7 @@ pub(super) async fn read_export(
         approvals: into_all(exported_approvals(snapshot, user_id).await?),
         decisions: into_all(exported_decisions(snapshot, user_id).await?),
         usage: into_all(exported_usage(snapshot, user_id).await?),
+        request_outcomes: into_all(exported_outcomes(snapshot, user_id).await?),
         absences: into_all(exported_absences(snapshot, user_id).await?),
         linked_accounts: into_all(exported_links(snapshot, user_id).await?),
         messaging_identities: into_all(exported_identities(snapshot, user_id).await?),

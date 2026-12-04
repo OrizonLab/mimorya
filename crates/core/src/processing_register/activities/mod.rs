@@ -21,6 +21,7 @@ pub enum ActivityKind {
     Gateways,
     Audit,
     Usage,
+    TimeSaved,
 }
 
 impl ActivityKind {
@@ -34,6 +35,7 @@ impl ActivityKind {
             Self::Gateways => "gateways",
             Self::Audit => "audit",
             Self::Usage => "usage",
+            Self::TimeSaved => "time_saved",
         }
     }
 }
@@ -81,5 +83,6 @@ pub(super) fn activities(facts: &RegisterFacts) -> Vec<Activity> {
     }
     all.push(platform::audit(facts));
     all.push(platform::usage());
+    all.push(platform::time_saved());
     all
 }

@@ -39,6 +39,18 @@ L'onglet présente, de haut en bas :
 
 Sans aucun appel sur la période, l'onglet affiche « Aucune consommation sur la période ».
 
+## Coût horaire moyen
+
+Plus bas, à qui détient aussi `settings:manage` (« Gérer les réglages ») sur toute
+l'entreprise, la carte **« Coût horaire moyen »** : le salaire et les charges d'une heure de
+travail, en moyenne dans l'entreprise, en euros entiers de 1 à 1 000. Il convertit en euros
+les heures que l'assistant est estimé faire gagner. Laissé vide, le temps gagné est dit en
+heures seulement.
+
+Saisissez le montant dans « Coût horaire moyen chargé (euros) », puis « Enregistrer ». Videz
+le champ et enregistrez pour le retirer. Chaque changement est tracé dans le journal
+d'audit avec l'ancienne valeur.
+
 ## Les rôles des appels
 
 La colonne « Rôle » et la répartition nomment ce que chaque appel a servi :
@@ -79,6 +91,9 @@ compte ni le contrôle des réponses, ni les décisions.
   de la plateforme ; l'entreprise ne la règle pas.
 - La dépense des évaluations des compétences sur trente jours se lit dans « Modèle d’IA » et
   dans « Compétences ».
+- **Le temps gagné** s'estime à partir de l'avis de chacun sous ses réponses et du temps
+  que fait gagner chaque compétence, réglé dans « Compétences ». Les montants d'IA restent en
+  dollars et le coût horaire en euros : la plateforme ne convertit pas l'un dans l'autre.
 
 ## Voir aussi
 
@@ -92,9 +107,12 @@ compte ni le contrôle des réponses, ni les décisions.
 
 - ADR-197 (consommation gardée cinq ans), ADR-207 (rôles des appels, budget d'escalade),
   ADR-208 et ADR-210 (montants refacturés), ADR-212 (ce que l'entreprise paie), ADR-213 (tarif
-  de Jev, rôle « Décision »), ADR-243 (tarifs donnés par l'exploitant).
+  de Jev, rôle « Décision »), ADR-243 (tarifs donnés par l'exploitant), ADR-245 (coût horaire
+  moyen).
 - `apps/web/components/admin/usage-tab.tsx`, `apps/web/components/admin/operator-prices.tsx`,
+  `apps/web/components/admin/hourly-cost-section.tsx`,
   `apps/web/lib/labels.ts`
   (`USAGE_ROLE_LABELS`, `USAGE_KIND_LABELS`).
 - `crates/api/src/routes/admin/activity.rs`, `crates/db/src/repositories/usage.rs`,
-  `crates/api/src/services/admin/model_escalation.rs`.
+  `crates/api/src/services/admin/model_escalation.rs`,
+  `crates/api/src/services/admin/hourly_cost.rs`.

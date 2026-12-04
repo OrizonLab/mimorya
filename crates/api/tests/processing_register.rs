@@ -79,7 +79,8 @@ async fn the_register_names_where_the_company_s_data_go_now() {
             "documents",
             "connectors",
             "audit",
-            "usage"
+            "usage",
+            "time_saved"
         ]
     );
     assert_eq!(
@@ -136,7 +137,8 @@ async fn the_register_names_where_the_company_s_data_go_now() {
             "connectors",
             "gateways",
             "audit",
-            "usage"
+            "usage",
+            "time_saved"
         ]
     );
     let listed = "Serveur de modèles désigné par l’exploitant (embeddings.test), API Ollama";

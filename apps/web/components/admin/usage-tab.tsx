@@ -10,15 +10,19 @@ import {
   PLATFORM_TIME_ZONE,
 } from '@/lib/format';
 import { USAGE_KIND_LABELS, USAGE_ROLE_LABELS } from '@/lib/labels';
+import { useCan } from '@/lib/me-context';
+import { HourlyCostSection } from './hourly-cost-section';
 import { OperatorPrices } from './operator-prices';
 
 /** What the company's use of models cost it: per model, with the role each
  * call played and the escalation's budget for the month (ADR-207); on the
  * platform's model, the amounts the operator re-invoices (ADR-210);
- * Jev's dated price, where the operator opens it (ADR-213); and the
- * operator's prices of other models (ADR-243). */
+ * Jev's dated price, where the operator opens it (ADR-213); the
+ * operator's prices of other models (ADR-243); and, to whoever manages the
+ * settings, the hourly cost that turns the time saved into euros (ADR-245). */
 export function UsageTab() {
   const state = useApiData<UsageSummary>('/admin/usage?days=30');
+  const managesSettings = useCan('settings:manage');
   return (
     <Loaded state={state}>
       {(data) => (
@@ -53,6 +57,7 @@ export function UsageTab() {
           )}
           {data.jevPrices.length > 0 && <JevPrices prices={data.jevPrices} />}
           {data.operatorPrices.length > 0 && <OperatorPrices prices={data.operatorPrices} />}
+          {managesSettings && <HourlyCostSection />}
           {data.rows.length === 0 ? (
             <EmptyState title="Aucune consommation sur la période" />
           ) : (

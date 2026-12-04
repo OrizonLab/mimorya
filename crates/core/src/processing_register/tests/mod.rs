@@ -91,7 +91,8 @@ fn a_company_without_services_has_its_activities_and_no_recipient() {
             "memory",
             "documents",
             "audit",
-            "usage"
+            "usage",
+            "time_saved"
         ]
     );
     assert!(register.activities.iter().all(|a| a.recipients.is_empty()));

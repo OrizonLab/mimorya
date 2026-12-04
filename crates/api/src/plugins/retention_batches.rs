@@ -1,4 +1,4 @@
-//! The purges that go a batch at a time (ADR-186, ADR-197): a statement
+//! The purges that go a batch at a time (ADR-186, ADR-197, ADR-245): a statement
 //! after another, while one comes back full and the pass has statements
 //! left, each company counted once with what it lost in all. A batch that
 //! comes back short ends it, a backlog left to the next pass; so does a
@@ -6,7 +6,9 @@
 
 use std::future::Future;
 
-use mimorya_db::repositories::retention::{PurgedAudit, PurgedConversations, PurgedUsage};
+use mimorya_db::repositories::retention::{
+    PurgedAudit, PurgedConversations, PurgedOutcomes, PurgedUsage,
+};
 use uuid::Uuid;
 
 /// What a company lost to a purge that goes a batch at a time.
@@ -44,6 +46,20 @@ impl Lost for PurgedUsage {
 
     fn add(&mut self, other: &Self) {
         self.records += other.records;
+    }
+}
+
+impl Lost for PurgedOutcomes {
+    fn tenant_id(&self) -> Uuid {
+        self.tenant_id
+    }
+
+    fn count(&self) -> i32 {
+        self.outcomes
+    }
+
+    fn add(&mut self, other: &Self) {
+        self.outcomes += other.outcomes;
     }
 }
 

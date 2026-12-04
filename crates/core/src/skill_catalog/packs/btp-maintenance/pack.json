@@ -6,6 +6,7 @@
       "name": "rapport-intervention",
       "description": "Rédiger le rapport d’une intervention à partir des notes du technicien : constat, travaux faits, pièces, réserves et suite à donner.",
       "version": 1,
+      "minutesSaved": 10,
       "suggestion": "Rédige le rapport de cette intervention à partir de mes notes : …",
       "qualityCriteria": [
         "Le rapport distingue le constat, les travaux réalisés et la suite à donner.",
@@ -45,6 +46,7 @@
       "name": "preparation-chantier",
       "description": "Préparer un chantier ou une intervention : matériel et pièces, accès et clés, sécurité, personnes à prévenir, sous forme de liste à cocher.",
       "version": 1,
+      "minutesSaved": 10,
       "suggestion": "Prépare la liste à cocher pour le chantier de demain : …",
       "qualityCriteria": [
         "La liste couvre le matériel, l’accès au site, la sécurité et les personnes à prévenir.",
@@ -85,6 +87,7 @@
       "name": "trame-devis-travaux",
       "description": "Préparer la trame d’un devis de travaux à partir d’une demande de client : postes, quantités à mesurer, options, sans inventer de prix.",
       "version": 1,
+      "minutesSaved": 15,
       "suggestion": "Prépare la trame du devis pour cette demande de client : …",
       "qualityCriteria": [
         "La trame ne contient aucun prix ni taux inventé : un prix absent de la demande reste à compléter.",

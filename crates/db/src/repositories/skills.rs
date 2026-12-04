@@ -64,6 +64,8 @@ pub struct SkillRow {
     pub latest_version: Option<i32>,
     /// Its proposals awaiting the administrators (ADR-100).
     pub proposals: i64,
+    /// The time one use of it is estimated to save, in minutes (ADR-245).
+    pub minutes_saved: Option<i32>,
     pub updated_at: DateTime<Utc>,
 }
 
@@ -72,7 +74,7 @@ const SKILL_SELECT: &str = "select s.id, s.name, s.description, s.status, \
      (select max(version) from skill_versions where skill_id = s.id) as latest_version, \
      (select count(*) from skill_versions \
       where skill_id = s.id and proposed and status = 'candidate') as proposals, \
-     s.updated_at \
+     s.minutes_saved, s.updated_at \
      from skills s left join skill_versions v on v.id = s.active_version_id";
 
 pub async fn list_skills(conn: &mut PgConnection) -> sqlx::Result<Vec<SkillRow>> {
@@ -284,6 +286,20 @@ pub async fn update_skill_description(
     sqlx::query("update skills set description = $2, updated_at = now() where id = $1")
         .bind(skill_id)
         .bind(description)
+        .execute(conn)
+        .await?;
+    Ok(())
+}
+
+/// Sets the time one use of the skill is estimated to save, or none.
+pub async fn set_skill_minutes(
+    conn: &mut PgConnection,
+    skill_id: Uuid,
+    minutes: Option<i32>,
+) -> sqlx::Result<()> {
+    sqlx::query("update skills set minutes_saved = $2, updated_at = now() where id = $1")
+        .bind(skill_id)
+        .bind(minutes)
         .execute(conn)
         .await?;
     Ok(())

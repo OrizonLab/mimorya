@@ -15,6 +15,7 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("GET", "/runs"),
     ("GET", "/runs/{id}"),
     ("GET", "/runs/{id}/events"),
+    ("PUT", "/runs/{id}/time-saved"),
     ("GET", "/approvals"),
     ("POST", "/approvals/{id}/decision"),
     ("GET", "/approval-delegation"),
@@ -179,6 +180,7 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("PUT", "/admin/skills/{id}/activation"),
     ("DELETE", "/admin/skills/{id}/activation"),
     ("POST", "/admin/skills/{id}/rejection"),
+    ("PUT", "/admin/skills/{id}/time-saved"),
     ("POST", "/admin/skills/{id}/cases"),
     ("PUT", "/admin/skill-cases/{id}"),
     ("DELETE", "/admin/skill-cases/{id}"),
@@ -197,6 +199,8 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("POST", "/admin/scim/tokens"),
     ("DELETE", "/admin/scim/tokens/{id}"),
     ("GET", "/admin/usage"),
+    ("GET", "/admin/hourly-cost"),
+    ("PUT", "/admin/hourly-cost"),
 ];
 
 /// Routes reachable without the restriction: no identity, or the ones that

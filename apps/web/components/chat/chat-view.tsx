@@ -4,6 +4,7 @@ import { PanelLeft } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ApprovalCard } from '@/components/approvals';
 import { cx, ErrorNote, Failure, ListCut, Spinner } from '@/components/ui';
+import type { ConversationDetail, RequestFeedback } from '@/lib/api';
 import { useCan, useMe } from '@/lib/me-context';
 import { ActivityPanel } from './activity-panel';
 import { Composer } from './composer';
@@ -12,6 +13,7 @@ import { ConversationList } from './conversation-list';
 import { GatewayNote } from './gateway-note';
 import { HistorySummaryNote } from './history-summary-note';
 import { MessageItem } from './message-item';
+import { TimeSavedQuestion } from './time-saved-question';
 import { useConversation } from './use-conversation';
 import { Welcome } from './welcome';
 
@@ -39,6 +41,9 @@ export function ChatView({
     : -1;
   // How many of the messages it covers are shown above it.
   const shownAbove = covered >= 0 ? covered + 1 : null;
+  // The question about the time saved goes under the last answer of each
+  // request that came to its end (ADR-245).
+  const asked = askedAfter(detail);
 
   // What appears at the bottom is brought into view, failures included.
   useEffect(() => {
@@ -117,14 +122,18 @@ export function ChatView({
             {summary && shownAbove === null && (
               <HistorySummaryNote summary={summary} shown={null} />
             )}
-            {detail?.messages.map((m) => (
-              <Fragment key={m.id}>
-                <MessageItem message={m} />
-                {summary?.throughMessageId === m.id && (
-                  <HistorySummaryNote summary={summary} shown={shownAbove} />
-                )}
-              </Fragment>
-            ))}
+            {detail?.messages.map((m) => {
+              const feedback = asked.get(m.id);
+              return (
+                <Fragment key={m.id}>
+                  <MessageItem message={m} />
+                  {feedback && <TimeSavedQuestion key={feedback.runId} feedback={feedback} />}
+                  {summary?.throughMessageId === m.id && (
+                    <HistorySummaryNote summary={summary} shown={shownAbove} />
+                  )}
+                </Fragment>
+              );
+            })}
             {busy && <ActivityPanel activity={activity} />}
             {busy && activity.lost && (
               <Failure
@@ -158,4 +167,19 @@ export function ChatView({
       </section>
     </div>
   );
+}
+
+/** Each request's feedback, by the id of its last answer shown. */
+function askedAfter(detail: ConversationDetail | null): Map<string, RequestFeedback> {
+  const asked = new Map<string, RequestFeedback>();
+  if (!detail) return asked;
+  const lastAnswer = new Map<string, string>();
+  for (const m of detail.messages) {
+    if (m.role === 'assistant' && m.runId) lastAnswer.set(m.runId, m.id);
+  }
+  for (const f of detail.feedback) {
+    const id = lastAnswer.get(f.runId);
+    if (id) asked.set(id, f);
+  }
+  return asked;
 }

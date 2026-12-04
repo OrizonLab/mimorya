@@ -4,8 +4,9 @@
 //! the platform's without its choice: a year, thirty days, twenty-four
 //! months) the episodes and the memories past their own term, the personal
 //! memories of an account disabled, the conversations idle, whole
-//! (ADR-186); and the consumption past the platform's five years, which no
-//! company sets (ADR-197). What each company lost is counted, never read.
+//! (ADR-186); the consumption past the platform's five years, which no
+//! company sets (ADR-197); and the request outcomes past twenty-five months
+//! (ADR-245). What each company lost is counted, never read.
 //! The oldest places of each audit chain, five years old too, go by the
 //! process that holds the chain's key (`audit_chain.rs`, ADR-198).
 
@@ -77,6 +78,24 @@ pub async fn purge_idle_conversations(
     .bind(batch)
     .fetch_all(pool)
     .await
+}
+
+/// The request outcomes a company lost to a statement, older than
+/// twenty-five months (ADR-245).
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+pub struct PurgedOutcomes {
+    pub tenant_id: Uuid,
+    pub outcomes: i32,
+}
+
+/// Deletes the request outcomes older than twenty-five months, the oldest
+/// of all the companies first, `batch` at most (the database keeps it from
+/// 1 to 5000); what each company lost.
+pub async fn purge_old_outcomes(pool: &PgPool, batch: i32) -> sqlx::Result<Vec<PurgedOutcomes>> {
+    sqlx::query_as("select tenant_id, outcomes from system_purge_old_outcomes($1)")
+        .bind(batch)
+        .fetch_all(pool)
+        .await
 }
 
 /// Deletes the consumption records older than five years, the oldest of

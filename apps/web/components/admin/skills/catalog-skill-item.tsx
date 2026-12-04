@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react';
 import { Badge, Button, ErrorNote } from '@/components/ui';
 import { api, useAction, type CatalogSkillView, type SkillCatalogAddition } from '@/lib/api';
+import { formatMinutes } from '@/lib/format';
 import { CatalogUpdate } from './catalog-update';
 
 /**
@@ -36,6 +37,9 @@ export function CatalogSkillItem({
             <span className="font-mono">{skill.name}</span> · {skill.cases} cas d’évaluation ·{' '}
             {skill.qualityCriteria.length} critère{skill.qualityCriteria.length > 1 ? 's' : ''} de
             qualité
+            {skill.minutesSaved !== null && (
+              <> · temps gagné estimé : {formatMinutes(skill.minutesSaved)} par utilisation</>
+            )}
           </p>
         </div>
         <Held skill={skill} />

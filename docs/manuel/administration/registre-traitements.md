@@ -39,7 +39,9 @@ Suit une carte par traitement :
   ou quand une passerelle désactivée garde encore des identités reliées ou des fils de
   conversation ;
 - « Journal d’audit » ;
-- « Consommation ».
+- « Consommation » ;
+- « Temps gagné » : l'issue de chaque demande et la réponse de la personne à « Cette
+  réponse vous a-t-elle fait gagner du temps ? », gardées 25 mois.
 
 Chaque carte donne la finalité, les « Personnes concernées », les « Données », le cas échéant
 les « Données sensibles », puis ses destinataires dans un tableau à quatre colonnes :
@@ -134,7 +136,8 @@ destinataire), en colonnes : « Responsable du traitement », « Traitement », 
 ## Références
 
 - ADR-217 (registre tiré des réglages), ADR-218 (écran et téléchargement), ADR-220 (ce que
-  garde un connecteur désactivé), ADR-242 (ce que garde une passerelle désactivée).
+  garde un connecteur désactivé), ADR-242 (ce que garde une passerelle désactivée),
+  ADR-245 (temps gagné).
 - `apps/web/components/admin/register/`.
 - `crates/api/src/routes/admin/processing_register.rs`,
   `crates/api/src/services/admin/processing_register/`,

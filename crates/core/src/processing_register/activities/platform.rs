@@ -1,5 +1,5 @@
 //! The activities of the platform itself: its accounts, its audit log, its
-//! consumption.
+//! consumption, and what each request came to (ADR-245).
 
 use super::{Activity, ActivityKind, COLLABORATORS};
 use crate::processing_register::facts::RegisterFacts;
@@ -82,6 +82,29 @@ pub(super) fn usage() -> Activity {
         sensitive: None,
         recipients: Vec::new(),
         retention: vec!["5 ans, puis supprimée".into()],
+        notes: Vec::new(),
+    }
+}
+
+/// What each request came to and the time it saved (ADR-245): nothing of
+/// what was asked or answered.
+pub(super) fn time_saved() -> Activity {
+    Activity {
+        kind: ActivityKind::TimeSaved,
+        name: "Temps gagné",
+        purpose: "Mesurer ce que l’assistant apporte : demandes traitées, actions validées ou \
+            refusées, compétences utilisées et temps gagné estimé, pour l’entreprise par unité \
+            et pour chacun.",
+        subjects: vec![COLLABORATORS],
+        data: vec![
+            "Issue de chaque demande : personne servie, son unité, issue, nombre d’actions \
+             validées et refusées, compétence utilisée et son temps estimé, date ; rien de la \
+             demande ni de la réponse",
+            "Réponse de la personne à « Cette réponse vous a-t-elle fait gagner du temps ? »",
+        ],
+        sensitive: None,
+        recipients: Vec::new(),
+        retention: vec!["25 mois, puis supprimée".into()],
         notes: Vec::new(),
     }
 }

@@ -6,6 +6,7 @@
       "name": "proposition-commerciale",
       "description": "Structurer une proposition commerciale à partir du besoin d’un client : contexte, objectifs, démarche, livrables, planning et conditions.",
       "version": 1,
+      "minutesSaved": 20,
       "suggestion": "Prépare une proposition commerciale pour ce client : …",
       "qualityCriteria": [
         "La proposition reformule le besoin du client avant de proposer une démarche.",
@@ -45,6 +46,7 @@
       "name": "relance-paiement",
       "description": "Rédiger la relance d’une facture impayée, au ton qui convient à son retard : rappel courtois, relance ferme, dernier avis avant recouvrement.",
       "version": 1,
+      "minutesSaved": 5,
       "suggestion": "Rédige une relance pour la facture impayée de ce client : …",
       "qualityCriteria": [
         "La relance cite le numéro, le montant et l’échéance de la facture tels que donnés.",
@@ -84,6 +86,7 @@
       "name": "note-synthese-client",
       "description": "Rédiger une note de synthèse pour un client à partir d’éléments d’analyse : constat, enjeux, recommandations hiérarchisées et prochaines étapes.",
       "version": 1,
+      "minutesSaved": 15,
       "suggestion": "Rédige une note de synthèse pour mon client à partir de ces éléments : …",
       "qualityCriteria": [
         "La note commence par l’essentiel en trois phrases au plus.",

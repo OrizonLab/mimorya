@@ -289,7 +289,8 @@ liaison de la messagerie les arrête.
 La section « Mes données » vous permet de télécharger, en un fichier JSON, ce que la
 plateforme garde sur vous et ce que vous y avez fait : votre compte et vos connexions,
 vos conversations, vos mémoires, vos tâches, déclencheurs et missions, ce que l'assistant
-a fait pour vous et les validations qui vous concernent.
+a fait pour vous, les validations qui vous concernent, et l'issue de chacune de vos demandes
+avec votre réponse sur le temps gagné.
 
 1. Cliquez sur « Télécharger mes données ».
 2. Le navigateur enregistre le fichier, nommé d'après le produit et la date du jour (par

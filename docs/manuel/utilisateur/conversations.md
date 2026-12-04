@@ -152,6 +152,27 @@ La réponse s'affiche mise en forme (titres, listes, tableaux). Dessous :
 Une demande qui n'aboutit pas répond « Je n’ai pas pu terminer cette demande : » suivi de
 la raison, dans un cadre rouge.
 
+## Dire le temps gagné
+
+Sous la dernière réponse d'une demande terminée, une question discrète : « Cette réponse
+vous a-t-elle fait gagner du temps ? », avec « Non », « ~5 min », « ~15 min », « ~30 min » et
+« 1 h ou plus ». Répondre est facultatif, et la question n'est jamais rappelée.
+
+- Pressez la réponse qui convient : elle reste marquée, et « Merci, votre réponse est
+  notée ; vous pouvez la changer. » s'affiche. Pressez-en une autre pour la changer : une
+  demande garde une seule réponse.
+- Seule la personne pour qui la demande a été faite y répond.
+- La question n'est pas posée sous une demande qui a échoué, qui a été arrêtée, ou dont une
+  action a été refusée : elle ne compte aucun temps gagné.
+- Votre réponse sert à estimer le temps que l'assistant fait gagner. Sans réponse, une
+  demande qui a suivi une compétence compte le temps que l'entreprise lui a donné, sinon
+  rien. « 1 h ou plus » compte une heure.
+- Rien de la demande ni de la réponse n'est gardé pour cela : seulement son issue, le
+  nombre d'actions validées et refusées, la compétence utilisée et votre réponse, 25 mois.
+  Vous les retrouvez dans l'export de vos données, depuis [Mon compte](mon-compte.md).
+- Dans Slack, Telegram ou Teams, la question n'est pas encore posée : ouvrez la
+  conversation dans l'application pour y répondre.
+
 ## Poser une question sur la plateforme
 
 Demandez à l'assistant où se trouve un écran ou un réglage, comment faire une tâche ou
@@ -308,4 +329,4 @@ La dernière, celle de la mémoire, reste toujours en dernier.
   ADR-146 et ADR-149 (résumé des longues conversations), ADR-174 (autorisation par
   personne), ADR-186 (conservation des conversations), ADR-195 (durées de rétention),
   ADR-208 (fourniture du modèle), ADR-227 (accueil et saisie sans modèle), ADR-241
-  (manuel lu par l'assistant).
+  (manuel lu par l'assistant), ADR-245 (temps gagné).

@@ -12,6 +12,7 @@ use validator::Validate;
 
 use super::runs::{RunRef, RunStatus, Verification};
 use super::stored::{stored, stored_text};
+use super::time_saved::RequestFeedback;
 use crate::http::{iso, trimmed, trimmed_opt};
 
 #[derive(Debug, Serialize, TS)]
@@ -207,6 +208,9 @@ pub struct ConversationDetail {
     pub runs: Vec<RunRef>,
     /// The summary of its earlier messages, once there is one (ADR-145).
     pub history_summary: Option<HistorySummary>,
+    /// Its requests listed that came to their end, which the person may
+    /// say saved them time, with their answer (ADR-245).
+    pub feedback: Vec<RequestFeedback>,
 }
 
 /// `POST /conversations/{id}/messages`: the run started for the message.

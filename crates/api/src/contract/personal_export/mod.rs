@@ -17,7 +17,7 @@ pub use activity::run_exports;
 pub use content::{ConversationRows, conversation_exports};
 
 use account::{ExportAbsence, ExportInvitation, ExportProvisioning, ExportSession, ExportSignIn};
-use activity::{ExportApproval, ExportDecision, ExportRun, ExportUsage};
+use activity::{ExportApproval, ExportDecision, ExportOutcome, ExportRun, ExportUsage};
 use content::{
     ExportConversation, ExportDeliverable, ExportMemory, ExportMission, ExportTask, ExportTrigger,
 };
@@ -56,6 +56,9 @@ pub struct PersonalExport {
     /// The decisions the person gave on others' runs: theirs alone.
     pub decisions: Vec<ExportDecision>,
     pub usage: Vec<ExportUsage>,
+    /// What each request made for the person came to, and their answer on
+    /// the time it saved them (ADR-245).
+    pub request_outcomes: Vec<ExportOutcome>,
     pub absences: Vec<ExportAbsence>,
     pub linked_accounts: Vec<ExportLink>,
     pub messaging_identities: Vec<ExportIdentity>,
