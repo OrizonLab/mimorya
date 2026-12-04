@@ -89,12 +89,28 @@ impl KeptData {
 pub struct GatewayFact {
     pub kind: GatewayKind,
     pub name: String,
-    /// It takes messages and writes: disabled, it does neither, but the
-    /// identities people linked there stay stored.
+    /// It takes messages and writes: disabled, it does neither, but what
+    /// it holds of people stays stored.
     pub enabled: bool,
-    /// How many people linked their identity there, counted, never who
-    /// (read for a disabled one).
+    /// What it keeps of people, read for a disabled one only (an enabled
+    /// one is named anyway): nothing for an enabled one.
+    pub kept: GatewayKept,
+}
+
+/// What a disabled gateway keeps of people, counted, never who (ADR-242).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct GatewayKept {
+    /// The identities people linked there.
     pub identities: i64,
+    /// The threads their conversations were held in, each with the
+    /// identifier of the person at the service.
+    pub threads: i64,
+}
+
+impl GatewayKept {
+    pub fn any(self) -> bool {
+        self.identities + self.threads > 0
+    }
 }
 
 /// The operator's relay for the platform's e-mails.

@@ -136,24 +136,45 @@ pub(super) fn connectors(facts: &RegisterFacts) -> Activity {
     }
 }
 
-/// Whether a gateway is processing: enabled, or disabled and keeping the
-/// identities people linked there.
+/// Whether a gateway is processing: enabled, or disabled and keeping what
+/// it holds of people.
 pub(super) fn gateway_processed(gateway: &GatewayFact) -> bool {
-    gateway.enabled || gateway.identities > 0
+    gateway.enabled || gateway.kept.any()
 }
 
-/// What a disabled gateway keeps, as counted, until what removes it: no
-/// message reaches it any more, so Slack is never asked again whether an
-/// identity is still the person's.
-fn kept_identities(gateway: &GatewayFact) -> Option<String> {
-    (!gateway.enabled && gateway.identities > 0).then(|| {
-        format!(
-            "Passerelle « {} » désactivée : aucun message n’est pris ni écrit ; restent \
-             stockées : {} identité(s) reliée(s), jusqu’à leur retrait par chacun dans « Mon \
-             compte », la suppression de la passerelle ou la désactivation du compte de chacun",
-            gateway.name, gateway.identities
-        )
-    })
+/// What a disabled gateway keeps, as counted, each kind until what removes
+/// it: no message reaches it any more, so Slack is never asked again
+/// whether an identity is still the person's.
+fn gateway_kept(gateway: &GatewayFact) -> Option<String> {
+    if gateway.enabled {
+        return None;
+    }
+    let kept = gateway.kept;
+    let parts: Vec<String> = [
+        (
+            kept.identities,
+            "identité(s) reliée(s), jusqu’à leur retrait par chacun dans « Mon compte », la \
+             désactivation du compte de chacun ou la suppression de la passerelle",
+        ),
+        (
+            kept.threads,
+            "fil(s) de conversation, avec l’identifiant de chacun chez le service, jusqu’à la \
+             suppression de leur conversation, l’effacement du compte de chacun ou la \
+             suppression de la passerelle",
+        ),
+    ]
+    .into_iter()
+    .filter(|(count, _)| *count > 0)
+    .map(|(count, what)| format!("{count} {what}"))
+    .collect();
+    if parts.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "Passerelle « {} » désactivée : aucun message n’est pris ni écrit ; restent stockés : {}",
+        gateway.name,
+        parts.join(" ; ")
+    ))
 }
 
 pub(super) fn gateways(facts: &RegisterFacts) -> Activity {
@@ -180,6 +201,6 @@ pub(super) fn gateways(facts: &RegisterFacts) -> Activity {
                 .into(),
             "Messages : avec la conversation qu’ils tiennent".into(),
         ],
-        notes: facts.gateways.iter().filter_map(kept_identities).collect(),
+        notes: facts.gateways.iter().filter_map(gateway_kept).collect(),
     }
 }

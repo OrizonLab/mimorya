@@ -61,8 +61,8 @@ fn each_connector_is_named_by_what_its_tools_reach() {
 fn gateways_and_sign_in_name_their_services() {
     let mut facts = bare();
     facts.gateways = vec![
-        gateway(GatewayKind::Slack, "Slack Néo", true, 0),
-        gateway(GatewayKind::Teams, "Teams Néo", true, 0),
+        gateway(GatewayKind::Slack, "Slack Néo", true, (0, 0)),
+        gateway(GatewayKind::Teams, "Teams Néo", true, (0, 0)),
     ];
     facts.identity_providers = vec![
         IdentityFact {

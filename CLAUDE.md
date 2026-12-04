@@ -116,7 +116,7 @@ Repères à l'intérieur des crates :
   permission : `administrators.rs` ; passerelles et
   événements pris : `gateways.rs`, identités reliées et conversation Teams où le bot a
   vu chacun en dernier : `gateway_identities.rs`, ADR-125, ADR-142 ; fils Slack des conversations, et conversation privée avec le bot Telegram
-  ou personnelle avec le bot Teams, une ouverte à la fois : `gateway_threads.rs`,
+  ou personnelle avec le bot Teams, une ouverte à la fois, comptés pour le registre d’une passerelle désactivée (ADR-242) : `gateway_threads.rs`,
   réponses écrites : `gateway_replies.rs`, ADR-127, ADR-135, ADR-140 ; cartes écrites
   dans Teams, d'une pause ou d'un avis au responsable, et les demandes qu'elles montrent,
   et de même les messages Telegram à boutons : `gateway_cards.rs`, ADR-141, ADR-142,

@@ -209,3 +209,13 @@ pub async fn conversations_held(
     .await?;
     Ok(held.into_iter().collect())
 }
+
+/// How many threads the gateway keeps, each with the identifier of the
+/// person who wrote at its service (the register of a disabled gateway,
+/// ADR-242).
+pub async fn count_gateway_threads(conn: &mut PgConnection, gateway_id: Uuid) -> sqlx::Result<i64> {
+    sqlx::query_scalar("select count(*) from gateway_threads where gateway_id = $1")
+        .bind(gateway_id)
+        .fetch_one(conn)
+        .await
+}

@@ -33,17 +33,22 @@ pub(super) fn bare() -> RegisterFacts {
     }
 }
 
+/// A gateway keeping, when disabled, `(identities, threads)`.
 pub(super) fn gateway(
     kind: GatewayKind,
     name: &str,
     enabled: bool,
-    identities: i64,
+    kept: (i64, i64),
 ) -> GatewayFact {
+    let (identities, threads) = kept;
     GatewayFact {
         kind,
         name: name.into(),
         enabled,
-        identities,
+        kept: GatewayKept {
+            identities,
+            threads,
+        },
     }
 }
 

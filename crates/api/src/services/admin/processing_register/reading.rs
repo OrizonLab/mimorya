@@ -11,8 +11,8 @@ use mimorya_connectors::standard_mail::{MAIL_SERVER, MailServerConfig};
 use mimorya_core::account_links::{GOOGLE_WORKSPACE, MICROSOFT365};
 use mimorya_core::gateways::GatewayKind;
 use mimorya_core::processing_register::{
-    ChosenBy, ConnectorFact, ConnectorKind, DecisionUses, GatewayFact, KeptData, ModelService,
-    RetentionFact,
+    ChosenBy, ConnectorFact, ConnectorKind, DecisionUses, GatewayFact, GatewayKept, KeptData,
+    ModelService, RetentionFact,
 };
 use mimorya_core::retention::RetentionKind;
 use mimorya_db::repositories::account_links::count_account_links;
@@ -20,6 +20,7 @@ use mimorya_db::repositories::connector_person_authorizations::count_person_auth
 use mimorya_db::repositories::connectors::ConnectorInstanceRow;
 use mimorya_db::repositories::embedding_settings::EmbeddingSettingsRow;
 use mimorya_db::repositories::gateway_identities::count_gateway_identities;
+use mimorya_db::repositories::gateway_threads::count_gateway_threads;
 use mimorya_db::repositories::gateways::list_gateways;
 use mimorya_db::repositories::llm_settings::LlmSettingsRow;
 use mimorya_db::repositories::mail_accounts::count_mail_accounts;
@@ -166,8 +167,8 @@ pub(super) async fn kept_by(
     })
 }
 
-/// The company's gateways, disabled ones too, each with the identities it
-/// keeps when disabled, counted (ADR-242); a kind this build does not
+/// The company's gateways, disabled ones too, each with what it keeps of
+/// people when disabled, counted (ADR-242); a kind this build does not
 /// describe is left out, as before.
 pub(super) async fn gateways(conn: &mut PgConnection) -> sqlx::Result<Vec<GatewayFact>> {
     let mut gateways = Vec::new();
@@ -175,16 +176,19 @@ pub(super) async fn gateways(conn: &mut PgConnection) -> sqlx::Result<Vec<Gatewa
         let Some(kind) = GatewayKind::of(&row.kind) else {
             continue;
         };
-        let identities = if row.enabled {
-            0
+        let kept = if row.enabled {
+            GatewayKept::default()
         } else {
-            count_gateway_identities(conn, row.id).await?
+            GatewayKept {
+                identities: count_gateway_identities(conn, row.id).await?,
+                threads: count_gateway_threads(conn, row.id).await?,
+            }
         };
         gateways.push(GatewayFact {
             kind,
             name: row.name,
             enabled: row.enabled,
-            identities,
+            kept,
         });
     }
     Ok(gateways)

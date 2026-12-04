@@ -36,7 +36,8 @@ Suit une carte par traitement :
   désactivé garde encore des données de personnes (comptes reliés, comptes de messagerie,
   autorisations données par chacun) ;
 - « Passerelles de conversation », quand une passerelle (Slack, Telegram, Teams) est activée,
-  ou quand une passerelle désactivée garde encore des comptes reliés ;
+  ou quand une passerelle désactivée garde encore des identités reliées ou des fils de
+  conversation ;
 - « Journal d’audit » ;
 - « Consommation ».
 
@@ -115,9 +116,10 @@ destinataire), en colonnes : « Responsable du traitement », « Traitement », 
 - **Durées** : ce sont celles que la purge applique. Un raccourcissement en attente est dit
   avec le jour où il s'appliquera.
 - **Passerelle désactivée** : elle ne prend ni n'écrit aucun message, son service n'est donc
-  pas nommé. Tant qu'elle garde des comptes reliés, une remarque du traitement des
-  passerelles le dit, avec leur nombre, jusqu'à leur retrait. Sans compte relié, elle
-  n'apparaît pas.
+  pas nommé. Tant qu'elle garde des identités reliées (les comptes reliés de sa carte, dans
+  « Connecteurs ») ou des fils de conversation, qui portent l'identifiant de chacun chez le
+  service, une remarque du traitement des passerelles le dit, avec leur nombre, jamais qui,
+  et jusqu'à quand chacun reste. Sans l'un ni l'autre, elle n'apparaît pas.
 - **Exclu** : un fournisseur d'identité désactivé n'apparaît pas.
 
 ## Voir aussi
