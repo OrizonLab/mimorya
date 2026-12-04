@@ -18717,8 +18717,8 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
       présente dans le sien, cinq demandes d'une personne et les demandes échouées de
       quatre autres ni son unité ni sa compétence montrées à part, une compétence
       supprimée hors de la liste, l'identifiant de
-      chaque unité ; « Autres » de cinq personnes
-      ou d'aucune ; chacun lit le sien et pas celui d'un autre, sans coût horaire ni
+      chaque unité ; « Autres » de cinq personnes ou d'aucune, sans ligne quand aucune
+      demande n'y a été traitée ; chacun lit le sien et pas celui d'un autre, sans coût horaire ni
       unités, aucun paramètre ne nommant une personne ; le bilan de l'entreprise refusé à
       qui n'a pas `value:read` ou ne l'a que sur une unité ; une période inconnue
       refusée ; rien d'une autre entreprise, ni lu ni écrit ;

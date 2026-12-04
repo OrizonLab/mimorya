@@ -1,9 +1,10 @@
 //! A « Bilan » read and drawn (ADR-246): the period and the one before it,
 //! their tallies and costs read in the company's transaction, drawn by the
 //! domain (`mimorya_core::value_report`); the company's units shown apart
-//! when five people or more made a request there, the others together,
-//! five or none (`units.rs`); its skills listed when five people or more
-//! used them, one's own all of theirs; the units and skills named.
+//! when a request was handled there for five people or more, the others
+//! together, five or none (`units.rs`); its skills listed when five people
+//! or more had a request handled with them, one's own all of theirs; the
+//! units and skills named.
 
 use chrono::{DateTime, Utc};
 use mimorya_core::authz::OrgTree;
@@ -122,7 +123,8 @@ fn day_tally(row: &OutcomeTallyRow) -> DayTally {
 }
 
 /// The skills the requests used most: in the company's, those five people
-/// or more used over `span`, so that no line stands for one person; in
+/// or more had a request handled with over `span`, so that no line stands
+/// for one person; in
 /// one's own, all of one's. A skill left out, or since removed, keeps its
 /// requests counted in the totals.
 async fn skill_lines(

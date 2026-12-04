@@ -1,7 +1,8 @@
 //! The company's units in its « Bilan » (ADR-246): those shown apart, when
-//! five people or more made a request there over the period, the others
-//! together under « Autres », five people or none; each unit named, by its
-//! path in the organisation chart when another shown has the same name.
+//! a request was handled there for five people or more over the period,
+//! the others together under « Autres », five people or none; each unit
+//! named, by its path in the organisation chart when another unit of the
+//! company, shown or not, has the same name.
 
 use std::collections::HashMap;
 
@@ -40,7 +41,8 @@ pub(super) async fn units(tx: &mut TenantTx, span: &Span) -> anyhow::Result<Unit
     }
 }
 
-/// The units shown apart, by name, then « Autres » when anyone is there.
+/// The units shown apart, by name, then « Autres » when a request was
+/// handled there: requests that all failed or were stopped add no line.
 pub(super) async fn unit_lines(
     tx: &mut TenantTx,
     tree: &OrgTree,
@@ -56,7 +58,7 @@ pub(super) async fn unit_lines(
         let people = units.people.get(&unit).copied().unwrap_or(0);
         lines.push((Some(label), (Some(unit), people, figures)));
     }
-    if let Some(figures) = current.units.get(&None) {
+    if let Some(figures) = current.units.get(&None).filter(|f| f.requests > 0) {
         lines.push((None, (None, units.others, *figures)));
     }
     Ok(ordered_units(lines)

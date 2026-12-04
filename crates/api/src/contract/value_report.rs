@@ -87,7 +87,8 @@ pub struct ValueUnit {
     pub id: Option<Uuid>,
     /// None for « Autres »: the units of fewer people, the people without
     /// a unit and the units since removed. Its path in the organisation
-    /// chart when another unit shown has the same name.
+    /// chart when another unit of the company, shown or not, has the same
+    /// name.
     pub name: Option<String>,
     /// The people a request was handled for there over the period.
     pub people: i64,
@@ -126,6 +127,7 @@ pub struct ValueReport {
     /// The people a unit needs over the period to be shown apart.
     pub min_unit_people: i64,
     /// The skills the requests used most, ten at most; in the company's,
-    /// only those five people or more used over the period.
+    /// only those five people or more had a request handled with over the
+    /// period.
     pub skills: Vec<ValueSkill>,
 }

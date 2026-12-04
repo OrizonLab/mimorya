@@ -16,14 +16,14 @@ use crate::authz::OrgTree;
 /// The people a unit, or a skill, needs over the period to be shown apart.
 pub const MIN_UNIT_PEOPLE: i64 = 5;
 
-/// The units of `people` (each with the people who made a request there)
-/// shown apart, before « Autres » is counted.
+/// The units of `people` (each with the people a request was handled for
+/// there) shown apart, before « Autres » is counted.
 pub fn shown_units(people: &[(Uuid, i64)]) -> Vec<Uuid> {
     enough_people(people)
 }
 
-/// The skills of `people` (each with the people whose requests it gave
-/// their time to) the company's « Bilan » lists.
+/// The skills of `people` (each with the people whose handled requests it
+/// gave their time to) the company's « Bilan » lists.
 pub fn shown_skills(people: &[(Uuid, i64)]) -> Vec<Uuid> {
     enough_people(people)
 }

@@ -237,6 +237,12 @@ async fn the_others_are_five_people_or_none() {
     ] {
         recorded(&api, tenant::ID, Request::of(person, north), at).await;
     }
+    // A request that failed elsewhere: no one, and no line.
+    let failed = Request {
+        completed: false,
+        ..Request::of(user::ISABELLE, Some(unit::ADMIN))
+    };
+    recorded(&api, tenant::ID, failed, at).await;
     // The north team alone: shown apart, no one else.
     let report = paul.get(REPORT).await.json();
     assert_eq!(names(&report["units"]), [json!(["Équipe Nord", 5, 5, 0])]);
