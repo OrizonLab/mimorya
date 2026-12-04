@@ -69,7 +69,8 @@ pub async fn processing_register(
         let kept = kept_by(&mut tx, &row).await?;
         connectors.push(connector(&row, kept));
     }
-    // Disabled ones too: the identities linked there stay stored (ADR-242).
+    // Disabled ones too: the identities linked there and the threads of
+    // their conversations stay stored (ADR-242).
     let gateways = gateways(&mut tx).await?;
     let providers = list_identity_providers(&mut tx).await?;
     let scim = count_tokens(&mut tx, TokenTable::Scim).await? > 0;

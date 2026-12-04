@@ -18192,7 +18192,9 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
       suppression de leur conversation, l'effacement du compte de chacun ou la suppression
       de la passerelle.
 
-    Les durées du traitement restent celles de toute passerelle.
+    Les durées du traitement restent celles de toute passerelle ; elles disent désormais
+    aussi celle des fils, qui manquait : avec leur conversation, l'effacement du compte ou le
+    retrait de la passerelle.
 - **Conséquences** :
   - un fournisseur d'identité désactivé reste hors du registre : il ne garde rien d'une
     personne que le traitement « Comptes et connexion » ne dise déjà ;
@@ -18200,8 +18202,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     seulement : une activée est nommée de toute façon ;
   - tests :
     - `crates/core/src/processing_register/tests/gateways.rs` :
-      - désactivée et sans identité, aucune passerelle n'ouvre le traitement, quel que soit
-        son service ;
+      - désactivée sans identité ni fil, aucune passerelle n'ouvre le traitement, quel que
+        soit son service ;
       - celles qui gardent des identités, des fils ou les deux l'ouvrent, sans
         destinataire, avec leur note comptée, chaque sorte dite à part ;
       - à côté d'une passerelle activée, seul son service est nommé, la note de la

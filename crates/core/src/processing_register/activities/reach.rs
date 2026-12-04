@@ -200,6 +200,9 @@ pub(super) fn gateways(facts: &RegisterFacts) -> Activity {
              du compte ou, dans Slack, quand Slack ne dit plus qu’elle est la personne"
                 .into(),
             "Messages : avec la conversation qu’ils tiennent".into(),
+            "Fils de conversation, avec l’identifiant de chacun chez le service : avec leur \
+             conversation, l’effacement du compte ou le retrait de la passerelle"
+                .into(),
         ],
         notes: facts.gateways.iter().filter_map(gateway_kept).collect(),
     }
