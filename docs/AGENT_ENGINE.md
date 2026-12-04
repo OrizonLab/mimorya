@@ -420,8 +420,9 @@ Nord ; envoyé par Lucas (technicien), sur ses propres interventions ; envoyé p
 - Configuration par entreprise : fournisseur et modèle par classe de tâche (`chat`,
   `planning`, `verification`, `summarize`, `embedding`), contraintes (régions,
   modèles autorisés, « local uniquement » pour certaines sensibilités).
-- Coûts : table de prix par modèle (configurable, prix d'Anthropic relevés et datés, dont
-  le palier de Claude Haiku 5.5 au-delà de 100 000 jetons de demande) → `cost_micros` par
+- Coûts : table de prix par modèle (prix d'Anthropic relevés et datés, dont le palier de
+  Claude Haiku 5.5 au-delà de 100 000 jetons de demande, et prix que l'exploitant donne
+  aux autres modèles dans `MIMORYA_MODEL_PRICES`, ADR-243) → `cost_micros` par
   appel, enregistré avec le rôle de l'appel (principal, escalade, classement, conseiller,
   contrôle, décision) ; budgets par run et quotas mensuels par entreprise (phase 3 pour la
   facturation).
@@ -432,8 +433,10 @@ Nord ; envoyé par Lucas (technicien), sur ses propres interventions ; envoyé p
   amont, par l'advisor d'Anthropic. Un budget mensuel (USD) et un nombre d'escalades par
   run le bornent ; au-delà, le run continue avec le modèle principal. Fait : les
   réglages (étape 0), l'escalade après échec (étape 1), le routeur (étape 2) et
-  l'advisor (étape 3). Seul un modèle tarifé sert (aujourd'hui, ceux d'Anthropic), et la
-  table des prix n'est remplacée que par les tests.
+  l'advisor (étape 3). Seul un modèle tarifé sert : ceux d'Anthropic, et ceux que
+  l'exploitant tarife (ADR-243). La table des prix est faite une fois au démarrage, avec
+  les prix de l'exploitant, et partagée par tout ce qui compte un coût ; seuls les tests
+  la remplacent.
 - **Advisor d'Anthropic** (ADR-207, étape 3) : outil serveur d'Anthropic
   (`advisor_20260301`) par lequel le modèle principal consulte le modèle d'escalade en
   cours de réponse. Offert si l'exploitant l'ouvre, chez Anthropic à son adresse

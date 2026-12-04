@@ -71,7 +71,14 @@ fn entry_price(entry: &str) -> Result<OperatorPrice, String> {
     }
     let amounts = amounts
         .split('/')
-        .map(|amount| amount.trim().parse::<f64>().map_err(|_| expected()))
+        // `+ 0.0` turns a -0 into 0, never shown signed.
+        .map(|amount| {
+            amount
+                .trim()
+                .parse::<f64>()
+                .map(|a| a + 0.0)
+                .map_err(|_| expected())
+        })
         .collect::<Result<Vec<f64>, String>>()?;
     if !matches!(amounts.len(), 2 | 4) {
         return Err(expected());

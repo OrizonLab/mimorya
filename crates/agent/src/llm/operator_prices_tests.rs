@@ -39,6 +39,9 @@ fn each_model_is_priced_as_given_its_cache_by_default_from_its_input() {
     assert_eq!(table.operator().len(), 3);
     assert!(PriceTable::default().operator().is_empty());
     assert_eq!(parse_operator_prices("").unwrap(), []);
+    // A -0 is 0, never shown signed.
+    let zero = &parse_operator_prices("local=-0/0").unwrap()[0].price;
+    assert!(zero.input_per_mtok.is_sign_positive());
 }
 
 #[test]

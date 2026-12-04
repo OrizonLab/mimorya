@@ -18269,7 +18269,15 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
 - **Conséquences** :
   - un prix retiré au redémarrage rend inutilisable une escalade qui en dépendait : le
     réglage le dit (« ne connaît plus le prix »), comme ADR-207 le prévoyait ;
-  - les prix d'Anthropic et de Jev restent dans le code, datés ;
+  - les prix d'Anthropic et de Jev restent dans le code, datés. Quand une version tarifie
+    un modèle que l'exploitant tarifait, son entrée arrête le démarrage en le nommant :
+    l'exploitant la retire à la mise à jour (`docs/INSTALLATION.md`, §11). Le refus reste
+    strict plutôt que d'ignorer l'entrée : deux prix pour un modèle diraient deux coûts ;
+  - chaque entreprise lit tous les noms et les prix de l'exploitant : un nom propre à un
+    client y serait vu de toutes, ce que disent les fichiers de configuration ;
+  - les noms que l'exploitant tarife suivent leur propre règle (128 caractères, `+` admis)
+    pour couvrir `LLM_MODEL` ; une entreprise ne peut choisir qu'un nom de 100 caractères
+    au plus, sans `+` ;
   - tests :
     - `crates/agent/src/llm/operator_prices_tests.rs` : entrées lues, cache par défaut, prix
       nul compté 0, modèle de la plateforme refusé sous son nom daté ou non, modèle donné

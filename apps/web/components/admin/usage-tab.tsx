@@ -2,7 +2,13 @@
 
 import { Card, Cell, DataTable, EmptyState, Loaded } from '@/components/ui';
 import { useApiData, type JevPrice, type UsageRow, type UsageSummary } from '@/lib/api';
-import { formatCost, formatDate, formatNumber, PLATFORM_TIME_ZONE } from '@/lib/format';
+import {
+  formatCost,
+  formatDate,
+  formatNumber,
+  formatPerMtok,
+  PLATFORM_TIME_ZONE,
+} from '@/lib/format';
 import { USAGE_KIND_LABELS, USAGE_ROLE_LABELS } from '@/lib/labels';
 import { OperatorPrices } from './operator-prices';
 
@@ -109,8 +115,6 @@ function RoleBreakdown({ rows }: { rows: UsageRow[] }) {
   );
 }
 
-const PER_MTOK = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 });
-
 /** Jev's price per million tokens, as read on its date at its source. */
 function JevPrices({ prices }: { prices: JevPrice[] }) {
   const [first] = prices;
@@ -123,11 +127,10 @@ function JevPrices({ prices }: { prices: JevPrice[] }) {
       <ul aria-label="Tarif de Jev" className="mt-2 flex flex-col gap-1 text-sm">
         {prices.map((price) => (
           <li key={price.model}>
-            {price.model} : {PER_MTOK.format(price.inputPerMtok)} $US par million de jetons en
-            entrée
+            {price.model} : {formatPerMtok(price.inputPerMtok)} $US par million de jetons en entrée
             {price.outputPerMtok === 0
               ? ', sortie gratuite'
-              : `, ${PER_MTOK.format(price.outputPerMtok)} $US en sortie`}
+              : `, ${formatPerMtok(price.outputPerMtok)} $US en sortie`}
           </li>
         ))}
       </ul>

@@ -90,11 +90,12 @@ function EscalationForm({ data, onSaved }: { data: ModelEscalationView; onSaved:
           plateforme), n’intervient que quand un mécanisme activé le demande. Chaque appel compte
           dans un budget mensuel (USD) et dans un nombre d’escalades par demande ; au-delà, la
           demande continue avec le modèle principal. Seul un modèle dont la plateforme connaît le
-          prix peut servir (aujourd’hui, ceux d’Anthropic) : sans prix, le budget ne pourrait pas
-          borner ses appels. Après un échec du contrôle des réponses, une fois les corrections du
-          modèle principal épuisées, le modèle d’escalade reprend la demande là où elle en est, une
-          fois par demande ; les actions déjà faites ne sont pas refaites, et les validations
-          restent les mêmes. Le routeur choisit le modèle au début de la demande, selon sa sorte.
+          prix peut servir (ceux d’Anthropic, et ceux que l’exploitant tarife, montrés dans «
+          Consommation ») : sans prix, le budget ne pourrait pas borner ses appels. Après un échec
+          du contrôle des réponses, une fois les corrections du modèle principal épuisées, le modèle
+          d’escalade reprend la demande là où elle en est, une fois par demande ; les actions déjà
+          faites ne sont pas refaites, et les validations restent les mêmes. Le routeur choisit le
+          modèle au début de la demande, selon sa sorte.
         </p>
         {!served && (
           <p className="text-sm">
