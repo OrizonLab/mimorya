@@ -195,12 +195,13 @@ mod tests {
             assert!(found.said.contains(&said), "{}", found.said);
             assert_eq!(seen.load(Ordering::SeqCst), 1, "{status}");
         }
-        // Nothing listening: said at once too, never waited for.
+        // Nothing listening: said at once too, never waited for, well
+        // within a patience it would have spent trying again.
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let closed = format!("http://{}", listener.local_addr().unwrap());
         drop(listener);
         let started = Instant::now();
-        let found = reachable_within(&closed, &web, Duration::from_secs(5), pause).await;
+        let found = reachable_within(&closed, &web, Duration::from_secs(30), pause).await;
         assert_eq!(found.state, State::Failed);
         assert!(found.said.contains("injoignable"), "{}", found.said);
         assert!(started.elapsed() < Duration::from_secs(5));
