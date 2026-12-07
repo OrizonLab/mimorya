@@ -224,6 +224,7 @@ La commande dit chaque point `OK`, `À FAIRE` ou `ÉCHEC`, avec ce qu'il faut fa
 | Workers                  | `OK`, 1 worker à l'écoute (ou `MIMORYA_WORKERS`)           |
 | Marque                   | `OK`, « Mimorya » ou la vôtre                              |
 | Catalogue de compétences | `OK`, 3 paquets de la plateforme, et les vôtres            |
+| Catalogue d'applications | `OK`, 19 applications de la plateforme, et les vôtres      |
 | Modèle de la plateforme  | `À FAIRE` tant qu'il n'est pas appelé                      |
 | Prix des modèles         | `OK`, le modèle de la plateforme a un prix                 |
 

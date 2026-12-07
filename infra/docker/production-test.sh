@@ -58,11 +58,11 @@ unprivileged web
 "${compose[@]}" run --rm --no-deps migrate >/dev/null || fail "migrations not re-applied"
 
 # The installation's check (ADR-223), in the api service: the database, the
-# migrations, the key, the workers, the brand and the skill catalogue (the
-# platform's packs alone, ADR-234) ready, the archive of the WAL too when the
-# stack has the backups' recipients; the relay and the model to complete (the
-# CI's stack has none); the domain, localhost, out of reach from inside the
-# stack, the one point to fix.
+# migrations, the key, the workers, the brand, the skill catalogue and the
+# catalogue of connectors (the platform's alone, ADR-234, ADR-249) ready, the
+# archive of the WAL too when the stack has the backups' recipients; the relay
+# and the model to complete (the CI's stack has none); the domain, localhost,
+# out of reach from inside the stack, the one point to fix.
 if report=$("${compose[@]}" exec -T api mimorya-admin check-install 2>&1); then
   fail "check-install passed although the CI's domain is localhost: $report"
 fi
@@ -70,6 +70,7 @@ backups=$([[ -n ${MIMORYA_BACKUP_RECIPIENTS:-} ]] && echo 'OK      ' || echo 'À
 for expected in 'OK       Base de données : ' 'OK       Migrations : à jour' \
   'OK       Clé maître : ' "OK       Workers : $more worker" 'OK       Marque : « Mimorya »' \
   'OK       Catalogue de compétences : 3 paquets de la plateforme ; aucun de l’exploitant' \
+  'OK       Catalogue d’applications : 19 applications de la plateforme ; aucune de l’exploitant' \
   "$backups Sauvegardes : " 'ÉCHEC    Domaine et certificat : '; do
   grep -qF -- "$expected" <<<"$report" || fail "check-install did not say « $expected »: $report"
 done

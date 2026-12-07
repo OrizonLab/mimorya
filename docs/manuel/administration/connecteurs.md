@@ -56,8 +56,10 @@ L'état d'un connecteur se lit sur son badge :
 Le catalogue rassemble des applications courantes dont l'éditeur met lui-même à disposition un
 serveur MCP : GitHub, GitLab, Jira et Confluence, Notion, Linear, Asana, monday.com,
 Airtable, HubSpot, Brevo, Calendly, Klaviyo, Stripe, Qonto, Pennylane, Box, Dropbox,
-Cloudflare et Zapier. En ajouter une revient à ajouter son serveur MCP à la main, l'adresse,
-le préfixe et l'autorisation déjà remplis.
+Cloudflare et Zapier. L'exploitant de la plateforme peut y ajouter les siennes : elles
+s'ajoutent de la même façon, et leur éditeur est celui que leur fiche nomme. En ajouter une
+revient à ajouter son serveur MCP à la main, l'adresse, le préfixe et l'autorisation déjà
+remplis.
 
 1. Cliquez sur « Ajouter une application ». Le catalogue s'ouvre au-dessus des connecteurs.
 2. Trouvez l'application : « Rechercher » lit son nom, son éditeur, son résumé et sa catégorie ;
@@ -397,7 +399,7 @@ ce connecteur, le désactiver ou le réactiver ; il ne se modifie ni ne se suppr
   l'entreprise), ADR-172 (révocation), ADR-173 (client enregistré par la plateforme), ADR-174
   (autorisation par personne), ADR-175 (identité vérifiée par OpenID Connect), ADR-176
   (déclaration périmée refusée), ADR-213 (service de décision), ADR-248 (catalogue
-  d'applications).
+  d'applications), ADR-249 (applications de l'exploitant).
 - `apps/web/components/admin/connectors/` (`connectors-tab.tsx`, `connector-catalog.tsx`,
   `catalog-application.tsx`, `catalog-addition-form.tsx`, `connector-card.tsx`,
   `mcp-form.tsx`, `tool-policies.tsx`, `mcp-oauth-section.tsx`, `mcp-oauth-form.tsx`,
@@ -406,7 +408,8 @@ ce connecteur, le désactiver ou le réactiver ; il ne se modifie ni ne se suppr
   `crates/api/src/routes/admin/connector_catalog.rs`, `crates/api/src/services/admin/connector_catalog.rs`,
   `crates/api/src/services/admin/` (`connectors.rs`, `added_connectors.rs`,
   `connector_test.rs`, `connector_trial.rs`, `connector_rules.rs`, `connector_oauth.rs`,
-  `connector_authorization/`), `crates/api/src/services/connectors/`.
+  `connector_authorization/`), `crates/api/src/services/connectors/`,
+  `crates/api/src/services/operator_applications/` (applications de l'exploitant).
 - `crates/connectors/src/catalog/` (applications du catalogue, `connectors.json`),
   `crates/connectors/src/outbound/` (réseau, mandataire, jeton, préfixe),
   `crates/connectors/src/mcp/`, `crates/connectors/src/demo_interventions/`.

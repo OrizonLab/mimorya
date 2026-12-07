@@ -53,5 +53,6 @@ next-env.d.ts
 /brand/
 # The production stack's skill packs folder, the operator's own (ADR-234)
 /skill-packs/
+/connector-catalog/
 # Written when a kept crate's own tests are replayed (vendor/*/MIMORYA.md).
 /vendor/*/Cargo.lock

@@ -376,6 +376,59 @@ de vos paquets ou de vos compétences, l'API refuse de démarrer après la mise 
 lequel. Donnez à vos noms un préfixe qui vous est propre (`maison-…`, le sigle de votre
 société) ; les noms de la plateforme n'en ont pas.
 
+#### Applications de l'exploitant
+
+Le catalogue d'applications (onglet « Connecteurs » de l'administration, ADR-248) offre
+les applications dont l'éditeur sert lui-même un serveur MCP. L'exploitant y ajoute les
+siennes, sans reconstruire les images (ADR-249) : un serveur MCP qu'il sert à ses clients,
+celui d'un éditeur que la plateforme ne connaît pas encore. Elles vont dans le dossier
+`./connector-catalog` de l'hôte (`MIMORYA_CONNECTOR_CATALOG_FOLDER`), monté en lecture
+seule dans le service `api`, un fichier `<clé>.json` par application, au format de celles
+de la plateforme (`crates/connectors/src/catalog/connectors.json`, qui en donne des
+exemples) :
+
+```json
+{
+  "key": "nova-classeurs",
+  "name": "Classeurs Nova",
+  "publisher": "Atelier Nova",
+  "category": "files",
+  "summary": "Les classeurs de l’atelier : les chercher et les lire.",
+  "url": "https://mcp.atelier-nova.example/mcp",
+  "prefix": "novaclasseurs",
+  "authorization": { "kind": "registered", "holder": "person" },
+  "note": "Un compte Atelier Nova est nécessaire.",
+  "documentation": "https://docs.atelier-nova.example/mcp"
+}
+```
+
+- `key` : celle du nom du fichier, de 2 à 40 minuscules et chiffres, séparés par des
+  tirets ; `name` (40 caractères au plus), `publisher` (60) et `summary`, ce que
+  l'assistant y atteint (160) ;
+- `category` : `project_management`, `knowledge`, `customer_relations`, `payments`,
+  `commerce`, `files`, `development` ou `automation` ;
+- `url` : le serveur MCP, en `https://`, sous les mêmes règles qu'une adresse saisie dans
+  l'administration (un réseau privé seulement avec `MIMORYA_MCP_ALLOW_PRIVATE_NETWORK`) ;
+  `prefix` : celui des noms de ses outils, de 2 à 16 minuscules et chiffres ;
+- `authorization` : `registered`, la plateforme enregistre son propre client OAuth chez
+  l'éditeur ; `client`, avec un client OAuth que l'administrateur crée chez l'éditeur en
+  suivant `steps` (600 caractères au plus) ; pour l'un et l'autre, `holder` dit qui
+  autorise le serveur, `company` pour toute l'entreprise ou `person` pour chacun ; `token`,
+  un jeton que l'administrateur crée en suivant `steps`, celui de l'entreprise ;
+- `note` (facultative, 300 caractères) : ce qu'il faut avoir ou autoriser chez l'éditeur ;
+  `documentation` : la page de l'éditeur sur son serveur, en `https://`.
+
+Les fichiers sont en UTF-8, 16 Kio au plus chacun, 50 applications au plus. Une application
+ne prend ni la clé ni le préfixe d'une autre du catalogue. Comme pour les paquets de
+compétences, l'API lit le dossier à son démarrage et refuse de démarrer, en disant
+pourquoi, si une application est refusée ; les fichiers doivent être lisibles par l'uid
+10001 (`chmod -R a+rX connector-catalog`), un changement de fichier demande un redémarrage
+de l'API, et `mimorya-admin check-install` relit le dossier avant. Retirer une application
+ne retire rien aux entreprises qui l'ont ajoutée : le connecteur est le leur. Donnez à vos
+clés et à vos préfixes un début qui vous est propre (`nova-…`) : une version de la
+plateforme qui ajouterait une application de la même clé ou du même préfixe empêcherait
+l'API de démarrer et dirait laquelle.
+
 ### Sauvegardes
 
 La base se sauvegarde chiffrée par [age](https://age-encryption.org), à installer sur
