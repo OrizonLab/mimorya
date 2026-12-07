@@ -485,6 +485,84 @@ error: string | null,
 answer: string | null, issues: Array<string> | null, tools: Array<ToolCallView> | null, };
 
 /**
+ * An application of the catalogue.
+ */
+export type CatalogApplication = { key: string, name: string, publisher: string, category: CatalogApplicationCategory, categoryLabel: string, summary: string,
+/**
+ * The publisher's MCP server.
+ */
+url: string, authorization: CatalogApplicationAuthorization,
+/**
+ * Whether each person authorizes it with their own account, rather
+ * than the company once.
+ */
+perPerson: boolean,
+/**
+ * What the administrator does at the publisher first, if anything.
+ */
+steps: string | null,
+/**
+ * What the company must have or allow at the publisher first, if
+ * anything.
+ */
+note: string | null,
+/**
+ * The publisher's page about its server.
+ */
+documentation: string,
+/**
+ * The company's connector added from it, if it was.
+ */
+added: string | null, };
+
+/**
+ * How a company authorizes an application's server.
+ */
+export type CatalogApplicationAuthorization = "registered" | "client" | "token";
+
+/**
+ * What the application is used for, as the catalogue groups them.
+ */
+export type CatalogApplicationCategory = "project_management" | "knowledge" | "customer_relations" | "payments" | "commerce" | "files" | "development" | "automation";
+
+/**
+ * What `POST /admin/connector-catalog/additions` answers.
+ */
+export type CatalogConnectorAdded = {
+/**
+ * The connector added.
+ */
+id: string,
+/**
+ * Its OAuth as declared, ready to authorize.
+ */
+oauth: McpOAuth | null,
+/**
+ * Why the publisher's server refused the declaration, the connector
+ * kept: it is declared again from its card.
+ */
+problem: string | null, };
+
+/**
+ * Body of `POST /admin/connector-catalog/additions`: the application
+ * `key` added, with what its authorization asks the administrator to type.
+ */
+export type CatalogConnectorAddition = { key: string,
+/**
+ * For an application authorized by a token.
+ */
+token?: string,
+/**
+ * For an application authorized with a client created at the
+ * publisher.
+ */
+clientId?: string,
+/**
+ * Absent or blank: a public client.
+ */
+clientSecret?: string, };
+
+/**
  * The company's skill bearing a catalogue skill's name.
  */
 export type CatalogHeldSkill = { skillId: string, status: SkillStatus,
@@ -570,6 +648,16 @@ export type ConditionAttribute = {
  * e.g. `subject.attributes.contractType`.
  */
 path: string, label: string, };
+
+/**
+ * `GET /admin/connector-catalog`.
+ */
+export type ConnectorCatalog = { applications: Array<CatalogApplication>,
+/**
+ * The platform's return address, which a client created at a
+ * publisher must accept.
+ */
+oauthRedirectUri: string, };
 
 export type ConnectorStatus = "untested" | "ok" | "error" | "disabled";
 

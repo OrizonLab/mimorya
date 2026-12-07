@@ -15,6 +15,7 @@ use mimorya_core::DomainError;
 use mimorya_core::authz::PermissionInfo;
 use mimorya_db::repositories::account_links::take_account_links_of_connector;
 use mimorya_db::repositories::audit::append_audit;
+use mimorya_db::repositories::catalog_connectors::mark_catalog_connector;
 use mimorya_db::repositories::connectors::{
     ConnectorInstanceRow, ConnectorPatch, NewConnectorInstance, create_connector_instance,
     delete_connector_instance, get_connector_instance, update_connector_instance,
@@ -39,12 +40,18 @@ use crate::services::connectors::{ConnectorService, client_secret_name, token_se
 
 pub(super) const PERMISSION: &str = "connector:manage";
 
+/// Why an application of the catalogue is not added twice (ADR-248).
+pub(super) const CATALOG_ADDED: &str =
+    "Cette application est déjà ajoutée : sa carte est dans la liste des connecteurs";
+
 pub struct NewMcpConnector {
     pub name: String,
     pub prefix: String,
     pub url: String,
     pub token: Option<String>,
     pub enabled: bool,
+    /// The application of the catalogue it is added from (ADR-248).
+    pub catalog_key: Option<String>,
 }
 
 /// The services a connector change uses.
@@ -98,6 +105,15 @@ pub async fn create_mcp_connector(
         }
         Err(error) => return Err(error.into()),
     };
+    if let Some(key) = &input.catalog_key {
+        match mark_catalog_connector(&mut tx, id, key).await {
+            Ok(_) => {}
+            Err(error) if is_unique_violation(&error) => {
+                return Err(DomainError::conflict(CATALOG_ADDED).into());
+            }
+            Err(error) => return Err(error.into()),
+        }
+    }
     if let Some(token) = &input.token {
         admin
             .secrets
@@ -113,6 +129,7 @@ pub async fn create_mcp_connector(
             "url": input.url,
             "enabled": input.enabled,
             "tokenStored": input.token.is_some(),
+            "catalogKey": input.catalog_key,
         })),
     )
     .await?;

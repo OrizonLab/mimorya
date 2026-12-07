@@ -13,6 +13,7 @@ mod audit_chain;
 mod audit_export;
 mod autonomy;
 mod connector_applications;
+mod connector_catalog;
 mod connector_oauth;
 pub(crate) mod connectors;
 mod decisions;
@@ -188,6 +189,11 @@ pub fn routes(state: &AppState) -> Router<AppState> {
         .route(
             "/admin/connectors/{id}",
             patch(connectors::update).delete(connectors::remove),
+        )
+        .route("/admin/connector-catalog", get(connector_catalog::show))
+        .route(
+            "/admin/connector-catalog/additions",
+            post(connector_catalog::add),
         )
         .route("/admin/connectors/trial", post(connectors::trial))
         .route("/admin/connectors/rest", post(connectors::create_rest))

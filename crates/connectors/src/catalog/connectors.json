@@ -1,0 +1,283 @@
+[
+  {
+    "key": "airtable",
+    "name": "Airtable",
+    "publisher": "Airtable",
+    "category": "project_management",
+    "summary": "Bases, tables et enregistrements : les chercher, les lire, les créer et les mettre à jour.",
+    "url": "https://mcp.airtable.com/mcp",
+    "prefix": "airtable",
+    "authorization": {
+      "kind": "token",
+      "steps": "Dans Airtable, créez un jeton d’accès personnel avec les portées que la documentation d’Airtable donne pour son serveur MCP, limité aux bases que l’assistant peut atteindre, puis collez-le ici."
+    },
+    "documentation": "https://airtable.com/developers/agents/mcp/getting-started"
+  },
+  {
+    "key": "asana",
+    "name": "Asana",
+    "publisher": "Asana",
+    "category": "project_management",
+    "summary": "Tâches, projets et portefeuilles : les chercher, les lire, les créer et les mettre à jour.",
+    "url": "https://mcp.asana.com/v2/mcp",
+    "prefix": "asana",
+    "authorization": {
+      "kind": "client",
+      "holder": "person",
+      "steps": "Dans la console des développeurs d’Asana, créez une application MCP et donnez-lui comme adresse de redirection l’adresse de retour indiquée ici. Dans « Manage distribution », ouvrez-la à votre espace de travail. Recopiez ici son identifiant et son secret."
+    },
+    "note": "Sur une offre Enterprise, un administrateur d’Asana peut bloquer les applications : vérifiez qu’il autorise celle-ci.",
+    "documentation": "https://developers.asana.com/docs/connecting-mcp-clients-to-asanas-v2-server"
+  },
+  {
+    "key": "atlassian",
+    "name": "Jira et Confluence",
+    "publisher": "Atlassian",
+    "category": "project_management",
+    "summary": "Tickets Jira et pages Confluence : les chercher, les lire, les créer et les mettre à jour.",
+    "url": "https://mcp.atlassian.com/v2/mcp",
+    "prefix": "atlassian",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "note": "Un administrateur du site Atlassian peut devoir autoriser le domaine de la plateforme dans les réglages du serveur MCP de Rovo (« Domain settings »).",
+    "documentation": "https://github.com/atlassian/atlassian-mcp-server"
+  },
+  {
+    "key": "linear",
+    "name": "Linear",
+    "publisher": "Linear",
+    "category": "project_management",
+    "summary": "Tickets, projets et cycles de l’équipe : les chercher, les lire, les créer et les mettre à jour.",
+    "url": "https://mcp.linear.app/mcp",
+    "prefix": "linear",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "documentation": "https://linear.app/docs/mcp"
+  },
+  {
+    "key": "monday",
+    "name": "monday.com",
+    "publisher": "monday.com",
+    "category": "project_management",
+    "summary": "Tableaux, éléments et mises à jour : les chercher, les lire, les créer et les modifier.",
+    "url": "https://mcp.monday.com/mcp",
+    "prefix": "monday",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "note": "L’administrateur du compte monday.com approuve la plateforme et son adresse de retour avant la première autorisation.",
+    "documentation": "https://developer.monday.com/api-reference/docs/integrate-with-monday-mcp"
+  },
+  {
+    "key": "notion",
+    "name": "Notion",
+    "publisher": "Notion Labs",
+    "category": "knowledge",
+    "summary": "Pages et bases de données de l’espace de travail : les chercher, les lire, les créer et les mettre à jour.",
+    "url": "https://mcp.notion.com/mcp",
+    "prefix": "notion",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "documentation": "https://developers.notion.com/guides/mcp/get-started-with-mcp"
+  },
+  {
+    "key": "brevo",
+    "name": "Brevo",
+    "publisher": "Brevo",
+    "category": "customer_relations",
+    "summary": "Contacts, listes et campagnes d’e-mails : les chercher, les lire, les créer et les mettre à jour.",
+    "url": "https://mcp.brevo.com/v1/brevo/mcp",
+    "prefix": "brevo",
+    "authorization": {
+      "kind": "token",
+      "steps": "Dans Brevo, menu « SMTP & API », onglet des clés API, créez une clé destinée au serveur MCP, puis collez-la ici."
+    },
+    "note": "La clé ouvre tout le compte Brevo, en lecture et en écriture.",
+    "documentation": "https://developers.brevo.com/docs/mcp-protocol"
+  },
+  {
+    "key": "calendly",
+    "name": "Calendly",
+    "publisher": "Calendly",
+    "category": "customer_relations",
+    "summary": "Disponibilités, types de rendez-vous et réservations : les lire et les gérer.",
+    "url": "https://mcp.calendly.com",
+    "prefix": "calendly",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "documentation": "https://developer.calendly.com/docs/mcp/calendly-mcp-server"
+  },
+  {
+    "key": "hubspot",
+    "name": "HubSpot",
+    "publisher": "HubSpot",
+    "category": "customer_relations",
+    "summary": "Contacts, entreprises, transactions et tickets du CRM : les chercher, les lire et les mettre à jour.",
+    "url": "https://mcp.hubspot.com",
+    "prefix": "hubspot",
+    "authorization": {
+      "kind": "client",
+      "holder": "person",
+      "steps": "Dans votre compte de développeur HubSpot, menu « Development » puis « MCP Auth Apps », créez une application avec pour adresse de redirection l’adresse de retour indiquée ici. Recopiez ici son identifiant et son secret."
+    },
+    "documentation": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
+  },
+  {
+    "key": "pennylane",
+    "name": "Pennylane",
+    "publisher": "Pennylane",
+    "category": "payments",
+    "summary": "Factures, transactions, grand livre et TVA, en lecture seule.",
+    "url": "https://mcp.pennylane.com/mcp",
+    "prefix": "pennylane",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "note": "Offre Essentiel ou supérieure. Activez d’abord l’accès dans Pennylane, menu « Paramètres » puis « Intelligence artificielle ».",
+    "documentation": "https://help.pennylane.com/fr/articles/757740"
+  },
+  {
+    "key": "qonto",
+    "name": "Qonto",
+    "publisher": "Qonto",
+    "category": "payments",
+    "summary": "Comptes, transactions et justificatifs du compte professionnel : les chercher et les lire.",
+    "url": "https://mcp.qonto.com/mcp",
+    "prefix": "qonto",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "note": "Ouvert aux propriétaires, administrateurs et comptables de Qonto, aux autres rôles une fois l’accès donné. Chaque autorisation vaut pour une seule organisation.",
+    "documentation": "https://docs.qonto.com/mcp/overview"
+  },
+  {
+    "key": "stripe",
+    "name": "Stripe",
+    "publisher": "Stripe",
+    "category": "payments",
+    "summary": "Paiements, clients, factures et abonnements : les chercher, les lire et les gérer.",
+    "url": "https://mcp.stripe.com",
+    "prefix": "stripe",
+    "authorization": {
+      "kind": "token",
+      "steps": "Dans le tableau de bord Stripe, créez une clé restreinte prévue pour les assistants d’IA, avec les seules permissions utiles, puis collez-la ici. Une clé de test atteint le compte de test, une clé de production le compte réel."
+    },
+    "note": "À partir du 11 janvier 2027, Stripe refuse les clés secrètes complètes et les clés restreintes qui ne sont pas prévues pour les assistants d’IA.",
+    "documentation": "https://docs.stripe.com/mcp"
+  },
+  {
+    "key": "klaviyo",
+    "name": "Klaviyo",
+    "publisher": "Klaviyo",
+    "category": "commerce",
+    "summary": "Profils, listes, campagnes et flux du marketing : les lire et les gérer.",
+    "url": "https://mcp.klaviyo.com/mcp",
+    "prefix": "klaviyo",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "note": "Seuls les rôles Propriétaire, Administrateur et Gestionnaire de Klaviyo peuvent l’autoriser.",
+    "documentation": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server"
+  },
+  {
+    "key": "box",
+    "name": "Box",
+    "publisher": "Box",
+    "category": "files",
+    "summary": "Fichiers et dossiers : les chercher, les lire et les organiser.",
+    "url": "https://mcp.box.com",
+    "prefix": "box",
+    "authorization": {
+      "kind": "client",
+      "holder": "person",
+      "steps": "Dans la console d’administration de Box, menu « Integrations » puis « Box MCP server », ajoutez un client avec l’adresse de retour indiquée ici et les portées utiles. Recopiez ici son identifiant et son secret."
+    },
+    "documentation": "https://developer.box.com/guides/box-mcp/remote/"
+  },
+  {
+    "key": "dropbox",
+    "name": "Dropbox",
+    "publisher": "Dropbox",
+    "category": "files",
+    "summary": "Fichiers et dossiers : les chercher, les lire et les organiser.",
+    "url": "https://mcp.dropbox.com/mcp",
+    "prefix": "dropbox",
+    "authorization": {
+      "kind": "client",
+      "holder": "person",
+      "steps": "Dans l’App Console de Dropbox, créez une application, ajoutez l’adresse de retour indiquée ici à ses adresses de redirection et choisissez ses permissions. Recopiez ici sa clé et son secret."
+    },
+    "documentation": "https://help.dropbox.com/integrations/connect-dropbox-mcp-server"
+  },
+  {
+    "key": "cloudflare",
+    "name": "Cloudflare",
+    "publisher": "Cloudflare",
+    "category": "development",
+    "summary": "Domaines, DNS, Workers et le reste de l’API Cloudflare : les lire et les gérer.",
+    "url": "https://mcp.cloudflare.com/mcp",
+    "prefix": "cloudflare",
+    "authorization": {
+      "kind": "token",
+      "steps": "Dans le tableau de bord Cloudflare, page des jetons d’API de votre profil ou du compte, créez un jeton limité aux permissions utiles, puis collez-le ici."
+    },
+    "documentation": "https://github.com/cloudflare/mcp-server-cloudflare"
+  },
+  {
+    "key": "github",
+    "name": "GitHub",
+    "publisher": "GitHub",
+    "category": "development",
+    "summary": "Dépôts, tickets, demandes de fusion et Actions : les chercher, les lire et les mettre à jour.",
+    "url": "https://api.githubcopilot.com/mcp/",
+    "prefix": "github",
+    "authorization": {
+      "kind": "client",
+      "holder": "person",
+      "steps": "Dans GitHub, réglages de votre organisation puis « Developer settings », créez une OAuth App dont l’adresse de rappel est l’adresse de retour indiquée ici. Recopiez ici son identifiant et un secret que vous y générez."
+    },
+    "note": "GitHub Enterprise Server n’est pas pris en charge. Une organisation qui restreint les applications OAuth doit approuver celle-ci.",
+    "documentation": "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md"
+  },
+  {
+    "key": "gitlab",
+    "name": "GitLab",
+    "publisher": "GitLab",
+    "category": "development",
+    "summary": "Projets, tickets, demandes de fusion et pipelines : les chercher, les lire et les mettre à jour.",
+    "url": "https://gitlab.com/api/v4/mcp",
+    "prefix": "gitlab",
+    "authorization": {
+      "kind": "registered",
+      "holder": "person"
+    },
+    "note": "Pour GitLab.com. Une instance GitLab hébergée par l’entreprise s’ajoute à la main, à l’adresse de son serveur.",
+    "documentation": "https://docs.gitlab.com/user/model_context_protocol/mcp_server/"
+  },
+  {
+    "key": "zapier",
+    "name": "Zapier",
+    "publisher": "Zapier",
+    "category": "automation",
+    "summary": "Les actions choisies parmi les milliers d’applications que relie Zapier.",
+    "url": "https://mcp.zapier.com/api/v1/connect",
+    "prefix": "zapier",
+    "authorization": {
+      "kind": "token",
+      "steps": "Sur mcp.zapier.com, créez un serveur MCP, choisissez les actions que l’assistant peut lancer, puis copiez le jeton de connexion de ce serveur et collez-le ici."
+    },
+    "documentation": "https://docs.zapier.com/mcp/get-started/authentication"
+  }
+]

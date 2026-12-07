@@ -287,3 +287,39 @@ fn no_jargon_in_the_catalogue_s_packs() {
         found.join("\n")
     );
 }
+
+/// The catalogue of connectors (ADR-248): the administration shows each
+/// application's texts, its steps at the publisher and its note.
+const CONNECTORS: &str = "connectors/src/catalog/connectors.json";
+
+#[test]
+fn no_jargon_in_the_catalogue_of_connectors() {
+    let forbidden = Regex::new(FORBIDDEN).unwrap();
+    let text = fs::read_to_string(root().join(CONNECTORS)).unwrap();
+    let applications: Vec<serde_json::Value> = serde_json::from_str(&text).unwrap();
+    let mut found = Vec::new();
+    let mut read = 0;
+    for application in &applications {
+        let steps = &application["authorization"]["steps"];
+        let shown = ["name", "publisher", "summary", "note"]
+            .map(|field| &application[field])
+            .into_iter()
+            .chain([steps]);
+        for words in shown.filter_map(serde_json::Value::as_str) {
+            read += 1;
+            if let Some(word) = forbidden.find(words) {
+                found.push(format!(
+                    "{}: « {words} » ({})",
+                    application["key"],
+                    word.as_str()
+                ));
+            }
+        }
+    }
+    assert!(read >= 60, "the applications' texts were read ({read})");
+    assert!(
+        found.is_empty(),
+        "jargon in the catalogue of connectors (docs/REDACTION_INTERFACE.md):\n{}",
+        found.join("\n")
+    );
+}

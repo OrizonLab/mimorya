@@ -8,6 +8,7 @@
 //! Telegram and Microsoft Teams are reached by a company's gateway, not by
 //! tools (`slack`, ADR-125, `telegram`, ADR-133, `teams`, ADR-138).
 
+pub mod catalog;
 pub(crate) mod delegated;
 pub mod demo_interventions;
 pub mod google_workspace;

@@ -1,11 +1,12 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { LayoutGrid, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Badge, Button, Card, EmptyState, Loaded } from '@/components/ui';
 import { useApiData, type Connectors } from '@/lib/api';
 import { AuthorizationOutcome } from './authorization-outcome';
 import { ConnectorCard } from './connector-card';
+import { ConnectorCatalogSection } from './connector-catalog';
 import { GatewaysSection } from './gateways-section';
 import { GoogleWorkspaceForm } from './google-workspace-form';
 import { MailServerForm } from './mail-server-form';
@@ -14,7 +15,8 @@ import { Microsoft365Form } from './microsoft365-form';
 import { RestForm } from './rest-form';
 
 /**
- * The company's connectors, and adding an MCP server, a REST API, its
+ * The company's connectors, and adding one: an application of the
+ * catalogue in one click (ADR-248), an MCP server, a REST API, its
  * Microsoft 365 application, its Google Workspace client or its standard
  * mail, one of each per company (ADR-118, ADR-124, ADR-205); then its
  * conversation gateways (ADR-126).
@@ -23,7 +25,7 @@ export function ConnectorsTab() {
   const state = useApiData<Connectors>('/admin/connectors');
   // What is being added, if anything.
   const [adding, setAdding] = useState<
-    'mcp' | 'rest' | 'microsoft365' | 'google_workspace' | 'mail_server' | null
+    'catalog' | 'mcp' | 'rest' | 'microsoft365' | 'google_workspace' | 'mail_server' | null
   >(null);
   const done = (changed: boolean) => {
     setAdding(null);
@@ -35,6 +37,14 @@ export function ConnectorsTab() {
       <Loaded state={state}>
         {(data) => (
           <div className="flex flex-col gap-4">
+            {adding === 'catalog' && (
+              <Card className="flex flex-col gap-3 p-4">
+                <ConnectorCatalogSection onChanged={state.reload} />
+                <Button variant="ghost" className="w-fit" onClick={() => setAdding(null)}>
+                  Fermer le catalogue
+                </Button>
+              </Card>
+            )}
             {adding === 'mcp' && (
               <Card className="p-4">
                 <p className="mb-3 font-medium">Nouveau serveur MCP</p>
@@ -67,6 +77,9 @@ export function ConnectorsTab() {
             )}
             {!adding && (
               <div className="flex flex-wrap gap-2">
+                <Button onClick={() => setAdding('catalog')}>
+                  <LayoutGrid className="size-4" aria-hidden /> Ajouter une application
+                </Button>
                 <Button variant="secondary" onClick={() => setAdding('mcp')}>
                   <Plus className="size-4" aria-hidden /> Ajouter un serveur MCP
                 </Button>

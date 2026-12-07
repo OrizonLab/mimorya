@@ -20,6 +20,7 @@ mod approval_routing;
 mod assignments;
 mod autonomy;
 mod connector_authorization;
+mod connector_catalog;
 mod connector_config;
 mod connector_identity;
 mod connector_oauth;
@@ -92,6 +93,9 @@ pub use connector_authorization::{
     start_authorization, start_person_authorization,
 };
 pub(crate) use connector_authorization::{revoke_all_waited, take_company_authorizations};
+pub use connector_catalog::{
+    CatalogAddition, CatalogAdditionInput, OAuthReturnTo, add_catalog_connector, added_from_catalog,
+};
 pub use connector_config::{Editable, RestChanges};
 pub use connector_oauth::{OAuthInput, declare_oauth, remove_oauth};
 pub use connector_oauth_holder::set_oauth_holder;

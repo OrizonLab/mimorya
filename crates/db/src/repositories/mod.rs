@@ -16,6 +16,7 @@ pub mod audit_chain;
 pub mod auth;
 pub mod author_notices;
 pub mod bearer_tokens;
+pub mod catalog_connectors;
 pub mod connector_authorizations;
 pub mod connector_person_authorizations;
 pub mod connector_person_renewals;
