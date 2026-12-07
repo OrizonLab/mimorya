@@ -60,7 +60,7 @@ Cloudflare et Zapier. En ajouter une revient à ajouter son serveur MCP à la ma
 le préfixe et l'autorisation déjà remplis.
 
 1. Cliquez sur « Ajouter une application ». Le catalogue s'ouvre au-dessus des connecteurs.
-2. Trouvez l'application : « Rechercher » lit son nom, son éditeur et son résumé ;
+2. Trouvez l'application : « Rechercher » lit son nom, son éditeur, son résumé et sa catégorie ;
    « Catégorie » n'en montre qu'une (gestion de projet, documentation et connaissances,
    relation client, paiement et finance, commerce en ligne, fichiers, développement,
    automatisation).
@@ -91,6 +91,15 @@ vous saisissez est vérifié avant tout ajout : un jeton manquant (« Jeton requ
 l’éditeur, comme le décrit la fiche ») ou un champ qui ne correspond pas à l'application, et
 rien n'est ajouté. Le jeton et le secret ne se conservent qu'avec la clé maîtresse ; ils ne
 s'affichent plus ensuite, et ne figurent jamais dans le journal d'audit.
+
+Sans clé maîtresse, le catalogue le dit en tête : seules les applications « Un client à créer
+chez l’éditeur » s'ajoutent, avec un client public, sans secret, que l'éditeur doit permettre.
+Les autres portent « Clé maîtresse requise » au lieu du bouton « Ajouter ».
+
+Une application ne s'ajoute pas non plus quand un connecteur de l'entreprise porte déjà son
+nom ou son préfixe, par exemple un serveur MCP ajouté à la main : « Un connecteur porte déjà
+ce nom » ou « Ce préfixe est déjà utilisé par un autre connecteur ». Rien n'est ajouté ;
+supprimez d'abord ce connecteur pour ajouter l'application du catalogue.
 
 ## Ajouter un serveur MCP
 

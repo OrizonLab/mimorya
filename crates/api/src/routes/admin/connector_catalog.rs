@@ -35,6 +35,7 @@ pub async fn show(
             .map(|application| CatalogApplication::of(application, &added))
             .collect(),
         oauth_redirect_uri: oauth_redirect_uri(&state.config.web_origin),
+        secrets_available: store.available(),
     }))
 }
 

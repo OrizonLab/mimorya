@@ -110,7 +110,7 @@ pub struct CatalogConnector {
 /// addresses read under `network`.
 pub fn entry_problem(entry: &CatalogConnector, network: NetworkPolicy) -> Option<String> {
     let key = &entry.key;
-    let well_formed = !key.is_empty()
+    let well_formed = key.len() >= 2
         && key.len() <= 40
         && key.split('-').all(|part| {
             !part.is_empty()
@@ -120,7 +120,8 @@ pub fn entry_problem(entry: &CatalogConnector, network: NetworkPolicy) -> Option
         });
     if !well_formed {
         return Some(format!(
-            "« {key} » : la clé s’écrit en minuscules et chiffres, séparés par des tirets"
+            "« {key} » : la clé, de 2 à 40 caractères, s’écrit en minuscules et chiffres, \
+             séparés par des tirets"
         ));
     }
     let texts = [

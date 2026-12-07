@@ -657,7 +657,13 @@ export type ConnectorCatalog = { applications: Array<CatalogApplication>,
  * The platform's return address, which a client created at a
  * publisher must accept.
  */
-oauthRedirectUri: string, };
+oauthRedirectUri: string,
+/**
+ * Whether the server can seal a token or a secret
+ * (`MIMORYA_MASTER_KEY`): without it, only an application whose
+ * client, created at the publisher, is public can be added.
+ */
+secretsAvailable: boolean, };
 
 export type ConnectorStatus = "untested" | "ok" | "error" | "disabled";
 

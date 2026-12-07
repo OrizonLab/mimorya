@@ -53,6 +53,13 @@ export function ConnectorCatalogSection({ onChanged }: { onChanged: () => void }
           );
           return (
             <>
+              {!catalog.secretsAvailable && (
+                <p className="rounded-lg bg-accent-soft p-2 text-xs">
+                  Sans clé maîtresse (MIMORYA_MASTER_KEY), la plateforme ne conserve ni jeton ni
+                  secret : seules les applications dont vous créez chez l’éditeur un client public,
+                  sans secret, peuvent s’ajouter. L’exploitant de la plateforme la configure.
+                </p>
+              )}
               <div className="flex flex-wrap gap-3">
                 <Field label="Rechercher" className="min-w-0 flex-1 sm:max-w-xs">
                   <Input
@@ -82,6 +89,7 @@ export function ConnectorCatalogSection({ onChanged }: { onChanged: () => void }
                       key={application.key}
                       application={application}
                       redirectUri={catalog.oauthRedirectUri}
+                      secretsAvailable={catalog.secretsAvailable}
                       onChanged={changed}
                     />
                   ))}
@@ -106,7 +114,7 @@ function categories(applications: CatalogApplication[]): [string, string][] {
   return [...seen.entries()];
 }
 
-/** Whether `application` answers `search`: its name, publisher or summary. */
+/** Whether `application` answers `search`: its name, publisher, summary or category. */
 function matches(application: CatalogApplication, search: string): boolean {
   const words = fold(search).split(/\s+/).filter(Boolean);
   const text = fold(

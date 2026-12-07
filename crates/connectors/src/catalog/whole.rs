@@ -20,7 +20,7 @@ impl ConnectorCatalog {
     /// `network`; why they cannot make a catalogue, if they cannot.
     pub fn new(added: Vec<CatalogConnector>, network: NetworkPolicy) -> Result<Self, String> {
         let entries: Vec<CatalogConnector> =
-            builtin_connectors().iter().cloned().chain(added).collect();
+            builtin_connectors()?.into_iter().chain(added).collect();
         let mut keys = HashSet::new();
         let mut prefixes = HashSet::new();
         for entry in &entries {

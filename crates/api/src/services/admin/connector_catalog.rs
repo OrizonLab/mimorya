@@ -16,9 +16,7 @@ use mimorya_db::repositories::catalog_connectors::{CatalogConnectorRow, catalog_
 use uuid::Uuid;
 
 use super::connector_oauth::{OAuthInput, declare_oauth};
-use super::connectors::{
-    CATALOG_ADDED, ConnectorAdmin, NewMcpConnector, PERMISSION, create_mcp_connector,
-};
+use super::connectors::{ConnectorAdmin, NewMcpConnector, PERMISSION, create_mcp_connector};
 use super::oauth_client::OAuthClient;
 use crate::services::AccessContext;
 
@@ -80,13 +78,8 @@ pub async fn add_catalog_connector(
             admin.secrets.require()?;
         }
     }
-    if added_from_catalog(admin, access)
-        .await?
-        .iter()
-        .any(|added| added.catalog_key == application.key)
-    {
-        return Err(DomainError::conflict(CATALOG_ADDED).into());
-    }
+    // Refused there, under the administration lock, if the company added
+    // it already.
     let id = create_mcp_connector(
         admin,
         access,

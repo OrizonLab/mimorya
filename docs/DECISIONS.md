@@ -18917,9 +18917,17 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - **tracé comme un ajout à la main** : `connector.created` porte en plus `catalogKey`, la
     déclaration `connector.oauth_declared` comme avant ; ni jeton ni secret ;
   - **l'interface** : « Ajouter une application », premier bouton de l'onglet
-    « Connecteurs », ouvre le catalogue : recherche sur le nom, l'éditeur et le résumé,
-    filtre par catégorie, une fiche par application (comment elle s'autorise, « À
+    « Connecteurs », ouvre le catalogue : recherche sur le nom, l'éditeur, le résumé et la
+    catégorie, filtre par catégorie, une fiche par application (comment elle s'autorise, « À
     savoir », « Documentation de l’éditeur ») et, une fois ajoutée, ce qui reste à faire ;
+    sans clé maîtresse, seule une application à client public s'ajoute, sans secret, et le
+    catalogue le dit (`secretsAvailable`) au lieu de demander ce qu'il ne garderait pas ;
+  - **une fois par entreprise, sous le verrou d'administration** : la marque est vérifiée
+    dans la transaction qui crée le connecteur, avant son préfixe et son nom ; deux ajouts
+    simultanés en font un, l'autre répondant « déjà ajoutée », l'index unique en dernier
+    recours ; un serveur ajouté à la main sous le même nom ou le même préfixe empêche l'ajout,
+    rien n'étant enregistré chez l'éditeur ;
+  - **un catalogue livré illisible empêche le démarrage**, comme une fiche refusée ;
   - **les tests** donnent leurs propres applications, après celles de la plateforme, par
     `BuildOptions::connector_catalog`, jamais lu de l'environnement ; l'API des tests de
     bout en bout en offre une, servie sur 127.0.0.1:4115 et 4116.
@@ -18948,8 +18956,12 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     - `crates/api/tests/connector_catalog_rights.rs` : ni l'administrateur d'une équipe, ni
       une personne sans administration ne lisent ni n'ajoutent ; une application inconnue
       introuvable ; ce qui ne correspond pas à l'application refusé, rien d'ajouté ; sans
-      clé maîtresse, rien d'ajouté ; chaque entreprise ajoute pour elle seule, sans voir ni
-      atteindre le connecteur d'une autre ;
+      clé maîtresse, rien d'ajouté, et le catalogue le dit ; chaque entreprise ajoute pour
+      elle seule, sans voir ni atteindre le connecteur d'une autre ;
+    - `crates/api/tests/connector_catalog_conflicts.rs` : un serveur ajouté à la main sous
+      le préfixe ou le nom de l'application empêche son ajout, rien d'ajouté ni d'enregistré
+      chez l'éditeur ; la même application ajoutée deux fois à la fois ne l'est qu'une, un
+      seul client enregistré ;
     - `apps/web/e2e/connector-catalog.spec.ts` : le catalogue ouvert, une application
       trouvée par son nom et par sa catégorie, l'application des tests ajoutée en un clic,
       relue à l'API, puis autorisée par Marc dans « Mon compte ».

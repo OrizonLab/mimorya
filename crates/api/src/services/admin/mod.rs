@@ -22,6 +22,7 @@ mod autonomy;
 mod connector_authorization;
 mod connector_catalog;
 mod connector_config;
+mod connector_deletion;
 mod connector_identity;
 mod connector_oauth;
 mod connector_oauth_holder;
@@ -97,6 +98,7 @@ pub use connector_catalog::{
     CatalogAddition, CatalogAdditionInput, OAuthReturnTo, add_catalog_connector, added_from_catalog,
 };
 pub use connector_config::{Editable, RestChanges};
+pub use connector_deletion::delete_connector;
 pub use connector_oauth::{OAuthInput, declare_oauth, remove_oauth};
 pub use connector_oauth_holder::set_oauth_holder;
 pub use connector_rules::ToolPolicyInput;
@@ -106,7 +108,7 @@ pub use connector_test::{
 pub use connector_trial::{McpTrial, TrialServices, try_mcp_connector};
 pub use connectors::{
     ConnectorAdmin, ConnectorChanges, NewMcpConnector, TokenChange, create_mcp_connector,
-    delete_connector, update_connector,
+    update_connector,
 };
 pub use decisions::{
     DEFAULT_THRESHOLD, DecisionTested, DecisionsOverview, company_decisions,

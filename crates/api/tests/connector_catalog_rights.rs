@@ -128,6 +128,8 @@ async fn a_secret_to_seal_asks_for_the_master_key_first() {
     let unkeyed = [("MIMORYA_MCP_ALLOW_PRIVATE_NETWORK", "true")];
     let api = TestApi::start_with_catalog(&unkeyed, applications).await;
     let paul = api.sign_in(user::PAUL).await;
+    // The catalogue says so, for the screen to ask nothing it cannot keep.
+    assert_eq!(paul.get(CATALOG).await.json()["secretsAvailable"], false);
     let before = connectors(&paul).await;
     for (key, typed) in [
         ("inscrite", json!({})),

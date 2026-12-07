@@ -70,6 +70,7 @@ async fn an_application_is_added_in_one_click_and_each_person_authorizes_it() {
     assert_eq!(keys.last(), Some(&"classeur"));
     let back = paul.get("/admin/connectors").await.json()["oauthRedirectUri"].clone();
     assert_eq!(read["oauthRedirectUri"], back);
+    assert_eq!(read["secretsAvailable"], true);
     let github = shown(&paul, "github").await;
     assert_eq!(github["authorization"], "client");
     assert_eq!(github["perPerson"], true);

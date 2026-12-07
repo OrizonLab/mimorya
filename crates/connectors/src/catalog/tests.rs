@@ -30,7 +30,7 @@ fn problem(change: impl FnOnce(&mut CatalogConnector)) -> String {
 fn every_application_the_platform_ships_is_read_and_passes_its_rules() {
     let read: Vec<CatalogConnector> = serde_json::from_str(FILE).expect("connectors.json reads");
     assert!(!read.is_empty(), "the platform ships applications");
-    assert_eq!(read, builtin_connectors());
+    assert_eq!(Ok(read.clone()), builtin_connectors());
     for application in &read {
         assert_eq!(entry_problem(application, NetworkPolicy::default()), None);
         assert!(
@@ -54,6 +54,7 @@ fn an_entry_is_well_formed() {
     );
     assert!(problem(|e| e.key = "Essai".into()).contains("clé"));
     assert!(problem(|e| e.key = "essai--2".into()).contains("clé"));
+    assert!(problem(|e| e.key = "a".into()).contains("de 2 à 40"));
     assert!(problem(|e| e.name = " Essai".into()).contains("le nom"));
     assert!(problem(|e| e.publisher = String::new()).contains("l’éditeur"));
     assert!(problem(|e| e.summary = "a".repeat(MAX_SUMMARY_CHARS + 1)).contains("dépasse"));
@@ -100,7 +101,7 @@ fn a_token_is_the_company_s_and_comes_with_its_steps() {
 
 #[test]
 fn no_two_applications_share_a_key_or_a_prefix() {
-    let shipped = &builtin_connectors()[0];
+    let shipped = &builtin_connectors().unwrap()[0];
     let same_key = entry(&shipped.key, "autre");
     assert!(
         ConnectorCatalog::new(vec![same_key], NetworkPolicy::default())

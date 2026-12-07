@@ -15,15 +15,19 @@ import {
  * authorization asks: nothing when the platform registers itself, the
  * client created at the publisher, or a token; its steps at the publisher,
  * the return address it must accept and what to know first said above.
+ * Without the master key, a client's secret is not asked: it would not be
+ * kept.
  */
 export function CatalogAdditionForm({
   application,
   redirectUri,
+  secretsAvailable,
   onCancel,
   onAdded,
 }: {
   application: CatalogApplication;
   redirectUri: string;
+  secretsAvailable: boolean;
   onCancel: () => void;
   onAdded: (added: CatalogConnectorAdded) => void;
 }) {
@@ -39,7 +43,8 @@ export function CatalogAdditionForm({
       key: application.key,
       token: kind === 'token' ? token.trim() : undefined,
       clientId: kind === 'client' ? clientId.trim() : undefined,
-      clientSecret: kind === 'client' ? clientSecret.trim() || undefined : undefined,
+      clientSecret:
+        kind === 'client' && secretsAvailable ? clientSecret.trim() || undefined : undefined,
     } satisfies CatalogConnectorAddition;
     const added = await action.run(() =>
       api.post<CatalogConnectorAdded>('/admin/connector-catalog/additions', body),
@@ -69,14 +74,21 @@ export function CatalogAdditionForm({
               onChange={(event) => setClientId(event.target.value)}
             />
           </Field>
-          <Field label="Secret du client (vide pour un client public)">
-            <Input
-              type="password"
-              autoComplete="off"
-              value={clientSecret}
-              onChange={(event) => setClientSecret(event.target.value)}
-            />
-          </Field>
+          {secretsAvailable ? (
+            <Field label="Secret du client (vide pour un client public)">
+              <Input
+                type="password"
+                autoComplete="off"
+                value={clientSecret}
+                onChange={(event) => setClientSecret(event.target.value)}
+              />
+            </Field>
+          ) : (
+            <p className="text-xs text-muted">
+              Sans clé maîtresse, créez un client public, sans secret : un secret ne serait pas
+              conservé.
+            </p>
+          )}
         </>
       )}
       {kind === 'token' && (

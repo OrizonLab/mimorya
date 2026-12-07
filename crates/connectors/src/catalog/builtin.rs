@@ -1,18 +1,16 @@
-//! The applications the platform ships in its catalogue (ADR-248), read once
-//! from `connectors.json`, built into it. A file that cannot be read leaves
-//! none; the tests read it, so that it always can.
-
-use std::sync::LazyLock;
+//! The applications the platform ships in its catalogue (ADR-248), read
+//! from `connectors.json`, built into it. A file that cannot be read stops
+//! the catalogue from being made, as a refused entry does; the tests read
+//! it, so that it always can.
 
 use super::entry::CatalogConnector;
 
 /// The file, as built into the platform.
 pub(super) const FILE: &str = include_str!("connectors.json");
 
-static BUILTIN: LazyLock<Vec<CatalogConnector>> =
-    LazyLock::new(|| serde_json::from_str(FILE).unwrap_or_default());
-
-/// The platform's applications, in the order the catalogue shows them.
-pub fn builtin_connectors() -> &'static [CatalogConnector] {
-    &BUILTIN
+/// The platform's applications, in the order the catalogue shows them; why
+/// the file cannot be read, if it cannot.
+pub fn builtin_connectors() -> Result<Vec<CatalogConnector>, String> {
+    serde_json::from_str(FILE)
+        .map_err(|error| format!("Catalogue des applications illisible : {error}"))
 }
