@@ -11,6 +11,7 @@ use std::sync::Arc;
 
 use mimorya_agent::testing::{ScriptedProvider, ScriptedStep};
 use mimorya_api::services::installation::{Probes, State, check, told};
+use mimorya_connectors::catalog::builtin_connectors;
 use mimorya_connectors::outbound::http_client;
 use mimorya_db::migrate::MIGRATOR;
 use mimorya_db::notifications::{RUN_EVENTS_LISTENER, RUN_QUEUE_LISTENER};
@@ -33,6 +34,19 @@ const PACK: &str = r#"{
     "qualityCriteria": ["Accueille."],
     "cases": [{ "name": "Visiteur", "request": "Accueille notre visiteur.", "criteria": ["Accueille."] }]
   }]
+}"#;
+
+/// An operator's application (ADR-249).
+const APPLICATION: &str = r#"{
+  "key": "nova-classeurs",
+  "name": "Classeurs Nova",
+  "publisher": "Atelier Nova",
+  "category": "files",
+  "summary": "Les classeurs de l’atelier : les chercher et les lire.",
+  "url": "https://mcp.atelier-nova.example/mcp",
+  "prefix": "novaclasseurs",
+  "authorization": { "kind": "registered", "holder": "person" },
+  "documentation": "https://docs.atelier-nova.example/mcp"
 }"#;
 
 /// A connection held as a process of the stack holds it, listening.
@@ -67,6 +81,11 @@ async fn a_ready_installation_says_so_point_by_point() {
     fs::create_dir_all(packs.join("maison")).unwrap();
     fs::write(packs.join("maison/pack.json"), PACK).unwrap();
     fs::write(packs.join("maison/accueil.md"), "1. Accueillir.").unwrap();
+    // An operator's application of the catalogue of connectors (ADR-249).
+    let apps = std::env::temp_dir().join(format!("mimorya-check-apps-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&apps);
+    fs::create_dir_all(&apps).unwrap();
+    fs::write(apps.join("nova-classeurs.json"), APPLICATION).unwrap();
     let (_worker, _api) = (
         listening(RUN_QUEUE_LISTENER).await,
         listening(RUN_EVENTS_LISTENER).await,
@@ -78,6 +97,7 @@ async fn a_ready_installation_says_so_point_by_point() {
         ("MAIL_FROM", "Atelier Nova <no-reply@example.com>"),
         ("MIMORYA_PRODUCT_NAME", "Atelier Nova"),
         ("MIMORYA_SKILL_PACKS_DIR", packs.to_str().unwrap()),
+        ("MIMORYA_CONNECTOR_CATALOG_DIR", apps.to_str().unwrap()),
         ("LLM_PROVIDER", "anthropic"),
         ("ANTHROPIC_API_KEY", "cle-de-test"),
     ]);
@@ -125,6 +145,13 @@ async fn a_ready_installation_says_so_point_by_point() {
         "3 paquets de la plateforme ; de l’exploitant : « Maison » (1 compétence)"
     );
     let _ = fs::remove_dir_all(&packs);
+    assert_eq!(state("Catalogue d’applications"), State::Ready);
+    let platform = builtin_connectors().unwrap().len();
+    assert_eq!(
+        said("Catalogue d’applications"),
+        format!("{platform} applications de la plateforme ; de l’exploitant : « Classeurs Nova »")
+    );
+    let _ = fs::remove_dir_all(&apps);
     assert_eq!(state("Modèle de la plateforme"), State::Ready);
     assert!(said("Modèle de la plateforme").contains("a répondu en"));
     assert_eq!(model.requests().len(), 1);
@@ -157,6 +184,11 @@ async fn what_stops_the_platform_fails_the_check_and_says_what_to_do() {
         // A packs folder the API cannot read: the logo, a file.
         (
             "MIMORYA_SKILL_PACKS_DIR",
+            folder.join("logo.svg").to_str().unwrap(),
+        ),
+        // Nor a folder of applications.
+        (
+            "MIMORYA_CONNECTOR_CATALOG_DIR",
             folder.join("logo.svg").to_str().unwrap(),
         ),
         (
@@ -207,6 +239,12 @@ async fn what_stops_the_platform_fails_the_check_and_says_what_to_do() {
     assert!(
         packs.starts_with("MIMORYA_SKILL_PACKS_DIR : dossier ") && packs.contains("illisible"),
         "{packs}"
+    );
+    assert_eq!(state("Catalogue d’applications"), State::Failed);
+    let apps = said("Catalogue d’applications");
+    assert!(
+        apps.starts_with("MIMORYA_CONNECTOR_CATALOG_DIR : dossier ") && apps.contains("illisible"),
+        "{apps}"
     );
     assert_eq!(state("Modèle de la plateforme"), State::Failed);
     assert!(said("Modèle de la plateforme").contains("Le fournisseur est surchargé"));

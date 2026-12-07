@@ -26,6 +26,7 @@ pub mod local_files;
 pub mod mail_accounts;
 pub mod missions;
 pub mod notification_settings;
+pub mod operator_applications;
 pub mod password_reset;
 pub mod permission_catalog;
 pub mod personal_export;

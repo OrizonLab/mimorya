@@ -18979,3 +18979,69 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     - `apps/web/e2e/connector-catalog.spec.ts` : le catalogue ouvert, une application
       trouvée par son nom et par sa catégorie, l'application des tests ajoutée en un clic,
       relue à l'API, puis autorisée par Marc dans « Mon compte ».
+
+## ADR-249 — Le catalogue d'applications (étape 2a) : les applications de l'exploitant
+
+- **Statut** : accepté (2026-12-07)
+- **Contexte** : le catalogue d'applications (ADR-248) ne contient que les applications
+  livrées avec la plateforme. L'exploitant qui sert lui-même un serveur MCP à ses clients,
+  ou qui veut offrir celui d'un éditeur que la plateforme ne connaît pas encore, n'a que
+  l'ajout à la main, entreprise par entreprise, ou une nouvelle version de la plateforme.
+  ADR-248 laissait cette étape à plus tard, avec les documents de métadonnées du client
+  (CIMD) et les règles d'outils proposées par application, chacune fusionnée seule.
+- **Décision** :
+  - **un dossier lu au démarrage**, `MIMORYA_CONNECTOR_CATALOG_DIR`, comme les paquets de
+    compétences (ADR-234) : un fichier `<clé>.json` par application, au format même des
+    applications de la plateforme (`connectors.json`), la clé de la fiche celle que nomme le
+    fichier. Les fichiers cachés sont laissés ; un autre fichier qu'un `.json`, ou un
+    dossier, est refusé avant tout, nommé. La pile de production fixe le dossier à
+    `/etc/mimorya/connector-catalog` et y monte en lecture seule
+    `${MIMORYA_CONNECTOR_CATALOG_FOLDER:-./connector-catalog}` sur le service `api` ; vide, le
+    catalogue est celui de la plateforme. Seul le processus qui sert l'API lit le dossier :
+    il est seul à offrir le catalogue et à en ajouter une application ;
+  - **les mêmes règles que la plateforme** : une application de l'exploitant passe
+    `entry_problem` (textes bornés, préfixe, adresse sous les règles d'une adresse saisie
+    à la main, réseau privé seulement là où l'installation l'ouvre, documentation en
+    HTTPS), et le catalogue entier (`ConnectorCatalog`) refuse une clé ou un préfixe pris
+    deux fois. Les applications de l'exploitant viennent après celles de la plateforme,
+    dans l'ordre de leurs fichiers ;
+  - **des bornes de lecture** : un fichier de 16 Kio au plus, en UTF-8, 50 applications au
+    plus, la liste du dossier arrêtée un nom après cette borne (`local_files`) ;
+  - **un refus empêche le démarrage**, dit en français et préfixé de la variable, comme un
+    paquet refusé : un catalogue à moitié chargé laisserait l'exploitant croire ses
+    applications offertes. `mimorya-admin check-install` (ADR-223) dit le catalogue :
+    « 19 applications de la plateforme ; aucune de l'exploitant », ou les siennes par leur
+    nom, ou pourquoi il est refusé ;
+  - **rien ne change pour une entreprise** : une application de l'exploitant s'ajoute comme
+    une autre, marquée de sa clé (`catalog_connectors`, ADR-248), sous la même permission ;
+    ses textes ne passent pas le contrôle du vocabulaire, qui relit ceux de la plateforme.
+    Une application retirée du dossier ne retire rien à une entreprise qui l'a ajoutée : le
+    connecteur est le sien.
+- **Conséquences** :
+  - l'exploitant offre ses serveurs MCP à toutes les entreprises d'une installation, sans
+    reconstruire les images, en redémarrant le service `api` ; une erreur se voit au
+    démarrage ou à `check-install`, jamais au moment où un administrateur clique ;
+  - une version de la plateforme qui ajouterait une application de la même clé ou du même
+    préfixe qu'une de l'exploitant empêcherait l'API de démarrer et dirait laquelle : le
+    README conseille aux exploitants un début de clé et de préfixe qui leur est propre ;
+  - restent pour une étape suivante : les documents de métadonnées du client (CIMD) et les
+    règles d'outils proposées par application ;
+  - tests :
+    - `crates/api/src/services/operator_applications/tests.rs` : applications de
+      l'exploitant après celles de la plateforme, dans l'ordre de leurs fichiers, fichiers
+      cachés laissés ; dossier non lu par un processus qui ne sert pas l'API, illisible
+      sinon ; fichier qui n'est pas un `.json`, dossier nommé comme un fichier, dits avant
+      une application lue avant eux ; refus qui ne nomme la variable que si le dossier a été
+      lu ; fichier
+      trop lourd, en Latin-1, illisible, ou dont la clé n'est pas celle de son nom ;
+      adresse d'un réseau privé, clé ou préfixe d'une application de la plateforme ;
+      cinquante applications acceptées, une de plus refusée ;
+    - `crates/api/tests/connector_catalog_operator.rs` : l'application de l'exploitant
+      offerte en dernier, telle que sa fiche la décrit, ajoutée en un clic, le client de la
+      plateforme enregistré chez son éditeur ; clé prise, adresse hors du réseau permis et
+      dossier illisible empêchant le démarrage ;
+    - `crates/api/tests/installation_check.rs` : catalogue d'applications dit prêt avec
+      celle de l'exploitant, refusé sinon ; `crates/api/tests/configuration_files.rs` :
+      variable fixée par la pile, dossier décrit pour l'exploitant ;
+      `infra/docker/production-test.sh` : catalogue d'applications dit par
+      `check-install` dans la pile de production.

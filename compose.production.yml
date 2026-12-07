@@ -66,6 +66,9 @@ x-backend-environment: &backend-environment
   # Where the api reads the operator's skill packs (mounted from the host,
   # ADR-234).
   MIMORYA_SKILL_PACKS_DIR: /etc/mimorya/skill-packs
+  # Where the api reads the operator's applications of the catalogue of
+  # connectors (mounted from the host, ADR-249).
+  MIMORYA_CONNECTOR_CATALOG_DIR: /etc/mimorya/connector-catalog
   LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:-10}
   MIMORYA_DOCUMENT_QUOTA_MB: ${MIMORYA_DOCUMENT_QUOTA_MB:-1024}
   # Unset: Anthropic if ANTHROPIC_API_KEY is, otherwise no model.
@@ -162,6 +165,9 @@ services:
       # The operator's skill packs, read when it starts (ADR-234); an empty
       # folder adds none to the platform's.
       - ${MIMORYA_SKILL_PACKS_FOLDER:-./skill-packs}:/etc/mimorya/skill-packs:ro
+      # The operator's applications of the catalogue of connectors, read
+      # when it starts (ADR-249); an empty folder adds none.
+      - ${MIMORYA_CONNECTOR_CATALOG_FOLDER:-./connector-catalog}:/etc/mimorya/connector-catalog:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

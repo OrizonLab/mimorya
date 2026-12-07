@@ -44,6 +44,7 @@ use crate::services::embeddings::{EmbeddingServiceOptions, default_embedding_fac
 use crate::services::gateways::{GatewayService, GatewaySettings};
 use crate::services::invalidations::Invalidations;
 use crate::services::llm::{DecisionConfig, LlmServiceOptions, default_factory};
+use crate::services::operator_applications;
 use crate::services::personal_export::Exports;
 use crate::services::runs::{ApprovalNotifier, ConversationSummaries, LessonCapture, RunExecutor};
 use crate::services::skill_evaluations::EvaluationSlots;
@@ -272,8 +273,12 @@ pub async fn build_app(config: AppConfig, options: BuildOptions) -> anyhow::Resu
         config.skill_packs_folder.as_deref(),
         config.role.serves_http(),
     )?;
-    let connector_catalog = ConnectorCatalog::new(options.connector_catalog, connectors.network())
-        .map_err(anyhow::Error::msg)?;
+    let connector_catalog = operator_applications::load_catalog(
+        config.connector_catalog_folder.as_deref(),
+        config.role.serves_http(),
+        options.connector_catalog,
+        connectors.network(),
+    )?;
     let services = Arc::new(Services {
         brand,
         skill_catalog,

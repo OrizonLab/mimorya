@@ -107,6 +107,7 @@ pub async fn check(config: &AppConfig, probes: Probes) -> Report {
     }
     findings.push(settings::brand(config));
     findings.push(settings::skill_packs(config));
+    findings.push(settings::connector_catalog(config));
     findings.push(model::platform(config, probes.model).await);
     findings.push(prices::model_prices(config));
     if let Ok(db) = db {

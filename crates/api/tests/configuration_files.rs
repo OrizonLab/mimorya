@@ -31,7 +31,7 @@ use stack::{BACKEND, environment, repository};
 
 /// Read by the configuration, fixed by `compose.production.yml` itself: the
 /// operator never sets them.
-const FIXED_BY_THE_STACK: [(&str, &str); 8] = [
+const FIXED_BY_THE_STACK: [(&str, &str); 9] = [
     ("MIMORYA_ENV", "production, for every process of the stack"),
     (
         "SESSION_SECURE_COOKIE",
@@ -48,6 +48,10 @@ const FIXED_BY_THE_STACK: [(&str, &str); 8] = [
     (
         "MIMORYA_SKILL_PACKS_DIR",
         "/etc/mimorya/skill-packs, where the stack mounts MIMORYA_SKILL_PACKS_FOLDER",
+    ),
+    (
+        "MIMORYA_CONNECTOR_CATALOG_DIR",
+        "/etc/mimorya/connector-catalog, where the stack mounts MIMORYA_CONNECTOR_CATALOG_FOLDER",
     ),
 ];
 

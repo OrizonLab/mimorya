@@ -1,11 +1,13 @@
 //! What the configuration itself holds: the master key, the brand, the
-//! skill catalogue.
+//! skill catalogue, the catalogue of connectors.
 
+use mimorya_connectors::catalog::builtin_connectors;
 use mimorya_core::skill_catalog::builtin_packs;
 
 use super::{Finding, State};
 use crate::config::AppConfig;
 use crate::services::brand::{Brand, BrandImage};
+use crate::services::operator_applications;
 use crate::services::skill_packs::load_catalog;
 
 pub(super) fn master_key(config: &AppConfig) -> Finding {
@@ -84,6 +86,32 @@ pub(super) fn skill_packs(config: &AppConfig) -> Finding {
     } else {
         format!(
             "{platform} paquets de la plateforme ; de l’exploitant : {}",
+            operator.join(", ")
+        )
+    };
+    Finding::new(TOPIC, State::Ready, said)
+}
+
+/// The catalogue of connectors the API offers, the operator's applications
+/// read from their folder (ADR-249).
+pub(super) fn connector_catalog(config: &AppConfig) -> Finding {
+    const TOPIC: &str = "Catalogue d’applications";
+    let folder = config.connector_catalog_folder.as_deref();
+    let catalog =
+        match operator_applications::load_catalog(folder, true, Vec::new(), config.mcp_network) {
+            Ok(catalog) => catalog,
+            Err(error) => return Finding::new(TOPIC, State::Failed, format!("{error:#}")),
+        };
+    let platform = builtin_connectors().map_or(0, |entries| entries.len());
+    let operator: Vec<String> = catalog.entries()[platform..]
+        .iter()
+        .map(|entry| format!("« {} »", entry.name))
+        .collect();
+    let said = if operator.is_empty() {
+        format!("{platform} applications de la plateforme ; aucune de l’exploitant")
+    } else {
+        format!(
+            "{platform} applications de la plateforme ; de l’exploitant : {}",
             operator.join(", ")
         )
     };
