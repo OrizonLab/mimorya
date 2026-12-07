@@ -9,8 +9,8 @@ import { CatalogAdditionForm } from './catalog-addition-form';
 /**
  * One application of the catalogue of connectors (ADR-248): what the
  * assistant reaches there, who publishes it, and either the mark that the
- * company added it or what adds it. Without the master key, only a public
- * client, without a secret, can be added: nothing else would be kept.
+ * company added it or what adds it. Without the master key, none is
+ * added: neither its token or secret nor its authorizations would be kept.
  */
 export function CatalogApplicationItem({
   application,
@@ -23,7 +23,6 @@ export function CatalogApplicationItem({
   secretsAvailable: boolean;
   onChanged: () => void;
 }) {
-  const addable = secretsAvailable || application.authorization === 'client';
   const [adding, setAdding] = useState(false);
   // What its addition left to do, said until the tab is left.
   const [outcome, setOutcome] = useState<string | null>(null);
@@ -44,7 +43,7 @@ export function CatalogApplicationItem({
         </div>
         {application.added ? (
           <Badge tone="ok">Ajoutée</Badge>
-        ) : !addable ? (
+        ) : !secretsAvailable ? (
           <Badge>Clé maîtresse requise</Badge>
         ) : (
           !adding && (
@@ -69,11 +68,10 @@ export function CatalogApplicationItem({
       >
         Documentation de l’éditeur <ExternalLink className="size-3" aria-hidden />
       </a>
-      {adding && !application.added && (
+      {adding && secretsAvailable && !application.added && (
         <CatalogAdditionForm
           application={application}
           redirectUri={redirectUri}
-          secretsAvailable={secretsAvailable}
           onCancel={() => setAdding(false)}
           onAdded={(added) => {
             setAdding(false);

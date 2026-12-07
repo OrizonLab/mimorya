@@ -55,9 +55,9 @@ export function ConnectorCatalogSection({ onChanged }: { onChanged: () => void }
             <>
               {!catalog.secretsAvailable && (
                 <p className="rounded-lg bg-accent-soft p-2 text-xs">
-                  Sans clé maîtresse (MIMORYA_MASTER_KEY), la plateforme ne conserve ni jeton ni
-                  secret : seules les applications dont vous créez chez l’éditeur un client public,
-                  sans secret, peuvent s’ajouter. L’exploitant de la plateforme la configure.
+                  Sans clé maîtresse (MIMORYA_MASTER_KEY), la plateforme ne conserve ni jeton, ni
+                  secret, ni les autorisations que chacun donne : aucune application ne peut
+                  s’ajouter. L’exploitant de la plateforme la configure.
                 </p>
               )}
               <div className="flex flex-wrap gap-3">

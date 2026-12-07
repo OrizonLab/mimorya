@@ -18920,8 +18920,9 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     « Connecteurs », ouvre le catalogue : recherche sur le nom, l'éditeur, le résumé et la
     catégorie, filtre par catégorie, une fiche par application (comment elle s'autorise, « À
     savoir », « Documentation de l’éditeur ») et, une fois ajoutée, ce qui reste à faire ;
-    sans clé maîtresse, seule une application à client public s'ajoute, sans secret, et le
-    catalogue le dit (`secretsAvailable`) au lieu de demander ce qu'il ne garderait pas ;
+    sans clé maîtresse, aucune ne s'ajoute, pas même avec un client public : ni un jeton, ni
+    un secret, ni les autorisations données ensuite ne se garderaient ; le catalogue le dit
+    (`secretsAvailable`) au lieu de demander ce qu'il ne garderait pas ;
   - **une fois par entreprise, sous le verrou d'administration** : la marque est vérifiée
     dans la transaction qui crée le connecteur, avant son préfixe et son nom ; deux ajouts
     simultanés en font un, l'autre répondant « déjà ajoutée », l'index unique en dernier
@@ -18956,7 +18957,7 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     - `crates/api/tests/connector_catalog_rights.rs` : ni l'administrateur d'une équipe, ni
       une personne sans administration ne lisent ni n'ajoutent ; une application inconnue
       introuvable ; ce qui ne correspond pas à l'application refusé, rien d'ajouté ; sans
-      clé maîtresse, rien d'ajouté, et le catalogue le dit ; chaque entreprise ajoute pour
+      clé maîtresse, rien d'ajouté, pas même un client public, et le catalogue le dit ; chaque entreprise ajoute pour
       elle seule, sans voir ni atteindre le connecteur d'une autre ;
     - `crates/api/tests/connector_catalog_conflicts.rs` : un serveur ajouté à la main sous
       le préfixe ou le nom de l'application empêche son ajout, rien d'ajouté ni d'enregistré

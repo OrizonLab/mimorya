@@ -92,9 +92,9 @@ l’éditeur, comme le décrit la fiche ») ou un champ qui ne correspond pas à
 rien n'est ajouté. Le jeton et le secret ne se conservent qu'avec la clé maîtresse ; ils ne
 s'affichent plus ensuite, et ne figurent jamais dans le journal d'audit.
 
-Sans clé maîtresse, le catalogue le dit en tête : seules les applications « Un client à créer
-chez l’éditeur » s'ajoutent, avec un client public, sans secret, que l'éditeur doit permettre.
-Les autres portent « Clé maîtresse requise » au lieu du bouton « Ajouter ».
+Sans clé maîtresse, le catalogue le dit en tête et aucune application ne s'ajoute : ni son
+jeton, ni son secret, ni les autorisations que chacun donne ensuite ne se conserveraient.
+Chacune porte « Clé maîtresse requise » au lieu du bouton « Ajouter ».
 
 Une application ne s'ajoute pas non plus quand un connecteur de l'entreprise porte déjà son
 nom ou son préfixe, par exemple un serveur MCP ajouté à la main : « Un connecteur porte déjà

@@ -6,7 +6,8 @@
 //! the administrator created at the publisher — for the company or each
 //! person to authorize. A token, for an application authorized so, is
 //! typed with it. What the administrator types is checked before anything
-//! is created; a declaration the publisher's server refuses leaves the
+//! is created, and nothing is without the master key, which keeps every
+//! token, secret and authorization; a declaration the publisher's server refuses leaves the
 //! connector added, its reason said, to be declared again from its card.
 
 use mimorya_connectors::catalog::{CatalogAuthorization, ConnectorCatalog};
@@ -69,15 +70,12 @@ pub async fn add_catalog_connector(
         .find(key)
         .ok_or_else(|| DomainError::not_found("Application introuvable dans le catalogue"))?;
     let client = typed_as_asked(&application.authorization, &input)?;
-    if let Some(client) = &client {
-        if let Some(problem) = client.problem() {
-            return Err(DomainError::validation(problem).into());
-        }
-        // Nothing added that the declaration could not keep.
-        if client.needs_sealing() {
-            admin.secrets.require()?;
-        }
+    if let Some(problem) = client.as_ref().and_then(OAuthClient::problem) {
+        return Err(DomainError::validation(problem).into());
     }
+    // Nothing added that could not be used: a token, a client's secret
+    // and the authorizations given later are all kept sealed.
+    admin.secrets.require()?;
     // Refused there, under the administration lock, if the company added
     // it already.
     let id = create_mcp_connector(

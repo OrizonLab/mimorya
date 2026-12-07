@@ -659,9 +659,8 @@ export type ConnectorCatalog = { applications: Array<CatalogApplication>,
  */
 oauthRedirectUri: string,
 /**
- * Whether the server can seal a token or a secret
- * (`MIMORYA_MASTER_KEY`): without it, only an application whose
- * client, created at the publisher, is public can be added.
+ * Whether the server can seal a token, a secret or an authorization
+ * (`MIMORYA_MASTER_KEY`): without it, no application can be added.
  */
 secretsAvailable: boolean, };
 

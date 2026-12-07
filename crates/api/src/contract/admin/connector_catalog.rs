@@ -22,9 +22,8 @@ pub struct ConnectorCatalog {
     /// The platform's return address, which a client created at a
     /// publisher must accept.
     pub oauth_redirect_uri: String,
-    /// Whether the server can seal a token or a secret
-    /// (`MIMORYA_MASTER_KEY`): without it, only an application whose
-    /// client, created at the publisher, is public can be added.
+    /// Whether the server can seal a token, a secret or an authorization
+    /// (`MIMORYA_MASTER_KEY`): without it, no application can be added.
     pub secrets_available: bool,
 }
 

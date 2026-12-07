@@ -2,8 +2,8 @@
 //! refused (ADR-248): an administrator of some teams, or a person who
 //! administers nothing, neither reads the catalogue nor adds from it; an
 //! application it does not hold is not found; what is typed is what its
-//! authorization asks, or nothing is added; a secret to seal asks for the
-//! master key first. Each company adds for itself: one's connector is never
+//! authorization asks, or nothing is added; without the master key,
+//! nothing is added, a public client neither. Each company adds for itself: one's connector is never
 //! named in another's catalogue, nor stops it adding the same application.
 
 mod support;
@@ -116,7 +116,7 @@ async fn what_is_typed_is_what_the_application_asks_or_nothing_is_added() {
 
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
-async fn a_secret_to_seal_asks_for_the_master_key_first() {
+async fn without_the_master_key_nothing_is_added() {
     let authority = FakeAuthorizationServer::start().await;
     let server = serve_oauth_mcp_http(&authority, OAuthQuirk::None).await;
     let url = serve_demo_docs_http(Some(TOKEN)).await;
@@ -137,6 +137,8 @@ async fn a_secret_to_seal_asks_for_the_master_key_first() {
             "saisie",
             json!({ "clientId": CLIENT_ID, "clientSecret": CLIENT_SECRET }),
         ),
+        // A public client too: no one could authorize it.
+        ("saisie", json!({ "clientId": CLIENT_ID })),
         ("jeton", json!({ "token": TOKEN })),
     ] {
         let refused = try_add(&paul, key, typed).await;
