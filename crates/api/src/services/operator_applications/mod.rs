@@ -7,6 +7,7 @@
 //! read stops the start, said in French, as a refused skill pack does
 //! (ADR-234).
 
+use std::fs;
 use std::path::Path;
 
 use anyhow::bail;
@@ -31,12 +32,17 @@ pub fn load_catalog(
     added: Vec<CatalogConnector>,
     network: NetworkPolicy,
 ) -> anyhow::Result<ConnectorCatalog> {
-    let mut operator = match (folder, serves_http) {
-        (Some(folder), true) => read_folder(folder)?,
-        _ => Vec::new(),
+    let (mut operator, read) = match (folder, serves_http) {
+        (Some(folder), true) => (read_folder(folder)?, true),
+        _ => (Vec::new(), false),
     };
     operator.extend(added);
-    ConnectorCatalog::new(operator, network).map_err(|problem| anyhow::anyhow!("{KEY} : {problem}"))
+    // The folder named only when it was read: a refusal without it is the
+    // platform's own catalogue's, or a test's.
+    ConnectorCatalog::new(operator, network).map_err(|problem| match read {
+        true => anyhow::anyhow!("{KEY} : {problem}"),
+        false => anyhow::anyhow!(problem),
+    })
 }
 
 /// The applications the folder holds, in the order of their files, or why
@@ -45,9 +51,13 @@ pub fn read_folder(folder: &Path) -> anyhow::Result<Vec<CatalogConnector>> {
     let shown = folder.display();
     let names = visible_names(folder, MAX_APPLICATIONS)
         .map_err(|problem| anyhow::anyhow!("{KEY} : dossier {shown} {problem}"))?;
-    // What is not an application's file is said first: a stray file among
-    // fifty applications is not a fifty-first one.
-    if let Some(stray) = names.iter().find(|name| !name.ends_with(EXTENSION)) {
+    // What is not an application's file is said first: a stray file or a
+    // folder among fifty applications is not a fifty-first one.
+    let stray = names.iter().find(|name| {
+        !name.ends_with(EXTENSION)
+            || !fs::metadata(folder.join(name)).is_ok_and(|kind| kind.is_file())
+    });
+    if let Some(stray) = stray {
         bail!(
             "{KEY} : « {stray} » n’est pas un fichier {EXTENSION} ; une application est un \
              fichier <clé>{EXTENSION}"

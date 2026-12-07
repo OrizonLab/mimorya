@@ -293,8 +293,8 @@ docker compose --env-file .env.production -f compose.production.yml exec api \
 
 Elle passe en revue la base et ses migrations, la clé maître, le domaine et son
 certificat, le relais SMTP (avec `--mail-to`, un e-mail d'essai part à cette adresse),
-l'archive des WAL, les workers, la marque, le catalogue de compétences et le modèle de la
-plateforme. Chaque point est
+l'archive des WAL, les workers, la marque, le catalogue de compétences, le catalogue
+d'applications et le modèle de la plateforme. Chaque point est
 `OK`, `À FAIRE` (la plateforme sert, mais il manque quelque chose) ou `ÉCHEC` (à corriger
 avant d'ouvrir : elle ne peut pas servir, ou ne protège plus ses données), avec ce qu'il
 faut faire. La commande échoue tant qu'un point est en `ÉCHEC`. `--call-model` ajoute un
@@ -409,7 +409,8 @@ exemples) :
   `commerce`, `files`, `development` ou `automation` ;
 - `url` : le serveur MCP, en `https://`, sous les mêmes règles qu'une adresse saisie dans
   l'administration (un réseau privé seulement avec `MIMORYA_MCP_ALLOW_PRIVATE_NETWORK`) ;
-  `prefix` : celui des noms de ses outils, de 2 à 16 minuscules et chiffres ;
+  `prefix` : celui des noms de ses outils, une minuscule puis des minuscules ou des
+  chiffres, de 2 à 16, sans tiret ;
 - `authorization` : `registered`, la plateforme enregistre son propre client OAuth chez
   l'éditeur ; `client`, avec un client OAuth que l'administrateur crée chez l'éditeur en
   suivant `steps` (600 caractères au plus) ; pour l'un et l'autre, `holder` dit qui
@@ -425,9 +426,9 @@ pourquoi, si une application est refusée ; les fichiers doivent être lisibles 
 10001 (`chmod -R a+rX connector-catalog`), un changement de fichier demande un redémarrage
 de l'API, et `mimorya-admin check-install` relit le dossier avant. Retirer une application
 ne retire rien aux entreprises qui l'ont ajoutée : le connecteur est le leur. Donnez à vos
-clés et à vos préfixes un début qui vous est propre (`nova-…`) : une version de la
-plateforme qui ajouterait une application de la même clé ou du même préfixe empêcherait
-l'API de démarrer et dirait laquelle.
+clés et à vos préfixes un début qui vous est propre (`nova-…` pour une clé, `nova…` pour un
+préfixe) : une version de la plateforme qui ajouterait une application de la même clé ou du
+même préfixe empêcherait l'API de démarrer et dirait laquelle.
 
 ### Sauvegardes
 

@@ -105,11 +105,13 @@ fn what_is_not_an_application_s_file_is_refused() {
         said.contains("« lisez-moi.txt » n’est pas un fichier .json"),
         "{said}"
     );
-    let path = folder("subfolder", &[]);
-    fs::create_dir(path.join("classeur.json")).unwrap();
+    // A folder named as an application's file: said before an application
+    // read ahead of it, unreadable as it is.
+    let path = folder("subfolder", &[("a-classeur.json", b"{")]);
+    fs::create_dir(path.join("b-classeur.json")).unwrap();
     let said = refused(path);
     assert!(
-        said.contains("classeur.json : ce n’est pas un fichier"),
+        said.contains("« b-classeur.json » n’est pas un fichier .json"),
         "{said}"
     );
 }
@@ -198,4 +200,18 @@ fn the_folder_holds_fifty_applications_at_most() {
     let _ = fs::remove_dir_all(&path);
     let said = refused(folder("too-many", &named));
     assert!(said.contains("plus de 50 applications dans"), "{said}");
+}
+
+#[test]
+fn a_refusal_names_the_folder_only_when_it_was_read() {
+    let mut github = builtin_connectors().unwrap().remove(0);
+    github.name = "Une autre".into();
+    let said = format!(
+        "{:#}",
+        load_catalog(None, true, vec![github.clone()], NetworkPolicy::default()).unwrap_err()
+    );
+    assert_eq!(
+        said,
+        format!("« {} » : clé déjà prise dans le catalogue", github.key)
+    );
 }

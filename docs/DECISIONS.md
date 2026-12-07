@@ -19030,7 +19030,9 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     - `crates/api/src/services/operator_applications/tests.rs` : applications de
       l'exploitant après celles de la plateforme, dans l'ordre de leurs fichiers, fichiers
       cachés laissés ; dossier non lu par un processus qui ne sert pas l'API, illisible
-      sinon ; fichier qui n'est pas un `.json`, dossier à la place d'un fichier ; fichier
+      sinon ; fichier qui n'est pas un `.json`, dossier nommé comme un fichier, dits avant
+      une application lue avant eux ; refus qui ne nomme la variable que si le dossier a été
+      lu ; fichier
       trop lourd, en Latin-1, illisible, ou dont la clé n'est pas celle de son nom ;
       adresse d'un réseau privé, clé ou préfixe d'une application de la plateforme ;
       cinquante applications acceptées, une de plus refusée ;

@@ -1,7 +1,8 @@
 //! The whole catalogue of connectors (ADR-248): the platform's applications
-//! (`builtin.rs`), then those a test adds for its simulated servers. Each
-//! passes the rules of an entry, and no two share a key or a prefix: the
-//! catalogue is refused whole otherwise.
+//! (`builtin.rs`), then those given after them — the operator's (ADR-249),
+//! those a test adds for its simulated servers. Each passes the rules of an
+//! entry, and no two share a key or a prefix: the catalogue is refused whole
+//! otherwise.
 
 use std::collections::HashSet;
 

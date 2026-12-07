@@ -174,7 +174,8 @@ Copiez la clé maître et `.env.production` entier dans votre gestionnaire de se
 perdue, la clé maître rend illisibles les clés de modèle et les jetons des entreprises, et
 le journal d'audit ne se vérifie plus. Pour la marque de l'installation (nom, couleurs,
 logo), voir le README, « Marque de l'installation » (ADR-222) ; pour offrir vos propres
-compétences aux entreprises, « Paquets de compétences de l'exploitant » (ADR-234). Un modèle
+compétences aux entreprises, « Paquets de compétences de l'exploitant » (ADR-234), et vos
+propres serveurs MCP, « Applications de l'exploitant » (ADR-249). Un modèle
 que la plateforme ne tarife pas (servi par Ollama ou un fournisseur compatible OpenAI) compte
 pour rien tant que `MIMORYA_MODEL_PRICES` ne lui donne pas de prix (ADR-243). Chaque
 entreprise lit tous ces noms et ces prix dans « Consommation » : n'y mettez pas un nom
