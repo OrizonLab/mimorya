@@ -227,6 +227,12 @@ La commande dit chaque point `OK`, `À FAIRE` ou `ÉCHEC`, avec ce qu'il faut fa
 | Modèle de la plateforme  | `À FAIRE` tant qu'il n'est pas appelé                      |
 | Prix des modèles         | `OK`, le modèle de la plateforme a un prix                 |
 
+Lancée juste après `docker compose up -d`, la commande attend environ une minute au plus que
+l'API, qui démarre encore, réponde derrière le reverse proxy, sans rien afficher pendant ce
+temps. Si le reverse proxy répond encore `502`, `503` ou `504` au bout d'une minute,
+`Domaine et certificat` est en `ÉCHEC` : regardez `docker compose ps api` et
+`docker compose logs --tail 50 api`.
+
 Une fois, vérifiez la clé d'Anthropic par un vrai appel (facturé, quelques jetons) :
 
 ```bash
