@@ -112,6 +112,9 @@ test('the risk its server declares of a tool is proposed, then saved', async ({ 
   await expect(
     card.getByText('Proposé : « Lecture », le serveur déclare que cet outil ne fait que lire.'),
   ).toBeVisible();
+  await expect(
+    card.getByText(/proposé pour 1 outil\(s\), dont 1 moins strict\(s\)\. Il ne s’applique/),
+  ).toBeVisible();
   await card.getByRole('button', { name: 'Reprendre les risques proposés' }).click();
   await expect(risk).toHaveValue('read');
   await expect(card.getByText(/^Proposé :/)).toHaveCount(0);

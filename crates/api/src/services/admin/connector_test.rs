@@ -7,12 +7,13 @@
 //! it went then says as much of their authorization as of the server: not
 //! recorded on the instance nor retried for everyone, unless its policies,
 //! the server's own, cannot be read (ADR-174). For an application of the
-//! catalogue, each tool comes with the risk its server declares, proposed,
-//! never applied (ADR-250).
+//! catalogue still at the address the catalogue gives it, each tool comes
+//! with the risk its server declares, proposed, never applied (ADR-250).
 
 use std::collections::HashMap;
 
 use mimorya_agent::tools::ToolOverride;
+use mimorya_connectors::catalog::ConnectorCatalog;
 use mimorya_core::DomainError;
 use mimorya_core::autonomy::ToolRisk;
 use mimorya_db::repositories::audit::append_audit;
@@ -58,10 +59,13 @@ pub struct ConnectorTestOutcome {
     pub error: Option<String>,
 }
 
+/// Tests the connector `id`, its tools proposed the risk their server
+/// declares when it is still the server `applications` name for it.
 pub async fn test_connector(
     admin: &ConnectorAdmin<'_>,
     access: &AccessContext,
     id: Uuid,
+    applications: &ConnectorCatalog,
 ) -> anyhow::Result<ConnectorTestOutcome> {
     access.require_tenant_wide(PERMISSION)?;
     let tenant_id = access.subject.tenant_id;
@@ -93,10 +97,9 @@ pub async fn test_connector(
     };
     let user_id = access.subject.user_id;
     let credential = credential_for(&mut tx, admin.secrets, &instance, user_id).await?;
-    // A server the platform or its operator chose: what it declares of its
-    // tools is worth proposing; any other's is not (ADR-250).
-    let proposing = catalog_key_of(&mut tx, id).await?.is_some();
+    let added_from = catalog_key_of(&mut tx, id).await?;
     tx.commit().await?;
+    let proposing = proposes(&instance.config, added_from.as_deref(), applications);
     let (credential, own) = match credential {
         CredentialFor::Shared(credential) => (credential, false),
         CredentialFor::Own { credential, .. } => (credential, true),
@@ -168,6 +171,18 @@ pub async fn test_connector(
     Ok(outcome)
 }
 
+/// Whether the server of a connector configured as `config`, added from
+/// the application `added_from`, has what it declares of its tools
+/// proposed: the server the platform or its operator chose for that
+/// application, still at its address in the catalogue in force. Any other's
+/// is not: a server typed by hand, a connector moved to another address, an
+/// application gone from the catalogue (ADR-250).
+fn proposes(config: &Value, added_from: Option<&str>, applications: &ConnectorCatalog) -> bool {
+    added_from
+        .and_then(|key| applications.find(key))
+        .is_some_and(|application| config["url"].as_str() == Some(application.url.as_str()))
+}
+
 /// Starts a fresh instance as a run would, lists its tools with the policy
 /// `effective` gives them (from their names), and, when `proposing`, the
 /// risk each declares, then releases it. The token never appears in the
@@ -220,5 +235,28 @@ fn tested(info: &mimorya_core::tools::ToolInfo, policy: Option<&ToolOverride>) -
             .and_then(|p| p.permissions.clone())
             .unwrap_or_else(|| info.required_permissions.clone()),
         proposed_risk: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use mimorya_connectors::outbound::NetworkPolicy;
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn only_an_application_still_at_its_address_proposes() {
+        let applications = ConnectorCatalog::new(Vec::new(), NetworkPolicy::default()).unwrap();
+        let github = applications.find("github").unwrap();
+        let at_its_address = json!({ "url": github.url });
+        assert!(proposes(&at_its_address, Some("github"), &applications));
+        // Typed by hand, at the very address.
+        assert!(!proposes(&at_its_address, None, &applications));
+        // Moved elsewhere, or its application gone from the catalogue.
+        let moved = json!({ "url": "https://mcp.ailleurs.example/mcp" });
+        assert!(!proposes(&moved, Some("github"), &applications));
+        assert!(!proposes(&at_its_address, Some("retiree"), &applications));
+        assert!(!proposes(&json!({}), Some("github"), &applications));
     }
 }

@@ -1,7 +1,8 @@
 //! The risks the server of an application of the catalogue declares of its
 //! tools (ADR-250): proposed when an administrator tests the connector,
 //! never in force until saved; then saved as any rule is. A server typed by
-//! hand proposes none, even one declaring the same, nor does its trial.
+//! hand proposes none, even one declaring the same, nor does its trial; nor
+//! does an application's connector moved to another address.
 
 mod support;
 
@@ -114,6 +115,33 @@ async fn a_server_typed_by_hand_proposes_nothing() {
     // Added, then tested: none either, the same server as the catalogue's.
     let body = mcp_body("Fichiers saisis", "saisi", &url, Some(TOKEN));
     let id = add_by_hand(&paul, body).await;
+    let tools = tested(&paul, &id).await;
+    assert_eq!(tools.len(), 4);
+    assert!(
+        tools.values().all(|(_, proposed)| proposed.is_null()),
+        "{tools:?}"
+    );
+    let deleted = paul.delete(&format!("/admin/connectors/{id}")).await;
+    assert_eq!(deleted.status, StatusCode::OK, "{}", deleted.text());
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn an_application_moved_to_another_server_proposes_nothing() {
+    let url = serve_mcp_http(Some(TOKEN), Quirk::AnnotatedTools).await;
+    let api = start(vec![application("ailleurs", "ailleurs", &url, token())]).await;
+    let paul = api.sign_in(user::PAUL).await;
+    let added = add(&paul, "ailleurs", json!({ "token": TOKEN })).await;
+    let id = added["id"].as_str().expect("id").to_string();
+    let tools = tested(&paul, &id).await;
+    assert_eq!(tools["mcp_ailleurs_list_files"].1, json!("read"));
+
+    // Still marked with its application, but at an address the catalogue
+    // does not give it: any server may say its tools only read.
+    let elsewhere = serve_mcp_http(Some(TOKEN), Quirk::AnnotatedTools).await;
+    let moved = json!({ "url": elsewhere, "token": TOKEN });
+    let saved = paul.patch(&format!("/admin/connectors/{id}"), moved).await;
+    assert_eq!(saved.status, StatusCode::OK, "{}", saved.text());
     let tools = tested(&paul, &id).await;
     assert_eq!(tools.len(), 4);
     assert!(

@@ -54,6 +54,10 @@ export function ToolPolicies({
   const proposed = Object.values(policies).filter(
     (t) => t.proposedRisk !== null && t.proposedRisk !== t.risk,
   );
+  // Risks run from harmless to irreversible: one taken lower asks for
+  // fewer validations, which the administrator is told before taking it.
+  const rank = (risk: ToolRisk) => data.risks.indexOf(risk);
+  const lowered = proposed.filter((t) => t.proposedRisk && rank(t.proposedRisk) < rank(t.risk));
 
   function adoptProposals() {
     setPolicies((current) =>
@@ -105,9 +109,10 @@ export function ToolPolicies({
       {proposed.length > 0 && (
         <div className="flex flex-col gap-2 rounded-lg border border-line p-3 text-sm">
           <p>
-            Le serveur de l’application déclare ce que font certains de ses outils : un risque est
-            proposé pour {proposed.length} outil(s). Il ne s’applique qu’une fois les règles
-            enregistrées.
+            Le serveur de l’application déclare ce que font certains de ses outils : un autre risque
+            que celui choisi est proposé pour {proposed.length} outil(s)
+            {lowered.length > 0 && `, dont ${lowered.length} moins strict(s)`}. Il ne s’applique
+            qu’une fois les règles enregistrées.
           </p>
           <Button variant="secondary" className="w-fit" onClick={adoptProposals}>
             Reprendre les risques proposés
@@ -132,6 +137,11 @@ export function ToolPolicies({
             <div className="flex flex-col gap-1 self-start">
               <Select
                 aria-label={`Risque de ${tool.name}`}
+                aria-describedby={
+                  tool.proposedRisk && tool.proposedRisk !== tool.risk
+                    ? `proposal-${tool.name}`
+                    : undefined
+                }
                 value={tool.risk}
                 onChange={(e) => change(tool.name, { risk: e.target.value as ToolRisk })}
               >
@@ -142,7 +152,7 @@ export function ToolPolicies({
                 ))}
               </Select>
               {tool.proposedRisk && tool.proposedRisk !== tool.risk && (
-                <span className="text-xs text-muted">
+                <span id={`proposal-${tool.name}`} className="text-xs text-muted">
                   Proposé : « {RISK_LABELS[tool.proposedRisk]?.label ?? tool.proposedRisk} »,{' '}
                   {DECLARED[tool.proposedRisk] ?? 'd’après ce que déclare le serveur'}.
                 </span>

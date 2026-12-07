@@ -19074,18 +19074,24 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     celui de la règle enregistrée, ou « Modification » sans règle, jusqu'à ce que
     l'administrateur enregistre les règles. Aucune consigne, compétence ou mémoire n'y
     touche : seul l'administrateur décide d'un risque ;
-  - **pour une application du catalogue seulement** : un connecteur marqué de son
-    application (`catalog_key`, ADR-248), celle de la plateforme ou de l'exploitant, dont
-    la plateforme ou l'exploitant a choisi le serveur officiel. Un serveur saisi à la main,
-    même le même, ne propose rien, ni à son test ni à son essai avant l'ajout : n'importe
-    quel serveur peut se dire en lecture seule ;
+  - **pour une application du catalogue seulement, à son adresse** : un connecteur marqué
+    de son application (`catalog_key`, ADR-248), celle de la plateforme ou de l'exploitant,
+    dont la plateforme ou l'exploitant a choisi le serveur officiel, et dont l'adresse est
+    encore celle que le catalogue en vigueur donne à cette application. Un serveur saisi à
+    la main, même le même, ne propose rien, ni à son test ni à son essai avant l'ajout ; ni
+    un connecteur du catalogue que « Modifier » a déplacé vers une autre adresse, ni celui
+    d'une application que l'exploitant a retirée de son dossier (ADR-249) : n'importe quel
+    serveur peut se dire en lecture seule. La marque reste sur le connecteur, qui demeure
+    « Ajoutée » dans le catalogue ;
   - **à chaque test** : la proposition suit ce que le serveur déclare au moment du test,
     même quand une autre règle a été enregistrée : l'administrateur voit où sa règle s'en
     écarte ;
-  - **l'interface** : sous le risque d'un outil dont la proposition diffère du formulaire,
-    « Proposé : « Lecture », le serveur déclare que cet outil ne fait que lire. » (ou
-    qu'il ajoute sans rien supprimer, ou qu'il peut supprimer ou écraser des données) ;
-    au-dessus des outils, combien en ont une, et « Reprendre les risques proposés », qui ne
+  - **l'interface** : sous le risque d'un outil, quand la proposition diffère du risque
+    choisi dans le formulaire, « Proposé : « Lecture », le serveur déclare que cet outil ne
+    fait que lire. » (ou qu'il ajoute sans rien supprimer, ou qu'il peut supprimer ou
+    écraser des données), relié au menu du risque ; au-dessus des outils, combien en ont
+    une qui diffère, dont combien moins strictes que le risque choisi (une règle plus
+    stricte enregistrée serait abaissée), et « Reprendre les risques proposés », qui ne
     change que le formulaire : rien ne s'applique avant « Enregistrer les règles des
     outils », tracé comme tout changement de règle (ADR-160).
 - **Conséquences** :
@@ -19102,7 +19108,10 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     - `crates/api/tests/connector_catalog_tool_risks.rs` : les risques que déclare le
       serveur d'une application proposés à son test, aucun en vigueur, puis enregistrés et
       en vigueur ; proposés de nouveau quand une autre règle est enregistrée ; le même
-      serveur saisi à la main ne proposant rien, ni à son essai ni à son test ;
+      serveur saisi à la main ne proposant rien, ni à son essai ni à son test ; le
+      connecteur d'une application déplacé vers un autre serveur ne proposant plus rien ;
+      `crates/api/src/services/admin/connector_test.rs` : proposé seulement pour une
+      application du catalogue en vigueur, à l'adresse qu'il lui donne ;
     - `apps/web/e2e/connector-catalog.spec.ts` : le risque proposé de l'outil de
       l'application des tests montré au test du connecteur, repris en un clic, enregistré
       et relu à l'API.

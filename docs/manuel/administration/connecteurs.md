@@ -165,13 +165,19 @@ risque ni ses permissions. La description d'une opération d'API REST se change 
 déclaration, pas ici.
 
 Pour une application ajoutée du catalogue, la plateforme lit aussi ce que son serveur
-déclare de chaque outil et en propose le risque, sous le menu du risque : « Proposé :
-« Lecture », le serveur déclare que cet outil ne fait que lire. », ou « Modification » pour
-un outil qui ajoute sans rien supprimer, ou « Irréversible » pour un outil qui peut
-supprimer ou écraser des données. Un outil dont le serveur ne dit rien n'a pas de
-proposition. « Reprendre les risques proposés » les reporte dans le formulaire ; rien ne
-s'applique avant « Enregistrer les règles des outils ». Un serveur MCP ajouté à la main ne
-propose rien, même le même serveur : n'importe quel serveur peut se dire en lecture seule.
+déclare de chaque outil et en propose le risque. Quand il diffère du risque choisi, la
+proposition s'affiche sous le menu du risque : « Proposé : « Lecture », le serveur déclare
+que cet outil ne fait que lire. », ou « Modification » pour un outil qui ajoute sans rien
+supprimer, ou « Irréversible » pour un outil qui peut supprimer ou écraser des données. Un
+outil dont le serveur ne dit rien n'a pas de proposition. Au-dessus des outils, la carte dit
+combien de propositions diffèrent du risque choisi, et combien sont moins strictes : les
+reprendre abaisserait une règle plus stricte. « Reprendre les risques proposés » les reporte
+dans le formulaire ; rien ne s'applique avant « Enregistrer les règles des outils ».
+
+Un serveur MCP ajouté à la main ne propose rien, même le même serveur : n'importe quel
+serveur peut se dire en lecture seule. De même, une application du catalogue déplacée vers
+une autre adresse par « Modifier », ou retirée du catalogue par l'exploitant, ne propose
+plus rien.
 
 Le formulaire des règles repart de chaque nouveau test. Après « Modifier », les résultats du
 test précédent disparaissent : testez de nouveau avant de changer les règles.
