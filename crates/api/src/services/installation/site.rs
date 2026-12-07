@@ -138,9 +138,9 @@ mod tests {
         assert!(refused.said.contains("la pile est-elle entière"));
     }
 
-    /// A site whose proxy answers 502 to the first `starting` requests,
-    /// then its API: its address and how many requests it saw.
-    async fn starting_site(starting: usize) -> (String, Arc<AtomicUsize>) {
+    /// A site that answers `first` to its first `starting` requests, then
+    /// its API: its address and how many requests it saw.
+    async fn starting_site(starting: usize, first: u16) -> (String, Arc<AtomicUsize>) {
         let seen = Arc::new(AtomicUsize::new(0));
         let counted = seen.clone();
         let app = Router::new().route(
@@ -149,7 +149,7 @@ mod tests {
                 let seen = counted.fetch_add(1, Ordering::SeqCst);
                 async move {
                     if seen < starting {
-                        StatusCode::BAD_GATEWAY
+                        StatusCode::from_u16(first).unwrap()
                     } else {
                         StatusCode::OK
                     }
@@ -173,17 +173,42 @@ mod tests {
 
     #[tokio::test]
     async fn an_api_still_starting_behind_its_proxy_is_waited_for() {
-        let (origin, seen) = starting_site(2).await;
         let web = direct();
         let pause = Duration::from_millis(10);
-        let found = reachable_within(&origin, &web, Duration::from_secs(5), pause).await;
-        assert_eq!(found.state, State::ToComplete, "{}", found.said);
-        assert_eq!(seen.load(Ordering::SeqCst), 3);
+        for proxy in [502, 503, 504] {
+            let (origin, seen) = starting_site(2, proxy).await;
+            let found = reachable_within(&origin, &web, Duration::from_secs(5), pause).await;
+            assert_eq!(found.state, State::ToComplete, "{proxy}: {}", found.said);
+            assert_eq!(seen.load(Ordering::SeqCst), 3, "{proxy}");
+        }
+    }
+
+    #[tokio::test]
+    async fn anything_else_is_said_at_once() {
+        let web = direct();
+        let pause = Duration::from_millis(10);
+        for status in [500, 404] {
+            let (origin, seen) = starting_site(usize::MAX, status).await;
+            let found = reachable_within(&origin, &web, Duration::from_secs(5), pause).await;
+            assert_eq!(found.state, State::Failed);
+            let said = format!("répond {status} : la pile est-elle entière");
+            assert!(found.said.contains(&said), "{}", found.said);
+            assert_eq!(seen.load(Ordering::SeqCst), 1, "{status}");
+        }
+        // Nothing listening: said at once too, never waited for.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let closed = format!("http://{}", listener.local_addr().unwrap());
+        drop(listener);
+        let started = Instant::now();
+        let found = reachable_within(&closed, &web, Duration::from_secs(5), pause).await;
+        assert_eq!(found.state, State::Failed);
+        assert!(found.said.contains("injoignable"), "{}", found.said);
+        assert!(started.elapsed() < Duration::from_secs(5));
     }
 
     #[tokio::test]
     async fn an_api_that_never_answers_is_said_after_the_wait() {
-        let (origin, seen) = starting_site(usize::MAX).await;
+        let (origin, seen) = starting_site(usize::MAX, 502).await;
         let web = direct();
         let pause = Duration::from_millis(20);
         let found = reachable_within(&origin, &web, Duration::from_millis(100), pause).await;

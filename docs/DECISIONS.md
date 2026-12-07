@@ -16944,6 +16944,19 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
 - **Complément (suites de la bêta)** : le délai d'une minute de l'appel au modèle a son
   test, sur l'horloge de tokio arrêtée : un modèle qui ne répond pas fait échouer le point
   au bout de cette minute, et pas avant (`installation::model`).
+- **Complément (mise à jour de la bêta, 2026-12-07)** : lancée juste après
+  `docker compose up -d`, comme le guide le dit, la commande trouvait le reverse proxy
+  debout et l'API derrière lui encore en démarrage, et disait `502`. Le point « Domaine et
+  certificat » attend désormais une API qui démarre : tant que le domaine répond `502`,
+  `503` ou `504`, il essaie de nouveau toutes les trois secondes, une minute au plus (et
+  une dernière requête de quinze secondes au plus). Au-delà, il dit en échec que le reverse
+  proxy répond, mais pas l'API derrière lui, et où regarder (`docker compose ps api`,
+  `docker compose logs --tail 50 api`). Tout le reste (domaine injoignable, certificat non
+  reconnu, autre statut) est dit aussitôt, comme avant : le test de la pile de production,
+  dont le domaine `localhost` est injoignable depuis la pile, n'attend pas. Tests :
+  `installation::site` (une API qui répond `502`, `503` ou `504` deux fois puis répond est
+  attendue, en trois requêtes ; une qui ne répond jamais est dite en échec sans dépasser
+  l'attente ; `500`, `404` et un port fermé sont dits à la première requête).
 
 ## ADR-224 — Guide d'installation, recette et première version de bêta (bêta, étape 4)
 
