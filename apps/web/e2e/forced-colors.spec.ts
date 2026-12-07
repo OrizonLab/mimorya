@@ -26,6 +26,7 @@ test('the marks drawn over checkboxes and radios stay visible in forced colors',
     enabled: true,
     risk: 'read',
     permissions: ['connector:use'],
+    proposedRisk: null,
   };
   await page.emulateMedia({ forcedColors: 'active' });
   await page.route('**/api/admin/connectors/*/test', (route) =>

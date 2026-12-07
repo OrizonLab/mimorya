@@ -94,6 +94,7 @@ test('an MCP server is tried before it is added, and nothing is saved', async ({
             enabled: true,
             risk: 'write',
             permissions: ['connector:use'],
+            proposedRisk: null,
           },
         ],
       } satisfies ConnectorTest,
@@ -124,6 +125,7 @@ test('a tool’s description is replaced from its rules, then given back to the 
     enabled: true,
     risk: 'read',
     permissions: ['connector:use'],
+    proposedRisk: null,
   });
   // The server is never reached: each test gets the answer given here, the
   // second one with the replacement the API would then report.

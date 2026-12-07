@@ -148,7 +148,7 @@ Repères à l'intérieur des crates :
   ADR-241)),
   `agent/src/testing/` (fonctionnalité `testing`).
 - `connectors/src/demo_interventions/` (données, planning, accès, `tools/` un fichier
-  par outil), `connectors/src/mcp/` (dont son client HTTP, qui lit les réponses des
+  par outil), `connectors/src/mcp/` (dont le risque que déclare un serveur de chaque outil, proposé à l'administrateur pour une application du catalogue seulement, `annotations.rs`, ADR-250, son client HTTP, qui lit les réponses des
   serveurs dans leurs bornes, `http/`, ADR-161, et le ping qui suit un appel échoué
   sans réponse du serveur, la session dite perdue s'il n'y répond pas, et sa fin datée,
   `liveness.rs`, ADR-164, ADR-165, et les règles de son autorisation OAuth : refus lu,

@@ -312,6 +312,13 @@ pub trait Tool: Send + Sync {
         None
     }
 
+    /// The risk the tool's source declares of it, an MCP server's
+    /// annotations (ADR-250): never applied, only proposed to an
+    /// administrator, who alone sets a tool's risk.
+    fn declared_risk(&self) -> Option<ToolRisk> {
+        None
+    }
+
     /// Runs the tool with an input returned by `parse_input`. An error is
     /// reported to the model as a failed call.
     async fn execute(&self, input: Value, ctx: &ToolContext) -> anyhow::Result<ToolResult>;

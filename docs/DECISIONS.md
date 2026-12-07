@@ -19045,3 +19045,64 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
       variable fixée par la pile, dossier décrit pour l'exploitant ;
       `infra/docker/production-test.sh` : catalogue d'applications dit par
       `check-install` dans la pile de production.
+
+## ADR-250 — Le catalogue d'applications (étape 2b) : les risques que déclare le serveur, proposés
+
+- **Statut** : accepté (2026-12-07)
+- **Contexte** : une application ajoutée du catalogue (ADR-248) a des outils qui, tant
+  qu'aucune règle ne les associe, ont tous le risque « Modification » : chaque appel attend
+  une validation humaine, même pour lire. L'administrateur doit tester le connecteur puis
+  régler chaque outil, souvent des dizaines, sans savoir ce que fait chacun. Or la
+  spécification MCP permet à un serveur de dire ce que fait un outil
+  (`annotations` : `readOnlyHint`, `destructiveHint`…), et la spécification dit de ne pas
+  s'y fier venant d'un serveur dont le client ne se fie pas. ADR-248 et ADR-249 laissaient
+  pour une étape suivante « les règles d'outils proposées par application ».
+- **Décision** :
+  - **ce que dit le serveur, lu comme un risque** (`crates/connectors/src/mcp/annotations.rs`,
+    pur) : un outil déclaré en lecture seule propose « Lecture » ; sinon, déclaré
+    destructif, « Irréversible » ; déclaré n'ajoutant rien sans rien supprimer,
+    « Modification ». Seule une indication que le serveur donne est lue : une indication
+    tue n'est jamais remplacée par la valeur par défaut de la spécification, et un outil
+    qui n'en dit rien ne propose rien. Les autres indications (`idempotentHint`,
+    `openWorldHint`) ne disent pas l'un des risques de la plateforme et ne sont pas lues.
+    Ce qu'un serveur déclare de ses outils reste borné et vérifié comme avant
+    (`declarations`) ;
+  - **jamais appliqué, seulement proposé** : le risque déclaré passe par l'outil
+    (`Tool::declared_risk`), que ni le registre ni le PEP ne lisent ; seul le test d'un
+    connecteur (`POST /api/admin/connectors/{id}/test`, sous `connector:manage` sur toute
+    l'entreprise) le rend, dans `proposedRisk` de chaque outil. Le risque en vigueur reste
+    celui de la règle enregistrée, ou « Modification » sans règle, jusqu'à ce que
+    l'administrateur enregistre les règles. Aucune consigne, compétence ou mémoire n'y
+    touche : seul l'administrateur décide d'un risque ;
+  - **pour une application du catalogue seulement** : un connecteur marqué de son
+    application (`catalog_key`, ADR-248), celle de la plateforme ou de l'exploitant, dont
+    la plateforme ou l'exploitant a choisi le serveur officiel. Un serveur saisi à la main,
+    même le même, ne propose rien, ni à son test ni à son essai avant l'ajout : n'importe
+    quel serveur peut se dire en lecture seule ;
+  - **à chaque test** : la proposition suit ce que le serveur déclare au moment du test,
+    même quand une autre règle a été enregistrée : l'administrateur voit où sa règle s'en
+    écarte ;
+  - **l'interface** : sous le risque d'un outil dont la proposition diffère du formulaire,
+    « Proposé : « Lecture », le serveur déclare que cet outil ne fait que lire. » (ou
+    qu'il ajoute sans rien supprimer, ou qu'il peut supprimer ou écraser des données) ;
+    au-dessus des outils, combien en ont une, et « Reprendre les risques proposés », qui ne
+    change que le formulaire : rien ne s'applique avant « Enregistrer les règles des
+    outils », tracé comme tout changement de règle (ADR-160).
+- **Conséquences** :
+  - une application dont le serveur déclare ses outils se règle en deux clics après son
+    test ; une application dont le serveur n'en dit rien reste à régler outil par outil,
+    comme avant ;
+  - aucune donnée nouvelle n'est gardée : la proposition est relue du serveur à chaque test ;
+  - restent pour une étape suivante : les documents de métadonnées du client (CIMD) ;
+  - tests :
+    - `crates/connectors/src/mcp/annotations.rs` : lecture seule, destructif et additif
+      lus comme un risque, la lecture seule l'emportant ; rien sans annotation, avec un
+      titre seul, sans indication donnée ou avec d'autres seulement ;
+      `crates/connectors/src/mcp/declarations.rs` : le risque déclaré gardé avec l'outil ;
+    - `crates/api/tests/connector_catalog_tool_risks.rs` : les risques que déclare le
+      serveur d'une application proposés à son test, aucun en vigueur, puis enregistrés et
+      en vigueur ; proposés de nouveau quand une autre règle est enregistrée ; le même
+      serveur saisi à la main ne proposant rien, ni à son essai ni à son test ;
+    - `apps/web/e2e/connector-catalog.spec.ts` : le risque proposé de l'outil de
+      l'application des tests montré au test du connecteur, repris en un clic, enregistré
+      et relu à l'API.

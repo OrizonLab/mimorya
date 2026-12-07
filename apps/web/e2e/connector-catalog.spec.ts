@@ -6,14 +6,17 @@
 //   client there, the connector is declared for each person, its card
 //   lists it and the catalogue marks it added;
 // - Marc then authorizes it for himself from « Mon compte ».
+// - The risk its server declares of its tool is proposed when the
+//   administrator tests it, taken in one click and saved (ADR-250).
 // The connector added is deleted, even when the test fails.
-import type { ConnectorCatalog } from '../lib/api/contract';
+import type { CatalogConnectorAddition, ConnectorCatalog } from '../lib/api/contract';
 import { cardWith, deleteConnectorsNamed, openAdmin } from './support/admin';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 import { connectorNamed } from './support/oauth';
 
 const APPLICATION = 'Classeur d’essai';
 const KEY = 'classeur-essai';
+const TOOL = 'mcp_classeur_search_procedures';
 
 test.afterEach(async ({ page }) => {
   // 401 or 403: the test never signed in, or not as an administrator, so
@@ -84,4 +87,41 @@ test('an application of the catalogue is added in one click', async ({ page, new
   ).toBeVisible();
   await expect(row.getByText('Autorisé', { exact: true })).toBeVisible();
   await noError(marc);
+});
+
+test('the risk its server declares of a tool is proposed, then saved', async ({ page }) => {
+  await openAdmin(page, 'Connecteurs');
+  const added = await page.request.post('/api/admin/connector-catalog/additions', {
+    headers: { 'X-Mimorya-Request': '1' },
+    data: { key: KEY } satisfies CatalogConnectorAddition,
+  });
+  expect(added.status()).toBe(201);
+
+  // Its test goes with the administrator's own authorization.
+  await page.goto('/account');
+  const row = page.getByRole('region', { name: APPLICATION });
+  await row.getByRole('button', { name: 'Autoriser', exact: true }).click();
+  await expect(row.getByText('Autorisé', { exact: true })).toBeVisible();
+  await openAdmin(page, 'Connecteurs');
+  const card = cardWith(page, APPLICATION, 'Supprimer');
+  await card.getByRole('button', { name: 'Tester la connexion' }).click();
+
+  // The server says its tool only reads: proposed, not in force yet.
+  const risk = card.getByLabel(`Risque de ${TOOL}`);
+  await expect(risk).toHaveValue('write');
+  await expect(
+    card.getByText('Proposé : « Lecture », le serveur déclare que cet outil ne fait que lire.'),
+  ).toBeVisible();
+  await card.getByRole('button', { name: 'Reprendre les risques proposés' }).click();
+  await expect(risk).toHaveValue('read');
+  await expect(card.getByText(/^Proposé :/)).toHaveCount(0);
+  await card.getByRole('button', { name: 'Enregistrer les règles des outils' }).click();
+  await expect(card.getByRole('button', { name: 'Enregistrer les règles des outils' })).toHaveCount(
+    0,
+  );
+
+  // As the API recorded it.
+  const saved = await connectorNamed(page, APPLICATION);
+  expect(saved?.toolPolicies[TOOL]?.risk).toBe('read');
+  await noError(page);
 });

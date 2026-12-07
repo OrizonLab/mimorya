@@ -3,8 +3,10 @@
 //! read within bounds by `http`, a session kept while its server answers,
 //! `liveness`, and retired before its OAuth token expires, `expiry`), the
 //! rules of their OAuth authorization (`oauth`, ADR-171), how their failures
-//! are explained (token masked), and a demo server.
+//! are explained (token masked), the risk a server declares of each tool
+//! (`annotations`, ADR-250), and a demo server.
 
+mod annotations;
 mod bridge;
 mod connector;
 mod declarations;

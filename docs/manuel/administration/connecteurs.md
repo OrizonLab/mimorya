@@ -164,6 +164,15 @@ modèle pour choisir l'outil, toujours précédée du nom du serveur : elle ne c
 risque ni ses permissions. La description d'une opération d'API REST se change dans sa
 déclaration, pas ici.
 
+Pour une application ajoutée du catalogue, la plateforme lit aussi ce que son serveur
+déclare de chaque outil et en propose le risque, sous le menu du risque : « Proposé :
+« Lecture », le serveur déclare que cet outil ne fait que lire. », ou « Modification » pour
+un outil qui ajoute sans rien supprimer, ou « Irréversible » pour un outil qui peut
+supprimer ou écraser des données. Un outil dont le serveur ne dit rien n'a pas de
+proposition. « Reprendre les risques proposés » les reporte dans le formulaire ; rien ne
+s'applique avant « Enregistrer les règles des outils ». Un serveur MCP ajouté à la main ne
+propose rien, même le même serveur : n'importe quel serveur peut se dire en lecture seule.
+
 Le formulaire des règles repart de chaque nouveau test. Après « Modifier », les résultats du
 test précédent disparaissent : testez de nouveau avant de changer les règles.
 
@@ -399,7 +408,8 @@ ce connecteur, le désactiver ou le réactiver ; il ne se modifie ni ne se suppr
   l'entreprise), ADR-172 (révocation), ADR-173 (client enregistré par la plateforme), ADR-174
   (autorisation par personne), ADR-175 (identité vérifiée par OpenID Connect), ADR-176
   (déclaration périmée refusée), ADR-213 (service de décision), ADR-248 (catalogue
-  d'applications), ADR-249 (applications de l'exploitant).
+  d'applications), ADR-249 (applications de l'exploitant), ADR-250 (risques que déclare le
+  serveur d'une application, proposés).
 - `apps/web/components/admin/connectors/` (`connectors-tab.tsx`, `connector-catalog.tsx`,
   `catalog-application.tsx`, `catalog-addition-form.tsx`, `connector-card.tsx`,
   `mcp-form.tsx`, `tool-policies.tsx`, `mcp-oauth-section.tsx`, `mcp-oauth-form.tsx`,
@@ -412,4 +422,5 @@ ce connecteur, le désactiver ou le réactiver ; il ne se modifie ni ne se suppr
   `crates/api/src/services/operator_applications/` (applications de l'exploitant).
 - `crates/connectors/src/catalog/` (applications du catalogue, `connectors.json`),
   `crates/connectors/src/outbound/` (réseau, mandataire, jeton, préfixe),
-  `crates/connectors/src/mcp/`, `crates/connectors/src/demo_interventions/`.
+  `crates/connectors/src/mcp/` (dont `annotations.rs`, risque que déclare un serveur),
+  `crates/connectors/src/demo_interventions/`.

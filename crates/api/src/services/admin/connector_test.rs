@@ -6,7 +6,9 @@
 //! never another person's nor the company's, and refused without it; how
 //! it went then says as much of their authorization as of the server: not
 //! recorded on the instance nor retried for everyone, unless its policies,
-//! the server's own, cannot be read (ADR-174).
+//! the server's own, cannot be read (ADR-174). For an application of the
+//! catalogue, each tool comes with the risk its server declares, proposed,
+//! never applied (ADR-250).
 
 use std::collections::HashMap;
 
@@ -14,6 +16,7 @@ use mimorya_agent::tools::ToolOverride;
 use mimorya_core::DomainError;
 use mimorya_core::autonomy::ToolRisk;
 use mimorya_db::repositories::audit::append_audit;
+use mimorya_db::repositories::catalog_connectors::catalog_key_of;
 use mimorya_db::repositories::connector_renewals::RenewalFor;
 use mimorya_db::repositories::connectors::{get_connector_instance, report_connector_status};
 use serde_json::{Value, json};
@@ -44,6 +47,9 @@ pub struct TestedTool {
     pub enabled: bool,
     pub risk: ToolRisk,
     pub permissions: Vec<String>,
+    /// The risk the server declares, for an application of the catalogue
+    /// only: proposed to the administrator, never applied (ADR-250).
+    pub proposed_risk: Option<ToolRisk>,
 }
 
 pub struct ConnectorTestOutcome {
@@ -87,6 +93,9 @@ pub async fn test_connector(
     };
     let user_id = access.subject.user_id;
     let credential = credential_for(&mut tx, admin.secrets, &instance, user_id).await?;
+    // A server the platform or its operator chose: what it declares of its
+    // tools is worth proposing; any other's is not (ADR-250).
+    let proposing = catalog_key_of(&mut tx, id).await?.is_some();
     tx.commit().await?;
     let (credential, own) = match credential {
         CredentialFor::Shared(credential) => (credential, false),
@@ -119,8 +128,14 @@ pub async fn test_connector(
                 .collect();
             // As runs apply them.
             let effective = |names: &[String]| scoped_overrides(&instance, policies, names);
-            let mut outcome =
-                start_and_list(admin.connectors, kind, config, &credential, effective).await;
+            let mut outcome = start_and_list(
+                admin.connectors,
+                (kind, config),
+                &credential,
+                effective,
+                proposing,
+            )
+            .await;
             for tool in &mut outcome.tools {
                 tool.replaced_description = written.get(&tool.name).cloned();
             }
@@ -154,14 +169,15 @@ pub async fn test_connector(
 }
 
 /// Starts a fresh instance as a run would, lists its tools with the policy
-/// `effective` gives them (from their names), then releases it. The token
-/// never appears in the failure.
+/// `effective` gives them (from their names), and, when `proposing`, the
+/// risk each declares, then releases it. The token never appears in the
+/// failure.
 pub(super) async fn start_and_list(
     connectors: &ConnectorService,
-    connector_type: &str,
-    config: &Value,
+    (connector_type, config): (&str, &Value),
     credential: &Credential,
     effective: impl FnOnce(&[String]) -> Policies,
+    proposing: bool,
 ) -> ConnectorTestOutcome {
     match connectors.start(connector_type, config, credential).await {
         Ok(runtime) => {
@@ -174,7 +190,10 @@ pub(super) async fn start_and_list(
             let tools = runtime
                 .tools
                 .iter()
-                .map(|tool| tested(tool.info(), policies.get(&tool.info().name)))
+                .map(|tool| TestedTool {
+                    proposed_risk: tool.declared_risk().filter(|_| proposing),
+                    ..tested(tool.info(), policies.get(&tool.info().name))
+                })
                 .collect();
             if let Some(closer) = &runtime.closer {
                 closer.close().await;
@@ -200,5 +219,6 @@ fn tested(info: &mimorya_core::tools::ToolInfo, policy: Option<&ToolOverride>) -
         permissions: policy
             .and_then(|p| p.permissions.clone())
             .unwrap_or_else(|| info.required_permissions.clone()),
+        proposed_risk: None,
     }
 }

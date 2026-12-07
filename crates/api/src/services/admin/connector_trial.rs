@@ -56,9 +56,15 @@ pub async fn try_mcp_connector(
     background.spawn(async move {
         let config = mcp_config(&trial.prefix, &trial.url, None);
         let credential = Credential::typed(trial.token.clone());
-        let outcome = start_and_list(&services.connectors, "mcp", &config, &credential, |_| {
-            Policies::new()
-        })
+        // A server typed by hand proposes no risk (ADR-250).
+        let typed = ("mcp", &config);
+        let outcome = start_and_list(
+            &services.connectors,
+            typed,
+            &credential,
+            |_| Policies::new(),
+            false,
+        )
         .await;
         let recorded = record(&services.db, (tenant_id, user_id), &trial, &outcome).await;
         if let Err(error) = &recorded {

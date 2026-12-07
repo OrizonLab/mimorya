@@ -201,6 +201,10 @@ pub struct TestedTool {
     pub enabled: bool,
     pub risk: ToolRisk,
     pub permissions: Vec<String>,
+    /// For an application of the catalogue, the risk its server declares of
+    /// the tool: proposed, applied only once the administrator saves it
+    /// (ADR-250).
+    pub proposed_risk: Option<ToolRisk>,
 }
 
 impl From<&Tested> for TestedTool {
@@ -213,6 +217,7 @@ impl From<&Tested> for TestedTool {
             enabled: t.enabled,
             risk: t.risk.into(),
             permissions: t.permissions.clone(),
+            proposed_risk: t.proposed_risk.map(Into::into),
         }
     }
 }
