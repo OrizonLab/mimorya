@@ -31,7 +31,8 @@
 //! ADR-140).
 //! The company's standard mail reaches simulated IMAP, SMTP and CalDAV
 //! servers on 127.0.0.1:4112 to 4114, which know Léa's account
-//! (`mail_servers`, ADR-205). Jev is asked at a local TypeSafe, which opens
+//! (`mail_servers`, ADR-205). The catalogue of connectors offers, after the
+//! platform's applications, one served on 127.0.0.1:4116 (ADR-248). Jev is asked at a local TypeSafe, which opens
 //! to its test key alone (`JEV_KEY`, ADR-213).
 //! A company's embedding model is a test one, whatever it chooses: no
 //! provider is ever reached (ADR-074). A finished run reread for a lesson
@@ -245,6 +246,8 @@ async fn main() -> anyhow::Result<()> {
             prices: None,
             connector_test_servers,
             connector_test_roots: mail.roots,
+            // An application of the catalogue on 4115 and 4116 (ADR-248).
+            connector_catalog: oauth_servers::catalog(),
         },
     )
     .await?;

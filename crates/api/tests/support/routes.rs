@@ -152,6 +152,8 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("POST", "/admin/connectors/microsoft365"),
     ("POST", "/admin/connectors/google-workspace"),
     ("POST", "/admin/connectors/mail-server"),
+    ("GET", "/admin/connector-catalog"),
+    ("POST", "/admin/connector-catalog/additions"),
     ("GET", "/admin/gateways"),
     ("POST", "/admin/gateways/slack"),
     ("POST", "/admin/gateways/telegram"),

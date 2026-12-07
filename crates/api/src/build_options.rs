@@ -6,6 +6,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use mimorya_agent::llm::{LlmProvider, PriceTable};
+use mimorya_connectors::catalog::CatalogConnector;
 use mimorya_connectors::outbound::{NetworkPolicy, TrustedRoot};
 
 use crate::mail::Mailer;
@@ -82,4 +83,8 @@ pub struct BuildOptions {
     /// to, trusted beside the webpki roots (ADR-205): set by tests alone,
     /// never read from the environment.
     pub connector_test_roots: Vec<TrustedRoot>,
+    /// Applications added to the catalogue of connectors after the
+    /// platform's, for the tests' simulated servers (ADR-248): set by tests
+    /// alone, never read from the environment.
+    pub connector_catalog: Vec<CatalogConnector>,
 }

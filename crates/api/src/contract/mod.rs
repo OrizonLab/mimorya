@@ -183,6 +183,8 @@ pub fn typescript() -> String {
     declarations.add::<admin::SkillList>();
     declarations.add::<admin::SkillDetail>();
     declarations.add::<admin::SkillCatalog>();
+    declarations.add::<admin::ConnectorCatalog>();
+    declarations.add::<admin::CatalogConnectorAdded>();
     declarations.add::<admin::SkillVersionCreated>();
     declarations.add::<admin::SkillEvaluations>();
     declarations.add::<admin::SkillEvaluationDetail>();
@@ -294,6 +296,7 @@ macro_rules! request_bodies {
             admin::SkillEvalCaseInput,
             admin::EvaluationRequest,
             admin::NewConnector,
+            admin::CatalogConnectorAddition,
             admin::NewRestConnector,
             admin::NewMicrosoft365Connector,
             admin::NewGoogleWorkspaceConnector,

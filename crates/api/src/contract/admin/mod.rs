@@ -9,6 +9,7 @@ mod audit_chain;
 mod audit_export;
 mod autonomy;
 mod bearer_tokens;
+mod connector_catalog;
 mod connectors;
 mod decisions;
 mod domain_proofs;
@@ -60,6 +61,10 @@ pub use audit_chain::{
 pub use audit_export::AuditExportTokens;
 pub use autonomy::{AutonomyLevel, AutonomyUpdate, AutonomyView};
 pub use bearer_tokens::{BearerTokenCreated, BearerTokenView, NewBearerToken};
+pub use connector_catalog::{
+    CatalogApplication, CatalogApplicationAuthorization, CatalogApplicationCategory,
+    CatalogConnectorAdded, CatalogConnectorAddition, ConnectorCatalog,
+};
 pub use connectors::{
     ConnectorDetails, ConnectorStatus, ConnectorTest, ConnectorTrial, ConnectorType,
     ConnectorUpdate, ConnectorView, Connectors, DelegablePermission, McpEndpoint, NewConnector,

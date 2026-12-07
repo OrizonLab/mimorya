@@ -10,6 +10,7 @@ pub mod accounts;
 pub mod approver_notices;
 pub mod audit_chain;
 pub mod audit_exports;
+pub mod catalog;
 mod client;
 pub mod companies;
 pub mod connector_oauth;
@@ -118,6 +119,7 @@ use mimorya_api::mail::Mailer;
 use mimorya_api::services::EmbeddingFactory;
 use mimorya_api::services::runs::LeaseTiming;
 use mimorya_api::{App, AppConfig, BuildOptions, build_app};
+use mimorya_connectors::catalog::CatalogConnector;
 use mimorya_connectors::outbound::TrustedRoot;
 
 /// How a test app differs from `start`'s.
@@ -141,6 +143,8 @@ struct Setup<'a> {
     priced: bool,
     /// The roots of the simulated mail servers' authority (ADR-205).
     connector_test_roots: Vec<TrustedRoot>,
+    /// Applications added to the catalogue of connectors (ADR-248).
+    connector_catalog: Vec<CatalogConnector>,
 }
 
 pub struct TestApi {
@@ -175,6 +179,17 @@ impl TestApi {
     pub async fn start_with(env: &[(&str, &str)]) -> Self {
         Self::scripted(Setup {
             env,
+            ..Setup::default()
+        })
+        .await
+    }
+
+    /// Same, the catalogue of connectors given `catalog` after the
+    /// platform's applications (ADR-248).
+    pub async fn start_with_catalog(env: &[(&str, &str)], catalog: Vec<CatalogConnector>) -> Self {
+        Self::scripted(Setup {
+            env,
+            connector_catalog: catalog,
             ..Setup::default()
         })
         .await
@@ -284,6 +299,7 @@ impl TestApi {
             typesafe_api,
             priced,
             connector_test_roots,
+            connector_catalog,
         } = setup;
         limits::forget_counts().await;
         let mut vars: HashMap<&str, String> = HashMap::from([
@@ -346,6 +362,7 @@ impl TestApi {
             prices: priced.then(llm::scripted_prices),
             connector_test_servers: Vec::new(),
             connector_test_roots,
+            connector_catalog,
         };
         let app = build_app(config, options).await.expect("app");
         Self {

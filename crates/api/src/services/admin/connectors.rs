@@ -1,8 +1,8 @@
 //! Connectors configured by a company's connector administrators: MCP
 //! servers created over HTTPS (ADR-025; REST APIs: `rest_connectors`,
 //! ADR-112) with an optional access token (sealed in the secret store, never
-//! shown nor audited), changed, switched on or off, and deleted, under the
-//! administration lock. A token never follows the connector to another
+//! shown nor audited), changed and switched on or off under the
+//! administration lock (deleted: `connector_deletion`). A token never follows the connector to another
 //! address, nor does an OAuth declaration and its client's secret
 //! (`connector_oauth`, ADR-171), which no typed token goes with.
 
@@ -13,18 +13,18 @@ use mimorya_connectors::outbound::{token_problem, url_problem};
 use mimorya_connectors::standard_mail::MAIL_SERVER;
 use mimorya_core::DomainError;
 use mimorya_core::authz::PermissionInfo;
-use mimorya_db::repositories::account_links::take_account_links_of_connector;
 use mimorya_db::repositories::audit::append_audit;
+use mimorya_db::repositories::catalog_connectors::{catalog_connectors, mark_catalog_connector};
 use mimorya_db::repositories::connectors::{
-    ConnectorInstanceRow, ConnectorPatch, NewConnectorInstance, create_connector_instance,
-    delete_connector_instance, get_connector_instance, update_connector_instance,
+    ConnectorPatch, NewConnectorInstance, create_connector_instance, get_connector_instance,
+    update_connector_instance,
 };
 use mimorya_db::repositories::mail_accounts::delete_mail_accounts_of_connector;
 use mimorya_db::{Database, is_unique_violation};
-use serde_json::{Value, json};
+use serde_json::json;
 use uuid::Uuid;
 
-use super::added_connectors::{added_here, operation_names, prefix_taken, unchangeable};
+use super::added_connectors::{operation_names, prefix_taken, unchangeable};
 use super::connector_authorization::{revoke, take_authorizations};
 use super::connector_config::{ConfigChanges, Editable, RestChanges};
 use super::connector_rules::{ToolPolicyInput, mcp_addition_problem};
@@ -39,12 +39,18 @@ use crate::services::connectors::{ConnectorService, client_secret_name, token_se
 
 pub(super) const PERMISSION: &str = "connector:manage";
 
+/// Why an application of the catalogue is not added twice (ADR-248).
+pub(super) const CATALOG_ADDED: &str =
+    "Cette application est déjà ajoutée : sa carte est dans la liste des connecteurs";
+
 pub struct NewMcpConnector {
     pub name: String,
     pub prefix: String,
     pub url: String,
     pub token: Option<String>,
     pub enabled: bool,
+    /// The application of the catalogue it is added from (ADR-248).
+    pub catalog_key: Option<String>,
 }
 
 /// The services a connector change uses.
@@ -74,6 +80,14 @@ pub async fn create_mcp_connector(
     }
     let tenant_id = access.subject.tenant_id;
     let mut tx = begin_change(admin.db, access, PERMISSION).await?;
+    // Under the administration lock: a second addition of the same
+    // application waits for the first, then is told so.
+    if let Some(key) = &input.catalog_key {
+        let added = catalog_connectors(&mut tx).await?;
+        if added.iter().any(|added| &added.catalog_key == key) {
+            return Err(DomainError::conflict(CATALOG_ADDED).into());
+        }
+    }
     if prefix_taken(&mut tx, "mcp", &input.prefix).await? {
         return Err(
             DomainError::conflict("Ce préfixe est déjà utilisé par un autre connecteur").into(),
@@ -98,6 +112,15 @@ pub async fn create_mcp_connector(
         }
         Err(error) => return Err(error.into()),
     };
+    if let Some(key) = &input.catalog_key {
+        match mark_catalog_connector(&mut tx, id, key).await {
+            Ok(_) => {}
+            Err(error) if is_unique_violation(&error) => {
+                return Err(DomainError::conflict(CATALOG_ADDED).into());
+            }
+            Err(error) => return Err(error.into()),
+        }
+    }
     if let Some(token) = &input.token {
         admin
             .secrets
@@ -113,6 +136,7 @@ pub async fn create_mcp_connector(
             "url": input.url,
             "enabled": input.enabled,
             "tokenStored": input.token.is_some(),
+            "catalogKey": input.catalog_key,
         })),
     )
     .await?;
@@ -326,68 +350,4 @@ pub async fn update_connector(
         revoke(admin, access, taken).await;
     }
     Ok(())
-}
-
-pub async fn delete_connector(
-    admin: &ConnectorAdmin<'_>,
-    access: &AccessContext,
-    id: Uuid,
-) -> anyhow::Result<()> {
-    access.require_tenant_wide(PERMISSION)?;
-    let mut tx = begin_change(admin.db, access, PERMISSION).await?;
-    let Some(instance) = get_connector_instance(&mut tx, id).await? else {
-        return Err(DomainError::not_found("Connecteur introuvable").into());
-    };
-    if !added_here(&instance) {
-        return Err(DomainError::validation(
-            "Seuls les serveurs MCP, les API REST, les applications Microsoft 365 et Google \
-             Workspace et la messagerie standard ajoutés ici se suppriment ici ; désactivez \
-             plutôt ce connecteur",
-        )
-        .into());
-    }
-    // Its authorizations, the company's and each person's, taken before
-    // the client's secret goes.
-    let declared = Editable::of(&instance).and_then(|editable| editable.oauth().cloned());
-    let tenant_id = access.subject.tenant_id;
-    let taken = take_authorizations(&mut tx, admin, tenant_id, id, declared.as_ref()).await?;
-    // The accounts linked there, taken while it is read, their grants
-    // revoked once committed where its provider revokes one (ADR-194).
-    let links = take_account_links_of_connector(&mut tx, id).await?;
-    let links = admin.account_links.let_go_of(&mut tx, links).await?;
-    delete_connector_instance(&mut tx, id).await?;
-    for secret in [token_secret_name(id), client_secret_name(id)] {
-        admin.secrets.delete(&mut tx, &secret).await?;
-    }
-    append_audit(
-        &mut tx,
-        audit_entry(access, "connector.deleted", "connector", id).metadata(json!({
-            "name": instance.name,
-            "config": public_config(&instance),
-        })),
-    )
-    .await?;
-    tx.commit().await?;
-    // The revocations' tasks started at once, before the kept instance is
-    // let go: a request abandoned meanwhile leaves them going.
-    let servers = async {
-        if let Some(taken) = taken {
-            revoke(admin, access, taken).await;
-        }
-    };
-    let by = Some(access.subject.user_id);
-    let accounts = admin.account_links.revoke(tenant_id, by, links);
-    futures::join!(servers, accounts, admin.connectors.invalidate(id));
-    Ok(())
-}
-
-/// What an audit entry may keep of a configuration: no environment of a
-/// child process (it may carry credentials); the standard mail's servers,
-/// in which no credential is kept.
-fn public_config(instance: &ConnectorInstanceRow) -> Value {
-    let config = &instance.config;
-    if instance.connector_type == MAIL_SERVER {
-        return json!({ "imap": config["imap"], "smtp": config["smtp"], "caldav": config["caldav"] });
-    }
-    json!({ "transport": config["transport"], "prefix": config["prefix"], "url": config["url"] })
 }

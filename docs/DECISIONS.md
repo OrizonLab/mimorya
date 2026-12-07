@@ -18851,3 +18851,118 @@ NULL`) et ne garde que l'unité, pour les chiffres de l'entreprise ; l'entrepris
     - `apps/web/e2e/notification-settings.spec.ts` : la case absente pour qui ne lit pas
       le bilan ; la direction la coche à la largeur d'un téléphone, relue après
       rechargement.
+
+## ADR-248 — Le catalogue d'applications : un connecteur populaire ajouté en un clic
+
+- **Statut** : accepté (2026-12-07) · première étape du catalogue de connecteurs · complète
+  ADR-025, ADR-171, ADR-173 et ADR-174
+- **Contexte** : une entreprise relie l'assistant à ses outils par des serveurs MCP
+  (ADR-025), mais tout se fait à la main : trouver l'adresse du serveur, choisir un
+  préfixe, déclarer OAuth (ADR-171), savoir si l'éditeur accepte que la plateforme s'y
+  enregistre (ADR-173). Le demandeur veut ajouter plus facilement les applications les plus
+  courantes, « GitHub ou autre », depuis une liste toute prête. Les grands éditeurs servent
+  désormais eux-mêmes un serveur MCP distant, en « Streamable HTTP », autorisé par OAuth ou
+  par un jeton : c'est ce que la plateforme sait déjà joindre.
+
+- **Décision** :
+  - **un catalogue dans le domaine des connecteurs** (`crates/connectors/src/catalog/`,
+    pur) : chaque application dit sa clé, son nom, son éditeur, sa catégorie, ce que
+    l'assistant y atteint (une phrase), l'adresse de son serveur, le préfixe de ses outils,
+    comment elle s'autorise, ce qu'il faut avoir ou permettre chez l'éditeur (« À savoir »,
+    facultatif) et la page de l'éditeur sur son serveur. Les applications de la plateforme
+    sont écrites dans `connectors.json`, compilé dans le binaire. Chaque fiche passe les
+    règles d'une saisie à la main (préfixe, adresse en `https://` hors réseau privé,
+    `outbound`), ses textes sont bornés, sans blanc autour ni caractère de contrôle, et le
+    catalogue entier est vérifié au démarrage : ni clé ni préfixe pris deux fois. Un test
+    lit le fichier livré et le vérifie de même ; un autre en refuse le jargon
+    (`docs/REDACTION_INTERFACE.md`) ;
+  - **trois façons de s'autoriser**, celles que la plateforme sait faire :
+    - « Rien à saisir » : OAuth, la plateforme s'enregistre elle-même chez l'éditeur
+      (RFC 7591, ADR-173) ;
+    - « Un client à créer chez l'éditeur » : OAuth, avec le client que l'administrateur crée
+      en suivant la marche de la fiche, l'adresse de retour de la plateforme affichée ;
+    - « Un jeton à créer chez l'éditeur » : un jeton envoyé en `Authorization: Bearer`,
+      gardé scellé comme tout jeton (ADR-026), qui sert à toute l'entreprise.
+
+    OAuth est autorisé **par chaque personne** (ADR-174) pour toutes les applications de la
+    plateforme : un compte chez un éditeur est personnel, et l'assistant y agit avec les
+    accès de la personne servie. L'administrateur peut ensuite le faire autoriser par
+    l'entreprise depuis la carte, comme pour tout serveur ;
+
+  - **les applications retenues** sont celles dont la documentation de l'éditeur, lue le
+    7 décembre 2026, confirme un serveur officiel joignable ainsi : Jira et Confluence
+    (Atlassian), Linear, Asana, monday.com et Airtable (gestion de projet) ; Notion
+    (documentation et connaissances) ; HubSpot, Brevo et Calendly (relation client) ;
+    Stripe, Qonto et Pennylane (paiement et finance) ; Klaviyo (commerce en ligne) ; Box et
+    Dropbox (fichiers) ; GitHub, GitLab et Cloudflare (développement) ; Zapier
+    (automatisation). Sont laissés de côté : les serveurs réservés aux clients qu'approuve
+    l'éditeur (Figma, Vercel, ClickUp, Square), les éditeurs sans serveur officiel (Zendesk,
+    Yousign, Sellsy, Axonaut, PayFit, QuickBooks), les jetons qui ne s'envoient pas en
+    `Bearer` (Sentry, lemlist, Make, jetons personnels d'Atlassian) et ceux dont l'accès
+    reste à confirmer (Slack, Salesforce, Intercom, Trello, Canva, Webflow, Pipedrive,
+    Xero). Une fiche ne dit que ce que la documentation de l'éditeur dit ;
+  - **ajouter une application** : `GET /api/admin/connector-catalog` lit le catalogue, avec,
+    pour chacune, le connecteur que l'entreprise en a ajouté, et l'adresse de retour ;
+    `POST /api/admin/connector-catalog/additions` (`{ key, token?, clientId?,
+clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur toute
+    l'entreprise, comme tout ajout de connecteur. Ce qui est saisi est vérifié avant tout
+    ajout : ce que demande l'application et rien d'autre, un client bien formé, la clé
+    maîtresse quand un secret est à sceller (ADR-173). Le serveur est alors ajouté comme
+    s'il était saisi (`create_mcp_connector`), actif, marqué de l'application
+    (`connector_instances.catalog_key`, migration `0111`, une fois par entreprise par un
+    index unique partiel), puis son OAuth déclaré comme le dit la fiche. Un éditeur qui
+    refuse la déclaration (pas d'enregistrement, découverte échouée) laisse le connecteur
+    ajouté, la raison dite : l'administrateur la reprend depuis la carte. Une application
+    ne s'ajoute qu'une fois ; supprimée, elle s'ajoute de nouveau ;
+  - **tracé comme un ajout à la main** : `connector.created` porte en plus `catalogKey`, la
+    déclaration `connector.oauth_declared` comme avant ; ni jeton ni secret ;
+  - **l'interface** : « Ajouter une application », premier bouton de l'onglet
+    « Connecteurs », ouvre le catalogue : recherche sur le nom, l'éditeur, le résumé et la
+    catégorie, filtre par catégorie, une fiche par application (comment elle s'autorise, « À
+    savoir », « Documentation de l’éditeur ») et, une fois ajoutée, ce qui reste à faire ;
+    sans clé maîtresse, aucune ne s'ajoute, pas même avec un client public : ni un jeton, ni
+    un secret, ni les autorisations données ensuite ne se garderaient ; le catalogue le dit
+    (`secretsAvailable`) au lieu de demander ce qu'il ne garderait pas ;
+  - **une fois par entreprise, sous le verrou d'administration** : la marque est vérifiée
+    dans la transaction qui crée le connecteur, avant son préfixe et son nom ; deux ajouts
+    simultanés en font un, l'autre répondant « déjà ajoutée », l'index unique en dernier
+    recours ; un serveur ajouté à la main sous le même nom ou le même préfixe empêche l'ajout,
+    rien n'étant enregistré chez l'éditeur ;
+  - **un catalogue livré illisible empêche le démarrage**, comme une fiche refusée ;
+  - **les tests** donnent leurs propres applications, après celles de la plateforme, par
+    `BuildOptions::connector_catalog`, jamais lu de l'environnement ; l'API des tests de
+    bout en bout en offre une, servie sur 127.0.0.1:4115 et 4116.
+
+- **Conséquences** :
+  - aucune donnée personnelle nouvelle : la marque d'une application est un attribut du
+    connecteur, supprimé avec lui ; le registre des traitements (ADR-217) lit les
+    connecteurs comme avant ;
+  - un éditeur qui change son serveur demande une nouvelle version de la plateforme. Restent
+    pour une étape suivante : les documents de métadonnées du client (CIMD), que la
+    spécification MCP du 28 juillet 2026 préfère à l'enregistrement dynamique et qui
+    ouvriraient d'autres éditeurs ; les applications ajoutées par l'exploitant ; les règles
+    d'outils proposées par application ;
+  - tests :
+    - `crates/connectors/src/catalog/tests.rs` : le fichier livré lu et conforme, une fiche
+      mal formée refusée champ par champ, un champ inconnu refusé, un jeton toujours de
+      l'entreprise, ni clé ni préfixe pris deux fois, un serveur de test admis là où le
+      réseau le permet seulement ;
+    - `crates/api/tests/wording.rs` : aucun jargon dans les textes du catalogue ;
+    - `crates/api/tests/connector_catalog.rs` : l'application ajoutée en un clic, le client
+      de la plateforme enregistré, déclarée pour chaque personne, autorisée par Marc et vue
+      par ses demandes ; refusée une deuxième fois, ajoutée de nouveau une fois supprimée ;
+      par un jeton, gardé scellé, ni montré ni tracé ; avec un client saisi, son secret ni
+      montré ni tracé ; un éditeur qui refuse l'enregistrement laisse le connecteur à
+      déclarer ;
+    - `crates/api/tests/connector_catalog_rights.rs` : ni l'administrateur d'une équipe, ni
+      une personne sans administration ne lisent ni n'ajoutent ; une application inconnue
+      introuvable ; ce qui ne correspond pas à l'application refusé, rien d'ajouté ; sans
+      clé maîtresse, rien d'ajouté, pas même un client public, et le catalogue le dit ; chaque entreprise ajoute pour
+      elle seule, sans voir ni atteindre le connecteur d'une autre ;
+    - `crates/api/tests/connector_catalog_conflicts.rs` : un serveur ajouté à la main sous
+      le préfixe ou le nom de l'application empêche son ajout, rien d'ajouté ni d'enregistré
+      chez l'éditeur ; la même application ajoutée deux fois à la fois ne l'est qu'une, un
+      seul client enregistré ;
+    - `apps/web/e2e/connector-catalog.spec.ts` : le catalogue ouvert, une application
+      trouvée par son nom et par sa catégorie, l'application des tests ajoutée en un clic,
+      relue à l'API, puis autorisée par Marc dans « Mon compte ».

@@ -10,6 +10,7 @@ use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware::{from_fn, from_fn_with_state};
 use mimorya_agent::llm::{PriceTable, create_provider};
+use mimorya_connectors::catalog::ConnectorCatalog;
 use mimorya_connectors::outbound::NetworkPolicy;
 use mimorya_connectors::slack::SLACK_API;
 use mimorya_connectors::teams::TeamsEndpoints;
@@ -61,6 +62,8 @@ pub struct Services {
     /// The skills a company may add in one click: the platform's packs,
     /// then the operator's (ADR-233, ADR-234).
     pub skill_catalog: SkillCatalog,
+    /// The applications a company may connect in one click (ADR-248).
+    pub connector_catalog: ConnectorCatalog,
     pub db: Database,
     pub access: Arc<AccessService>,
     pub connectors: Arc<ConnectorService>,
@@ -269,9 +272,12 @@ pub async fn build_app(config: AppConfig, options: BuildOptions) -> anyhow::Resu
         config.skill_packs_folder.as_deref(),
         config.role.serves_http(),
     )?;
+    let connector_catalog = ConnectorCatalog::new(options.connector_catalog, connectors.network())
+        .map_err(anyhow::Error::msg)?;
     let services = Arc::new(Services {
         brand,
         skill_catalog,
+        connector_catalog,
         documents,
         document_labels,
         runs: RunService::new(

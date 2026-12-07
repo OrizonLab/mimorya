@@ -4,8 +4,9 @@ L'onglet « Connecteurs » de l'administration rassemble ce que l'assistant peut
 de la plateforme : serveurs MCP, API REST, boîtes e-mail et agendas des collaborateurs, ainsi
 que les passerelles de conversation (Slack, Telegram, Teams). Chaque connecteur apporte des
 outils que l'assistant appelle pendant une demande, toujours avec les droits de la personne servie et sous les validations de
-l'entreprise. Cette page décrit l'onglet, les serveurs MCP et leur autorisation OAuth, l'essai
-d'un connecteur, sa suppression, les règles du réseau et le connecteur de démonstration.
+l'entreprise. Cette page décrit l'onglet, le catalogue d'applications, les serveurs MCP et
+leur autorisation OAuth, l'essai d'un connecteur, sa suppression, les règles du réseau et le
+connecteur de démonstration.
 
 ## Qui y a accès
 
@@ -27,7 +28,8 @@ d'un connecteur, sa suppression, les règles du réseau et le connecteur de dém
 
 De haut en bas :
 
-- les boutons d'ajout : « Ajouter un serveur MCP », « Ajouter une API REST », puis « Déclarer
+- les boutons d'ajout : « Ajouter une application » (le catalogue), « Ajouter un serveur
+  MCP », « Ajouter une API REST », puis « Déclarer
   l’application Microsoft 365 », « Déclarer le client Google Workspace » et « Déclarer la
   messagerie standard ». Ces trois derniers disparaissent une fois l'élément déclaré : il n'y
   en a qu'un de chaque par entreprise ;
@@ -48,6 +50,56 @@ L'état d'un connecteur se lit sur son badge :
 | « Désactivé »            | Il ne donne plus aucun outil aux demandes.                                                                                 |
 | « Non vérifiée »         | API REST, Microsoft 365, Google Workspace ou messagerie standard dont la déclaration n'a pas encore été vérifiée.          |
 | « Déclaration vérifiée » | Même cas, déclaration vérifiée : la plateforme n'a joint ni l'API, ni Microsoft, ni Google, ni les serveurs de messagerie. |
+
+## Ajouter une application du catalogue
+
+Le catalogue rassemble des applications courantes dont l'éditeur met lui-même à disposition un
+serveur MCP : GitHub, GitLab, Jira et Confluence, Notion, Linear, Asana, monday.com,
+Airtable, HubSpot, Brevo, Calendly, Klaviyo, Stripe, Qonto, Pennylane, Box, Dropbox,
+Cloudflare et Zapier. En ajouter une revient à ajouter son serveur MCP à la main, l'adresse,
+le préfixe et l'autorisation déjà remplis.
+
+1. Cliquez sur « Ajouter une application ». Le catalogue s'ouvre au-dessus des connecteurs.
+2. Trouvez l'application : « Rechercher » lit son nom, son éditeur, son résumé et sa catégorie ;
+   « Catégorie » n'en montre qu'une (gestion de projet, documentation et connaissances,
+   relation client, paiement et finance, commerce en ligne, fichiers, développement,
+   automatisation).
+3. Lisez sa fiche : ce que l'assistant y atteint, comment elle s'autorise, et le lien
+   « Documentation de l’éditeur ».
+4. Cliquez sur « Ajouter » : la fiche dit, sous « À savoir », ce que l'entreprise doit avoir ou
+   permettre chez l'éditeur (une offre, un rôle, un accord de son administrateur), puis ce
+   qu'il faut saisir.
+5. Cliquez sur « Confirmer l’ajout ».
+
+Une application s'autorise de l'une de trois façons, que sa fiche dit :
+
+| Sur la fiche                         | Ce que vous faites                                                                                                                                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « Rien à saisir »                    | Rien : la plateforme s'enregistre elle-même chez l'éditeur. Chaque personne relie ensuite son propre compte depuis [Mon compte](../utilisateur/mon-compte.md), avec ses propres accès.                   |
+| « Un client à créer chez l’éditeur » | Créez d'abord un client chez l'éditeur, comme le dit la fiche, avec l'« Adresse de retour à donner à l’éditeur » qu'elle affiche ; saisissez son « Identifiant du client » et, s'il en a un, son secret. |
+| « Un jeton à créer chez l’éditeur »  | Créez le jeton chez l'éditeur, comme le dit la fiche, et saisissez-le dans « Jeton ». Il sert à toute l'entreprise, avec les accès de qui l'a créé : limitez-le à ce dont l'assistant a besoin.          |
+
+L'application ajoutée prend sa carte dans la liste des connecteurs, déclarée comme un serveur
+MCP autorisé par OAuth (voir [plus bas](#autoriser-un-serveur-mcp-par-oauth)) ou avec son
+jeton ; sa fiche porte alors « Ajoutée ». Une application ne s'ajoute qu'une fois : « Cette
+application est déjà ajoutée : sa carte est dans la liste des connecteurs ». Supprimée, elle
+s'ajoute de nouveau.
+
+Si l'éditeur refuse que la plateforme s'enregistre chez lui, l'application reste ajoutée et la
+fiche le dit : déclarez son OAuth depuis sa carte, avec un client créé chez l'éditeur. Ce que
+vous saisissez est vérifié avant tout ajout : un jeton manquant (« Jeton requis : créez-le chez
+l’éditeur, comme le décrit la fiche ») ou un champ qui ne correspond pas à l'application, et
+rien n'est ajouté. Le jeton et le secret ne se conservent qu'avec la clé maîtresse ; ils ne
+s'affichent plus ensuite, et ne figurent jamais dans le journal d'audit.
+
+Sans clé maîtresse, le catalogue le dit en tête et aucune application ne s'ajoute : ni son
+jeton, ni son secret, ni les autorisations que chacun donne ensuite ne se conserveraient.
+Chacune porte « Clé maîtresse requise » au lieu du bouton « Ajouter ».
+
+Une application ne s'ajoute pas non plus quand un connecteur de l'entreprise porte déjà son
+nom ou son préfixe, par exemple un serveur MCP ajouté à la main : « Un connecteur porte déjà
+ce nom » ou « Ce préfixe est déjà utilisé par un autre connecteur ». Rien n'est ajouté ;
+supprimez d'abord ce connecteur pour ajouter l'application du catalogue.
 
 ## Ajouter un serveur MCP
 
@@ -344,13 +396,17 @@ ce connecteur, le désactiver ou le réactiver ; il ne se modifie ni ne se suppr
   (description remplaçable), ADR-162 (mandataire de l'exploitant), ADR-171 (OAuth de
   l'entreprise), ADR-172 (révocation), ADR-173 (client enregistré par la plateforme), ADR-174
   (autorisation par personne), ADR-175 (identité vérifiée par OpenID Connect), ADR-176
-  (déclaration périmée refusée), ADR-213 (service de décision).
-- `apps/web/components/admin/connectors/` (`connectors-tab.tsx`, `connector-card.tsx`,
+  (déclaration périmée refusée), ADR-213 (service de décision), ADR-248 (catalogue
+  d'applications).
+- `apps/web/components/admin/connectors/` (`connectors-tab.tsx`, `connector-catalog.tsx`,
+  `catalog-application.tsx`, `catalog-addition-form.tsx`, `connector-card.tsx`,
   `mcp-form.tsx`, `tool-policies.tsx`, `mcp-oauth-section.tsx`, `mcp-oauth-form.tsx`,
   `mcp-oauth-holder.tsx`).
 - `crates/api/src/routes/admin/connectors.rs`, `crates/api/src/routes/admin/connector_oauth.rs`,
+  `crates/api/src/routes/admin/connector_catalog.rs`, `crates/api/src/services/admin/connector_catalog.rs`,
   `crates/api/src/services/admin/` (`connectors.rs`, `added_connectors.rs`,
   `connector_test.rs`, `connector_trial.rs`, `connector_rules.rs`, `connector_oauth.rs`,
   `connector_authorization/`), `crates/api/src/services/connectors/`.
-- `crates/connectors/src/outbound/` (réseau, mandataire, jeton, préfixe),
+- `crates/connectors/src/catalog/` (applications du catalogue, `connectors.json`),
+  `crates/connectors/src/outbound/` (réseau, mandataire, jeton, préfixe),
   `crates/connectors/src/mcp/`, `crates/connectors/src/demo_interventions/`.

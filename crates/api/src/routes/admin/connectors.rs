@@ -165,6 +165,7 @@ pub async fn create(
         url: body.url,
         token: body.token.filter(|t| !t.is_empty()),
         enabled: body.enabled.unwrap_or(true),
+        catalog_key: None,
     };
     let id = create_mcp_connector(&admin(&state, &store, &catalog), &access, input).await?;
     Ok((StatusCode::CREATED, Json(Created { id })))
