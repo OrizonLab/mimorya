@@ -19349,3 +19349,86 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
       `crates/api/tests/telegram_gateway_approver_notices.rs`,
       `crates/api/tests/teams_gateway_approver_notices.rs` : l'avis au responsable montre
       la même raison.
+
+## ADR-253 — Chaque fichier de bout en bout joué seul, chaque semaine
+
+- **Statut** : accepté (2026-12-08) · complète ADR-199 (CI en jobs parallèles) et
+  ADR-031 (tests de bout en bout)
+- **Contexte** : chaque fichier de bout en bout doit passer seul, contre un démarrage
+  neuf de l'API, sans compter sur aucun fichier joué avant lui (CLAUDE.md, « Tests ») :
+  en CI, la suite est répartie en trois lots (ADR-199), et un fichier ne voit que ceux
+  de son lot joués avant lui. Les lots ne le vérifient pas : un fichier qui ne passe
+  qu'après un autre de son lot y passe toujours, et ne casse qu'au jour où un fichier
+  ajouté ou retiré déplace la coupe. ADR-199 l'avait vérifié une fois à la main, sur les
+  63 fichiers d'alors ; la suite en compte 91, et les audits demandaient de garder ce
+  passage dans `infra/ci` et de le lancer de temps en temps.
+- **Décision** :
+  - **un workflow à part, `End-to-end, each file alone`**
+    (`.github/workflows/e2e-alone.yml`), lancé chaque lundi à 3 h 17 (UTC) sur `main`,
+    à la demande (`workflow_dispatch`), et sur une PR qui change sa façon de tourner
+    (le workflow, ses actions, ses scripts) ;
+  - il construit les programmes comme `CI` (`End-to-end (build)`), puis trois jobs se
+    partagent les fichiers que liste Playwright (`playwright test --list`, autant que
+    son total en compte), distribués dans leur ordre trié (le premier au premier
+    groupe, le deuxième au deuxième…). Chaque fichier y est joué par un
+    `playwright test` à lui (`infra/ci/e2e-alone.sh`), donc contre un démarrage à lui :
+    l'entreprise de démonstration recréée, l'API et l'interface relancées. Playwright lit
+    ses arguments comme des expressions régulières sur le chemin absolu des fichiers :
+    celui du fichier, échappé, précédé d'un `/` et ancré à sa fin, ne nomme que lui
+    (`welcome.spec.ts`, pas `welcome-skills.spec.ts`) ;
+  - chaque fichier du groupe est joué, même après un échec ; ceux qui échouent sont
+    nommés à la fin du job, gardés dans un artefact, et les traces de chacun sont mises
+    à part avant le fichier suivant, chaque passage vidant les siennes ;
+  - **un passage hebdomadaire qui échoue le dit sur une issue** : personne ne regarde un
+    run planifié. L'issue « Bout en bout : des fichiers échouent joués seuls » nomme les
+    fichiers, les groupes qui n'en ont joué aucun (leur liste des échecs manque) et le
+    run ; tant qu'elle est ouverte, un nouvel échec la commente au lieu d'en ouvrir une
+    autre (`infra/ci/e2e-alone-report.sh`). Le job qui l'écrit est le seul à pouvoir
+    écrire des issues (`issues: write`), seulement pour un passage planifié, et ne garde
+    pas son jeton dans le dépôt qu'il extrait ;
+  - sur `main`, chaque passage a son propre groupe de concurrence : un passage lancé à
+    la main n'annule jamais celui du lundi ; sur une PR, un nouveau commit annule le
+    passage d'avant, comme dans `CI` ;
+  - **les étapes de construction et de préparation sont partagées avec `CI`** par deux
+    actions composites, `.github/actions/e2e-build` (programmes et application web
+    construits, empaquetés et envoyés comme l'artefact `e2e-build`, l'archive retirée
+    avant que le cache ne soit sauvé) et `.github/actions/e2e-runner` (rôle applicatif
+    de la base, dépendances de l'interface, Chromium et ses bibliothèques, programmes
+    déballés) : ces étapes ne peuvent pas diverger d'un workflow à l'autre. Ce que
+    décrit le job lui-même reste écrit dans chacun, à garder pareil : le système des
+    runners (`runs-on: ubuntu-24.04`) et le service PostgreSQL
+    (`pgvector/pgvector:pg16`), qu'une action composite ne peut pas décrire, et, à
+    côté d'eux par choix, les variables `NEXT_TELEMETRY_DISABLED`, `E2E_DATABASE_URL`,
+    `E2E_DATABASE_APP_URL` et `E2E_PREBUILT`, qu'une étape composite pourrait écrire
+    dans `$GITHUB_ENV` mais qui se lisent mieux avec le service qu'elles désignent.
+- **Ce qui ne change pas** : les tests eux-mêmes, leur configuration (`playwright.config.ts`,
+  un worker, aucune nouvelle tentative), les trois lots de `CI` et `CI result`, seul
+  contrôle exigé pour fusionner : ce workflow n'y est pas ajouté, une PR ne l'attendant
+  que si elle change sa façon de tourner.
+- **Conséquences** :
+  - un fichier qui compte sur un autre est trouvé dans la semaine, avant qu'un
+    découpage différent ne le fasse échouer dans une PR qui n'y est pour rien ;
+  - chaque fichier coûte un démarrage de plus (base recréée, API et interface
+    relancées). Mesuré sur la PR #335 : les 186 tests des 91 fichiers, chacun joué
+    seul, passés (31, 30 et 30 fichiers par groupe, autant de tests que les trois lots
+    de `CI`) ; construction en 3,5 minutes (cache trouvé), groupes en 5,6, 6,6 et
+    7,0 minutes, 10,6 minutes en tout ;
+  - les nouveaux fichiers sont pris sans rien changer : la liste est celle de
+    Playwright, quel que soit le nom que leur donne son `testMatch`.
+- **Écartés** :
+  - un job de plus dans `CI` à chaque PR : chaque fichier y coûterait un démarrage, à
+    chaque commit, pour un défaut qui ne naît que d'un fichier ajouté ou retiré ;
+  - ajouter une planification à `CI` : chacun de ses jobs tournerait chaque semaine
+    pour rien, et le passage « seul » devrait y être tenu à l'écart des PR et des
+    commits de `main` par une condition sur l'événement, dans un fichier déjà long
+    (les images ne seraient pas republiées : `images.yml` ne suit que les runs de `CI`
+    lancés par un envoi sur `main`, ADR-051) ;
+  - recopier dans le nouveau workflow les étapes de `CI` : elles divergeraient.
+- **Tests** : le script a été joué en local avec un `pnpm` simulé autour de la vraie
+  liste de Playwright (les 91 fichiers distribués une fois chacun entre les trois
+  groupes, un échec nommé, ses traces mises à part, le job en échec ; une liste
+  illisible ou plus courte que son total refusée, sans liste des échecs), et le motif
+  d'un fichier essayé avec Playwright (`welcome.spec.ts` seul, 4 tests) ; le rapport,
+  avec un `gh` simulé (issue ouverte, puis commentée quand elle l'est déjà, une PR du
+  même titre ignorée ; un groupe sans liste dit, et aucun fichier joué quand aucun
+  groupe n'en a) ; le workflow a tourné sur sa propre PR, aux chiffres ci-dessus.

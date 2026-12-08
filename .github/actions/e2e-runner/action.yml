@@ -1,0 +1,41 @@
+name: End-to-end runner
+description: >-
+  Prepares a job to run the end-to-end tests against the programs and the
+  web application of the artifact `e2e-build` (ADR-199): the application
+  database role, the web dependencies, Chromium and its system libraries.
+  Shared by « CI » and « End-to-end, each file alone » (ADR-253); the job
+  checks the repository out first and serves PostgreSQL on 5432.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    - name: Create the application database role
+      shell: bash
+      run: psql postgres://mimorya:mimorya@localhost:5432/mimorya -f infra/postgres/init.sql
+    - shell: bash
+      run: pnpm install --frozen-lockfile
+    - name: Cache Chromium
+      id: chromium
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+    - name: Install Chromium
+      if: steps.chromium.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm --filter @mimorya/web exec playwright install --with-deps chromium
+    - name: Install Chromium's system libraries
+      if: steps.chromium.outputs.cache-hit == 'true'
+      shell: bash
+      run: pnpm --filter @mimorya/web exec playwright install-deps chromium
+    - uses: actions/download-artifact@v4
+      with:
+        name: e2e-build
+        path: target/ci
+    - name: Unpack the programs and the web application
+      shell: bash
+      run: zstd -dc target/ci/e2e-build.tar.zst | tar -xf -

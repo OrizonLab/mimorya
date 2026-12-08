@@ -1,0 +1,57 @@
+name: End-to-end build
+description: >-
+  Builds the programs the end-to-end tests start (the seed, the API's
+  example `e2e_server` and the document reader) and the web application,
+  then uploads them packed as the artifact `e2e-build`, for the jobs that
+  run the tests (ADR-199). Shared by « CI » and « End-to-end, each file
+  alone » (ADR-253); the repository must be checked out first.
+runs:
+  using: composite
+  steps:
+    - uses: dtolnay/rust-toolchain@stable
+    - uses: Swatinem/rust-cache@v2
+      with:
+        # The cache of the former end-to-end job, which built the same
+        # programs.
+        shared-key: e2e
+        save-if: ${{ github.ref == 'refs/heads/main' }}
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    # As the tests run them: built together, the seed would take the
+    # example's development features and be built again.
+    - name: Build the seed, the end-to-end API and the document reader
+      shell: bash
+      env:
+        CARGO_TERM_COLOR: always
+      run: |
+        cargo build --bin mimorya-seed
+        cargo build -p mimorya-api --example e2e_server
+        cargo build -p mimorya-api --bin mimorya-extract
+    - shell: bash
+      run: pnpm install --frozen-lockfile
+    - name: Build the web application
+      shell: bash
+      env:
+        NEXT_TELEMETRY_DISABLED: '1'
+      run: pnpm --filter @mimorya/web build
+    - name: Pack the programs and the web application
+      shell: bash
+      run: >-
+        mkdir -p target/ci &&
+        tar --exclude=apps/web/.next/cache -cf - target/debug/mimorya-seed
+        target/debug/mimorya-extract target/debug/examples/e2e_server apps/web/.next
+        | zstd -q -3 -T0 -o target/ci/e2e-build.tar.zst
+    - uses: actions/upload-artifact@v4
+      with:
+        name: e2e-build
+        path: target/ci/e2e-build.tar.zst
+        compression-level: 0
+        retention-days: 1
+        if-no-files-found: error
+    # Out of the cache main's runs save, once uploaded.
+    - name: Leave the archive out of the cache
+      shell: bash
+      run: rm -f target/ci/e2e-build.tar.zst

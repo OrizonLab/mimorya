@@ -532,7 +532,11 @@ Repères à l'intérieur des crates :
   (`build-tests.sh`, `record-test.sh`, _runner_ de cargo), lancé comme cargo le lance dans
   le job de son lot (`run-tests.sh`) ; inventaire des tests, répartition des binaires en
   lots, tests passés lus des journaux et comparés à l'inventaire par le job final
-  `CI result` (`tests.mjs`, `lib/`)).
+  `CI result` (`tests.mjs`, `lib/`) ; chaque fichier de bout en bout joué seul, contre
+  son propre démarrage, chaque lundi (`.github/workflows/e2e-alone.yml`,
+  `e2e-alone.sh`), un passage planifié en échec dit sur une issue
+  (`e2e-alone-report.sh`), ADR-253 ; construction et préparation du bout en bout
+  partagées par les deux workflows, `.github/actions/e2e-build` et `e2e-runner`).
 
 ## Commandes
 

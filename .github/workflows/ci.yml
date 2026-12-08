@@ -302,52 +302,22 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          # The cache of the former end-to-end job, which built the same
-          # programs.
-          shared-key: e2e
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      # As the tests run them: built together, the seed would take the
-      # example's development features and be built again.
-      - name: Build the seed, the end-to-end API and the document reader
-        run: |
-          cargo build --bin mimorya-seed
-          cargo build -p mimorya-api --example e2e_server
-          cargo build -p mimorya-api --bin mimorya-extract
-      - run: pnpm install --frozen-lockfile
-      - name: Build the web application
-        run: pnpm --filter @mimorya/web build
+      # Built, packed and uploaded as `e2e-build`, as « End-to-end, each
+      # file alone » builds them (ADR-253).
+      - uses: ./.github/actions/e2e-build
       - name: List the tests
         run: |
           mkdir -p target/ci/lists
           pnpm --filter @mimorya/web exec playwright test --list | tee target/ci/e2e-list.txt
           node infra/ci/tests.mjs e2e-listed target/ci/e2e-list.txt > target/ci/lists/listed-e2e.tsv
-      - name: Pack the programs and the web application
-        run: >-
-          tar --exclude=apps/web/.next/cache -cf - target/debug/mimorya-seed
-          target/debug/mimorya-extract target/debug/examples/e2e_server apps/web/.next
-          | zstd -q -3 -T0 -o target/ci/e2e-build.tar.zst
       - uses: actions/upload-artifact@v4
         with:
           name: tests-listed-e2e
           path: target/ci/lists/
           retention-days: 7
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: e2e-build
-          path: target/ci/e2e-build.tar.zst
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
-      - name: Leave the archive out of the cache
+      # The archive is already out (e2e-build); the lists, now.
+      - name: Leave the lists out of the cache
         run: rm -rf target/ci
 
   e2e:
@@ -384,32 +354,8 @@ jobs:
       E2E_PREBUILT: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Create the application database role
-        run: psql postgres://mimorya:mimorya@localhost:5432/mimorya -f infra/postgres/init.sql
-      - run: pnpm install --frozen-lockfile
-      - name: Cache Chromium
-        id: chromium
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - name: Install Chromium
-        if: steps.chromium.outputs.cache-hit != 'true'
-        run: pnpm --filter @mimorya/web exec playwright install --with-deps chromium
-      - name: Install Chromium's system libraries
-        if: steps.chromium.outputs.cache-hit == 'true'
-        run: pnpm --filter @mimorya/web exec playwright install-deps chromium
-      - uses: actions/download-artifact@v4
-        with:
-          name: e2e-build
-          path: target/ci
-      - name: Unpack the programs and the web application
-        run: zstd -dc target/ci/e2e-build.tar.zst | tar -xf -
+      # As « End-to-end, each file alone » prepares its jobs (ADR-253).
+      - uses: ./.github/actions/e2e-runner
       - name: End-to-end tests
         run: >-
           pnpm --filter @mimorya/web e2e --shard=${{ matrix.shard }}/3 2>&1
