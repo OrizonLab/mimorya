@@ -12,13 +12,16 @@
 //! there what awaits them, with the buttons the bot shows (`buttons`) under
 //! the actions a message holds (`shown`) and the press Telegram sends
 //! (`press`, ADR-136); a manager, or whom they named to stand in for them,
-//! is told there of the requests awaiting them alike (ADR-137).
+//! is told there of the requests awaiting them alike (ADR-137). Under the
+//! answer to a request that came to its end, the bot asks whether it saved
+//! the person time, its answers as buttons (`time_saved`, ADR-251).
 
 mod buttons;
 mod html;
 mod link;
 mod press;
 mod shown;
+mod time_saved;
 mod update;
 
 use regex::Regex;
@@ -35,6 +38,7 @@ pub use link::{
 };
 pub use press::{ButtonPress, KeyboardButton};
 pub use shown::{MAX_SHOWN_ACTIONS, shown_actions, shown_in_message, stated_actions};
+pub use time_saved::{TimeSavedChoice, time_saved_choice, time_saved_keyboard};
 pub use update::{
     MAX_MESSAGE_CHARS, PrivateMessage, ReceivedUpdate, TelegramUser, Update, is_user_id,
     read_update,

@@ -182,6 +182,23 @@ décidé. »), réécrit le message (l'action n'y est plus « à valider » et d
 « Validée par vous dans Telegram. La demande reprend : la suite viendra ici. » Un bouton
 d'un ancien affichage, déjà décidé, répond « Ce bouton n’est plus valable. »
 
+### Dire le temps gagné dans Telegram
+
+La réponse d'une demande terminée sans action refusée finit par « Cette réponse vous
+a-t-elle fait gagner du temps ? », avec dessous les boutons « Non », « ~5 min »,
+« ~15 min », « ~30 min » et « 1 h ou plus ». Répondre est facultatif, comme dans
+l'application (voir [Conversations](conversations.md#dire-le-temps-gagné)).
+
+- Appuyez sur la réponse qui convient : le bot répond « Réponse enregistrée, merci. » et
+  la marque d'un « ✓ ». Appuyez sur une autre pour la changer.
+- Votre réponse est la même que dans l'application : donnée ici, elle y est relue ;
+  donnée dans l'application avant que la réponse arrive ici, elle est déjà marquée.
+- Seule la personne pour qui la demande a été faite y répond. Si votre compte Telegram
+  n'est plus relié, ou l'est à un autre compte, le bot répond « Rien n’a été
+  enregistré. » et dit pourquoi.
+- La question n'est pas posée sous une pause, ni sous une demande échouée, arrêtée ou
+  dont une action a été refusée.
+
 ## Microsoft Teams
 
 Dans Teams, vous écrivez au bot de votre entreprise dans votre conversation personnelle
@@ -317,4 +334,5 @@ personnelle avec lui, pas dans un canal ni dans une conversation de groupe.
 
 - ADR-125 à ADR-132 (Slack : liaison, conversations, validations, responsable prévenu,
   conversation directe, permissions), ADR-133 à ADR-137 (Telegram), ADR-138 à ADR-142
-  (Teams), ADR-147 et ADR-148 (action réglée dite telle quelle).
+  (Teams), ADR-147 et ADR-148 (action réglée dite telle quelle), ADR-251 (temps gagné
+  dit dans Telegram).

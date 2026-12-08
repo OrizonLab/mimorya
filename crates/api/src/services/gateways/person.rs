@@ -36,6 +36,8 @@ pub(super) enum Act {
     Start,
     /// Decide a validation (ADR-129).
     Decide,
+    /// Answer whether a request saved them time (ADR-251).
+    Answer,
 }
 
 impl Act {
@@ -44,6 +46,7 @@ impl Act {
         match self {
             Self::Start => "rien n’a été lancé",
             Self::Decide => "rien n’a été décidé",
+            Self::Answer => "rien n’a été enregistré",
         }
     }
 }

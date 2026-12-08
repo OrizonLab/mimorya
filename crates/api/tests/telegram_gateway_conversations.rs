@@ -74,7 +74,10 @@ async fn a_linked_person_talks_with_the_agent_in_their_chat() {
     let link = format!("<a href=\"{WEB_ORIGIN}/chat/{conversation}\">ouvrir la conversation</a>");
     assert_eq!(
         said.text,
-        format!("<b>Trois</b> visites demain à Lyon.\n\n<i>Dans l’application : {link}.</i>")
+        format!(
+            "<b>Trois</b> visites demain à Lyon.\n\n<i>Dans l’application : {link}.</i>\n\n\
+             Cette réponse vous a-t-elle fait gagner du temps ?"
+        )
     );
     assert_eq!(answer(&api).await, 0);
 

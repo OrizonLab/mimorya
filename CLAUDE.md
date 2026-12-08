@@ -74,7 +74,8 @@ Repères à l'intérieur des crates :
   du bot (`command.rs`, communes à Telegram et Teams, ADR-140) et réponse écrite dans
   le HTML de Telegram, ADR-135, boutons de validation et
   bouton pressé (`buttons.rs`, `press.rs`), ADR-136, actions montrées sous un message,
-  autant qu'il en tient (`shown.rs`), ADR-136, ADR-137 ; motifs Markdown lus par chaque
+  autant qu'il en tient (`shown.rs`), ADR-136, ADR-137, question du temps gagné et ses
+  cinq boutons (`time_saved.rs`), ADR-251 ; motifs Markdown lus par chaque
   service et texte trop long coupé, `markdown.rs` ; actions validées hors de
   l'application et où en est chacune, `validation.rs`, ADR-129, ADR-136, ADR-147 ; bot Teams : déclaration, jeton du
   Bot Framework vérifié (`token.rs`), activité lue, services Teams de Microsoft, preuve
@@ -117,7 +118,8 @@ Repères à l'intérieur des crates :
   événements pris : `gateways.rs`, identités reliées et conversation Teams où le bot a
   vu chacun en dernier : `gateway_identities.rs`, ADR-125, ADR-142 ; fils Slack des conversations, et conversation privée avec le bot Telegram
   ou personnelle avec le bot Teams, une ouverte à la fois, comptés pour le registre d’une passerelle désactivée (ADR-242) : `gateway_threads.rs`,
-  réponses écrites : `gateway_replies.rs`, ADR-127, ADR-135, ADR-140 ; cartes écrites
+  réponses écrites, et si la demande prend la question du temps gagné :
+  `gateway_replies.rs`, ADR-127, ADR-135, ADR-140, ADR-251 ; cartes écrites
   dans Teams, d'une pause ou d'un avis au responsable, et les demandes qu'elles montrent,
   et de même les messages Telegram à boutons : `gateway_cards.rs`, ADR-141, ADR-142,
   ADR-148 ; demandes annoncées au responsable, une fois
@@ -259,7 +261,8 @@ Repères à l'intérieur des crates :
   (`telegram/conversations.rs`), réponse écrite là en HTML (`telegram/reply_text.rs`),
   ADR-135 ; action validée ou refusée par son bouton sous la pause
   (`telegram/choices.rs`), qui voit et décide quoi, commun aux services
-  (`concerned.rs`), ADR-136 ; demandes annoncées au responsable dans sa conversation
+  (`concerned.rs`), ADR-136 ; réponse au temps gagné enregistrée par son bouton sous la
+  réponse (`telegram/time_saved.rs`), ADR-251 ; demandes annoncées au responsable dans sa conversation
   privée avec le bot (`telegram/approver_text.rs`), message écrit là en HTML ou en
   texte simple, avec ses boutons (`telegram/chat.rs`), ADR-137 ; message à boutons
   gardé (`telegram/kept.rs`) et réécrit une fois ses actions réglées

@@ -74,8 +74,8 @@ pub use replies::reply_to_finished_runs;
 pub use retry::MAX_ATTEMPTS;
 pub use teams::{ActivityOutcome, TeamsChoice, TeamsMessage, converse_in_teams, decide_in_teams};
 pub use telegram::{
-    ChatMessage, PendingLink, TelegramChoice, TelegramLinkCode, UpdateOutcome,
-    converse_in_telegram, decide_in_telegram,
+    ChatMessage, PendingLink, TelegramChoice, TelegramLinkCode, TelegramTimeSaved, UpdateOutcome,
+    answer_in_telegram, converse_in_telegram, decide_in_telegram,
 };
 
 /// Where Slack sends a gateway's events, under the API's address: with the

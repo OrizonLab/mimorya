@@ -4,6 +4,11 @@
 
 use crate::DomainError;
 
+/// The question, asked under the answer to a request that came to its end
+/// without an action refused: in the application, and in the conversation
+/// services where the request was made (ADR-251).
+pub const TIME_SAVED_QUESTION: &str = "Cette réponse vous a-t-elle fait gagner du temps ?";
+
 /// A person's answer: did this answer save them time, and about how much.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TimeSavedAnswer {

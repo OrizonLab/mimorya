@@ -8,9 +8,11 @@
 //! text message in their private chat with the bot is taken and ignored.
 //! The message is then answered in the person's private chat (`answers`);
 //! a linked person's words, once the update is answered, by the agent
-//! (`conversations`, ADR-135). A press of one of the bot's validation
-//! buttons there is decided once the update is answered (`choices`,
-//! ADR-136). What a message says is never logged nor audited.
+//! (`conversations`, ADR-135). A press of one of the bot's buttons there
+//! is taken once the update is answered (`choices`): a validation decided
+//! (ADR-136), an answer to whether a request saved the person time
+//! recorded (`time_saved`, ADR-251). What a message says is never logged
+//! nor audited.
 
 use chrono::{DateTime, Utc};
 use mimorya_core::gateways::GatewayKind;
@@ -20,6 +22,7 @@ use uuid::Uuid;
 
 use super::answers::Answer;
 use super::choices::TelegramChoice;
+use super::time_saved::TelegramTimeSaved;
 use crate::services::gateways::{GatewayService, bot_token_name, webhook_secret_name};
 
 /// A linked person's words to the bot (ADR-135): to answer in a
@@ -60,6 +63,9 @@ pub enum UpdateOutcome {
     Message(Box<ChatMessage>),
     /// Taken: a validation button pressed, to decide (ADR-136).
     Choice(Box<TelegramChoice>),
+    /// Taken: an answer to « Cette réponse vous a-t-elle fait gagner du
+    /// temps ? » pressed, to record (ADR-251).
+    TimeSaved(Box<TelegramTimeSaved>),
 }
 
 impl GatewayService {
@@ -101,7 +107,8 @@ impl GatewayService {
         }
         let message = match update.content {
             Update::Message(message) => message,
-            // A validation button pressed (ADR-136).
+            // A button pressed: a validation (ADR-136), or an answer to
+            // whether a request saved the person time (ADR-251).
             Update::Press(press) => {
                 let token = self
                     .secret(&mut tx, tenant_id, &bot_token_name(gateway_id))

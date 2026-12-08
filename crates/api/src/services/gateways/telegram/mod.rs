@@ -14,7 +14,9 @@
 //! same buttons. What the bot writes of itself there, an answer or a
 //! notice, is written alike (`chat`); a message with buttons is kept
 //! (`kept`), to be written again once some of its actions are settled
-//! (`rewrite`, `settled_text`, ADR-148).
+//! (`rewrite`, `settled_text`, ADR-148). The answer to a request that came
+//! to its end asks whether it saved the person time; the button they press
+//! records their answer (`time_saved`, ADR-251).
 
 mod answers;
 mod approver_text;
@@ -27,6 +29,7 @@ mod reply_text;
 mod rewrite;
 mod settled_text;
 mod texts;
+mod time_saved;
 mod updates;
 
 pub(super) use approver_text::approver_notice;
@@ -35,5 +38,6 @@ pub use choices::{TelegramChoice, decide_in_telegram};
 pub use conversations::converse_in_telegram;
 pub(super) use kept::{WrittenMessage, keep_message};
 pub use link::{PendingLink, TelegramLinkCode};
-pub(super) use reply_text::{Pause, reply_text};
+pub(super) use reply_text::{Pause, asking, reply_text};
+pub use time_saved::{TelegramTimeSaved, answer_in_telegram};
 pub use updates::{ChatMessage, UpdateOutcome};

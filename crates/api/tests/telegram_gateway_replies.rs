@@ -41,7 +41,8 @@ async fn html_telegram_does_not_read_is_said_in_plain_text() {
     assert_eq!(
         said.text,
         format!(
-            "**Trois** visites <demain>.\n\nDans l’application : {WEB_ORIGIN}/chat/{conversation}."
+            "**Trois** visites <demain>.\n\nDans l’application : {WEB_ORIGIN}/chat/{conversation}.\
+             \n\nCette réponse vous a-t-elle fait gagner du temps ?"
         )
     );
     assert_eq!(
