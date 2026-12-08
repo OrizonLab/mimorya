@@ -10,6 +10,7 @@ use std::collections::HashSet;
 use serde_json::Value;
 use uuid::Uuid;
 
+use super::changes::field;
 use super::user::{NUL, external_id_of, filled};
 
 /// Longest name of a group, in characters, as Entra ID allows.
@@ -70,8 +71,6 @@ pub(super) fn group_name(name: Option<&str>) -> Result<String, String> {
     Ok(name.to_string())
 }
 
-/// The accounts `values` name, each once, in their order: refused when one
-/// is not an account's identifier.
 /// Why a list of members cannot be read.
 const NOT_A_LIST: &str = "members : une liste de { \"value\": \"…\" }";
 
@@ -84,18 +83,16 @@ pub fn listed_members(listed: &Value) -> Result<Vec<String>, String> {
         .map(|member| {
             member
                 .as_object()
-                .and_then(|member| {
-                    member
-                        .iter()
-                        .find(|(name, _)| name.eq_ignore_ascii_case("value"))
-                })
-                .and_then(|(_, value)| value.as_str())
+                .and_then(|member| field(member, "value"))
+                .and_then(Value::as_str)
                 .map(str::to_string)
                 .ok_or_else(|| NOT_A_LIST.to_string())
         })
         .collect()
 }
 
+/// The accounts `values` name, each once, in their order: refused when one
+/// is not an account's identifier.
 pub(super) fn members_of(values: Vec<String>) -> Result<Vec<Uuid>, String> {
     let mut seen = HashSet::new();
     let mut members = Vec::new();
