@@ -1058,9 +1058,12 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   d'e-mails par le sien), où chacun se tient, ce que la plateforme en sait seulement, les
   durées que la purge applique et les mesures de sécurité. Un connecteur désactivé n'a aucun
   destinataire, mais ce qu'il garde encore des personnes, scellé, y est compté et noté
-  (ADR-220). Jamais une clé, un jeton ni une adresse d'e-mail ; les réglages d'une autre
-  entreprise n'y sont jamais lus. L'entreprise complète ce qu'elle seule sait : son
-  délégué, la base légale de chaque traitement, les garanties de chaque transfert. Son
+  (ADR-220). Jamais une clé, un jeton ni une adresse d'e-mail, hors les coordonnées du
+  responsable que l'exploitant a enregistrées pour elle, montrées en lecture seule
+  (ADR-255) ; les réglages et les coordonnées d'une autre entreprise n'y sont jamais lus.
+  L'entreprise complète ce qu'elle seule sait : ses coordonnées et son délégué tant que
+  l'exploitant ne les a pas enregistrés, la base légale de chaque traitement, les
+  garanties de chaque transfert. Son
   onglet de l'administration le télécharge en CSV (ADR-218), chaque cellule qu'un tableur
   lirait comme une formule gardée en texte.
 - **Registre de l'exploitant** (article 30, paragraphe 2, ADR-244) : tiré de même par

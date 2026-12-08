@@ -18409,7 +18409,8 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
 
 - **Conséquences** :
   - **données personnelles** : les coordonnées peuvent nommer une personne (le délégué,
-    le représentant). Elles viennent du contrat, ne sont lues que par l'exploitant, partent
+    le représentant). Elles viennent du contrat, ne sont lues que par l'exploitant (depuis
+    ADR-255, aussi par qui détient `compliance:read` sur toute l'entreprise), partent
     avec l'entreprise (`ON DELETE CASCADE`, ADR-192) ou par `clear-company-contact`. Elles
     ne sont rattachées à aucun compte : l'export de chacun (ADR-187) ne les contient pas.
     La personne qu'elles nomment s'adresse à l'exploitant, qui les lit par
@@ -19524,7 +19525,9 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     reste en tête de la liste. Le reste de la liste ne change pas.
 - **Ce qui ne change pas** : seul l'exploitant écrit les coordonnées
   (`set-company-contact`, `clear-company-contact`, tracées sans leur contenu) ; aucune
-  route ne les écrit. Le commentaire de la migration `0107_controller_contacts.sql`, qui
+  route ne les écrit. Elles sont désormais lues aussi par qui détient `compliance:read`
+  sur toute l'entreprise, la sienne seulement : celle que décrivent les coordonnées et
+  qui les a données à l'exploitant par le contrat. Le commentaire de la migration `0107_controller_contacts.sql`, qui
   dit qu'aucune route ne lit la table, n'est plus exact pour la lecture ; la migration
   publiée n'est pas modifiée. Aucune donnée nouvelle : les coordonnées partent avec
   l'entreprise (ADR-192) ou par `clear-company-contact`, ne sont rattachées à aucun
@@ -19535,9 +19538,15 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     deux auteurs donneraient deux versions. L'entreprise les fait corriger par
     l'exploitant ;
   - une colonne de plus par coordonnée dans le CSV : le fichier garde ses douze colonnes,
-    ce que lit déjà un tableur ou un outil de l'entreprise.
+    ce que lit déjà un tableur ou un outil de l'entreprise ;
+  - garder un élément réduit (« délégué à la protection des données ») dans « À
+    compléter » quand les coordonnées enregistrées n'en nomment pas : la plateforme ne
+    sait pas si l'entreprise en a désigné un ; l'exploitant enregistre ce que le contrat
+    donne, et la carte dit à l'entreprise de lui signaler toute correction. À revoir si
+    des entreprises le demandent.
 - **Tests** :
-  - `crates/core/src/processing_register/tests/processor.rs` : enregistrées, les
+  - `crates/core/src/processing_register/tests/processor.rs`
+    (`recorded_contact_details_are_shown_and_no_longer_to_complete`) : enregistrées, les
     coordonnées sont celles du registre de l'entreprise et de celui de l'exploitant, et
     l'élément quitte « À compléter » ; sans elles, il est le premier de la liste ;
   - `crates/api/tests/processing_register_contact.rs` (PostgreSQL) : Néo lit les siennes

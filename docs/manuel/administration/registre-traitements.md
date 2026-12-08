@@ -106,7 +106,9 @@ Un destinataire est nommé là où vont les données maintenant :
   journal existe ;
 - le relais d'e-mails de l'exploitant, quand la plateforme envoie des e-mails.
 
-Le registre ne contient jamais de clé, de jeton ni d'adresse e-mail.
+Hors les coordonnées que l'exploitant a enregistrées pour vous (dont le contact et le
+délégué, qui peuvent être une adresse e-mail), le registre ne contient jamais de clé, de
+jeton ni d'adresse e-mail.
 
 ## Télécharger le registre
 

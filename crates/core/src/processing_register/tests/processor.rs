@@ -125,6 +125,11 @@ fn contact_details_are_trimmed_and_kept_with_their_optional_parts() {
         contact.protection_officer.as_deref(),
         Some("Claire Dubois, dpo@neo-maintenance.example")
     );
+}
+
+#[test]
+fn recorded_contact_details_are_shown_and_no_longer_to_complete() {
+    let contact = ControllerContact::checked(input()).unwrap();
     let facts = RegisterFacts {
         contact: Some(contact.clone()),
         ..bare()

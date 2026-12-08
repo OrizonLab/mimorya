@@ -288,7 +288,8 @@ modèle des demandes difficiles, `claude-opus-5-5`, son budget mensuel et ses m�
 Vous êtes le sous-traitant de chaque entreprise que vous hébergez : le RGPD (article 30,
 paragraphe 2) vous demande votre propre registre. La plateforme le tire des réglages de
 chaque entreprise (ADR-244). Enregistrez d'abord les coordonnées de son responsable, telles
-que votre contrat les donne, puis tirez le registre :
+que votre contrat les donne, puis tirez le registre. L'entreprise les lit, en lecture seule,
+dans son propre registre des traitements, et vous signale toute correction (ADR-255) :
 
 ```bash
 docker compose exec api mimorya-admin set-company-contact --slug equipe \
