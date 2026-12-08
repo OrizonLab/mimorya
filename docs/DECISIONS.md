@@ -19177,9 +19177,11 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     provisoire remplacé, entreprise active. Enregistrée, le message de la question est
     réécrit, la réponse marquée d'un « ✓ » ; sinon, le fil dit pourquoi rien n'a été
     enregistré, un compte Slack non relié compris. Les textes d'un refus et
-    l'enregistrement sont communs aux services (`services/gateways/time_saved/`). Un
-    message de la question que Slack refuse n'est pas réessayé : la réponse serait écrite
-    deux fois ; il est noté dans le journal du processus, sans son contenu ;
+    l'enregistrement sont communs aux services (`services/gateways/time_saved/`). La
+    question n'est posée qu'une fois la réponse enregistrée comme écrite : un arrêt du
+    service entre les deux la perd, jamais il ne fait réécrire la réponse. Un message de
+    la question que Slack refuse n'est pas réessayé : la réponse serait écrite deux fois ;
+    il est noté dans le journal du processus, sans son contenu ;
   - **Teams** : la question y sera posée de même, à une étape suivante, avec ses propres
     boutons ; elle reste notée 🔜 dans `ROADMAP.md`.
 
@@ -19221,6 +19223,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
         bouton enregistre la réponse de Marc, relue dans l'application, et la marque ; un
         autre la change ; rien d'autre n'est écrit dans le fil ;
       - une réponse donnée dans l'application avant est déjà marquée ;
+      - une question que Slack refuse laisse la réponse écrite une fois, enregistrée, et
+        n'est pas réessayée, ni la réponse avec elle ;
       - ni la pause ni la réponse d'une demande dont l'action a été refusée ne posent la
         question ;
       - une demande que le message ne montre pas, un autre espace de travail, une pression

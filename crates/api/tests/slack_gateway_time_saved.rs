@@ -3,8 +3,9 @@
 //! followed in its thread by the question, its five answers as buttons,
 //! the one already given in the application marked; pressed, the answer is
 //! recorded as the person's, read back in the application, marked on its
-//! button, and changed by pressing another. A pause and a request with an
-//! action refused ask nothing. A button its message does not show, another
+//! button, and changed by pressing another. A question Slack refuses has
+//! the answer written once, recorded, and is not tried again. A pause and
+//! a request with an action refused ask nothing. A button its message does not show, another
 //! workspace, an unsigned press, a press in another's conversation, a
 //! temporary password still to replace, a Slack user not linked, or linked
 //! to another account than the request's, record nothing.
@@ -19,8 +20,8 @@ use mimorya_core::gateways::slack::time_saved_blocks;
 use serde_json::{Value, json};
 use support::queue::as_owner;
 use support::slack_conversations::{
-    MARC_SLACK, answer, confirm, conversation_of, link_code, linked, settle, slack_runs, write,
-    written,
+    MARC_SLACK, answer, confirm, conversation_of, link_code, linked, replies_of, settle,
+    slack_runs, write, written,
 };
 use support::slack_validations::{ASKED_IN, asked, moved_to, posts_in, press, pressed_by};
 use support::sso::SSO_DEPLOYMENT;
@@ -179,6 +180,40 @@ async fn an_answer_given_in_the_application_is_marked() {
         labels(&question),
         ["Non", "✓ ~5 min", "~15 min", "~30 min", "1 h ou plus"]
     );
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn a_question_slack_refuses_never_has_the_answer_written_again() {
+    let slack = FakeSlack::start().await;
+    let api = TestApi::start_with_slack(&SSO_DEPLOYMENT, &slack.url).await;
+    let (paul, marc) = (api.sign_in(user::PAUL).await, api.sign_in(user::MARC).await);
+    let address = email(user::MARC);
+    let gateway = linked(&api, &slack, &paul, &marc, (MARC_SLACK, &address)).await;
+
+    // Slack takes the answer, not the question's buttons.
+    slack.refuse_blocks(true);
+    api.script(vec![ScriptedStep::text("Trois visites demain à Lyon.")]);
+    let message = written(MARC_SLACK, "Quelles visites demain ?", ASKED_IN, None);
+    write(&api, gateway, &message).await;
+    let before = slack.post_attempts();
+    assert_eq!(answer(&api).await, 1);
+    assert_eq!(
+        slack.post_attempts(),
+        before + 2,
+        "the answer, then its question"
+    );
+    let posts = posts_in(&slack, ASKED_IN);
+    assert_eq!(posts.len(), 1, "{posts:?}");
+    assert!(posts[0].text.starts_with("Trois visites demain à Lyon."));
+    assert_eq!(replies_of(&api, ASKED_IN).await, [(Some("sent".into()), 1)]);
+
+    // Slack taking them again: neither the answer nor its question tried
+    // again.
+    slack.refuse_blocks(false);
+    assert_eq!(answer(&api).await, 0);
+    assert_eq!(slack.post_attempts(), before + 2);
+    assert_eq!(posts_in(&slack, ASKED_IN).len(), 1);
 }
 
 #[tokio::test]

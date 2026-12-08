@@ -6,8 +6,9 @@
 //! refused is followed, in the thread, by the question whether it saved
 //! them time, its five answers as buttons, the one they gave in the
 //! application already marked (ADR-251): a message of its own, the answer
-//! staying in Slack's markup whatever its length. The question not
-//! written is not tried again: the answer would be written twice.
+//! staying in Slack's markup whatever its length. Asked once the answer is
+//! recorded as sent (`ask_time_saved`), so that asking never makes it
+//! written twice; the question not written is not tried again.
 
 use chrono::{DateTime, Utc};
 use mimorya_connectors::slack::SlackFailure;
@@ -75,19 +76,18 @@ pub(super) async fn answer(
         posted => posted,
     };
     match posted {
-        Ok(_) => {
-            if asks_time_saved(target) {
-                ask_time_saved(gateways, target, token).await;
-            }
-            ReplyRecord::Done("sent")
-        }
+        Ok(_) => ReplyRecord::Done("sent"),
         Err(failure) => after_failure(&failure, target.attempts + 1, now),
     }
 }
 
-/// Asks under the answer to `target`, in its thread, whether the request
-/// saved the person time (ADR-251); not written, only logged.
-async fn ask_time_saved(gateways: &GatewayService, target: &ReplyTarget, token: &str) {
+/// Asks under the answer to `target`, once it is recorded as sent, in its
+/// thread, whether the request saved the person time, if it is one that
+/// asks (ADR-251); not written, only logged.
+pub(super) async fn ask_time_saved(gateways: &GatewayService, target: &ReplyTarget, token: &str) {
+    if !asks_time_saved(target) {
+        return;
+    }
     let given = (target.feedback_minutes).and_then(TimeSavedAnswer::of_minutes);
     let blocks = time_saved_blocks(target.run_id, given);
     let thread = Some(target.thread_ts.as_str());
