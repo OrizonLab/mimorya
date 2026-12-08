@@ -311,7 +311,10 @@ async fn a_company_s_groups_give_its_own_roles_only() {
     let ours_listed = listed(paul.get("/admin/scim/groups").await.json());
     assert!(ours_listed.contains(our_group) && !ours_listed.contains(their_group));
     let their_listed = jeanne.get("/admin/scim/groups").await.json();
-    assert_eq!(listed(their_listed.clone()), [their_group.clone()]);
+    assert_eq!(
+        listed(their_listed.clone()),
+        std::slice::from_ref(their_group)
+    );
     assert_eq!(
         their_listed["groups"][0]["roles"][0]["id"],
         their_association
