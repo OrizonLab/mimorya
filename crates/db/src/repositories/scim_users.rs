@@ -204,3 +204,19 @@ pub async fn clear_scim_removal(conn: &mut PgConnection, user_id: Uuid) -> sqlx:
     .await?;
     Ok(())
 }
+
+/// Of `ids`, the accounts SCIM sees: those of the company the provider has
+/// not removed, as it lists them; a group's members are only these
+/// (ADR-258).
+pub async fn scim_visible_accounts(
+    conn: &mut PgConnection,
+    ids: &[Uuid],
+) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar(&format!(
+        "select u.id from users u left join scim_accounts s on s.user_id = u.id \
+         where u.id = any($1) and {THERE}"
+    ))
+    .bind(ids)
+    .fetch_all(conn)
+    .await
+}

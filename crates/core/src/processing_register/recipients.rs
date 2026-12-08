@@ -187,12 +187,12 @@ pub(super) fn identity_provider(fact: &IdentityFact) -> Recipient {
     }
 }
 
-/// The identity provider that provisions accounts by SCIM: it reads them
-/// back.
+/// The identity provider that provisions accounts and their groups by SCIM
+/// (ADR-183, ADR-258): it reads them back.
 pub(super) fn scim() -> Recipient {
     Recipient::new(
         "Fournisseur d’identité de l’entreprise",
-        "Provisionnement SCIM des comptes",
+        "Provisionnement SCIM des comptes et de leurs groupes",
         Place::DeclaredByCompany,
         ChosenBy::Company,
     )

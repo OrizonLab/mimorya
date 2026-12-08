@@ -179,6 +179,8 @@ async fn without_a_token_any_request_is_refused_as_such() {
         (Method::PATCH, "/ServiceProviderConfig", None),
         (Method::GET, "/Users/%FF", None),
         (Method::GET, "/Groups", None),
+        (Method::POST, "/Groups", Some((SCIM_JSON, "{}".to_string()))),
+        (Method::DELETE, "/Groups/inconnu", None),
         (Method::POST, "/Bulk", Some((SCIM_JSON, "{}".to_string()))),
     ] {
         for token in [None, Some("msc_inconnu")] {
@@ -238,10 +240,34 @@ async fn a_refused_request_still_notes_the_token_s_use() {
             )),
         ),
         (Method::DELETE, format!("/Users/{}", Uuid::new_v4()), None),
+        // A NUL, which no account nor group holds.
+        (
+            Method::GET,
+            "/Users?filter=userName%20eq%20%22%5Cu0000%22".to_string(),
+            None,
+        ),
+        (
+            Method::GET,
+            "/Groups?filter=displayName%20eq%20%22%5Cu0000%22".to_string(),
+            None,
+        ),
+        // A group: not there, nameless, or changed by nothing.
+        (Method::GET, format!("/Groups/{}", Uuid::new_v4()), None),
+        (
+            Method::POST,
+            "/Groups".to_string(),
+            Some((SCIM_JSON, "{}".to_string())),
+        ),
+        (
+            Method::PATCH,
+            format!("/Groups/{}", Uuid::new_v4()),
+            Some((SCIM_JSON, json!({ "Operations": [] }).to_string())),
+        ),
+        (Method::DELETE, format!("/Groups/{}", Uuid::new_v4()), None),
         // A method or a path it does not serve.
         (Method::DELETE, "/Users".to_string(), None),
         (Method::GET, "/Users/%FF".to_string(), None),
-        (Method::GET, "/Groups".to_string(), None),
+        (Method::GET, "/Bulk".to_string(), None),
     ] {
         // Its only request, refused.
         let (id, secret) = made(&paul, "Fournisseur refusé").await;
@@ -272,7 +298,14 @@ async fn what_the_prefix_does_not_serve_is_refused_as_scim_refuses() {
             "/ServiceProviderConfig",
             StatusCode::METHOD_NOT_ALLOWED,
         ),
-        (Method::GET, "/Groups", StatusCode::NOT_FOUND),
+        (Method::DELETE, "/Groups", StatusCode::METHOD_NOT_ALLOWED),
+        (
+            Method::POST,
+            "/Groups/inconnu",
+            StatusCode::METHOD_NOT_ALLOWED,
+        ),
+        (Method::GET, "/Bulk", StatusCode::NOT_FOUND),
+        (Method::GET, "/Groups/inconnu/plus", StatusCode::NOT_FOUND),
         (Method::GET, "/Users/%FF", StatusCode::NOT_FOUND),
         (Method::GET, "/Users/inconnu/plus", StatusCode::NOT_FOUND),
     ] {

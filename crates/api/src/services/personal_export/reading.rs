@@ -10,7 +10,8 @@ use mimorya_db::repositories::interface_settings::interface_choices;
 use mimorya_db::repositories::mail_accounts::exported_mail_accounts;
 use mimorya_db::repositories::notification_settings::notification_settings;
 use mimorya_db::repositories::personal_access::{
-    exported_invitation, exported_provisioning, exported_sessions, exported_sign_ins,
+    exported_invitation, exported_provisioning, exported_scim_groups, exported_sessions,
+    exported_sign_ins,
 };
 use mimorya_db::repositories::personal_activity::{
     exported_approvals, exported_decisions, exported_deliverables, exported_runs,
@@ -80,6 +81,7 @@ pub(super) async fn read_export(
         sign_ins: into_all(exported_sign_ins(snapshot, user_id).await?),
         second_factor: second_factor_state(snapshot, user_id).await?.into(),
         provisioning: into_all(exported_provisioning(snapshot, user_id).await?),
+        scim_groups: into_all(exported_scim_groups(snapshot, user_id).await?),
         invitation: exported_invitation(snapshot, user_id)
             .await?
             .map(Into::into),

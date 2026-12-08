@@ -262,7 +262,8 @@ async fn a_removed_account_is_out_of_sight_until_enabled_again() {
     let audited = last_entry(&paul, "user.disabled", id).await;
     assert_eq!(
         audited["metadata"],
-        json!({ "via": "scim", "scimToken": token_id, "removed": true, "wasDisabled": false })
+        json!({ "via": "scim", "scimToken": token_id, "removed": true, "wasDisabled": false,
+                "groupsLeft": 0 })
     );
     for path in [
         path.clone(),

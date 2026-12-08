@@ -96,9 +96,14 @@ pub fn patch(operations: &[Value]) -> Result<ScimChanges, ChangeRefused> {
 
 /// The attribute `path` names, lowercase, without the core schema's prefix.
 fn attribute_of(path: &str) -> String {
-    const CORE: &str = "urn:ietf:params:scim:schemas:core:2.0:user:";
+    attribute_in(path, "urn:ietf:params:scim:schemas:core:2.0:user:")
+}
+
+/// The attribute `path` names, lowercase, without `core`, the lowercase
+/// prefix of its resource's core schema.
+pub(super) fn attribute_in(path: &str, core: &str) -> String {
     let path = path.trim().to_ascii_lowercase();
-    match path.strip_prefix(CORE) {
+    match path.strip_prefix(core) {
         Some(attribute) => attribute.to_string(),
         None => path,
     }
@@ -144,7 +149,7 @@ fn remove(changes: &mut ScimChanges, attribute: &str) -> Result<(), ChangeRefuse
 }
 
 /// The text `value` holds, trimmed, never empty.
-fn required(value: &Value, name: &str) -> Result<String, ChangeRefused> {
+pub(super) fn required(value: &Value, name: &str) -> Result<String, ChangeRefused> {
     match optional(value, name)? {
         Some(text) if !text.trim().is_empty() => Ok(text.trim().to_string()),
         _ => Err(ChangeRefused::Value(format!("{name} : obligatoire"))),
@@ -152,7 +157,7 @@ fn required(value: &Value, name: &str) -> Result<String, ChangeRefused> {
 }
 
 /// The text `value` holds, or none when it is null.
-fn optional(value: &Value, name: &str) -> Result<Option<String>, ChangeRefused> {
+pub(super) fn optional(value: &Value, name: &str) -> Result<Option<String>, ChangeRefused> {
     match value {
         Value::Null => Ok(None),
         Value::String(text) if text.contains('\0') => Err(ChangeRefused::Value(NUL.into())),
@@ -175,18 +180,18 @@ fn flag(value: &Value) -> Result<bool, ChangeRefused> {
 }
 
 /// The member `key` of `object`, its name compared without case.
-fn field<'a>(object: &'a Map<String, Value>, key: &str) -> Option<&'a Value> {
+pub(super) fn field<'a>(object: &'a Map<String, Value>, key: &str) -> Option<&'a Value> {
     object
         .iter()
         .find(|(name, _)| name.eq_ignore_ascii_case(key))
         .map(|(_, value)| value)
 }
 
-fn text<'a>(object: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
+pub(super) fn text<'a>(object: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
     field(object, key).and_then(Value::as_str)
 }
 
-fn syntax(detail: &str) -> ChangeRefused {
+pub(super) fn syntax(detail: &str) -> ChangeRefused {
     ChangeRefused::Syntax(detail.into())
 }
 

@@ -48,6 +48,11 @@ impl ScimError {
         Self::new(StatusCode::NOT_FOUND, None, "Compte introuvable")
     }
 
+    /// A group not there, as another company's is (ADR-258).
+    pub fn no_group() -> Self {
+        Self::new(StatusCode::NOT_FOUND, None, "Groupe introuvable")
+    }
+
     pub fn invalid_filter(detail: impl Into<String>) -> Self {
         Self::new(StatusCode::BAD_REQUEST, Some("invalidFilter"), detail)
     }

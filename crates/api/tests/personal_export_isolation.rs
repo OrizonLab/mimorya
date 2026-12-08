@@ -202,6 +202,10 @@ async fn an_export_holds_exactly_the_person_s_own_data() {
         json!([{ "externalId": "scim-de-marc" }])
     );
     assert_eq!(
+        timeless(&export["scimGroups"]),
+        json!([{ "name": "groupe-de-marc" }])
+    );
+    assert_eq!(
         timeless(&export["invitation"]),
         json!({ "invitedBy": "Paul Renaud" })
     );

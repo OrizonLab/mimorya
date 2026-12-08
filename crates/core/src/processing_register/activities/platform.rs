@@ -32,7 +32,7 @@ pub(super) fn accounts(facts: &RegisterFacts) -> Activity {
             "Organisation : unités, rôles, habilitations, absences déclarées",
             "Connexion : empreinte du mot de passe (Argon2id), sessions (adresse IP, \
              navigateur), second facteur (secret scellé, codes de secours en empreinte)",
-            "Identités chez le fournisseur d’identité et identifiant SCIM",
+            "Identités chez le fournisseur d’identité, identifiant SCIM et groupes reçus par SCIM",
             "E-mails que chacun choisit de recevoir",
         ],
         sensitive: None,
