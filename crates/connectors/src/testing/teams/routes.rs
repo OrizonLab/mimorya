@@ -137,6 +137,9 @@ pub(super) async fn send(
         card: written.2,
         rewritten: 0,
     });
+    if shared.unnumbered {
+        return (StatusCode::CREATED, Json(json!({}))).into_response();
+    }
     (StatusCode::CREATED, Json(json!({ "id": id }))).into_response()
 }
 

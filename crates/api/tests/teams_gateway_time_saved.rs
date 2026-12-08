@@ -5,13 +5,14 @@
 //! in the application marked; pressed, the answer is recorded as the
 //! person's, read back in the application, marked on its button, and
 //! changed by pressing another. A question card Teams refuses has the
-//! answer written once, recorded, and is not tried again. A pause and a
-//! request with an action refused ask nothing. Only a button pressed on
-//! the card of the request it names counts: another request named on it,
-//! or the button pressed on another of the bot's messages, or in another's
-//! conversation, a temporary password still to replace, a paused gateway,
-//! a Teams person not linked, or linked to another account than the
-//! request's, record nothing.
+//! answer written once, recorded, and is not tried again; one Teams takes
+//! without numbering it records nothing. A pause and a request with an
+//! action refused ask nothing. Only a button pressed on the card of the
+//! request it names counts: another request named on it, or the button
+//! pressed on another of the bot's messages, or in another's conversation,
+//! a temporary password still to replace, a paused gateway, a Teams person
+//! not linked, or linked to another account than the request's, record
+//! nothing.
 
 mod support;
 
@@ -227,6 +228,37 @@ async fn a_question_teams_refuses_never_has_the_answer_written_again() {
     assert_eq!(answer(&api).await, 0);
     assert_eq!(teams.send_attempts(), attempts + 2);
     assert_eq!(said_to(&teams, MARC_TEAMS.0).len(), before + 1);
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn a_question_teams_does_not_number_records_nothing() {
+    let teams = FakeTeams::start().await;
+    let api = TestApi::start_with_teams(&SSO_DEPLOYMENT, &teams.url).await;
+    let (paul, marc) = (api.sign_in(user::PAUL).await, api.sign_in(user::MARC).await);
+    let id = linked_teams(&api, &teams, (&paul, &marc), MARC_TEAMS, user::MARC).await;
+
+    // Taken, its card shown, but its activity not said: nothing kept.
+    teams.leave_unnumbered(true);
+    let (run, conversation, written) = answered(&api, &teams, (id, &marc)).await;
+    teams.leave_unnumbered(false);
+    assert_eq!(written.len(), 2, "{written:?}");
+    let question = &written[1];
+    assert_eq!(question.text, TIME_SAVED);
+
+    // Its button pressed: no longer valid, nothing recorded, nothing marked.
+    let pressed = (id, question.id.as_str());
+    press(
+        &api,
+        &teams,
+        pressed,
+        ("a-2", MARC_TEAMS),
+        carried(question, "15"),
+    )
+    .await;
+    assert_eq!(last_said(&teams, MARC_TEAMS.0), STALE);
+    assert_eq!(feedback(&marc, conversation, run).await, Value::Null);
+    assert_eq!(message(&teams, &question.id).rewritten, 0);
 }
 
 #[tokio::test]

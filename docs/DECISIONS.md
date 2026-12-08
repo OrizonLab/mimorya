@@ -19269,7 +19269,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
         rien d'autre n'est écrit ;
       - une réponse donnée dans l'application avant est déjà marquée ;
       - une carte que Teams refuse laisse la réponse écrite une fois, enregistrée, et n'est
-        pas réessayée, ni la réponse avec elle ;
+        pas réessayée, ni la réponse avec elle ; une carte qu'il prend sans la numéroter
+        n'enregistre rien (« plus valable ») ;
       - ni la pause ni la réponse d'une demande dont l'action a été refusée ne posent la
         question ;
       - une autre demande nommée sur la carte, le bouton pressé sur la réponse ou par Léa
