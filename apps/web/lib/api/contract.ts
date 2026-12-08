@@ -801,6 +801,20 @@ connectors: Array<string>,
 toAuthorize?: Array<string>, };
 
 /**
+ * The controller's contact details, as its operator recorded them
+ * (ADR-244, ADR-255).
+ */
+export type ControllerContactView = { legalName: string, address: string, contact: string,
+/**
+ * Its representative in the Union, if it has one.
+ */
+representative: string | null,
+/**
+ * Its data protection officer, if it designated one.
+ */
+protectionOfficer: string | null, };
+
+/**
  * Body of `PATCH /conversations/{id}`.
  */
 export type ConversationChanges = { title?: string, archived?: boolean, };
@@ -3300,6 +3314,11 @@ export type ProcessingRegisterView = {
  * The controller: the company's name.
  */
 controller: string,
+/**
+ * Its contact details, if its operator recorded them; else they are
+ * first in `to_complete`.
+ */
+contact: ControllerContactView | null,
 /**
  * When it was drawn (RFC 3339): it states the settings of that moment.
  */

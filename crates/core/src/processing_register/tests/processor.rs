@@ -31,7 +31,7 @@ fn a_bare_company_has_its_categories_and_measures_and_nothing_supplied_or_transf
     let facts = bare();
     let company = register(&facts);
     let (activities, measures) = (company.activities.clone(), company.measures.clone());
-    let record = processor_record(company, None);
+    let record = processor_record(company);
     assert_eq!(record.controller, "Néo Maintenance");
     assert_eq!(record.contact, None);
     let names: Vec<&str> = activities.iter().map(|activity| activity.name).collect();
@@ -57,7 +57,7 @@ fn each_service_is_named_once_with_each_of_its_uses() {
         kept: KeptData::default(),
         hosts: Vec::new(),
     }];
-    let record = processor_record(register(&facts), None);
+    let record = processor_record(register(&facts));
 
     let supplied = named(&record.supplied);
     let services: Vec<&str> = supplied.iter().map(|(name, ..)| *name).collect();
@@ -100,7 +100,7 @@ fn the_same_service_chosen_by_the_company_and_supplied_by_the_operator_is_two() 
     let mut facts = bare();
     facts.runs_model = Some(supplied("anthropic"));
     facts.review_model = Some(own("anthropic"));
-    let record = processor_record(register(&facts), None);
+    let record = processor_record(register(&facts));
     let transfers: Vec<(&str, ChosenBy)> = record
         .transfers
         .iter()
@@ -125,8 +125,25 @@ fn contact_details_are_trimmed_and_kept_with_their_optional_parts() {
         contact.protection_officer.as_deref(),
         Some("Claire Dubois, dpo@neo-maintenance.example")
     );
-    let record = processor_record(register(&bare()), Some(contact.clone()));
+    let facts = RegisterFacts {
+        contact: Some(contact.clone()),
+        ..bare()
+    };
+    let company = register(&facts);
+    // Shown in the company's own register, no longer for it to complete.
+    assert_eq!(company.contact.as_ref(), Some(&contact));
+    assert_eq!(company.to_complete.len(), 6);
+    assert!(
+        !company
+            .to_complete
+            .iter()
+            .any(|item| item.starts_with("Coordonnées du responsable"))
+    );
+    let record = processor_record(company);
     assert_eq!(record.contact, Some(contact));
+    // Unrecorded, the company completes them, first.
+    let bare = register(&bare());
+    assert!(bare.to_complete[0].starts_with("Coordonnées du responsable"));
 }
 
 #[test]
@@ -180,7 +197,7 @@ fn a_server_the_operator_lists_is_supplied_and_a_declared_service_is_to_check() 
         kept: KeptData::default(),
         hosts: vec!["mcp.acme.example".into()],
     }];
-    let record = processor_record(register(&facts), None);
+    let record = processor_record(register(&facts));
 
     let supplied: Vec<(&str, ChosenBy)> = record
         .supplied

@@ -8,6 +8,8 @@ use crate::identity_providers::ProviderKind;
 use crate::retention::RetentionKind;
 use crate::second_factor::Requirement;
 
+use super::controller::ControllerContact;
+
 /// Who chose a service the company's data goes to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChosenBy {
@@ -192,4 +194,7 @@ pub struct RegisterFacts {
     pub mail_relay: Option<MailRelay>,
     pub retention: Vec<RetentionFact>,
     pub second_factor: Requirement,
+    /// Its contact details as controller, if its operator recorded them
+    /// (ADR-244).
+    pub contact: Option<ControllerContact>,
 }

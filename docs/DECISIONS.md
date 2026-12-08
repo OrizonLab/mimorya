@@ -18416,8 +18416,10 @@ sandbox; frame-ancestors 'none'` et `nosniff` : ouvertes seules, elles se dessin
     `processing-register --slug` ;
   - **l'écran de l'entreprise ne les montre pas encore** : son registre garde « Coordonnées
     du responsable… » dans ce qu'elle complète. Les montrer là, ou laisser l'entreprise les
-    écrire elle-même, est un lot ultérieur ;
-  - aucune route de l'application ne lit ni n'écrit la table ;
+    écrire elle-même, est un lot ultérieur (levée par ADR-255 : son registre les montre,
+    en lecture seule) ;
+  - aucune route de l'application ne lit ni n'écrit la table (depuis ADR-255, la route
+    du registre de l'entreprise la lit ; aucune ne l'écrit) ;
   - tests :
     - `crates/core/src/processing_register/tests/processor.rs` :
       - une entreprise sans service a ses catégories et ses mesures, rien de fourni ni de
@@ -19494,3 +19496,55 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - `crates/db/tests/document_search_types.rs` (PostgreSQL) : par le sens seul, une
     recherche limitée à un type ne classe que les documents de ce type, jamais celui
     d'une autre équipe, aussi proche soit-il.
+
+## ADR-255 — Les coordonnées du responsable dans le registre de l'entreprise
+
+- **Statut** : accepté (2026-12-08) · complète ADR-217, ADR-218 et ADR-244
+- **Contexte** : depuis ADR-244, l'exploitant enregistre pour chaque entreprise ses
+  coordonnées de responsable du traitement (raison sociale, adresse, contact, et le cas
+  échéant son représentant dans l'Union et son délégué à la protection des données),
+  d'après le contrat qui les lie, pour son propre registre de sous-traitant. Le registre
+  que l'entreprise lit dans son administration (ADR-217, ADR-218) les ignorait et lui
+  demandait toujours, en tête de « À compléter par votre entreprise », les mêmes
+  coordonnées que l'exploitant tenait déjà. Son délégué recopiait donc ce que la
+  plateforme savait.
+- **Décision** :
+  - le registre de l'entreprise lit ses coordonnées dans sa propre transaction, sous sa
+    sécurité au niveau des lignes, avec ses autres réglages (`register_facts`) ; le
+    domaine les porte dans `RegisterFacts` et `Register` (`contact`), et le registre de
+    l'exploitant les prend du même registre, sans les relire à part ;
+  - la route `GET /admin/processing-register` les donne (`contact`, `null` sans
+    coordonnées enregistrées), sous la même permission (`compliance:read` sur toute
+    l'entreprise) ; l'écran les montre dans une carte « Coordonnées du responsable du
+    traitement », en lecture seule, avec une phrase qui renvoie toute correction à
+    l'exploitant ; le fichier CSV les ajoute, une par ligne, à la cellule « Responsable
+    du traitement » de chaque ligne ;
+  - enregistrées, « Coordonnées du responsable du traitement, de son représentant et de
+    son délégué » quitte « À compléter par votre entreprise » ; sans elles, l'élément
+    reste en tête de la liste. Le reste de la liste ne change pas.
+- **Ce qui ne change pas** : seul l'exploitant écrit les coordonnées
+  (`set-company-contact`, `clear-company-contact`, tracées sans leur contenu) ; aucune
+  route ne les écrit. Le commentaire de la migration `0107_controller_contacts.sql`, qui
+  dit qu'aucune route ne lit la table, n'est plus exact pour la lecture ; la migration
+  publiée n'est pas modifiée. Aucune donnée nouvelle : les coordonnées partent avec
+  l'entreprise (ADR-192) ou par `clear-company-contact`, ne sont rattachées à aucun
+  compte et n'entrent pas dans l'export de chacun (ADR-187).
+- **Écartés** :
+  - laisser l'entreprise écrire ses coordonnées : elles viennent du contrat qui lie
+    l'exploitant et l'entreprise, et l'exploitant en répond dans son propre registre ;
+    deux auteurs donneraient deux versions. L'entreprise les fait corriger par
+    l'exploitant ;
+  - une colonne de plus par coordonnée dans le CSV : le fichier garde ses douze colonnes,
+    ce que lit déjà un tableur ou un outil de l'entreprise.
+- **Tests** :
+  - `crates/core/src/processing_register/tests/processor.rs` : enregistrées, les
+    coordonnées sont celles du registre de l'entreprise et de celui de l'exploitant, et
+    l'élément quitte « À compléter » ; sans elles, il est le premier de la liste ;
+  - `crates/api/tests/processing_register_contact.rs` (PostgreSQL) : Néo lit les siennes
+    une fois enregistrées, jamais celles d'Acme, enregistrées avant ; Acme lit les siennes,
+    rien de celles de Néo ; un membre est refusé sans un mot d'elles ; retirées par
+    l'exploitant, elles redeviennent à compléter ;
+  - `apps/web/e2e/processing-register.spec.ts` : la carte et ses cinq coordonnées,
+    enregistrées au démarrage du serveur des tests comme l'exploitant le ferait
+    (`crates/api/examples/e2e_server/controller_contact.rs`), l'élément absent de
+    « À compléter », la cellule du CSV.

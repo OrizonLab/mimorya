@@ -1068,7 +1068,9 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   propre sécurité au niveau des lignes, la liste des entreprises ne donnant que leurs
   identifiants (`system_companies`). Les coordonnées du responsable de chacune sont
   écrites par l'exploitant seul, depuis sa ligne de commande, et tracées sans leur
-  contenu ; aucune route de l'application ne les lit.
+  contenu ; aucune route de l'application ne les écrit. Seule celle du registre de
+  l'entreprise les lit, dans sa transaction, sous `compliance:read` sur toute l'entreprise
+  (ADR-255) : jamais celles d'une autre.
 - **Sous-traitants** : choix du fournisseur LLM et de sa région par entreprise ;
   possibilité de modèles locaux ; registre des sous-traitants et DPA.
   - **TypeSafe AI** (Jev, service de décision, ADR-213) : sous-traitant **hors de l'Union

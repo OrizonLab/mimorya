@@ -5,13 +5,15 @@ import { useApiData, type ProcessingRegisterView } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { saveFile } from '@/lib/save-file';
 import { ActivityCard } from './activity-card';
+import { ControllerContact } from './controller-contact';
 import { registerCsv, registerFileName } from './register-csv';
 
 /**
  * The company's record of processing activities (RGPD art. 30, ADR-217,
  * ADR-218), drawn from its settings each time the tab opens: read here,
  * downloaded as a spreadsheet, completed by the company with what it alone
- * knows.
+ * knows. Its contact details, once its operator recorded them, come first
+ * (ADR-255).
  */
 export function RegisterTab() {
   const state = useApiData<ProcessingRegisterView>('/admin/processing-register');
@@ -45,6 +47,7 @@ function Register({ data }: { data: ProcessingRegisterView }) {
           </Button>
         </section>
       </Card>
+      {data.contact && <ControllerContact contact={data.contact} />}
       {data.activities.map((activity) => (
         <ActivityCard key={activity.key} activity={activity} />
       ))}

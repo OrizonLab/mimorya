@@ -1,4 +1,4 @@
-import type { ProcessingRegisterView, RegisterActivity } from '@/lib/api';
+import type { ControllerContactView, ProcessingRegisterView, RegisterActivity } from '@/lib/api';
 import { csvText } from '@/lib/csv';
 import { PLATFORM_TIME_ZONE } from '@/lib/format';
 
@@ -38,16 +38,38 @@ function parisDay(instant: Date): string {
  * The register's activities as a CSV file a spreadsheet opens (ADR-218):
  * separated by semicolons, in UTF-8 with its byte order mark, one row per
  * recipient of each activity (one, its recipient left empty, for an
- * activity without any), each naming the controller. A cell is quoted, and
+ * activity without any), each naming the controller, with its contact
+ * details once its operator recorded them (ADR-255). A cell is quoted, and
  * one a spreadsheet would read as a formula (the company's name, should it
  * begin so) is kept as text: a defence in depth, the platform's own texts
  * never beginning so.
  */
 export function registerCsv(register: ProcessingRegisterView): string {
+  const controller = controllerCell(register.controller, register.contact);
   const rows = register.activities.flatMap((activity) =>
-    activityRows(activity).map((row) => [register.controller, ...row]),
+    activityRows(activity).map((row) => [controller, ...row]),
   );
   return csvText([COLUMNS, ...rows]);
+}
+
+/** The controller's cell: its name, then its contact details, a line each. */
+function controllerCell(name: string, contact: ControllerContactView | null): string {
+  if (!contact) {
+    return name;
+  }
+  const lines = [
+    name,
+    `Raison sociale : ${contact.legalName}`,
+    `Adresse : ${contact.address}`,
+    `Contact : ${contact.contact}`,
+  ];
+  if (contact.representative) {
+    lines.push(`Représentant dans l’Union : ${contact.representative}`);
+  }
+  if (contact.protectionOfficer) {
+    lines.push(`Délégué à la protection des données : ${contact.protectionOfficer}`);
+  }
+  return lines.join('\n');
 }
 
 /** The file's name, dated the day the register was drawn, in Paris. */

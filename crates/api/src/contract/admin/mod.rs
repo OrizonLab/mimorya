@@ -113,8 +113,8 @@ pub use policy_proposals::{
     NewPolicyProposal, PolicyProposalView, PolicyProposals, ProposalPerson, ProposalStatus,
 };
 pub use processing_register::{
-    ProcessingRegisterView, RecipientChoiceView, RecipientPlaceView, RegisterActivity,
-    RegisterRecipient,
+    ControllerContactView, ProcessingRegisterView, RecipientChoiceView, RecipientPlaceView,
+    RegisterActivity, RegisterRecipient,
 };
 pub use rest_connectors::{
     HttpMethod, NewRestConnector, ParameterLocation, ParameterType, RestApi, RestOperation,

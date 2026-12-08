@@ -2,7 +2,7 @@
 //! durations, its measures; its models and decisions (`models.rs`); what
 //! reaches out of the platform (`reach.rs`), its gateways, disabled ones
 //! too (`gateways.rs`); the operator's record drawn from it, and the
-//! contact details it names (`processor.rs`).
+//! contact details it names, shown in the company's own (`processor.rs`).
 
 mod gateways;
 mod models;
@@ -32,6 +32,7 @@ pub(super) fn bare() -> RegisterFacts {
         mail_relay: None,
         retention: Vec::new(),
         second_factor: Requirement::Optional,
+        contact: None,
     }
 }
 

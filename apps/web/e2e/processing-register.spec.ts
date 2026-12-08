@@ -1,10 +1,11 @@
 // The record of processing activities in the administration (ADR-217,
 // ADR-218): Paul reads the demonstration company's, drawn from its
-// settings (its controller, its activities, the demonstration connector said
-// fictitious, the durations the purge applies, what the company completes
-// itself), and downloads it as a CSV file a spreadsheet opens, one row per
-// recipient, each cell kept as text. What it names, and for whom alone, is
-// tested on the API (`crates/api/tests/processing_register*.rs`).
+// settings (its controller and the contact details its operator recorded,
+// ADR-255, its activities, the demonstration connector said fictitious, the
+// durations the purge applies, what the company completes itself), and
+// downloads it as a CSV file a spreadsheet opens, one row per recipient,
+// each cell kept as text. What it names, and for whom alone, is tested on
+// the API (`crates/api/tests/processing_register*.rs`).
 import { readFile } from 'node:fs/promises';
 import type {
   ProcessingRegisterView,
@@ -34,6 +35,18 @@ test('the administrator reads the register and downloads it', async ({ page }) =
   const day = `${parts.year}-${parts.month}-${parts.day}`;
   const head = page.getByRole('region', { name: TAB });
   await expect(head.getByText('Néo Maintenance (démo)')).toBeVisible();
+  // Recorded at start as its operator would (`e2e_server/controller_contact.rs`).
+  const contact = page.getByRole('region', { name: 'Coordonnées du responsable du traitement' });
+  for (const [term, value] of [
+    ['Raison sociale', 'Néo Maintenance SAS'],
+    ['Adresse', '12 avenue des Chaudières, 69003 Lyon'],
+    ['Contact', 'rgpd@neo-maintenance.example'],
+    ['Représentant dans l’Union', 'Néo Europe GmbH, Berlin'],
+    ['Délégué à la protection des données', 'Camille Roux, dpo@neo-maintenance.example'],
+  ]) {
+    await expect(contact.getByRole('term').filter({ hasText: term })).toBeVisible();
+    await expect(contact.getByRole('definition').filter({ hasText: value })).toBeVisible();
+  }
   const assistance = page.getByRole('region', { name: 'Assistant d’IA des collaborateurs' });
   await expect(assistance.getByText(/^Conversations sans activité depuis \d+ mois/)).toBeVisible();
   await expect(assistance.getByText(/^Données sensibles :/)).toBeVisible();
@@ -44,9 +57,10 @@ test('the administrator reads the register and downloads it', async ({ page }) =
   await expect(page.getByRole('region', { name: 'Mesures de sécurité' })).toContainText(
     'Second facteur',
   );
-  await expect(
-    page.getByRole('region', { name: 'À compléter par votre entreprise' }),
-  ).toContainText('Base légale de chaque traitement');
+  const toComplete = page.getByRole('region', { name: 'À compléter par votre entreprise' });
+  await expect(toComplete).toContainText('Base légale de chaque traitement');
+  // Recorded, no longer to complete.
+  await expect(toComplete).not.toContainText('Coordonnées du responsable');
 
   const downloading = page.waitForEvent('download');
   await head.getByRole('button', { name: 'Télécharger (CSV)' }).click();
@@ -55,7 +69,11 @@ test('the administrator reads the register and downloads it', async ({ page }) =
   const text = await readFile(await download.path(), 'utf8');
   expect(text.startsWith('\uFEFF"Responsable du traitement";"Traitement";"Finalité";')).toBe(true);
   const rows = text.trimEnd().split('\r\n');
-  const company = '"Néo Maintenance (démo)";';
+  const company =
+    '"Néo Maintenance (démo)\nRaison sociale : Néo Maintenance SAS\n' +
+    'Adresse : 12 avenue des Chaudières, 69003 Lyon\nContact : rgpd@neo-maintenance.example\n' +
+    'Représentant dans l’Union : Néo Europe GmbH, Berlin\n' +
+    'Délégué à la protection des données : Camille Roux, dpo@neo-maintenance.example";';
   expect(rows.some((row) => row.startsWith(`${company}"Assistant d’IA des collaborateurs";`))).toBe(
     true,
   );
@@ -97,6 +115,7 @@ function activity(fields: Partial<RegisterActivity>): RegisterActivity {
 test('the downloaded file keeps each cell as text, one row per recipient', async ({ page }) => {
   const answer: ProcessingRegisterView = {
     controller: '=Acme; "Industrie"',
+    contact: null,
     drawnAt: '2026-11-20T23:30:00Z',
     activities: [
       activity({
