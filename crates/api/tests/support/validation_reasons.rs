@@ -2,13 +2,10 @@
 //! (ADR-252), in the tests: the reason of a run's requests as the decision
 //! service leaves it once the run read a suspect content (ADR-213, D6).
 
+use mimorya_agent::runtime::SUSPECT_CONTENT_READ;
 use mimorya_core::demo::tenant;
 
 use super::TestApi;
-
-/// What the decision service adds to a reason once the run read a content
-/// that holds instructions meant for the AI (`runtime/content_screen.rs`).
-const SUSPECT: &str = " · Contenu externe suspect lu pendant cette demande";
 
 /// Adds to the reason of each pending request of `run`, of the demo
 /// company, what the decision service adds once a run read a suspect
@@ -20,7 +17,7 @@ pub async fn read_suspect_content(api: &TestApi, run: &str) -> String {
          where run_id = $1::uuid and status = 'pending' returning reason",
     )
     .bind(run)
-    .bind(SUSPECT)
+    .bind(format!(" · {SUSPECT_CONTENT_READ}"))
     .fetch_all(&mut *tx)
     .await
     .unwrap();

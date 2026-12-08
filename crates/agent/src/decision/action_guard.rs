@@ -20,6 +20,11 @@ const MAX_ACTION_CHARS: usize = 1_000;
 const MAX_PARAMETERS_CHARS: usize = 4_000;
 const MAX_DOMAIN_CHARS: usize = 255;
 
+/// The signal of a risk at least « élevé ».
+const HIGH_RISK_SIGNAL: &str = "risque élevé";
+/// The signal of a question the decision left unanswered.
+const INCOMPLETE_SIGNAL: &str = "décision incomplète";
+
 /// Each yes-or-no question, and the signal it raises, in French.
 const QUESTIONS: [(&str, &str, &str); 4] = [
     (
@@ -121,14 +126,22 @@ pub fn guard_signals(decided: &Decided, threshold: f64) -> Vec<&'static str> {
             ..
         }) => {
             if level_at(probabilities, *score, threshold) >= HIGH_RISK {
-                signals.push("risque élevé");
+                signals.push(HIGH_RISK_SIGNAL);
             }
         }
         _ => unanswered = true,
     }
     if unanswered {
-        signals.push("décision incomplète");
+        signals.push(INCOMPLETE_SIGNAL);
     }
+    signals
+}
+
+/// Every signal the guard can raise, as `guard_signals` says them.
+#[cfg(test)]
+pub(crate) fn every_signal() -> Vec<&'static str> {
+    let mut signals: Vec<&'static str> = QUESTIONS.iter().map(|(_, _, signal)| *signal).collect();
+    signals.extend([HIGH_RISK_SIGNAL, INCOMPLETE_SIGNAL]);
     signals
 }
 

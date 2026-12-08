@@ -1,10 +1,10 @@
-//! Validations given in Slack (ADR-129): a run started there that pauses
-//! for its author's own validation shows the action with why it awaits a
-//! validation (ADR-252), its exact parameters and its buttons; pressed, it is decided as its author,
-//! audited so, the message showing the outcome in place of the buttons, and
-//! the run goes on. Only whom the request awaits decides it: another linked
-//! person, a Slack user not linked, one no longer the person, another
-//! workspace, a paused gateway or an unsigned press decide nothing (a
+//! Validations given in Slack (ADR-129): a run started there that pauses for
+//! its author's own validation shows the action with why it awaits a validation
+//! (ADR-252), its exact parameters and its buttons; pressed, it is decided as
+//! its author, audited so, the message showing the outcome in place of the
+//! buttons, and the run goes on. Only whom the request awaits decides it:
+//! another linked person, a Slack user not linked, one no longer the person,
+//! another workspace, a paused gateway or an unsigned press decide nothing (a
 //! temporary password, a suspended company: `slack_gateway_validation_checks`).
 //! An action a manager decides, one sent outside the company or whose
 //! parameters do not fit is shown without buttons, and no press decides it.

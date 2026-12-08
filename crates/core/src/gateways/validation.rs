@@ -10,7 +10,6 @@
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::bounded;
 use crate::autonomy::ToolRisk;
 
 /// The most of an action's description shown in a message.
@@ -19,7 +18,7 @@ pub const MAX_ACTION_CHARS: usize = 500;
 /// validated in the application, which shows them whole.
 pub const MAX_PARAMETERS_CHARS: usize = 2_500;
 /// The most of why an action awaits a validation a message shows: the
-/// platform writes it, in under 250 characters (ADR-252).
+/// platform writes it, its longest whole (ADR-252, tested in the agent).
 pub const MAX_REASON_CHARS: usize = 300;
 
 /// An action awaiting a person's validation, shown in a messaging service.
@@ -51,10 +50,18 @@ pub fn validated_in_gateway(risk: &str, parameters: &Value) -> bool {
 }
 
 /// Why an action awaits a validation, as a message shows it, unescaped: on
-/// one line, bounded; nothing for a reason left empty.
+/// one line, cut at its characters beyond the bound; nothing for a reason
+/// left empty.
 pub fn shown_reason(reason: &str) -> Option<String> {
     let line = reason.split_whitespace().collect::<Vec<_>>().join(" ");
-    (!line.is_empty()).then(|| bounded(&line, MAX_REASON_CHARS).0)
+    if line.is_empty() {
+        return None;
+    }
+    if line.chars().count() <= MAX_REASON_CHARS {
+        return Some(line);
+    }
+    let cut: String = line.chars().take(MAX_REASON_CHARS - 1).collect();
+    Some(format!("{}…", cut.trim_end()))
 }
 
 /// The exact parameters, as a message shows them: indented JSON.
@@ -170,7 +177,9 @@ mod tests {
             Some("Action à impact externe · montant élevé")
         );
         let long = shown_reason(&"mot ".repeat(200)).unwrap();
-        assert!(long.chars().count() <= MAX_REASON_CHARS + 1 && long.ends_with('…'));
+        assert!(long.chars().count() <= MAX_REASON_CHARS && long.ends_with('…'));
+        let fenced = shown_reason(&format!("```{}", "x".repeat(400))).unwrap();
+        assert!(!fenced.contains('\n') && fenced.chars().count() == MAX_REASON_CHARS);
         assert_eq!(shown_reason(" \n "), None);
     }
 

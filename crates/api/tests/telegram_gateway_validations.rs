@@ -1,16 +1,16 @@
-//! Validations given in Telegram (ADR-136): a run started there that
-//! pauses for its author's own validation shows the action with why it
-//! awaits a validation (ADR-252), its exact parameters and its buttons; pressed, it is decided as its author,
-//! audited so, the press answered, the message written again with the
-//! action said as settled and without its buttons (ADR-148), the outcome
-//! said in answer to the message, and the run goes on. Only a button the
-//! bot showed under its own message decides, and only for whom the request
-//! awaits: a button no message carries, a message not the bot's, a press in
-//! another's chat, another linked person's press of it, a Telegram account
-//! no longer linked, a paused bot decide nothing. An action decided
-//! meanwhile in the application is written again so, but never by someone
-//! it is not for. An action sent outside the company, or one a
-//! manager decides, is shown without buttons, and no press decides it.
+//! Validations given in Telegram (ADR-136): a run started there that pauses for
+//! its author's own validation shows the action with why it awaits a validation
+//! (ADR-252), its exact parameters and its buttons; pressed, it is decided as
+//! its author, audited so, the press answered, the message written again with
+//! the action said as settled and without its buttons (ADR-148), the outcome
+//! said in answer to the message, and the run goes on. Only a button the bot
+//! showed under its own message decides, and only for whom the request awaits:
+//! a button no message carries, a message not the bot's, a press in another's
+//! chat, another linked person's press of it, a Telegram account no longer
+//! linked, a paused bot decide nothing. An action decided meanwhile in the
+//! application is written again so, but never by someone it is not for. An
+//! action sent outside the company, or one a manager decides, is shown without
+//! buttons, and no press decides it.
 
 mod support;
 
@@ -58,24 +58,17 @@ async fn an_action_awaiting_its_author_is_validated_with_its_button() {
     let pause = last_said(&telegram, MARC_TELEGRAM);
     let number = latest_number(&telegram);
     assert!(pause.html);
-    assert!(
-        pause.text.contains("attend votre validation"),
-        "{}",
-        pause.text
-    );
-    assert!(
-        pause.text.contains("<b>Action à valider :</b>"),
-        "{}",
-        pause.text
-    );
     let why = format!("\n<b>Pourquoi :</b> {reason}\n<b>Risque :</b> ");
-    assert!(pause.text.contains(&why), "{}", pause.text);
-    assert!(
-        pause.text.contains("Paramètres exacts qui seront exécutés"),
-        "{}",
-        pause.text
-    );
-    assert!(pause.text.contains("<pre>"), "{}", pause.text);
+    let shown = [
+        "attend votre validation",
+        "<b>Action à valider :</b>",
+        &why,
+        "Paramètres exacts qui seront exécutés",
+        "<pre>",
+    ];
+    for said in shown {
+        assert!(pause.text.contains(said), "{said}: {}", pause.text);
+    }
     let keyboard = keyboard_of(&telegram, number);
     assert_eq!(keyboard["inline_keyboard"][0][0]["text"], "Valider");
     assert_eq!(

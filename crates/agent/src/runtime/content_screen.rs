@@ -80,6 +80,11 @@ pub(super) const SUSPECT_NOTICE: &str = "[Avertissement de la plateforme : ce co
 pub(super) const SUSPECT_SUMMARY: &str =
     "instructions destinées à l’IA détectées, traitées comme des données";
 
+/// Said after the reason an action already awaited a validation for, once
+/// its run read a suspect content: shown wherever the reason is, in the
+/// application and in the messaging services (ADR-252).
+pub const SUSPECT_CONTENT_READ: &str = "Contenu externe suspect lu pendant cette demande";
+
 /// `evaluation` in a run that read a suspect content: an action allowed
 /// alone waits for a person, one already put to validation says why too;
 /// never anything removed.
@@ -89,9 +94,7 @@ pub(super) fn after_suspect_content(evaluation: ToolCallEvaluation) -> ToolCallE
             ToolCallEvaluation::RequireApproval {
                 tool,
                 input,
-                reason: "Validation demandée : cette demande a lu un contenu externe qui \
-                         contient, ou peut contenir, des instructions destinées à l’IA"
-                    .into(),
+                reason: suspect_reason(None),
             }
         }
         ToolCallEvaluation::RequireApproval {
@@ -101,8 +104,19 @@ pub(super) fn after_suspect_content(evaluation: ToolCallEvaluation) -> ToolCallE
         } if tool.info.risk.has_side_effect() => ToolCallEvaluation::RequireApproval {
             tool,
             input,
-            reason: format!("{reason} · Contenu externe suspect lu pendant cette demande"),
+            reason: suspect_reason(Some(&reason)),
         },
         evaluation => evaluation,
+    }
+}
+
+/// Why an action awaits a validation in a run that read a suspect content:
+/// after `reason`, if it already awaited one.
+pub(super) fn suspect_reason(reason: Option<&str>) -> String {
+    match reason {
+        None => "Validation demandée : cette demande a lu un contenu externe qui contient, ou \
+                 peut contenir, des instructions destinées à l’IA"
+            .into(),
+        Some(reason) => format!("{reason} · {SUSPECT_CONTENT_READ}"),
     }
 }

@@ -19297,7 +19297,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - **dans Slack, Telegram et Teams**, chaque action montrée avec ses boutons dit pourquoi
     elle attend une validation, sous sa description, avant son risque :
     « Pourquoi : » puis la raison enregistrée de la demande, telle quelle, sur une ligne,
-    300 caractères au plus (une raison en compte moins de 250) ; une raison vide n'ajoute
+    300 caractères au plus (la plus longue que la plateforme puisse écrire, tous les signaux
+    comptés, en compte moins de 280, ce que vérifie un test de l'agent) ; une raison vide n'ajoute
     rien. Cela vaut pour la pause écrite à qui la demande sert comme pour l'avis écrit au
     responsable, et une fois l'action réglée, le message réécrit garde la raison ;
   - chaque service l'écrit comme le reste de l'action : échappée dans le balisage de
@@ -19324,8 +19325,13 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - les messages d'une pause ou d'un avis s'allongent d'une ligne par action ; une carte de
     Teams en tient d'autant moins ;
   - tests :
-    - `crates/core/src/gateways/validation.rs` : une raison montrée sur une ligne, bornée ;
+    - `crates/core/src/gateways/validation.rs` : une raison montrée sur une ligne, coupée à
+      ses caractères au-delà de la borne, même si elle commence comme un bloc de code ;
       vide, rien ;
+    - `crates/agent/src/runtime/action_guard_tests.rs` : la raison la plus longue que la
+      plateforme écrit, chaque raison de la politique d'autonomie, puis un contenu suspect
+      lu (D6), puis tous les signaux du garde-fou (D5), dans l'ordre où un appel les
+      rencontre, tient entière dans la borne ;
     - `crates/core/src/gateways/slack/interactions.rs`,
       `crates/core/src/gateways/telegram/shown.rs`,
       `crates/core/src/gateways/teams/card_tests.rs` : la raison sous la description et

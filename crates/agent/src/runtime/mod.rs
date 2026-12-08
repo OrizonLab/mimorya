@@ -37,7 +37,8 @@ pub use action_guard::{
 };
 pub use budget::{BudgetLimits, DEFAULT_BUDGET, MISSION_STAGE_BUDGET, check_budget, share_left};
 pub use content_screen::{
-    ContentScreen, NoContentScreen, ScreenReview, ScreenVerdict, no_content_screen,
+    ContentScreen, NoContentScreen, SUSPECT_CONTENT_READ, ScreenReview, ScreenVerdict,
+    no_content_screen,
 };
 pub use context::{UserProfileContext, build_system_prompt, build_user_turn, french_date};
 pub use conversation_summary::{

@@ -347,8 +347,8 @@ Ce que chaque usage change pour les utilisateurs, une fois « Actif » :
 - **« Validation des actions sensibles » (D5)** : avant qu'une action qui agit parte ou soit
   mise en validation, le service lit l'outil et ses paramètres. Ce qu'il signale (destinataire
   externe, montant élevé, données personnelles, action irréversible, risque élevé) s'ajoute à
-  la raison de la validation, lue dans « Validations ». Une action qui partirait seule attend
-  une validation.
+  la raison de la validation, lue dans « Validations » et, après « Pourquoi : », dans Slack,
+  Telegram et Teams. Une action qui partirait seule attend une validation.
 - **« Instructions cachées dans les contenus externes » (D6)** : le début de chaque contenu
   externe qu'un outil rapporte (connecteurs, documents) est lu. Un contenu qui contient des
   instructions destinées à l'IA est remis à l'assistant comme une simple donnée et marqué pour

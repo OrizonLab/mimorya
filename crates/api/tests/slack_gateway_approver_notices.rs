@@ -1,12 +1,12 @@
-//! Requests awaiting a manager told in Slack (ADR-130): the manager linked
-//! to the company's Slack application is written a direct message of a
-//! paused run's requests awaiting them, once, with the buttons of those
-//! Slack may validate, each saying why it awaits (ADR-252); pressed, the request is decided as that manager,
-//! audited so, the message showing the outcome. While the manager is away,
-//! whom they named to stand in for them is told instead, and decides. An
-//! action sent outside the company is told without buttons, and no press
-//! decides it; nor does a press of another person's. A manager who lost
-//! the right to decide is written nothing; a stand-in who could not decide
+//! Requests awaiting a manager told in Slack (ADR-130): the manager linked to
+//! the company's Slack application is written a direct message of a paused
+//! run's requests awaiting them, once, with the buttons of those Slack may
+//! validate, each saying why it awaits (ADR-252); pressed, the request is
+//! decided as that manager, audited so, the message showing the outcome. While
+//! the manager is away, whom they named to stand in for them is told instead,
+//! and decides. An action sent outside the company is told without buttons, and
+//! no press decides it; nor does a press of another person's. A manager who
+//! lost the right to decide is written nothing; a stand-in who could not decide
 //! leaves the manager told.
 
 mod support;

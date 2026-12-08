@@ -1,10 +1,10 @@
-//! Validations given in Teams (ADR-141): a run started there that pauses
-//! for its author's own validation shows the action on a card, with why it
-//! awaits a validation (ADR-252), its exact parameters and its buttons; pressed, it is decided as its author,
-//! audited so, the card written again without its buttons and the outcome
-//! said in the conversation, and the run goes on. An action decided
-//! meanwhile in the application has its buttons taken off at the next
-//! press, which decides nothing, but never by someone it is not for; one
+//! Validations given in Teams (ADR-141): a run started there that pauses for
+//! its author's own validation shows the action on a card, with why it awaits a
+//! validation (ADR-252), its exact parameters and its buttons; pressed, it is
+//! decided as its author, audited so, the card written again without its
+//! buttons and the outcome said in the conversation, and the run goes on. An
+//! action decided meanwhile in the application has its buttons taken off at the
+//! next press, which decides nothing, but never by someone it is not for; one
 //! expired is said to await nothing more, its card promising no answer.
 
 mod support;

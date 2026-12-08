@@ -17,6 +17,8 @@ mod run;
 mod service;
 mod usage;
 
+#[cfg(test)]
+pub(crate) use action_guard::every_signal;
 pub use action_guard::{GuardedAction, action_guard_request, guard_signals};
 pub use answer::{Decided, DecisionAnswer, EngineKind};
 pub use document_labels::{

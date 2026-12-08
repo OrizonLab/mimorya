@@ -92,10 +92,7 @@ pub(super) fn guarded_evaluation(
             ToolCallEvaluation::RequireApproval {
                 tool,
                 input,
-                reason: format!(
-                    "Validation demandée par le service de décision : {}",
-                    signals.join(", ")
-                ),
+                reason: signalled_reason(None, signals),
             }
         }
         (ToolCallEvaluation::Allow { tool, input }, GuardVerdict::Unread) => {
@@ -116,11 +113,22 @@ pub(super) fn guarded_evaluation(
         ) => ToolCallEvaluation::RequireApproval {
             tool,
             input,
-            reason: format!(
-                "{reason} · Signalé par le service de décision : {}",
-                signals.join(", ")
-            ),
+            reason: signalled_reason(Some(&reason), signals),
         },
         (evaluation, _) => evaluation,
     }
 }
+
+/// Why an action awaits a validation once the guard said `signals` of it:
+/// after `reason`, if it already awaited one.
+pub(super) fn signalled_reason(reason: Option<&str>, signals: &[&'static str]) -> String {
+    let signals = signals.join(", ");
+    match reason {
+        None => format!("Validation demandée par le service de décision : {signals}"),
+        Some(reason) => format!("{reason} · Signalé par le service de décision : {signals}"),
+    }
+}
+
+#[cfg(test)]
+#[path = "action_guard_tests.rs"]
+mod tests;
