@@ -36,6 +36,7 @@ mod runs;
 mod saml;
 mod scheduled_tasks;
 mod scim;
+mod scim_groups;
 mod second_factor;
 mod second_factor_sign_in;
 mod sso;

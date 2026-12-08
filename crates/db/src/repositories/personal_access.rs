@@ -2,8 +2,8 @@
 //! reads it (ADR-187): their sessions (when, from which address, with what
 //! browser; never the token's hash), the identity providers they sign in
 //! through and who those say they are, the identifier their company's
-//! provider gave them through SCIM, and the invitation still awaiting
-//! them. Read in the person's company's transaction, for the person alone.
+//! provider gave them through SCIM and the groups it put them in
+//! (ADR-258), and the invitation still awaiting them. Read in the person's company's transaction, for the person alone.
 
 use chrono::{DateTime, Utc};
 use sqlx::PgConnection;
@@ -37,6 +37,14 @@ pub struct ExportedProvisioning {
     pub external_id: Option<String>,
     pub created_at: DateTime<Utc>,
     pub removed_at: Option<DateTime<Utc>>,
+}
+
+/// A group the company's identity provider put the person in through SCIM
+/// (ADR-258): its name, and since when.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct ExportedScimGroup {
+    pub name: String,
+    pub created_at: DateTime<Utc>,
 }
 
 /// The invitation still awaiting the person (ADR-027): who sent it, when,
@@ -83,6 +91,20 @@ pub async fn exported_provisioning(
     sqlx::query_as(
         "select external_id, created_at, removed_at from scim_accounts \
          where user_id = $1 order by created_at, id",
+    )
+    .bind(user_id)
+    .fetch_all(conn)
+    .await
+}
+
+pub async fn exported_scim_groups(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+) -> sqlx::Result<Vec<ExportedScimGroup>> {
+    sqlx::query_as(
+        "select g.display_name::text as name, m.created_at from scim_group_members m \
+         join scim_groups g on g.tenant_id = m.tenant_id and g.id = m.group_id \
+         where m.user_id = $1 order by m.created_at, g.id",
     )
     .bind(user_id)
     .fetch_all(conn)

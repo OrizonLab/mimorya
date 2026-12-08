@@ -16,7 +16,10 @@ pub use account::{AccountRows, ExportAccount, ExportSecondFactor};
 pub use activity::run_exports;
 pub use content::{ConversationRows, conversation_exports};
 
-use account::{ExportAbsence, ExportInvitation, ExportProvisioning, ExportSession, ExportSignIn};
+use account::{
+    ExportAbsence, ExportInvitation, ExportProvisioning, ExportScimGroup, ExportSession,
+    ExportSignIn,
+};
 use activity::{ExportApproval, ExportDecision, ExportOutcome, ExportRun, ExportUsage};
 use content::{
     ExportConversation, ExportDeliverable, ExportMemory, ExportMission, ExportTask, ExportTrigger,
@@ -41,6 +44,9 @@ pub struct PersonalExport {
     pub sign_ins: Vec<ExportSignIn>,
     pub second_factor: ExportSecondFactor,
     pub provisioning: Vec<ExportProvisioning>,
+    /// The groups the company's identity provider put the person in
+    /// (ADR-258).
+    pub scim_groups: Vec<ExportScimGroup>,
     /// The invitation still awaiting the person, if any (ADR-027).
     pub invitation: Option<ExportInvitation>,
     pub conversations: Vec<ExportConversation>,

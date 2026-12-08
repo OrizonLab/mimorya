@@ -117,6 +117,9 @@ pub async fn belongings(
          ip, user_agent) values ($1, $2, 'hash-' || $3, now() + interval '1 day', \
          now() + interval '7 days', '192.0.2.7', 'navigateur-' || $3)",
         "insert into scim_accounts (tenant_id, user_id, external_id) values ($1, $2, 'scim-' || $3)",
+        "with made as (insert into scim_groups (tenant_id, display_name) \
+         values ($1, 'groupe-' || $3) returning id) \
+         insert into scim_group_members (tenant_id, group_id, user_id) select $1, id, $2 from made",
     ];
     for statement in statements {
         sqlx::query(statement)

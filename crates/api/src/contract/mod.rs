@@ -30,6 +30,7 @@ mod runs;
 mod scheduled_tasks;
 mod scim;
 mod scim_body;
+mod scim_group;
 mod second_factor;
 mod session;
 mod sso;
@@ -100,7 +101,11 @@ pub use scim::{
     MAX_RESULTS as SCIM_MAX_RESULTS, ScimErrorBody, ScimServiceProviderConfig, ScimUser,
     ScimUserList, scim_url,
 };
-pub use scim_body::{read_operations as scim_operations, read_user_fields as scim_user_fields};
+pub use scim_body::{
+    read_group_fields as scim_group_fields, read_operations as scim_operations,
+    read_user_fields as scim_user_fields,
+};
+pub use scim_group::{ScimGroup, ScimGroupList, ScimMember};
 pub use second_factor::{
     RecoveryCodes, SecondFactorCodeInput, SecondFactorEnrolment, SecondFactorEnrolmentRequest,
     SecondFactorStatus, SignIn, SignInNext,
@@ -227,6 +232,8 @@ pub fn typescript() -> String {
     declarations.add::<AuditExport>();
     declarations.add::<ScimUser>();
     declarations.add::<ScimUserList>();
+    declarations.add::<ScimGroup>();
+    declarations.add::<ScimGroupList>();
     declarations.add::<ScimErrorBody>();
     declarations.add::<ScimServiceProviderConfig>();
     declarations.add::<admin::UsageSummary>();

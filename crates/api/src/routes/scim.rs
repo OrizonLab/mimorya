@@ -51,10 +51,11 @@ pub fn routes() -> Router<AppState> {
                 .delete(remove)
                 .fallback(not_allowed),
         )
+        .merge(super::scim_groups::routes())
 }
 
 /// Where the provider reaches SCIM.
-fn base(state: &AppState) -> String {
+pub(super) fn base(state: &AppState) -> String {
     scim_url(&state.config.web_origin)
 }
 
@@ -77,6 +78,7 @@ async fn list(
         filter: query.get("filter").cloned(),
         start_index: query.get("startIndex").cloned(),
         count: query.get("count").cloned(),
+        excluded_attributes: None,
     };
     let list = list_scim_users(&state.db, bearer(&headers), page, &base(&state)).await?;
     Ok(ScimJson::ok(list))
@@ -84,7 +86,7 @@ async fn list(
 
 /// The account a path names, if it names one: otherwise refused as absent,
 /// once the token is.
-fn named(path: Result<Path<String>, PathRejection>) -> Option<Uuid> {
+pub(super) fn named(path: Result<Path<String>, PathRejection>) -> Option<Uuid> {
     path.ok().and_then(|Path(id)| id.parse().ok())
 }
 
@@ -135,7 +137,7 @@ async fn remove(
 }
 
 /// A method the path does not serve: refused once the token is.
-async fn not_allowed(State(state): State<AppState>, headers: HeaderMap) -> ScimError {
+pub(super) async fn not_allowed(State(state): State<AppState>, headers: HeaderMap) -> ScimError {
     match authenticate(&state.db, bearer(&headers)).await {
         Ok(()) => ScimError::method_not_allowed(),
         Err(refused) => refused,

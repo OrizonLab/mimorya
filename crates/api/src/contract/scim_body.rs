@@ -1,12 +1,13 @@
 //! What the identity provider sends as an account (`POST /scim/v2/Users`,
-//! ADR-183), read leniently, as SCIM asks: attribute names in any case
+//! ADR-183) or a group (`POST /scim/v2/Groups`, ADR-258), read leniently,
+//! as SCIM asks: attribute names in any case
 //! (RFC 7643 §2.1), anything this server does not keep ignored, never
 //! stored, `active` as a boolean or as the string Entra ID sends. Unlike the
 //! application's bodies, it is not strict: a provider sends every attribute
 //! its mapping holds, and a strict body would refuse its accounts. A kept
 //! attribute of the wrong type is refused.
 
-use mimorya_core::scim::ScimUserFields;
+use mimorya_core::scim::{ScimGroupFields, ScimUserFields};
 use serde_json::{Map, Value};
 
 /// The kept attributes of the account `body` describes, or why they cannot
@@ -31,6 +32,34 @@ pub fn read_user_fields(body: &Value) -> Result<ScimUserFields, String> {
         title: text(object, "title", "")?,
         external_id: text(object, "externalId", "")?,
         active: flag(object, "active")?,
+    })
+}
+
+/// The kept attributes of the group `body` describes, or why they cannot
+/// be read: its members a list of `{ "value": "…" }`.
+pub fn read_group_fields(body: &Value) -> Result<ScimGroupFields, String> {
+    let object = body.as_object().ok_or("Le corps doit être un objet JSON")?;
+    let members = match attribute(object, "members") {
+        None | Some(Value::Null) => None,
+        Some(Value::Array(members)) => Some(
+            members
+                .iter()
+                .map(|member| {
+                    member
+                        .as_object()
+                        .and_then(|member| attribute(member, "value"))
+                        .and_then(Value::as_str)
+                        .map(str::to_string)
+                        .ok_or_else(|| "members : une liste de { \"value\": \"…\" }".to_string())
+                })
+                .collect::<Result<Vec<_>, _>>()?,
+        ),
+        Some(_) => return Err("members : une liste de { \"value\": \"…\" }".into()),
+    };
+    Ok(ScimGroupFields {
+        display_name: text(object, "displayName", "")?,
+        external_id: text(object, "externalId", "")?,
+        members,
     })
 }
 
@@ -115,6 +144,34 @@ mod tests {
                 ..ScimUserFields::default()
             })
         );
+    }
+
+    #[test]
+    fn reads_a_group_as_entra_id_sends_it() {
+        let sent = json!({
+            "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"],
+            "externalId": "8f2c",
+            "DisplayName": "Techniciens Lyon",
+            "members": [{ "Value": "6f3a", "display": "Léa" }]
+        });
+        assert_eq!(
+            read_group_fields(&sent),
+            Ok(ScimGroupFields {
+                display_name: Some("Techniciens Lyon".into()),
+                external_id: Some("8f2c".into()),
+                members: Some(vec!["6f3a".into()]),
+            })
+        );
+        let empty = read_group_fields(&json!({ "displayName": "Direction", "members": [] }));
+        assert_eq!(empty.map(|fields| fields.members), Ok(Some(Vec::new())));
+        for sent in [
+            json!({ "displayName": "Direction", "members": "6f3a" }),
+            json!({ "displayName": "Direction", "members": ["6f3a"] }),
+            json!({ "displayName": "Direction", "members": [{ "value": 5 }] }),
+            json!({ "displayName": ["Direction"] }),
+        ] {
+            assert!(read_group_fields(&sent).is_err(), "{sent}");
+        }
     }
 
     #[test]

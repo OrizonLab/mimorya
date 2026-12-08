@@ -41,6 +41,22 @@ pub struct ScimPage {
     pub filter: Option<String>,
     pub start_index: Option<String>,
     pub count: Option<String>,
+    /// The attributes left out of each resource, as SCIM names them, comma
+    /// separated: of a group, its members (ADR-258).
+    pub excluded_attributes: Option<String>,
+}
+
+impl ScimPage {
+    /// Where the page starts (from 1, anything lower read as 1, RFC 7644
+    /// §3.4.2.4) and how many resources it holds at most.
+    pub(super) fn bounds(&self) -> ScimResult<(i64, i64)> {
+        let start = number(self.start_index.as_deref(), "startIndex")?;
+        let count = number(self.count.as_deref(), "count")?;
+        Ok((
+            start.unwrap_or(1).max(1),
+            count.unwrap_or(SCIM_MAX_RESULTS).clamp(0, SCIM_MAX_RESULTS),
+        ))
+    }
 }
 
 /// The whole number `name` holds, if sent.
@@ -63,19 +79,14 @@ pub async fn list_scim_users(
     base: &str,
 ) -> ScimResult<ScimUserList> {
     let (_, mut tx) = open(db, secret).await?;
-    let read = number(page.start_index.as_deref(), "startIndex")
-        .and_then(|start| Ok((start, number(page.count.as_deref(), "count")?)));
-    let (start, count) = match read {
-        Ok(numbers) => numbers,
+    let (start, count) = match page.bounds() {
+        Ok(bounds) => bounds,
         Err(refused) => return refuse(tx, refused).await,
     };
     let filter = match page.filter.as_deref().map(parse_user_filter).transpose() {
         Ok(filter) => filter,
         Err(problem) => return refuse(tx, ScimError::invalid_filter(problem)).await,
     };
-    // From 1: anything lower reads as 1 (RFC 7644 §3.4.2.4).
-    let start = start.unwrap_or(1).max(1);
-    let count = count.unwrap_or(SCIM_MAX_RESULTS).clamp(0, SCIM_MAX_RESULTS);
     let (total, rows) = match filter {
         None => {
             let total = count_scim_users(&mut tx).await?;

@@ -5,12 +5,14 @@
 //! another account could then use to take it over. Disabled, the account
 //! loses at once what a disabling by the administration takes
 //! (`services::admin::account_access`). A removal (`DELETE`) disables it and
-//! takes it out of SCIM's sight until an administrator enables it again.
-//! Each change is audited by the platform (`system`), naming the token.
+//! takes it out of SCIM's sight until an administrator enables it again,
+//! and out of every group the provider sent (ADR-258). Each change is
+//! audited by the platform (`system`), naming the token.
 
 use mimorya_core::scim::{ChangeRefused, ScimChanges, patch, replacement};
 use mimorya_db::TenantTx;
 use mimorya_db::repositories::audit::append_audit;
+use mimorya_db::repositories::scim_groups::leave_scim_groups;
 use mimorya_db::repositories::scim_users::{
     ScimUserRow, external_id_taken, mark_scim_removed, scim_user, set_external_id,
 };
@@ -87,7 +89,12 @@ pub async fn remove_scim_user(
         revocations = take_access(&mut tx, admin, tenant_id, row.id).await?;
     }
     mark_scim_removed(&mut tx, tenant_id, row.id).await?;
-    let details = json!({ "removed": true, "wasDisabled": !disabling });
+    let groups_left = leave_scim_groups(&mut tx, row.id).await?;
+    let details = json!({
+        "removed": true,
+        "wasDisabled": !disabling,
+        "groupsLeft": groups_left,
+    });
     append_audit(&mut tx, audited(&caller, "user.disabled", row.id, details)).await?;
     tx.commit().await?;
     let_go(admin, tenant_id, None, row.id, revocations).await;
@@ -201,7 +208,7 @@ fn changed(changes: &ScimChanges) -> Vec<&'static str> {
 }
 
 /// A change refused, as SCIM says it.
-fn refused(refusal: ChangeRefused) -> ScimError {
+pub(super) fn refused(refusal: ChangeRefused) -> ScimError {
     match refusal {
         ChangeRefused::Syntax(detail) => ScimError::invalid_syntax(detail),
         ChangeRefused::Value(detail) => ScimError::invalid_value(detail),

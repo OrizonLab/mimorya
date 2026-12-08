@@ -3,7 +3,7 @@
 //! how they sign in, their second factor and the invitation awaiting them.
 
 use mimorya_db::repositories::personal_access::{
-    ExportedInvitation, ExportedProvisioning, ExportedSession, ExportedSignIn,
+    ExportedInvitation, ExportedProvisioning, ExportedScimGroup, ExportedSession, ExportedSignIn,
 };
 use mimorya_db::repositories::personal_data::{
     ExportedAbsence, ExportedProfile, ExportedRole, ExportedUnit,
@@ -138,6 +138,15 @@ pub struct ExportProvisioning {
     pub removed_at: Option<String>,
 }
 
+/// A group the company's identity provider put the person in through SCIM
+/// (ADR-258).
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportScimGroup {
+    pub name: String,
+    pub created_at: String,
+}
+
 /// What the account is made of, as read.
 pub struct AccountRows {
     pub profile: ExportedProfile,
@@ -228,6 +237,15 @@ impl From<ExportedProvisioning> for ExportProvisioning {
             external_id: provisioning.external_id,
             created_at: iso(&provisioning.created_at),
             removed_at: iso_opt(provisioning.removed_at),
+        }
+    }
+}
+
+impl From<ExportedScimGroup> for ExportScimGroup {
+    fn from(group: ExportedScimGroup) -> Self {
+        Self {
+            name: group.name,
+            created_at: iso(&group.created_at),
         }
     }
 }

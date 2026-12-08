@@ -1464,6 +1464,12 @@ export type ExportRun = { id: string, conversationId: string | null,
 parentRunId: string | null, objective: string, status: string, channel: string, createdAt: string, finishedAt: string | null, toolCalls: Array<ExportToolCall>, };
 
 /**
+ * A group the company's identity provider put the person in through SCIM
+ * (ADR-258).
+ */
+export type ExportScimGroup = { name: string, createdAt: string, };
+
+/**
  * The person's second factor (ADR-200): whether it is on, since when, and
  * the recovery codes left. Never its secret nor a code.
  */
@@ -3226,6 +3232,11 @@ interface: InterfaceSettings,
  */
 sessions: Array<ExportSession>, signIns: Array<ExportSignIn>, secondFactor: ExportSecondFactor, provisioning: Array<ExportProvisioning>,
 /**
+ * The groups the company's identity provider put the person in
+ * (ADR-258).
+ */
+scimGroups: Array<ExportScimGroup>,
+/**
  * The invitation still awaiting the person, if any (ADR-027).
  */
 invitation: ExportInvitation | null, conversations: Array<ExportConversation>, memories: Array<ExportMemory>, scheduledTasks: Array<ExportTask>, triggers: Array<ExportTrigger>, missions: Array<ExportMission>, deliverables: Array<ExportDeliverable>,
@@ -3774,6 +3785,41 @@ export type ScimErrorBody = { schemas: Array<string>,
 status: string, scimType?: string, detail: string, };
 
 export type ScimFilterSupport = { supported: boolean, maxResults: number, };
+
+/**
+ * A group, as the provider reads it.
+ */
+export type ScimGroup = { schemas: Array<string>, id: string, externalId?: string, displayName: string,
+/**
+ * Left out when the provider asked so (`excludedAttributes=members`).
+ */
+members?: Array<ScimMember>, meta: ScimMeta, };
+
+/**
+ * A page of groups (`GET /scim/v2/Groups`).
+ */
+export type ScimGroupList = { schemas: Array<string>,
+/**
+ * Every group the request matches, on this page or not.
+ */
+totalResults: number,
+/**
+ * The place of the page's first group, from 1.
+ */
+startIndex: number, itemsPerPage: number, Resources: Array<ScimGroup>, };
+
+/**
+ * A member of a group: an account of the company.
+ */
+export type ScimMember = {
+/**
+ * The account's identifier.
+ */
+value: string, $ref: string,
+/**
+ * The account's name.
+ */
+display: string, };
 
 export type ScimMeta = { resourceType: string, created: string, lastModified: string, location: string, };
 

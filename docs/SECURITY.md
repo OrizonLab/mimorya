@@ -391,7 +391,13 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   est la source de l'état des comptes qu'il gère : il peut réactiver un compte désactivé
   par un administrateur et désactiver un administrateur, comme un administrateur le
   peut ; un compte de secours non assigné à l'application garde l'administration hors
-  de sa portée (ADR-183).
+  de sa portée (ADR-183). Avec le même jeton, il envoie les groupes de son annuaire et
+  leurs membres (`/scim/v2/Groups`, ADR-258) : un groupe ne donne aucun droit à cette
+  étape ; ses membres sont des comptes de l'entreprise que SCIM voit, jamais un compte
+  inconnu, retiré par SCIM ou d'une autre entreprise ; un groupe d'une autre entreprise
+  n'est pas là, à lire, changer ou supprimer ; chaque changement prend le verrou
+  d'administration et est tracé avec les comptes ajoutés et retirés, jamais le nom du
+  groupe. Un compte retiré par SCIM quitte tous ses groupes.
 - Limitation de débit sur la connexion :
   - **par compte** : 10 échecs par quart d'heure et par adresse e-mail, comptes
     inconnus compris (rien ne distingue un compte existant). Chaque tentative réserve
@@ -935,7 +941,8 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
 - **Droits** : chacun télécharge ses propres données en JSON depuis « Mon compte »
   (`GET /api/account/export`, ADR-187, ADR-188) : son compte, ses unités (celles qu'il
   dirige aussi) et rôles, ses sessions encore gardées, ses connexions par un fournisseur
-  d'identité, son identifiant SCIM et l'invitation qui l'attend, ses conversations, leurs
+  d'identité, son identifiant SCIM, les groupes où le fournisseur l'a mis (ADR-258) et
+  l'invitation qui l'attend, ses conversations, leurs
   messages, leur résumé et leur fil de messagerie, ses mémoires personnelles, ses tâches,
   déclencheurs, missions et livrables, les runs faits pour lui et leurs appels d'outils,
   les validations qui lui ont été demandées et ses décisions sur celles des autres (la
@@ -994,7 +1001,9 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   depuis la plateforme.
 - **Provisionnement SCIM** (ADR-183) : l'identifiant que le fournisseur d'identité donne
   à un compte (`externalId`) est gardé avec le compte et supprimé avec lui ; le reste de
-  ce que le fournisseur envoie (service, téléphone…) n'est ni lu ni gardé.
+  ce que le fournisseur envoie (service, téléphone…) n'est ni lu ni gardé. Les groupes où
+  il met une personne (ADR-258) sont gardés tant que le compte et le groupe le sont et
+  partent avec l'un ou l'autre ; retirée par SCIM, elle les quitte tous.
 - **Rétention** (voir [DATA_MODEL.md](DATA_MODEL.md) §5, ADR-185, ADR-186, ADR-195) :
   appliquée chaque heure aux sessions finies depuis 30 jours (adresse et navigateur
   compris), aux mémoires épisodiques, à celles passées leur terme, aux mémoires

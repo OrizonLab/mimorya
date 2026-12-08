@@ -19766,3 +19766,94 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     désactivée et sans rien lui demander, ce dernier par le seul tour qui l'a reçu, celui
     qui l'a lu ne comptant plus, comme après la purge d'ADR-256 ; une autre conversation
     n'est pas touchée ; l'étape d'une mission qui suit une étape suspecte le dit de même.
+
+## ADR-258 — Les groupes que le fournisseur d'identité envoie par SCIM, gardés sans effet (étape 1)
+
+- **Statut** : accepté (2026-12-08) · complète ADR-183 (provisionnement SCIM des comptes),
+  qui annonçait les groupes pour plus tard ; s'appuie sur ADR-187 (export de ses données)
+  et ADR-189 (effacement d'un compte)
+- **Contexte** : Microsoft Entra ID et Okta envoient par SCIM les comptes (ADR-183) et,
+  quand l'administrateur de l'entreprise le choisit, les groupes de l'annuaire et leurs
+  membres (RFC 7643 §4.2, RFC 7644). Jusqu'ici la plateforme répondait 404 sur
+  `/scim/v2/Groups` : le fournisseur notait une erreur à chaque cycle, et une entreprise ne
+  pouvait pas organiser ses accès d'après ses groupes. Donner des droits d'après un groupe
+  touche aux autorisations ; recevoir les groupes, non. Les deux sont séparés.
+- **Décision** :
+  - **étape 1, les groupes reçus et gardés, sans effet** : le fournisseur crée, lit,
+    remplace, change et supprime les groupes de l'entreprise sous `/scim/v2/Groups` et
+    `/scim/v2/Groups/{id}`, avec le jeton SCIM de l'entreprise, comme les comptes ;
+    un groupe ne donne aucun droit, ne rattache à aucune unité, ne change rien de ce que
+    l'assistant peut faire. Les étapes suivantes en feront l'usage ;
+  - **ce qu'un groupe tient** : son nom (`displayName`, obligatoire, 256 caractères au
+    plus, sans caractère de contrôle, unique dans l'entreprise sans égard à la casse),
+    l'identifiant que lui donne le fournisseur (`externalId`, unique dans l'entreprise,
+    qu'il peut retirer) et ses membres, des comptes de l'entreprise que SCIM voit ; le
+    reste de ce qu'il envoie n'est ni lu ni gardé (`scim_groups`, `scim_group_members`,
+    migration `0115_scim_groups.sql`, `crates/core/src/scim/group.rs`) ;
+  - **les membres** : un membre inconnu, d'une autre entreprise ou retiré par SCIM est
+    refusé comme inconnu (400 `invalidValue`), sans rien changer ; un compte retiré par
+    le fournisseur (ADR-183) quitte tous ses groupes, la suppression disant combien
+    (`groupsLeft`) ; un compte désactivé y reste, comme dans l'annuaire du fournisseur ;
+    un compte effacé (ADR-189) en part avec ses lignes ;
+  - **comme Entra ID et Okta l'envoient** : la liste filtrée par `displayName eq` ou
+    `externalId eq`, et elle seule (un autre filtre est refusé, `invalidFilter`) ; les
+    membres laissés de côté sur demande (`excludedAttributes=members`, ce qu'Entra ID
+    demande) ; un patch qui ajoute ou retire des membres par leur `value`, remplace le
+    nom ou l'identifiant, avec ou sans `path` ; un membre retiré par
+    `members[value eq "…"]` (Okta) ; un remplacement (`PUT`) qui laisse en l'état ce qu'il
+    n'envoie pas, comme pour un compte ; les opérations dans leur ordre
+    (`crates/core/src/scim/group_changes.rs`). Le nom ne se retire pas (`mutability`) ;
+  - **les mêmes gardes que les comptes** : chaque changement prend le verrou
+    d'administration de l'entreprise après la ligne du jeton, l'usage du jeton est noté
+    même refusé, une session n'en tient pas lieu, un groupe d'une autre entreprise
+    répond « Groupe introuvable » (404) qu'on le lise, le change ou le supprime, et un
+    même nom reste libre dans chaque entreprise ;
+  - **tracé sans le nom** : création, changement et suppression sont inscrits au journal
+    d'audit par la plateforme (`system`, ressource `scim_group`), avec le jeton, les
+    attributs changés et les comptes ajoutés et retirés ; jamais le nom du groupe, qui peut
+    dire quelque chose des personnes. Un changement qui ne change rien n'est pas tracé ;
+  - **les données de chacun** : les groupes où le fournisseur a mis une personne sont dans
+    l'export de ses données (`scimGroups` : nom et date) ; ils sont gardés tant que le
+    compte et le groupe le sont, et partent avec l'un ou l'autre ; le registre des
+    traitements les cite avec l'identifiant SCIM.
+- **Étapes suivantes** (non faites ici) :
+  - **étape 2, un groupe associé à un rôle** : l'administration associe un groupe à un
+    rôle sur un périmètre (une unité, avec ou sans ses sous-unités, ou toute l'entreprise) ;
+    l'association n'est permise qu'à qui pourrait donner ce rôle sur ce périmètre lui-même,
+    jamais un rôle portant une permission non délégable sans les mêmes droits ; ses membres
+    tiennent le rôle tant qu'ils sont dans le groupe, le retrait du groupe retirant le rôle ;
+  - **étape 3, l'écran** : les groupes reçus et leurs associations dans l'onglet
+    « Utilisateurs ».
+- **Écartés** :
+  - donner des droits dès cette étape : un nom de groupe ne dit pas à lui seul quel rôle,
+    sur quel périmètre ; c'est à un administrateur habilité de le décider ;
+  - rattacher les membres à une unité d'après le groupe : l'organigramme reste celui de
+    l'administration ; un groupe de l'annuaire n'est pas une unité ;
+  - garder les membres d'une autre entreprise ou un membre inconnu sans le dire : le
+    fournisseur ne saurait pas qu'il n'est pas pris ;
+  - un filtre plus large (`co`, `sw`…) : les deux fournisseurs n'en ont pas besoin, et un
+    filtre lu approximativement en dirait plus qu'il ne faut, comme pour les comptes.
+- **Conséquences** :
+  - le fournisseur n'a plus d'erreur sur les groupes ; l'entreprise peut les envoyer avant
+    l'étape 2, qui n'aura pas à attendre un premier cycle ;
+  - une table de groupes et une de membres par entreprise, sous la RLS, supprimées avec
+    elle ; un groupe supprimé emporte ses membres ;
+  - le journal d'audit grandit d'une entrée par changement d'un groupe, comme pour un
+    compte.
+- **Tests** :
+  - `crates/core/src/scim/` : filtres des groupes, nom et membres lus, patchs comme Entra
+    ID et Okta les envoient, opérations dans leur ordre ;
+  - `crates/api/tests/scim_groups.rs` (PostgreSQL) : un groupe créé avec ses membres,
+    trouvé par son nom sans égard à la casse et sans ses membres, par son identifiant avec
+    eux ; des membres ajoutés et retirés et un nom changé comme Entra ID les envoie, un
+    remplacement et un retrait par filtre comme Okta ; ce qui ne change rien, non tracé ;
+    supprimé, il n'est plus là ; chaque changement tracé sans le nom ; un compte retiré
+    par SCIM quitte ses groupes et ne peut plus y être ajouté ;
+  - `crates/api/tests/scim_group_refusals.rs` (PostgreSQL) : un groupe sans nom, un membre
+    inconnu ou d'une autre entreprise, un nom ou un identifiant déjà pris, un nom retiré,
+    un filtre non lu sont refusés comme SCIM refuse ; un jeton ne lit, ne change ni ne
+    supprime les groupes d'une autre entreprise, qui peut prendre le même nom ; une
+    session ne fait rien par SCIM ;
+  - `crates/api/tests/scim_refusals.rs` : une requête refusée sur les groupes note l'usage
+    du jeton ; `crates/api/tests/personal_export_isolation.rs` : ses groupes seuls dans
+    l'export de chacun.
