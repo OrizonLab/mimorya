@@ -100,8 +100,8 @@ pub async fn link(tenant_id: Uuid, person: Uuid, conversation: Uuid, run: Uuid) 
     insert(
         &owner,
         "insert into conversation_summaries (tenant_id, conversation_id, content, \
-         through_message_id, folded_messages) \
-         select $1, $2, 'Résumé', id, 1 from messages \
+         through_message_id, folded_messages, reflects_since) \
+         select $1, $2, 'Résumé', id, 1, created_at from messages \
          where conversation_id = $2 and role = 'user' returning conversation_id",
         &[tenant_id, conversation],
     )
