@@ -999,8 +999,11 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   appliquée chaque heure aux sessions finies depuis 30 jours (adresse et navigateur
   compris), aux mémoires épisodiques, à celles passées leur terme, aux mémoires
   personnelles d'un compte désactivé et aux conversations inactives, supprimées entières
-  (messages, runs, événements, appels d'outils, validations) ; chaque entreprise qui perd
-  des mémoires ou des conversations le trouve dans son journal d'audit, sans le contenu.
+  (messages, runs, événements, appels d'outils, validations) ; d'une conversation encore
+  active partent les messages, les demandes et les missions terminées d'avant la durée,
+  et le texte de son résumé s'il en reflète un (ADR-256) ; chaque entreprise qui perd
+  des mémoires, des conversations ou des messages le trouve dans son journal d'audit,
+  sans le contenu.
   Une entrée d'audit garde le run qu'elle nomme, vérifié à son écriture (même
   entreprise), si bien que la purge ne touche pas le journal scellé.
 - **Durées par entreprise** (ADR-195) : la plateforme garde les épisodes 12 mois, les
@@ -1013,8 +1016,9 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   longue des deux durées. La date d'un changement et ce qui s'appliquait avant lui sont
   ceux de la base, jamais ce qu'écrit l'application, qui n'écrit que la durée et son
   auteur et ne retire aucune durée : elle ne peut ni sauter la semaine ni sortir des
-  bornes. Chaque changement est tracé (`retention.configured`), avant et après. À venir :
-  la purge message par message d'une conversation toujours active.
+  bornes. Chaque changement est tracé (`retention.configured`), avant et après. La
+  même durée s'applique, message par message, aux conversations toujours actives
+  (ADR-256).
 - **Consommation** (ADR-197) : gardée cinq ans, pour la facturation, puis supprimée par la
   passe horaire, les plus anciennes de toutes les entreprises d'abord ; la durée est celle
   de la plateforme, qu'aucune entreprise ne règle. Chaque entreprise qui perd des

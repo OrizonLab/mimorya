@@ -4,7 +4,8 @@
 //! the platform's without its choice: a year, thirty days, twenty-four
 //! months) the episodes and the memories past their own term, the personal
 //! memories of an account disabled, the conversations idle, whole
-//! (ADR-186); the consumption past the platform's five years, which no
+//! (ADR-186), and what the conversations still active hold from before
+//! (ADR-256); the consumption past the platform's five years, which no
 //! company sets (ADR-197); and the request outcomes past twenty-five months
 //! (ADR-245). What each company lost is counted, never read.
 //! The oldest places of each audit chain, five years old too, go by the
@@ -32,6 +33,19 @@ pub struct PurgedConversations {
     pub tenant_id: Uuid,
     pub conversations: i32,
     pub messages: i32,
+}
+
+/// What the conversations still active of a company lost to a statement
+/// from before its duration (ADR-256): how many conversations, and the
+/// messages, requests and missions they lost.
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
+pub struct PurgedMessages {
+    pub tenant_id: Uuid,
+    pub conversations: i32,
+    pub messages: i32,
+    /// Requests ended before then, their sub-agents' runs with them.
+    pub runs: i32,
+    pub missions: i32,
 }
 
 /// The consumption records a company lost to a statement, older than five
@@ -74,6 +88,20 @@ pub async fn purge_idle_conversations(
 ) -> sqlx::Result<Vec<PurgedConversations>> {
     sqlx::query_as(
         "select tenant_id, conversations, messages from system_purge_idle_conversations($1)",
+    )
+    .bind(batch)
+    .fetch_all(pool)
+    .await
+}
+
+/// Deletes what the conversations still active hold from before their
+/// company's duration, the least recently active first, `batch`
+/// conversations at most (the database keeps it from 1 to 500), and erases
+/// the text of their summary that reflects it; what each company lost.
+pub async fn purge_old_messages(pool: &PgPool, batch: i32) -> sqlx::Result<Vec<PurgedMessages>> {
+    sqlx::query_as(
+        "select tenant_id, conversations, messages, runs, missions \
+         from system_purge_old_messages($1)",
     )
     .bind(batch)
     .fetch_all(pool)

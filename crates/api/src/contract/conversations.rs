@@ -171,26 +171,35 @@ impl Message {
 
 /// What the assistant keeps of a conversation's earlier messages (ADR-145,
 /// ADR-146): their summary, which it rereads instead of them, the last
-/// message it covers and how many it covers; and how many of the messages
-/// after it, should it lag, are neither summarised nor reread yet
-/// (ADR-149).
+/// message it covers and how many its text reflects; how many of the
+/// messages up to it its text does not reflect, erased by the retention
+/// with older ones (ADR-256); and how many of the messages after it, should
+/// it lag, are neither summarised nor reread yet (ADR-149).
 #[derive(Debug, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct HistorySummary {
-    pub summary: String,
+    /// None once erased by the retention (ADR-256).
+    pub summary: Option<String>,
     pub through_message_id: Uuid,
+    /// The messages its text reflects, up to the last it covers: none
+    /// without a text.
     pub folded_messages: i32,
+    /// The messages up to the last it covers, before those, that it no
+    /// longer reflects: all of them once its text is erased.
+    pub not_reflected: i32,
     pub not_replayed: i32,
 }
 
 impl HistorySummary {
-    /// `s`, followed by `after` messages it does not cover yet.
-    pub fn of(s: &SummaryRow, after: i64) -> Self {
+    /// `s`, which `covered` messages reach up to and `after` follow.
+    pub fn of(s: &SummaryRow, covered: i64, after: i64) -> Self {
         let after = usize::try_from(after).unwrap_or(0);
+        let not_reflected = covered.saturating_sub(i64::from(s.folded_messages)).max(0);
         Self {
             summary: s.content.clone(),
             through_message_id: s.through_message_id,
             folded_messages: s.folded_messages,
+            not_reflected: i32::try_from(not_reflected).unwrap_or(i32::MAX),
             not_replayed: i32::try_from(not_replayed(after)).unwrap_or(i32::MAX),
         }
     }
@@ -208,6 +217,9 @@ pub struct ConversationDetail {
     pub runs: Vec<RunRef>,
     /// The summary of its earlier messages, once there is one (ADR-145).
     pub history_summary: Option<HistorySummary>,
+    /// The day before which its messages were deleted by the retention,
+    /// once some were (ADR-256).
+    pub messages_purged_before: Option<String>,
     /// Its requests listed that came to their end, which the person may
     /// say saved them time, with their answer (ADR-245).
     pub feedback: Vec<RequestFeedback>,

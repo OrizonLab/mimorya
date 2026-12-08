@@ -25,7 +25,7 @@ use crate::contract::{
     ConversationSummary, Done, HistorySummary, Message, MessageAccepted, NewConversation,
     NewMessage, RequestFeedback,
 };
-use crate::http::{ApiResult, Body, PathId, Query};
+use crate::http::{ApiResult, Body, PathId, Query, iso};
 use crate::plugins::Auth;
 use crate::services::AuthIdentity;
 use crate::services::listing::{most_recent, read_limit};
@@ -126,7 +126,8 @@ async fn detail(
         Some(summary) => {
             let after = Some(summary.through_message_id);
             let count = count_messages_after(&mut tx, id, after).await?;
-            Some(HistorySummary::of(&summary, count))
+            let covered = all_messages.saturating_sub(count);
+            Some(HistorySummary::of(&summary, covered, count))
         }
         None => None,
     };
@@ -141,6 +142,7 @@ async fn detail(
             .saturating_sub(i64::try_from(messages.len()).unwrap_or(i64::MAX)),
         runs: runs.iter().map(Into::into).collect(),
         history_summary: summary,
+        messages_purged_before: conversation.messages_purged_before.as_ref().map(iso),
         feedback: feedback
             .into_iter()
             .map(|(run_id, minutes)| RequestFeedback { run_id, minutes })

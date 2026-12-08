@@ -12510,7 +12510,8 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
 - **Conséquences** :
   - une conversation active depuis plus de 24 mois garde ses messages anciens tant
     qu'elle vit : la durée court depuis la dernière activité, non depuis chaque message.
-    Sa purge message par message reste à venir avec les durées par entreprise ;
+    Sa purge message par message reste à venir avec les durées par entreprise (levée
+    par ADR-256 : ce qu'elle tient d'avant la durée part, message par message) ;
   - la référence du journal à un run n'est plus tenue par une clé : elle est vérifiée à
     l'écriture, pas ensuite. L'export et la vérification lisent l'entrée seule, jamais
     le run ; qui suit l'identifiant d'un run supprimé ne trouve plus rien ;
@@ -13375,7 +13376,8 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
     recouvrir les épisodes, et comptées avec eux (`aged`) ;
   - l'écran de ces durées, dans l'administration, est venu au lot 66b (ADR-196) ;
   - restent à venir, comme avant :
-    - la purge message par message d'une conversation toujours active ;
+    - la purge message par message d'une conversation toujours active (venue avec
+      ADR-256) ;
     - celle du journal d'audit, qui devra rester vérifiable (ADR-178) ;
     - celle de la consommation ;
   - tests :
@@ -16439,7 +16441,8 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
   - **les durées sont celles que la purge applique**, lues comme l'écran de la rétention
     (`RetentionDuration::of`, ADR-195) ; un raccourcissement qui attend est dit avec le
     jour où il s'appliquera. Une conversation encore active est dite gardée entière : la
-    purge message par message n'existe pas encore. Les comptes reliés, comptes de
+    purge message par message n'existe pas encore (depuis ADR-256, le registre dit ce
+    qui part d'une conversation active). Les comptes reliés, comptes de
     messagerie, autorisations de chacun et identités des passerelles partent à la
     désactivation du compte, les autorisations de l'entreprise avec un changement de la
     déclaration ou la suppression du connecteur ; les missions avec leur conversation,
@@ -19557,3 +19560,110 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     enregistrées au démarrage du serveur des tests comme l'exploitant le ferait
     (`crates/api/examples/e2e_server/controller_contact.rs`), l'élément absent de
     « À compléter », la cellule du CSV.
+
+## ADR-256 — Les conversations actives perdent ce qu'elles tiennent d'avant leur durée
+
+- **Statut** : accepté (2026-12-08) · complète ADR-145, ADR-186, ADR-195 et ADR-217
+- **Contexte** : depuis ADR-186, une conversation inactive depuis la durée de son
+  entreprise (24 mois par défaut, de 1 à 60 mois selon ADR-195) est supprimée entière.
+  Une conversation active depuis plus longtemps gardait, elle, tous ses messages, si
+  anciens soient-ils : la durée courait depuis sa dernière activité, pas depuis chaque
+  message. Le registre des traitements (ADR-217) la disait « gardée entière ». ADR-186
+  avait laissé cette purge « à venir », pour trois raisons :
+  - un run garde la trace de messages supprimés ;
+  - le résumé d'une conversation (ADR-145) dirait ce que les messages ne disent plus ;
+  - une conversation listée pourrait se vider.
+- **Décision** :
+  - **ce qui part** : la passe horaire d'ADR-185 supprime, dans chaque conversation
+    encore active (`updated_at` après l'horizon de son entreprise,
+    `retention_horizons().conversations_before`), ce qu'elle tient d'avant cet
+    horizon :
+    - ses messages écrits avant lui ;
+    - ses demandes terminées avant lui (commencées et finies avant lui, sans parent),
+      avec ce qui les suit par cascade : runs de leurs sous-agents, événements, appels
+      d'outils, validations. Leurs livrables, leur consommation et les messages qui les
+      nomment perdent seulement leur lien ;
+    - ses missions terminées avant lui.
+
+    Une conversation dont un run attend, tourne ou est en file est laissée entière
+    jusqu'à la passe qui suit sa fin : un run n'est jamais privé de ce qu'il relit, et
+    l'historique qu'il a envoyé au modèle n'est pas réécrit ; le run suivant part de ce
+    qui reste ;
+
+  - **le résumé garde sa place, son texte effacé** : un résumé dont le texte reflète un
+    message d'avant l'horizon perd ce texte, sa place (`through_message_id`) restant.
+    `reflects_since` (nouveau) date le premier message qu'un texte reflète :
+    - les textes déjà écrits le prennent du premier message de leur conversation ;
+    - un texte écrit à nouveau le prend du premier message qu'il replie.
+
+    Un résumé dont le dernier message part s'en va avec lui (sa clé le supprime en
+    cascade). Les messages que couvrait le texte effacé ne sont plus relus ; le tour
+    suivant reprend aux messages d'après sa place. Grandie à nouveau, la conversation
+    fait écrire un texte entièrement neuf à partir du message qui suit sa place, jamais
+    replié dans l'ancien. `store_summary` refuse un repli fait sur un texte que la purge a
+    effacé entre-temps (`FoldedFrom::had_text`). Un texte écrit dans l'intervalle qui
+    reflèterait un message parti est effacé à la passe suivante, son `reflects_since`
+    étant d'avant l'horizon. La base l'impose : sans texte, ni date ni message replié ;
+    un texte reflète au moins un message (`conversation_summaries_reflected`) ;
+
+  - **la personne le sait** :
+    - `messages_purged_before` (nouveau, écrit par la purge seule) garde l'horizon de la
+      dernière suppression ; la conversation garde sa dernière activité ;
+    - la conversation ouverte le dit en tête : « Les messages de cette conversation
+      antérieurs au … ont été supprimés, avec les demandes qu'ils avaient lancées, selon
+      la durée de conservation fixée par votre entreprise. » ;
+    - la note du résumé dit combien de messages au-dessus ne sont plus relus, ou ne le
+      sont qu'en partie, parce que leur résumé a été effacé (`notReflected`) ;
+  - **l'entreprise le trouve dans son journal** : `conversation.messages_purged`, une
+    entrée par instruction et par entreprise, avec les seuls nombres (conversations,
+    messages, demandes, missions), jamais un contenu. Le journal scellé n'est pas
+    touché : depuis ADR-186, une entrée qui nomme un run supprimé le garde ;
+  - **par lots** : `system_purge_old_messages(p_batch)` (SECURITY DEFINER), 200
+    conversations au plus par instruction, 25 instructions par passe, les moins
+    récemment actives d'abord, chacune verrouillée sans attendre (`SKIP LOCKED`) ; ce
+    qui reste part à la passe suivante. Elle ne prend que les conversations actives, la
+    purge d'ADR-186 que les inactives : les deux ne se recouvrent jamais ;
+  - **l'export de chacun** (ADR-187) laisse de côté un résumé dont le texte a été
+    effacé ; le registre des traitements dit ce qui part d'une conversation active.
+- **Ce qui ne change pas** : la durée, ses bornes et son délai d'une semaine pour un
+  raccourcissement (ADR-195) ; la suppression entière d'une conversation inactive
+  (ADR-186) ; l'issue de chaque demande (ADR-245), qui survit à son run, sans rien de ce
+  qui a été demandé ni répondu.
+- **Écartés** :
+  - résumer de nouveau, à chaque passe, ce qui reste avant la place du résumé :
+    l'horizon avance chaque heure, et chaque conversation ancienne coûterait un appel
+    au modèle toutes les heures. Effacé, le texte n'est réécrit qu'une fois par durée ;
+  - supprimer la ligne du résumé : le tour suivant repartirait du premier message,
+    relirait tout ce que couvrait la place et la réécrirait, puis recommencerait à
+    l'heure suivante ;
+  - garder les demandes anciennes sans leurs messages : elles garderaient ce que la
+    durée retire (appels d'outils, paramètres, résultats), pour des messages partis.
+- **Conséquences** :
+  - une conversation renommée récemment dont tous les messages sont anciens se vide ;
+    elle reste listée, avec la note qui le dit ;
+  - une fois par durée, l'assistant perd le contexte entre l'horizon et la place du
+    résumé, jusqu'au prochain texte écrit ;
+  - l'index `missions_conversation` sert aussi la cascade qui supprime les missions
+    d'une conversation.
+- **Tests** :
+  - `crates/api/tests/retention_messages.rs` (PostgreSQL) :
+    - une conversation active perd ses messages, sa demande et sa mission d'avant
+      l'horizon, avec le message que la demande avait écrit ; sa dernière activité ne
+      bouge pas ; son résumé perd son texte et garde sa place ;
+    - un résumé dont le dernier message part s'en va avec lui ;
+    - une conversation dont un run attend une validation est laissée, puis prise à la
+      passe qui suit sa fin ; une récente n'est pas touchée ; une inactive part entière
+      par l'autre purge seulement ;
+    - chaque entreprise ses nombres dans son journal, dont la chaîne scellée reste
+      intacte ; une seconde passe ne prend rien ;
+    - les lots, de 1 à 500, les moins récemment actives d'abord ;
+  - `crates/api/tests/conversation_summary_erased.rs` (PostgreSQL) : le texte effacé
+    n'est plus relu ni exporté, la note le compte, et le tour suivant reprend après sa
+    place ; grandie, la conversation fait écrire un texte neuf, jamais replié dans
+    l'ancien, qui reflète à partir du premier message qu'il replie ;
+  - `crates/db/tests/conversation_summaries.rs` : un repli fait sur un texte effacé
+    entre-temps est refusé ; un texte sans date est refusé par la base ;
+  - `crates/db/tests/definer_functions.rs` : la fonction est listée ;
+  - `apps/web/e2e/conversation-summary.spec.ts` : deux conversations du serveur des
+    tests (`e2e_server/summaries.rs`, Rivage et Falaise) disent en tête que leurs
+    messages anciens ont été supprimés, et leur note ce que leur résumé ne reflète plus.

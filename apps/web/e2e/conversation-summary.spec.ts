@@ -1,13 +1,16 @@
 // Long conversations whose earlier messages are summarised for the
-// assistant (ADR-145, ADR-146): the end-to-end server leaves four of
+// assistant (ADR-145, ADR-146): the end-to-end server leaves six of
 // Marc's (`e2e_server/summaries.rs`). Each says so where its summarised
 // messages stop: after the last one when they are all shown above; first
 // when none is shown any more (a conversation shows its last 200 messages);
 // after the last one, counting those no longer shown, when only some are.
 // A summary that lags says how many messages after it are neither
 // summarised nor reread yet (ADR-149). The summary is shown on demand.
-// Nothing is changed: the folding itself is tested on the API
-// (`crates/api/tests/conversation_summar*.rs`).
+// Two conversations lost their older messages to the retention (ADR-256):
+// each says so first, and its summary says what it no longer reflects.
+// Nothing is changed: the folding and the purge themselves are tested on
+// the API (`crates/api/tests/conversation_summar*.rs`,
+// `retention_messages.rs`).
 import type { Locator, Page } from '@playwright/test';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 
@@ -116,5 +119,38 @@ test('a summary lagging by a single message says so', async ({ page }) => {
   await expect(note).toContainText(
     'Le message suivant n’est pas encore résumé, et l’assistant ne le relit pas : il le sera après sa prochaine réponse.',
   );
+  await noError(page);
+});
+
+test('messages deleted by the retention, and their summary, are said so', async ({ page }) => {
+  // Its summary erased with them: the messages it covers are no longer reread.
+  const erased = await open(
+    page,
+    'Rivage',
+    'Les 6 messages ci-dessus ne sont plus relus par l’assistant : leur résumé a été effacé avec les messages plus anciens, supprimés selon la durée de conservation fixée par votre entreprise.',
+  );
+  await expect(erased.getByText('Voir le résumé')).toHaveCount(0);
+  const purged = page
+    .getByRole('note')
+    .filter({ hasText: 'Les messages de cette conversation antérieurs au' });
+  await expect(purged).toContainText(
+    /antérieurs au \d{2}\/\d{2}\/\d{4} \d{2}:\d{2} ont été supprimés, avec les demandes qu’ils avaient lancées, selon la durée de conservation fixée par votre entreprise\./,
+  );
+  // Said first, before the first message left.
+  const opening = await inOrder(purged, message(page, 'Question 1', 'Rivage'));
+  expect(opening).toHaveLength(2);
+  expect(opening[1]).toBe('Question 1 sur le chantier Rivage');
+
+  // Written afresh since: the last it reflects, and the first it no longer does.
+  const afresh = await open(
+    page,
+    'Falaise',
+    'Les 6 messages ci-dessus ne sont plus relus mot pour mot par l’assistant : il relit les 4 derniers d’entre eux à travers un résumé, établi par la plateforme ; le résumé des 2 premiers a été effacé avec les messages plus anciens, supprimés selon la durée de conservation fixée par votre entreprise.',
+  );
+  await afresh.getByText('Voir le résumé').click();
+  await expect(afresh.getByText('levée des réserves jeudi')).toBeVisible();
+  await expect(
+    page.getByRole('note').filter({ hasText: 'Les messages de cette conversation antérieurs au' }),
+  ).toBeVisible();
   await noError(page);
 });

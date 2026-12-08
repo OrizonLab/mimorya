@@ -3,7 +3,8 @@
 //! past each company's own durations (ADR-195; the platform's without its
 //! choice: a year, thirty days, twenty-four months), the episodes and the
 //! memories past their own term, the personal memories of the accounts
-//! disabled, and the conversations idle, whole; and, past the platform's
+//! disabled, the conversations idle, whole, and what the conversations
+//! still active hold from before (ADR-256); and, past the platform's
 //! five years, the consumption (ADR-197) and, with the key that seals the
 //! audit log, the oldest places of each audit chain, their seals checked
 //! and its verification kept (ADR-198; none without a master key, which
@@ -16,9 +17,9 @@ use std::time::Duration;
 
 use mimorya_db::Database;
 use mimorya_db::repositories::retention::{
-    PurgedAudit, PurgedConversations, PurgedMemories, PurgedOutcomes, PurgedUsage,
-    purge_ended_sessions, purge_idle_conversations, purge_old_outcomes, purge_old_usage,
-    purge_retained_memories,
+    PurgedAudit, PurgedConversations, PurgedMemories, PurgedMessages, PurgedOutcomes, PurgedUsage,
+    purge_ended_sessions, purge_idle_conversations, purge_old_messages, purge_old_outcomes,
+    purge_old_usage, purge_retained_memories,
 };
 use tokio::time::Instant;
 
@@ -35,6 +36,10 @@ pub const CONVERSATION_BATCH: i32 = 200;
 /// The statements a pass gives them, at most: a backlog goes over several
 /// passes, and the maintenance gets on with the rest meanwhile.
 const CONVERSATION_BATCHES: usize = 25;
+/// The active conversations one statement purges in part, at most, and
+/// the statements a pass gives them (ADR-256), as for the idle ones.
+pub const MESSAGE_BATCH: i32 = 200;
+const MESSAGE_BATCHES: usize = 25;
 /// The consumption records one statement deletes, at most: small rows, a
 /// short statement still.
 pub const USAGE_BATCH: i32 = 5000;
@@ -58,6 +63,9 @@ pub struct Retained {
     pub memories: Vec<PurgedMemories>,
     /// The companies that lost conversations, and how many.
     pub conversations: Vec<PurgedConversations>,
+    /// The companies whose active conversations lost what they held from
+    /// before, and how much.
+    pub messages: Vec<PurgedMessages>,
     /// The companies that lost consumption records, and how many.
     pub usage: Vec<PurgedUsage>,
     /// The companies that lost request outcomes, and how many.
@@ -96,6 +104,7 @@ impl Retention {
                     .map(|lost| lost.aged + lost.departed)
                     .sum();
                 let conversations: i32 = retained.conversations.iter().map(Lost::count).sum();
+                let messages: i32 = retained.messages.iter().map(|lost| lost.messages).sum();
                 let usage: i32 = retained.usage.iter().map(Lost::count).sum();
                 let outcomes: i32 = retained.outcomes.iter().map(Lost::count).sum();
                 let audit: i32 = retained.audit.iter().map(Lost::count).sum();
@@ -103,6 +112,7 @@ impl Retention {
                     sessions = retained.sessions,
                     memories,
                     conversations,
+                    messages,
                     usage,
                     outcomes,
                     audit,
@@ -161,6 +171,11 @@ pub async fn apply_retention(
         || purge_idle_conversations(db.pool(), CONVERSATION_BATCH),
     )
     .await;
+    // The active conversations alone: an idle one goes whole, above.
+    let messages = in_batches("Old message", MESSAGE_BATCHES, MESSAGE_BATCH, || {
+        purge_old_messages(db.pool(), MESSAGE_BATCH)
+    })
+    .await;
     let usage = in_batches("Old usage", USAGE_BATCHES, USAGE_BATCH, || {
         purge_old_usage(db.pool(), USAGE_BATCH)
     })
@@ -186,6 +201,7 @@ pub async fn apply_retention(
         sessions,
         memories,
         conversations,
+        messages,
         usage,
         outcomes,
         audit,

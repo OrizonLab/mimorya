@@ -841,6 +841,11 @@ messagesLeftOut: number, runs: Array<RunRef>,
  */
 historySummary: HistorySummary | null,
 /**
+ * The day before which its messages were deleted by the retention,
+ * once some were (ADR-256).
+ */
+messagesPurgedBefore: string | null,
+/**
  * Its requests listed that came to their end, which the person may
  * say saved them time, with their answer (ADR-245).
  */
@@ -1724,11 +1729,26 @@ llm: boolean, };
 /**
  * What the assistant keeps of a conversation's earlier messages (ADR-145,
  * ADR-146): their summary, which it rereads instead of them, the last
- * message it covers and how many it covers; and how many of the messages
- * after it, should it lag, are neither summarised nor reread yet
- * (ADR-149).
+ * message it covers and how many its text reflects; how many of the
+ * messages up to it its text does not reflect, erased by the retention
+ * with older ones (ADR-256); and how many of the messages after it, should
+ * it lag, are neither summarised nor reread yet (ADR-149).
  */
-export type HistorySummary = { summary: string, throughMessageId: string, foldedMessages: number, notReplayed: number, };
+export type HistorySummary = {
+/**
+ * None once erased by the retention (ADR-256).
+ */
+summary: string | null, throughMessageId: string,
+/**
+ * The messages its text reflects, up to the last it covers: none
+ * without a text.
+ */
+foldedMessages: number,
+/**
+ * The messages up to the last it covers, before those, that it no
+ * longer reflects: all of them once its text is erased.
+ */
+notReflected: number, notReplayed: number, };
 
 /**
  * Body of `PUT /admin/hourly-cost`: whole euros, or none to remove it.

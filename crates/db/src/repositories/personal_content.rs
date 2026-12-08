@@ -120,7 +120,8 @@ pub async fn exported_messages(
     .await
 }
 
-/// The summaries of the person's own conversations.
+/// The summaries of the person's own conversations, those whose text the
+/// retention erased aside (ADR-256).
 pub async fn exported_summaries(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -128,7 +129,7 @@ pub async fn exported_summaries(
     sqlx::query_as(
         "select s.conversation_id, s.content from conversation_summaries s \
          join conversations c on c.tenant_id = s.tenant_id and c.id = s.conversation_id \
-         where c.owner_user_id = $1",
+         where c.owner_user_id = $1 and s.content is not null",
     )
     .bind(user_id)
     .fetch_all(conn)

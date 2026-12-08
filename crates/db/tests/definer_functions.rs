@@ -5,7 +5,7 @@
 
 mod support;
 
-const EXPECTED: [&str; 56] = [
+const EXPECTED: [&str; 57] = [
     "auth_audit_export_token",
     "auth_domain_held_elsewhere",
     "auth_find_identity_provider",
@@ -38,6 +38,7 @@ const EXPECTED: [&str; 56] = [
     "system_purge_idle_conversations",
     "system_purge_notice_cards",
     "system_purge_old_audit_entries",
+    "system_purge_old_messages",
     "system_purge_old_outcomes",
     "system_purge_old_usage",
     "system_purge_policy_proposals",

@@ -223,6 +223,14 @@ mot, mais à travers un résumé que la plateforme tient à jour.
 
 Vos messages ne sont ni modifiés ni supprimés : seul ce que l'assistant relit change.
 
+Quand la durée de conservation de votre entreprise a fait supprimer des messages que le
+résumé reflétait, son texte est effacé avec eux. La note le dit : « Les … messages
+ci-dessus ne sont plus relus par l’assistant : leur résumé a été effacé avec les messages
+plus anciens, supprimés selon la durée de conservation fixée par votre entreprise. », sans
+« Voir le résumé ». Quand la conversation grandit à nouveau, un nouveau résumé est écrit à
+partir des messages qui suivent ; la note dit alors combien de messages il reflète, et
+combien ne le sont plus.
+
 ## Conversations tenues dans une messagerie
 
 Si votre entreprise a relié Slack, Telegram ou Teams et que vous y avez relié votre
@@ -280,7 +288,11 @@ validation dans leur conversation, comme dans « Validations ».
 - **Conservation** : une conversation restée sans activité pendant la durée de
   conservation de votre entreprise (24 mois si elle n'en a pas réglé d'autre) est
   supprimée entière, avec ses demandes et leurs étapes, qu'elle soit archivée ou non.
-  L'écran ne propose pas de supprimer une conversation.
+  Une conversation encore active perd, elle, ses messages, ses demandes et ses missions
+  terminées plus anciens que cette durée ; en tête de ce qu'il en reste, une note le
+  dit : « Les messages de cette conversation antérieurs au … ont été supprimés, avec les
+  demandes qu’ils avaient lancées, selon la durée de conservation fixée par votre
+  entreprise. » L'écran ne propose pas de supprimer une conversation.
 - **Suivi détaillé** : chaque demande se retrouve, étape par étape, avec son coût, dans
   [Historique](historique.md).
 
@@ -332,6 +344,7 @@ La dernière, celle de la mémoire, reste toujours en dernier.
   contrôle), ADR-109 (déclencheurs), ADR-128 (conversation tenue dans Slack), ADR-145,
   ADR-146 et ADR-149 (résumé des longues conversations), ADR-174 (autorisation par
   personne), ADR-186 (conservation des conversations), ADR-195 (durées de rétention),
+  ADR-256 (conversations actives purgées message par message),
   ADR-208 (fourniture du modèle), ADR-227 (accueil et saisie sans modèle), ADR-241
   (manuel lu par l'assistant), ADR-245 (temps gagné), ADR-251 (temps gagné dit dans
   Slack, Telegram et Teams).

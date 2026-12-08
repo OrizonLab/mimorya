@@ -13,6 +13,7 @@ import { ConversationList } from './conversation-list';
 import { GatewayNote } from './gateway-note';
 import { HistorySummaryNote } from './history-summary-note';
 import { MessageItem } from './message-item';
+import { PurgedMessagesNote } from './purged-messages-note';
 import { TimeSavedQuestion } from './time-saved-question';
 import { useConversation } from './use-conversation';
 import { Welcome } from './welcome';
@@ -112,6 +113,9 @@ export function ChatView({
               </p>
             )}
             {detail?.conversation.gateway && <GatewayNote gateway={detail.conversation.gateway} />}
+            {detail?.messagesPurgedBefore && (
+              <PurgedMessagesNote before={detail.messagesPurgedBefore} />
+            )}
             {detail && detail.messagesLeftOut > 0 && (
               <ListCut>
                 {detail.messagesLeftOut > 1
