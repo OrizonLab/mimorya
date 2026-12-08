@@ -2,12 +2,17 @@
 //! (ADR-205): one per company, under the administration lock, each of its
 //! servers where the network policy allows, the declaration audited. It
 //! holds no secret: each person signs in with their own account. Its
-//! servers change one by one (`mail_changed`, for `connector_config`).
+//! servers change one by one (`mail_changed`, for `connector_config`); the
+//! accounts linked at it go when its passwords would go to another host,
+//! no more than the administrator agreed to (`accounts_let_go`).
 
 use mimorya_connectors::outbound::NetworkPolicy;
-use mimorya_connectors::standard_mail::{ImapServer, MailServerConfig, SmtpServer};
+use mimorya_connectors::standard_mail::{ImapServer, MAIL_SERVER, MailServerConfig, SmtpServer};
 use mimorya_core::DomainError;
+use mimorya_db::repositories::connectors::ConnectorInstanceRow;
+use mimorya_db::repositories::mail_accounts::delete_mail_accounts_of_connector;
 use serde_json::{Map, Value, json};
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::connector_config::ConfigChanges;
@@ -83,10 +88,35 @@ pub async fn create_mail_server_connector(
     declare_once(admin, access, declaration).await
 }
 
+/// Why no token is kept for it, whatever it is.
+pub(super) const NO_TOKEN: &str =
+    "La messagerie standard n’a pas de jeton : chacun s’y connecte avec son propre compte";
+
+/// The accounts linked at the standard mail that its changed
+/// configuration lets go: a password never follows the mail to another
+/// host, nor are more accounts let go than the administrator agreed to,
+/// the change then refused and its transaction given up (ADR-205). `None`
+/// when its servers stay where they were, or for another connector.
+pub(super) async fn accounts_let_go(
+    tx: &mut PgConnection,
+    instance: &ConnectorInstanceRow,
+    config: &Value,
+    agreed: u32,
+) -> anyhow::Result<Option<u64>> {
+    if instance.connector_type != MAIL_SERVER || !hosts_moved(&instance.config, config) {
+        return Ok(None);
+    }
+    let removed = delete_mail_accounts_of_connector(tx, instance.id).await?;
+    if removed > u64::from(agreed) {
+        return Err(accounts_linked(removed).into());
+    }
+    Ok(Some(removed))
+}
+
 /// Whether a change moves the mail to another host, one a person's
 /// password would then go to without their having signed in there: the
 /// accounts linked at it are let go.
-pub(super) fn hosts_moved(before: &Value, after: &Value) -> bool {
+fn hosts_moved(before: &Value, after: &Value) -> bool {
     match (
         MailServerConfig::read(before),
         MailServerConfig::read(after),
@@ -102,7 +132,7 @@ const ACCOUNTS_LINKED: &str = "mail_accounts_linked";
 /// The refusal of a change that would let go of more linked accounts than
 /// the administrator agreed to: how many are linked, read under the
 /// administration lock, for the question the administration asks.
-pub(super) fn accounts_linked(linked: u64) -> DomainError {
+fn accounts_linked(linked: u64) -> DomainError {
     DomainError::conflict(format!(
         "Les serveurs où partent les mots de passe changent : {linked} compte(s) relié(s) seraient \
          retirés. Confirmez d’abord leur retrait."
