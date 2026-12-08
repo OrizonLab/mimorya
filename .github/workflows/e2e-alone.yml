@@ -1,0 +1,111 @@
+name: End-to-end, each file alone
+
+# Each end-to-end file run alone, against a start of the API of its own
+# (ADR-199, ADR-253): a file that passes only after others ran, counting
+# on what they left, fails here, which the three shards of « CI » cannot
+# show. Weekly on main, on demand, and on a pull request that changes how
+# it runs. A weekly run that fails says so on an issue, opened or, while
+# still open, commented.
+on:
+  schedule:
+    # Mondays at 03:17 UTC, away from the hour most schedules take.
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/e2e-alone.yml
+      - .github/actions/**
+      - infra/ci/e2e-alone.sh
+      - infra/ci/e2e-alone-report.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-alone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: End-to-end (build)
+    # A system Playwright supports, as « CI » runs it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/e2e-build
+
+  alone:
+    name: Each file alone (${{ matrix.group }}/3)
+    needs: build
+    runs-on: ubuntu-24.04
+    # About thirty files a group, each with a start of its own.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3]
+    defaults:
+      run:
+        shell: bash
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: mimorya
+          POSTGRES_PASSWORD: mimorya
+          POSTGRES_DB: mimorya
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mimorya"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      E2E_DATABASE_URL: postgres://mimorya:mimorya@localhost:5432/mimorya
+      E2E_DATABASE_APP_URL: postgres://mimorya_app:mimorya_app@localhost:5432/mimorya
+      # The API's programs and the web application come built (build).
+      E2E_PREBUILT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/e2e-runner
+      - name: Each file alone
+        run: infra/ci/e2e-alone.sh ${{ matrix.group }} 3 target/ci/alone
+      - name: Keep the files that failed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-alone-failed-${{ matrix.group }}
+          path: target/ci/alone/failed.txt
+          retention-days: 7
+      - name: Keep the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-alone-results-${{ matrix.group }}
+          path: target/ci/alone/results
+          retention-days: 7
+
+  report:
+    name: Report on an issue
+    needs: [build, alone]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      # None when the build failed: the issue says so.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: e2e-alone-failed-*
+          path: target/ci/failed
+      - name: Open or comment the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: infra/ci/e2e-alone-report.sh target/ci/failed
