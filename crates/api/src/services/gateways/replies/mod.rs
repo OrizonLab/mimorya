@@ -21,6 +21,7 @@
 mod slack;
 mod teams;
 mod telegram;
+mod time_saved;
 
 use std::collections::HashSet;
 

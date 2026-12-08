@@ -13,9 +13,11 @@
 //! application. The message then shows what became of each of its actions
 //! in place of their buttons; why nothing was decided is said in its
 //! thread. Audited as any decision, with the service it was given from.
+//! A press of an answer to whether a request saved the person time is
+//! handed to `time_saved` (ADR-251), with the same checks of the gateway.
 
 use mimorya_core::gateways::slack::{
-    ApprovalChoice, DirectMessage, approval_choice, buttons_in, decided_blocks,
+    ApprovalChoice, DirectMessage, approval_choice, buttons_in, decided_blocks, time_saved_press,
 };
 use mimorya_core::gateways::{ActionState, GatewayKind};
 use mimorya_db::repositories::approvals::{ApprovalRow, get_approval};
@@ -24,6 +26,7 @@ use uuid::Uuid;
 
 use super::concerned::{Concerned, NOT_DECIDED, decide_as};
 use super::person::{Act, acting_person, say};
+use super::time_saved::SlackTimeSaved;
 use super::{EventOutcome, GatewayService, PersonMessage, bot_token_name};
 use crate::app::Services;
 
@@ -62,19 +65,25 @@ impl GatewayService {
         let payload = url::form_urlencoded::parse(body)
             .find(|(key, _)| key == "payload")
             .map(|(_, value)| value.into_owned());
-        let Some(choice) = payload.as_deref().and_then(approval_choice) else {
+        let Some(payload) = payload else {
             return Ok(EventOutcome::Taken);
         };
-        if !gateway.enabled || choice.team_id != gateway.workspace_id {
-            return Ok(EventOutcome::Taken);
+        // An answer to whether a request saved the person time (ADR-251).
+        if let Some(press) = time_saved_press(&payload) {
+            let message = DirectMessage {
+                person: press.person.clone(),
+                channel: press.channel.clone(),
+                ts: press.message_ts.clone(),
+                thread_ts: press.thread_ts.clone(),
+                text: String::new(),
+            };
+            let pressed = self.pressed_by(tenant_id, gateway, &press.team_id, message);
+            return Ok(match pressed.await? {
+                Some(from) => EventOutcome::TimeSaved(Box::new(SlackTimeSaved { from, press })),
+                None => EventOutcome::Taken,
+            });
         }
-        let mut tx = self.db.begin(tenant_id).await?;
-        let token = self
-            .secret(&mut tx, tenant_id, &bot_token_name(gateway.id))
-            .await?;
-        tx.commit().await?;
-        let Some(token) = token else {
-            tracing::warn!(gateway = %gateway.id, "Slack gateway's bot token unreadable");
+        let Some(choice) = approval_choice(&payload) else {
             return Ok(EventOutcome::Taken);
         };
         let message = DirectMessage {
@@ -84,16 +93,42 @@ impl GatewayService {
             thread_ts: choice.thread_ts.clone(),
             text: String::new(),
         };
-        let from = PersonMessage {
+        let pressed = self.pressed_by(tenant_id, gateway, &choice.team_id, message);
+        Ok(match pressed.await? {
+            Some(from) => EventOutcome::Choice(Box::new(PersonChoice { from, choice })),
+            None => EventOutcome::Taken,
+        })
+    }
+
+    /// Who pressed a button in `message`, in the workspace `team_id`, as a
+    /// message of theirs, with the bot's token to answer them: none while
+    /// the gateway is paused, for another workspace, or when its token
+    /// cannot be read.
+    async fn pressed_by(
+        &self,
+        tenant_id: Uuid,
+        gateway: GatewayRow,
+        team_id: &str,
+        message: DirectMessage,
+    ) -> anyhow::Result<Option<PersonMessage>> {
+        if !gateway.enabled || team_id != gateway.workspace_id {
+            return Ok(None);
+        }
+        let mut tx = self.db.begin(tenant_id).await?;
+        let token = self
+            .secret(&mut tx, tenant_id, &bot_token_name(gateway.id))
+            .await?;
+        tx.commit().await?;
+        let Some(token) = token else {
+            tracing::warn!(gateway = %gateway.id, "Slack gateway's bot token unreadable");
+            return Ok(None);
+        };
+        Ok(Some(PersonMessage {
             tenant_id,
             gateway,
             message,
             token,
-        };
-        Ok(EventOutcome::Choice(Box::new(PersonChoice {
-            from,
-            choice,
-        })))
+        }))
     }
 }
 

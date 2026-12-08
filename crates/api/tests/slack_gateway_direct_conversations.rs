@@ -12,6 +12,7 @@ mod support;
 use mimorya_agent::testing::ScriptedStep;
 use mimorya_connectors::testing::{FakeSlack, SlackPost};
 use mimorya_core::demo::user;
+use mimorya_core::time_saved::TIME_SAVED_QUESTION;
 use support::gateways::{declare_slack, direct_message, dm_of, send};
 use support::manager_approvals::listed;
 use support::refusals::{entries_since, latest_entry};
@@ -91,9 +92,15 @@ async fn a_message_from_another_s_direct_conversation_starts_nothing() {
     write(&api, gateway, &own).await;
     assert_eq!(slack_runs(&api).await.len(), 1);
     assert_eq!(answer(&api).await, 1);
-    let said = slack.posts().pop().unwrap();
+    // The answer, then whether it saved time (ADR-251), both there.
+    let posts = slack.posts();
+    let [.., said, question] = posts.as_slice() else {
+        panic!("{posts:?}")
+    };
     assert_eq!(said.channel, dm_of(MARC_SLACK));
     assert!(said.text.starts_with("Réponse pour Marc."), "{}", said.text);
+    assert_eq!(question.channel, dm_of(MARC_SLACK));
+    assert_eq!(question.text, TIME_SAVED_QUESTION);
 }
 
 #[tokio::test]

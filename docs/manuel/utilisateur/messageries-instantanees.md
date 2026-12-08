@@ -116,6 +116,23 @@ vous dans Slack. La demande reprend : la suite viendra dans ce fil. » ou « Ref
 vous dans Slack. … ». Une action qui n'attend plus de décision y est dite « Expirée : elle
 n’a pas été validée à temps. » ou « Annulée. ». La suite de la demande arrive dans le fil.
 
+### Dire le temps gagné dans Slack
+
+Sous la réponse d'une demande terminée sans action refusée, un second message du fil
+demande « Cette réponse vous a-t-elle fait gagner du temps ? », avec les boutons « Non »,
+« ~5 min », « ~15 min », « ~30 min » et « 1 h ou plus ». Répondre est facultatif, comme
+dans l'application (voir [Conversations](conversations.md#dire-le-temps-gagné)).
+
+- Cliquez sur la réponse qui convient : le message est réécrit, la réponse marquée d'un
+  « ✓ ». Cliquez sur une autre pour la changer.
+- Votre réponse est la même que dans l'application : donnée ici, elle y est relue ;
+  donnée dans l'application avant que la réponse arrive ici, elle est déjà marquée.
+- Seule la personne pour qui la demande a été faite y répond, dans sa conversation avec
+  l'application. Sinon, le fil dit pourquoi rien n'a été enregistré, par exemple « Cette
+  demande n’attend pas de réponse de votre compte : rien n’a été enregistré. »
+- La question n'est pas posée sous une pause, ni sous une demande échouée, arrêtée ou
+  dont une action a été refusée. Si Slack refuse son message, elle n'est pas reposée.
+
 ## Telegram
 
 Dans Telegram, vous écrivez au bot de votre entreprise dans votre conversation privée avec
@@ -335,4 +352,4 @@ personnelle avec lui, pas dans un canal ni dans une conversation de groupe.
 - ADR-125 à ADR-132 (Slack : liaison, conversations, validations, responsable prévenu,
   conversation directe, permissions), ADR-133 à ADR-137 (Telegram), ADR-138 à ADR-142
   (Teams), ADR-147 et ADR-148 (action réglée dite telle quelle), ADR-251 (temps gagné
-  dit dans Telegram).
+  dit dans Slack et Telegram).

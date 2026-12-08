@@ -6,14 +6,18 @@
 //! the application's text is written in Slack's markup (`mrkdwn`, ADR-127),
 //! the buttons a validation is given with there (`interactions`, ADR-129),
 //! and whether its token has the permissions it asks for (`scopes`,
-//! ADR-132).
+//! ADR-132). A press of any of its buttons is read once (`press`); the
+//! question whether a request saved the person time is asked with its own
+//! buttons (`time_saved`, ADR-251).
 
 mod events;
 mod identity;
 mod interactions;
 mod mrkdwn;
+mod press;
 mod scopes;
 mod signature;
+mod time_saved;
 
 use regex::Regex;
 use std::sync::LazyLock;
@@ -31,6 +35,7 @@ pub use scopes::{
     MAX_SCOPES, extra_scopes, granted_scopes, missing_scopes, missing_scopes_refusal,
 };
 pub use signature::{MAX_SKEW_SECONDS, SignatureProblem, signature, verify};
+pub use time_saved::{TimeSavedPress, time_saved_blocks, time_saved_press};
 
 /// The permissions (bot token scopes) the application asks for: write its
 /// replies, read its direct conversations and whose each is (ADR-131), and

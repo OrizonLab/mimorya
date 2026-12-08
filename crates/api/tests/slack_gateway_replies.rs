@@ -14,6 +14,7 @@ use mimorya_agent::testing::ScriptedStep;
 use mimorya_api::services::gateways::MAX_ATTEMPTS;
 use mimorya_connectors::testing::FakeSlack;
 use mimorya_core::demo::user;
+use mimorya_core::time_saved::TIME_SAVED_QUESTION;
 use serde_json::json;
 use support::gateways::ACCOUNT;
 use support::manager_approvals::listed;
@@ -186,7 +187,11 @@ async fn slack_unreachable_is_tried_again_later_a_few_times() {
     // Its time come, Slack up again: written.
     retry_now(&api, ASKED_IN).await;
     assert_eq!(answer(&api).await, 1);
-    assert_eq!(in_thread(&slack, ASKED_IN).len(), 1);
+    // The answer, then whether it saved time (ADR-251).
+    let said = in_thread(&slack, ASKED_IN);
+    assert_eq!(said.len(), 2, "{said:?}");
+    assert!(said[0].starts_with("Réponse A."), "{said:?}");
+    assert_eq!(said[1], TIME_SAVED_QUESTION);
     assert_eq!(replies_of(&api, ASKED_IN).await, [(Some("sent".into()), 2)]);
 
     // Down at every attempt: given up.
@@ -297,8 +302,9 @@ async fn an_answer_too_old_to_try_again_holds_its_thread_back_no_more() {
     .await;
     assert_eq!(answer(&api).await, 1);
     let said = in_thread(&slack, ASKED_IN);
-    assert_eq!(said.len(), 1, "{said:?}");
+    assert_eq!(said.len(), 2, "{said:?}");
     assert!(said[0].starts_with("Réponse B."), "{said:?}");
+    assert_eq!(said[1], TIME_SAVED_QUESTION);
     assert_eq!(
         replies_of(&api, ASKED_IN).await,
         [(None, 1), (Some("sent".into()), 1)]

@@ -19118,8 +19118,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
 
 ## ADR-251 — Le temps gagné dit dans les messageries : la question sous la réponse
 
-- **Statut** : accepté (2026-12-08) · étape 1, Telegram ; Slack et Teams suivront ·
-  complète ADR-245 et ADR-135
+- **Statut** : accepté (2026-12-08) · étape 1, Telegram ; étape 2, Slack ; Teams suivra ·
+  complète ADR-245, ADR-127 et ADR-135
 - **Contexte** : sous la dernière réponse d'une demande terminée sans action refusée,
   l'application demande « Cette réponse vous a-t-elle fait gagner du temps ? » (ADR-245).
   Une demande faite dans Slack, Telegram ou Teams reçoit sa réponse là où elle a été
@@ -19161,15 +19161,34 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     bouton ; rien d'enregistré, le bot répond « Rien n’a été enregistré. » et dit
     pourquoi en réponse au message (compte Telegram non relié, demande qui n'est pas de
     ce compte, erreur) ;
-  - **Slack et Teams** : la question y sera posée de même, à des étapes suivantes, avec
-    leurs propres boutons ; elle reste notée 🔜 dans `ROADMAP.md`.
+  - **Slack** (étape 2) : la question est un second message du fil, juste sous la réponse,
+    ses cinq réponses en boutons. Dès qu'un message Slack porte des boutons, Slack montre
+    ses blocs et non plus son texte, et une section de bloc tient 3 000 caractères : la
+    réponse, écrite dans le balisage de Slack, devrait y être coupée en morceaux qu'un bloc
+    de code ou une mise en forme ne traverse pas. Elle reste donc telle qu'elle était
+    écrite, et la question à part. Chaque bouton est nommé par sa réponse
+    (`time_saved_<minutes>`) et porte le run, son bloc nommé d'après lui
+    (`time_saved:<run>`) ; seule une pression écrite ainsi, d'un bouton que le message
+    montre tel que Slack le garde, est lue (`crates/core/src/gateways/slack/time_saved.rs`).
+    Ce que Slack envoie d'une pression est lu une fois pour tous les boutons de la
+    plateforme (`press.rs`). La pression passe par les mêmes contrôles qu'une validation
+    (ADR-129, ADR-131) : signée, de l'espace de travail de la passerelle active, dans la
+    conversation directe de qui presse, compte Slack toujours le sien, mot de passe
+    provisoire remplacé, entreprise active. Enregistrée, le message de la question est
+    réécrit, la réponse marquée d'un « ✓ » ; sinon, le fil dit pourquoi rien n'a été
+    enregistré, un compte Slack non relié compris. Les textes d'un refus et
+    l'enregistrement sont communs aux services (`services/gateways/time_saved/`). Un
+    message de la question que Slack refuse n'est pas réessayé : la réponse serait écrite
+    deux fois ; il est noté dans le journal du processus, sans son contenu ;
+  - **Teams** : la question y sera posée de même, à une étape suivante, avec ses propres
+    boutons ; elle reste notée 🔜 dans `ROADMAP.md`.
 
 - **Conséquences** :
   - aucune donnée nouvelle : la réponse est celle de l'application, gardée, exportée et
     supprimée avec l'issue de la demande (ADR-245) ; le registre des traitements n'a rien
     à ajouter ;
-  - une réponse écrite dans Telegram finit désormais par la question : les tests qui la
-    lisent en entier le disent ;
+  - une réponse écrite dans Telegram finit désormais par la question, et une réponse écrite
+    dans Slack est suivie de son message : les tests qui les lisent en entier le disent ;
   - deux pressions très rapprochées enregistrent la dernière reçue ; le « ✓ » peut alors
     marquer l'autre jusqu'à la pression suivante. L'application relit toujours la réponse
     enregistrée ;
@@ -19180,9 +19199,13 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
       non offertes, signe, zéro en tête, identifiant en majuscules ou sans tirets) ;
     - `crates/api/src/services/gateways/telegram/reply_text.rs` : la question après la
       réponse et son lien ;
-    - `crates/api/src/services/gateways/replies/telegram.rs` : seule une demande terminée,
-      que la personne peut dire, sa réponse écrite, pose la question ; jamais une demande
-      échouée, arrêtée ou en pause ;
+    - `crates/api/src/services/gateways/replies/time_saved.rs` : seule une demande
+      terminée, que la personne peut dire, sa réponse écrite, pose la question ; jamais une
+      demande échouée, arrêtée ou en pause ;
+    - `crates/core/src/gateways/slack/time_saved.rs` : la question et chaque réponse en
+      bouton qui nomme sa demande, relu comme la réponse qu'il offre ; la réponse donnée
+      marquée ; toute pression autrement écrite, ou d'un bouton que le message ne montre
+      pas, refusée ;
     - `crates/api/tests/telegram_gateway_time_saved.rs` :
       - la réponse pose la question, ses cinq boutons dessous ; pressé, un bouton
         enregistre la réponse de Marc, relue dans l'application, et la marque ; un autre
@@ -19192,4 +19215,15 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
         question ;
       - un bouton qu'aucun message ne montre, une pression dans la conversation d'un
         autre, une personne dont le mot de passe provisoire reste à remplacer, un compte
-        Telegram qui n'est plus relié, ou relié au compte de Léa, n'enregistrent rien.
+        Telegram qui n'est plus relié, ou relié au compte de Léa, n'enregistrent rien ;
+    - `crates/api/tests/slack_gateway_time_saved.rs` :
+      - la réponse, puis la question dans un message à part, ses cinq boutons ; pressé, un
+        bouton enregistre la réponse de Marc, relue dans l'application, et la marque ; un
+        autre la change ; rien d'autre n'est écrit dans le fil ;
+      - une réponse donnée dans l'application avant est déjà marquée ;
+      - ni la pause ni la réponse d'une demande dont l'action a été refusée ne posent la
+        question ;
+      - une demande que le message ne montre pas, un autre espace de travail, une pression
+        non signée ou une passerelle désactivée n'enregistrent rien, sans un mot ; un mot
+        de passe provisoire, Léa dans la conversation de Marc (rien dit, ADR-131) ou dans la
+        sienne, et un compte Slack non relié n'enregistrent rien, et le fil dit pourquoi.

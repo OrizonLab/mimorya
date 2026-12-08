@@ -24,6 +24,7 @@ use mimorya_db::repositories::gateways::{
 use uuid::Uuid;
 
 use super::choices::PersonChoice;
+use super::time_saved::SlackTimeSaved;
 use super::{GatewayService, bot_token_name, signing_secret_name};
 
 /// The longest challenge sent back: Slack's are a few dozen characters.
@@ -80,6 +81,9 @@ pub enum EventOutcome {
     Message(Box<PersonMessage>),
     /// Taken: a validation button pressed, to decide (ADR-129).
     Choice(Box<PersonChoice>),
+    /// Taken: an answer to whether a request saved the person time
+    /// pressed, to record (ADR-251).
+    TimeSaved(Box<SlackTimeSaved>),
 }
 
 impl GatewayService {

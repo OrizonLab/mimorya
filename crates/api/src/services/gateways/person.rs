@@ -84,7 +84,8 @@ pub(super) async fn acting_person(
     let account = linked_account(&mut tx, incoming.gateway.id, &incoming.message.person).await?;
     tx.commit().await?;
     let Some(account) = account else {
-        if act == Act::Decide {
+        // Said to whoever pressed a button.
+        if act != Act::Start {
             let unlinked = format!(
                 "Ce compte Slack n’est pas relié à votre compte : {}.",
                 act.not_done()
