@@ -15,7 +15,9 @@
 //! actions decided by then (now, or meanwhile in the application) without
 //! their buttons and said as settled (`rewrite`, ADR-148), and the outcome
 //! said in answer to it. Audited as any decision, with the service it was
-//! given from, as in Slack (`concerned::decide_as`).
+//! given from, as in Slack (`concerned::decide_as`). A press of an answer
+//! to whether a request saved the person time, under the same conditions
+//! of where the button is, is handed to `time_saved` (ADR-251).
 
 use mimorya_core::gateways::GatewayKind;
 use mimorya_core::gateways::telegram::{

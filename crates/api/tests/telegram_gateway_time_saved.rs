@@ -5,8 +5,8 @@
 //! read back in the application, marked on its button, and changed by
 //! pressing another. A pause and a request with an action refused ask
 //! nothing. A button no message shows, a press in another's chat, a
-//! Telegram account no longer linked, or linked to another account than
-//! the request's, record nothing.
+//! person who may not act yet, a Telegram account no longer linked, or
+//! linked to another account than the request's, record nothing.
 
 mod support;
 
@@ -23,7 +23,7 @@ use support::telegram_conversations::{
     telegram_runs,
 };
 use support::telegram_validations::asked;
-use support::{Client, TestApi};
+use support::{Client, TestApi, owner_url};
 use uuid::Uuid;
 
 const MARC: (i64, &str) = (MARC_TELEGRAM, MARC_USERNAME);
@@ -40,6 +40,14 @@ async fn feedback(client: &Client<'_>, conversation: Uuid, run: Uuid) -> Value {
     (shown["feedback"].as_array().expect("its answers").iter())
         .find(|f| f["runId"] == run.to_string())
         .map_or(Value::Null, |f| f["minutes"].clone())
+}
+
+/// Runs `sql` on `id` and `value` as the database's owner.
+async fn owned(sql: &str, id: Uuid, value: bool) {
+    let owner = sqlx::PgPool::connect(owner_url()).await.unwrap();
+    let query = sqlx::query(sql).bind(id).bind(value);
+    query.execute(&owner).await.unwrap();
+    owner.close().await;
 }
 
 /// What the buttons under the message numbered `number` say, row by row.
@@ -184,6 +192,17 @@ async fn only_his_own_press_of_a_button_shown_records_his_answer() {
     let theirs = telegram.press(12, LEA, number, &format!("t:30:{run}"));
     deliver(&api, &telegram, id, &theirs).await;
     assert_eq!(telegram.answers().len(), answers);
+    assert_eq!(feedback(&marc, conversation, run).await, Value::Null);
+
+    // His temporary password still to replace: told so, nothing recorded.
+    let temporary = "update users set must_change_password = $2 where id = $1";
+    owned(temporary, user::MARC, true).await;
+    let early = telegram.press(30, MARC, number, &format!("t:30:{run}"));
+    deliver(&api, &telegram, id, &early).await;
+    owned(temporary, user::MARC, false).await;
+    assert_eq!(last_brief(&telegram), "Rien n’a été enregistré.");
+    let said = last_said(&telegram, MARC_TELEGRAM).text;
+    assert!(said.contains("mot de passe provisoire"), "{said}");
     assert_eq!(feedback(&marc, conversation, run).await, Value::Null);
 
     // His Telegram account no longer linked: told so, nothing recorded.

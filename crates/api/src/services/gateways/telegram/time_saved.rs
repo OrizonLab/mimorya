@@ -95,9 +95,13 @@ pub async fn answer_in_telegram(services: &Services, pressed: TelegramTimeSaved)
             (telegram.reply(token, chat, press.message_id, &said).await).map(drop)
         }
     };
-    if let Err(failure) = shown {
-        let failure = failure.message();
-        tracing::warn!(%gateway_id, %failure, "Telegram answer to the time saved not shown");
+    match shown {
+        // Pressed again, its button already marked: as asked.
+        Err(failure) if !failure.unchanged() => {
+            let failure = failure.message();
+            tracing::warn!(%gateway_id, %failure, "Telegram answer to the time saved not shown");
+        }
+        _ => {}
     }
 }
 

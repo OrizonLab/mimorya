@@ -19152,7 +19152,7 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - **Telegram** (étape 1) : la question termine le message de la réponse, après le lien
     vers la conversation, ses cinq réponses en boutons dessous, sur deux lignes qu'un
     téléphone montre entières. Ce que porte un bouton nomme la réponse et la demande
-    (`t:`, ses minutes, `:`, l'identifiant du run : 43 octets au plus, sous les 64 de
+    (`t:`, ses minutes, `:`, l'identifiant du run : 41 octets au plus, sous les 64 de
     Telegram), écrit par la plateforme et relu tel quel seulement
     (`crates/core/src/gateways/telegram/time_saved.rs`). Comme pour une validation
     (ADR-136), seul un bouton que le bot montre sous son propre message, dans la
@@ -19188,5 +19188,5 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
       - ni la pause ni la réponse d'une demande dont l'action a été refusée ne posent la
         question ;
       - un bouton qu'aucun message ne montre, une pression dans la conversation d'un
-        autre, un compte Telegram qui n'est plus relié, ou relié au compte de Léa,
-        n'enregistrent rien.
+        autre, une personne dont le mot de passe provisoire reste à remplacer, un compte
+        Telegram qui n'est plus relié, ou relié au compte de Léa, n'enregistrent rien.

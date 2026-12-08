@@ -2,7 +2,7 @@
 //! Telegram (ADR-251): its five answers as buttons under the bot's answer
 //! to a request that came to its end (ADR-245). What a button carries
 //! names the answer and the request (`t:`, its minutes, `:`, the run's
-//! identifier: 43 bytes at most, within Telegram's 64). The answer given
+//! identifier: 41 bytes at most, within Telegram's 64). The answer given
 //! is marked on its button; any other may still be pressed instead.
 
 use serde_json::{Value, json};
@@ -78,8 +78,9 @@ mod tests {
             ]
         );
         assert_eq!(rows.len(), 2);
-        // Within what Telegram lets a button carry.
-        assert!(buttons.iter().all(|(_, data)| data.len() <= 64));
+        // Within what Telegram lets a button carry: 41 bytes at most.
+        let longest = buttons.iter().map(|(_, data)| data.len()).max();
+        assert_eq!(longest, Some(41));
         // Each read back as the answer it offers.
         for ((_, data), answer) in buttons.iter().zip(TimeSavedAnswer::ALL) {
             let choice = time_saved_choice(data);
