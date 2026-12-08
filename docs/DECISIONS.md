@@ -19492,8 +19492,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     leur type ou `null` ; une recherche limitée aux contrats ne trouve que le contrat
     lisible, ni le devis, ni le document sans type, ni le contrat d'une autre équipe ;
     un type inconnu ou mal écrit est refusé à l'entrée ; chaque type se demande par son
-    nom enregistré et est nommé au modèle (`crates/core/src/documents/labels.rs` : chaque
-    type se lit par ce nom) ;
+    nom enregistré et est décrit au modèle par ce qu'il couvre
+    (`crates/core/src/documents/labels.rs` : chaque type se lit par ce nom) ;
   - `crates/api/tests/document_types_read.rs` (PostgreSQL) : les types réglés par la
     route des étiquettes, comme une personne les règle ; Lucas, limité aux contrats,
     ne trouve que celui de son équipe, jamais celui de l'équipe Sud ni le contrat

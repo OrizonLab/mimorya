@@ -274,11 +274,20 @@ fn their_inputs_are_strict_and_bounded() {
     let field = &search.input_schema()["properties"]["type"];
     let described = field["description"].as_str().unwrap();
     assert!(described.starts_with("Ne chercher que dans les documents de ce type : "));
+    // What the model is told of documents no person typed.
+    assert!(described.ends_with(
+        "Seuls les documents dont une personne a réglé le type sont alors cherchés ; sans ce \
+         champ, tous"
+    ));
+    // Within the sentence, each meaning opens in lower case.
+    assert!(described.contains("contract (contrat, avenant, conditions générales ou accord"));
+    assert!(described.contains("other (aucun des types précédents)"));
+    let lowered = described.to_lowercase();
     for kind in DocumentType::ALL {
         let typed = json!({ "query": "purge", "type": kind.as_str() });
         assert!(search.parse_input(&typed).is_ok(), "{typed}");
         let meaning = format!("{} ({})", kind.as_str(), kind.description());
-        assert!(described.contains(&meaning), "{described}");
+        assert!(lowered.contains(&meaning.to_lowercase()), "{described}");
     }
     for tool in [search, read] {
         assert_eq!(tool.info().required_permissions, ["document:read"]);

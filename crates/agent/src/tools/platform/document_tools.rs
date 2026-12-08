@@ -46,12 +46,21 @@ fn type_name(kind: Option<DocumentType>) -> Option<&'static str> {
 }
 
 /// What the model reads of the search's `type` field: each type by its
-/// stored name, with what it covers as the decision service is asked it,
-/// so that a type added is described as soon as it can be asked.
+/// stored name, with what it covers as the decision service is asked it
+/// (its first letter lowered, within the sentence), so that a type added
+/// is described as soon as it can be asked.
 fn type_field() -> String {
     let types: Vec<String> = DocumentType::ALL
         .iter()
-        .map(|kind| format!("{} ({})", kind.as_str(), kind.description()))
+        .map(|kind| {
+            let mut meaning = kind.description().chars();
+            let first: String = meaning
+                .next()
+                .into_iter()
+                .flat_map(char::to_lowercase)
+                .collect();
+            format!("{} ({first}{})", kind.as_str(), meaning.as_str())
+        })
         .collect();
     format!(
         "Ne chercher que dans les documents de ce type : {}. Seuls les documents dont une \
