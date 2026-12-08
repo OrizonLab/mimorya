@@ -18,13 +18,16 @@
 //! given from, as in Slack (`concerned::decide_as`).
 
 use mimorya_core::gateways::GatewayKind;
-use mimorya_core::gateways::telegram::{ApprovalChoice, ButtonPress, approval_choice};
+use mimorya_core::gateways::telegram::{
+    ApprovalChoice, ButtonPress, approval_choice, time_saved_choice,
+};
 use mimorya_db::repositories::gateway_identities::linked_account;
 use mimorya_db::repositories::gateways::GatewayRow;
 use uuid::Uuid;
 
 use super::rewrite::write_again;
 use super::texts;
+use super::time_saved::TelegramTimeSaved;
 use super::updates::UpdateOutcome;
 use crate::app::Services;
 use crate::services::gateways::GatewayService;
@@ -74,9 +77,10 @@ impl Told {
 
 impl GatewayService {
     /// What a press of a button under one of the bot's own messages, in
-    /// its presser's private chat, is to the platform: a choice to decide,
-    /// if the button is one the message shows and names a validation;
-    /// anything else is answered as no longer valid.
+    /// its presser's private chat, is to the platform, if the button is one
+    /// the message shows: a choice to decide, if it names a validation; an
+    /// answer to record, if it answers whether a request saved the person
+    /// time (ADR-251). Anything else is answered as no longer valid.
     pub(super) fn take_press(
         &self,
         tenant_id: Uuid,
@@ -90,6 +94,16 @@ impl GatewayService {
         };
         let bot = gateway.bot_user_id.parse::<i64>().ok();
         let own_button = bot.is_some() && press.sent_by == bot && press.shown();
+        // An answer to whether a request saved the person time (ADR-251).
+        if let Some(choice) = own_button.then(|| time_saved_choice(&press.data)).flatten() {
+            return UpdateOutcome::TimeSaved(Box::new(TelegramTimeSaved {
+                tenant_id,
+                gateway_id: gateway.id,
+                press,
+                choice,
+                token,
+            }));
+        }
         let choice = own_button.then(|| approval_choice(&press.data)).flatten();
         let Some(choice) = choice else {
             let (telegram, gateway_id) = (self.telegram.clone(), gateway.id);

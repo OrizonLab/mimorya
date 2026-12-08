@@ -64,6 +64,13 @@ pub struct ReplyTarget {
     pub still_linked: bool,
     /// The run's latest message in the conversation, written by then.
     pub answer: Option<String>,
+    /// Whether the run is a request of the conversation's person that came
+    /// to its end without an action refused: one the question « Cette
+    /// réponse vous a-t-elle fait gagner du temps ? » is asked of (ADR-245,
+    /// ADR-251).
+    pub answerable: bool,
+    /// The person's answer to it, if they gave one (in the application).
+    pub feedback_minutes: Option<i32>,
     /// The attempts made so far.
     pub attempts: i32,
 }
@@ -84,12 +91,15 @@ pub async fn gateway_reply_target(
          (select m.content from messages m where m.conversation_id = t.conversation_id \
            and m.run_id = e.run_id and m.role = 'assistant' and m.created_at <= e.created_at \
            order by m.created_at desc limit 1) as answer, \
+         o.run_id is not null as answerable, o.feedback_minutes, \
          coalesce(rep.attempts, 0) as attempts \
          from run_events e \
          join agent_runs r on r.id = e.run_id \
          join gateway_threads t on t.conversation_id = r.conversation_id \
          join gateways g on g.id = t.gateway_id \
          left join gateway_replies rep on rep.event_id = e.id \
+         left join request_outcomes o on o.run_id = e.run_id and o.user_id = t.user_id \
+           and o.outcome = 'completed' and o.actions_refused = 0 \
          where e.id = $1 and e.type = 'run_finished' and r.channel = t.kind",
     )
     .bind(event_id)

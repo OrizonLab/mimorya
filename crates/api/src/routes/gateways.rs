@@ -32,8 +32,8 @@ use uuid::Uuid;
 use crate::app::AppState;
 use crate::http::{ApiError, ApiResult};
 use crate::services::gateways::{
-    ActivityOutcome, EventOutcome, SlackHeaders, UpdateOutcome, converse, converse_in_teams,
-    converse_in_telegram, decide_in_slack, decide_in_teams, decide_in_telegram,
+    ActivityOutcome, EventOutcome, SlackHeaders, UpdateOutcome, answer_in_telegram, converse,
+    converse_in_teams, converse_in_telegram, decide_in_slack, decide_in_teams, decide_in_telegram,
 };
 
 pub use crate::services::gateways::{
@@ -119,6 +119,11 @@ async fn receive_telegram(
         UpdateOutcome::Choice(pressed) => {
             let services = state.clone();
             (state.background).spawn(async move { decide_in_telegram(&services, *pressed).await });
+            Ok(StatusCode::OK.into_response())
+        }
+        UpdateOutcome::TimeSaved(pressed) => {
+            let services = state.clone();
+            (state.background).spawn(async move { answer_in_telegram(&services, *pressed).await });
             Ok(StatusCode::OK.into_response())
         }
         UpdateOutcome::Unknown => Err(DomainError::not_found(UNKNOWN).into()),

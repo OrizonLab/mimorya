@@ -6,9 +6,13 @@
 //! their buttons under the message (ADR-136); a stop. Each says where its
 //! conversation is in the application, where its sources and its details
 //! are. Should Telegram not read the HTML, the same is said in plain text.
+//! An answer to a request that came to its end may end with the question
+//! « Cette réponse vous a-t-elle fait gagner du temps ? » (`asking`,
+//! ADR-251), its answers as buttons under it.
 
 use mimorya_core::gateways::telegram::{from_markdown, link, shown_actions};
 use mimorya_core::gateways::{ShownAction, bounded};
+use mimorya_core::time_saved::TIME_SAVED_QUESTION;
 
 /// The most of an answer written in Telegram, which takes 4 096
 /// characters of text in a message.
@@ -104,6 +108,12 @@ pub fn reply_text(
     }
 }
 
+/// `text`, an answer, asking after it whether it saved the person time:
+/// the same in HTML and in plain text.
+pub fn asking(text: String) -> String {
+    format!("{text}\n\n{TIME_SAVED_QUESTION}")
+}
+
 /// What a pause showing actions with their buttons says before them, its
 /// conversation at `link`.
 pub(super) fn awaiting_words(link: &str, pause: Pause) -> String {
@@ -169,6 +179,18 @@ mod tests {
                 Pause::default()
             ),
             format!("**Trois** visites <demain>\n\nDans l’application : {URL}.")
+        );
+    }
+
+    #[test]
+    fn the_question_comes_after_the_answer_and_where_it_is() {
+        let answer = ended("completed", Some("Trois visites"));
+        assert_eq!(
+            asking(answer),
+            format!(
+                "Trois visites\n\n<i>Dans l’application : {LINK}.</i>\n\n\
+                 Cette réponse vous a-t-elle fait gagner du temps ?"
+            )
         );
     }
 

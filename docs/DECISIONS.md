@@ -19115,3 +19115,78 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     - `apps/web/e2e/connector-catalog.spec.ts` : le risque proposé de l'outil de
       l'application des tests montré au test du connecteur, repris en un clic, enregistré
       et relu à l'API.
+
+## ADR-251 — Le temps gagné dit dans les messageries : la question sous la réponse
+
+- **Statut** : accepté (2026-12-08) · étape 1, Telegram ; Slack et Teams suivront ·
+  complète ADR-245 et ADR-135
+- **Contexte** : sous la dernière réponse d'une demande terminée sans action refusée,
+  l'application demande « Cette réponse vous a-t-elle fait gagner du temps ? » (ADR-245).
+  Une demande faite dans Slack, Telegram ou Teams reçoit sa réponse là où elle a été
+  faite : la question ne se lit que dans l'application, où la personne ne va pas
+  forcément. Sans sa réponse, la demande ne compte que le temps de la compétence utilisée,
+  ou rien : le Bilan d'une entreprise qui travaille surtout dans une messagerie sous-estime
+  ce que l'assistant lui fait gagner. Chaque service a ses boutons et réécrit ses messages
+  autrement (ADR-129, ADR-136, ADR-141) : la question y est posée service par service.
+- **Décision** :
+  - **les mêmes règles que dans l'application**, quel que soit le service :
+    - la question est posée sous la réponse d'une demande de la personne de la
+      conversation, terminée sans action refusée, dont la réponse est écrite : jamais sous
+      une pause, une demande échouée, arrêtée ou dont une action a été refusée. La
+      plateforme le lit dans le registre des issues (`request_outcomes`) avec la réponse
+      qu'elle écrit, de la personne de la conversation seulement
+      (`gateway_reply_target`, `answerable`) ;
+    - les cinq réponses de l'application (« Non », « ~5 min », « ~15 min », « ~30 min »,
+      « 1 h ou plus »), une par bouton ; celle qui est donnée est marquée, une autre peut
+      être pressée à sa place. Une réponse donnée dans l'application avant que la réponse
+      soit écrite dans la messagerie y est déjà marquée ; une réponse donnée ensuite dans
+      l'application ne réécrit pas le message ;
+    - un bouton pressé enregistre la réponse comme celle de la personne reliée qui le
+      presse, une fois qu'elle peut agir (son mot de passe provisoire remplacé, son
+      entreprise active, ADR-135), par la même requête que l'application
+      (`request_outcomes::answer`) : seulement sur une demande d'elle, terminée sans action
+      refusée. Une personne reliée à un autre compte que celui de la demande n'enregistre
+      rien ;
+    - rien n'est tracé dans le journal d'audit, comme dans l'application : la réponse est
+      gardée avec l'issue de la demande, 25 mois, dans l'export de la personne (ADR-245) ;
+  - **Telegram** (étape 1) : la question termine le message de la réponse, après le lien
+    vers la conversation, ses cinq réponses en boutons dessous, sur deux lignes qu'un
+    téléphone montre entières. Ce que porte un bouton nomme la réponse et la demande
+    (`t:`, ses minutes, `:`, l'identifiant du run : 43 octets au plus, sous les 64 de
+    Telegram), écrit par la plateforme et relu tel quel seulement
+    (`crates/core/src/gateways/telegram/time_saved.rs`). Comme pour une validation
+    (ADR-136), seul un bouton que le bot montre sous son propre message, dans la
+    conversation privée de qui le presse, est pris. Pressé, il est répondu d'un mot
+    (« Réponse enregistrée, merci. ») et la réponse donnée marquée d'un « ✓ » sur son
+    bouton ; rien d'enregistré, le bot répond « Rien n’a été enregistré. » et dit
+    pourquoi en réponse au message (compte Telegram non relié, demande qui n'est pas de
+    ce compte, erreur) ;
+  - **Slack et Teams** : la question y sera posée de même, à des étapes suivantes, avec
+    leurs propres boutons ; elle reste notée 🔜 dans `ROADMAP.md`.
+
+- **Conséquences** :
+  - aucune donnée nouvelle : la réponse est celle de l'application, gardée, exportée et
+    supprimée avec l'issue de la demande (ADR-245) ; le registre des traitements n'a rien
+    à ajouter ;
+  - une réponse écrite dans Telegram finit désormais par la question : les tests qui la
+    lisent en entier le disent ;
+  - deux pressions très rapprochées enregistrent la dernière reçue ; le « ✓ » peut alors
+    marquer l'autre jusqu'à la pression suivante. L'application relit toujours la réponse
+    enregistrée ;
+  - tests :
+    - `crates/core/src/gateways/telegram/time_saved.rs` : chaque réponse est un bouton
+      qui nomme sa demande, relu comme la réponse qu'il offre, dans les 64 octets de
+      Telegram ; la réponse donnée marquée ; tout autre contenu de bouton refusé (minutes
+      non offertes, signe, zéro en tête, identifiant en majuscules ou sans tirets) ;
+    - `crates/api/src/services/gateways/telegram/reply_text.rs` : la question après la
+      réponse et son lien ;
+    - `crates/api/tests/telegram_gateway_time_saved.rs` :
+      - la réponse pose la question, ses cinq boutons dessous ; pressé, un bouton
+        enregistre la réponse de Marc, relue dans l'application, et la marque ; un autre
+        la change ;
+      - une réponse donnée dans l'application avant est déjà marquée ;
+      - ni la pause ni la réponse d'une demande dont l'action a été refusée ne posent la
+        question ;
+      - un bouton qu'aucun message ne montre, une pression dans la conversation d'un
+        autre, un compte Telegram qui n'est plus relié, ou relié au compte de Léa,
+        n'enregistrent rien.

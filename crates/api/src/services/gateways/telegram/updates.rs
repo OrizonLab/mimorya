@@ -20,6 +20,7 @@ use uuid::Uuid;
 
 use super::answers::Answer;
 use super::choices::TelegramChoice;
+use super::time_saved::TelegramTimeSaved;
 use crate::services::gateways::{GatewayService, bot_token_name, webhook_secret_name};
 
 /// A linked person's words to the bot (ADR-135): to answer in a
@@ -60,6 +61,9 @@ pub enum UpdateOutcome {
     Message(Box<ChatMessage>),
     /// Taken: a validation button pressed, to decide (ADR-136).
     Choice(Box<TelegramChoice>),
+    /// Taken: an answer to « Cette réponse vous a-t-elle fait gagner du
+    /// temps ? » pressed, to record (ADR-251).
+    TimeSaved(Box<TelegramTimeSaved>),
 }
 
 impl GatewayService {
