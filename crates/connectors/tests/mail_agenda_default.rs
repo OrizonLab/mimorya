@@ -16,8 +16,8 @@ mod support;
 use std::time::{Duration, Instant};
 
 use mimorya_connectors::testing::{
-    AGENDA_PATH, CalDavBehaviour, INBOX_PATH, READ_ONLY_PATH, SHARED_PATH, SILENT_INBOX_PATH,
-    WORK_PATH,
+    AGENDA_PATH, CalDavBehaviour, INBOX_PATH, LATE_INBOX_PATH, PRINCIPAL_DELAY, READ_ONLY_PATH,
+    SHARED_PATH, SILENT_INBOX_PATH, WORK_PATH,
 };
 use serde_json::json;
 use support::agenda::{new_event, paul_beside_another, paul_writing_at};
@@ -146,6 +146,34 @@ async fn an_inbox_that_never_answers_leaves_the_first_agenda_in_time() {
     assert_eq!(
         agenda.created.all()[0].path,
         format!("{AGENDA_PATH}{id}.ics")
+    );
+}
+
+#[tokio::test]
+async fn with_attendees_a_principal_slower_than_the_default_s_patience_is_waited_for() {
+    // Its answer is needed whole for the attendees: the default's patience
+    // (a quarter of the call) is the Inbox's alone.
+    let behaviour = CalDavBehaviour::DefaultAgenda(LATE_INBOX_PATH, WORK_PATH);
+    let call = Duration::from_secs(8);
+    assert!(PRINCIPAL_DELAY > call / 4 && PRINCIPAL_DELAY < call / 2);
+    let (agenda, _, paul) = paul_writing_at(behaviour, call).await;
+    let result = validated_call(&paul, CREATE, new_event()).await;
+    assert!(!result.is_error, "{:?}", result.content);
+    assert_eq!(result.content["agenda"], "Travail");
+    let id = result.content["id"].as_str().unwrap();
+    let heard = agenda.heard.lines();
+    let listed = heard
+        .iter()
+        .position(|line| line == "PROPFIND /dav/calendars/paul/")
+        .unwrap();
+    assert_eq!(
+        heard[listed + 1..],
+        [
+            "PROPFIND /dav/principals/paul/".to_string(),
+            format!("PROPFIND {LATE_INBOX_PATH}"),
+            format!("OPTIONS {WORK_PATH}"),
+            format!("PUT {WORK_PATH}{id}.ics"),
+        ]
     );
 }
 

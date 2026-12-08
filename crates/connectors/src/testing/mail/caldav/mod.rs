@@ -4,16 +4,17 @@
 //! and one of tasks, the events a test gives answered to any `REPORT`
 //! whatever the period (a client keeps those it asked for). It notes each
 //! request (method, path, whether it asked to expand occurrences), never a
-//! credential; its principal says only what it is asked. It may also be an agenda at its root, name its calendar home
-//! there, name neither a principal nor a home (or a principal naming no
-//! home), its root then listing the agendas, name a principal or a
-//! calendar home on another server, list agendas on other servers beside
-//! its own, eleven agendas or none of events, list a read-only agenda first
-//! or only read-only ones, list two agendas taking events and name, by
-//! the principal's scheduling Inbox, one of them as the agenda for new
-//! events, list an agenda another principal owns before the account's
-//! own, each naming its owner, redirect, refuse with a status, answer at a length past what a
-//! client reads, or never answer. What it answers is written by
+//! credential; its principal says only what it is asked. It may also be an
+//! agenda at its root, name its calendar home there, name neither a
+//! principal nor a home (or a principal naming no home), its root then
+//! listing the agendas, name a principal or a calendar home on another
+//! server, list agendas on other servers beside its own, eleven agendas or
+//! none of events, list a read-only agenda first or only read-only ones,
+//! list two agendas taking events and name, by the principal's scheduling
+//! Inbox (said at once or late), one of them as the agenda for new events,
+//! list an agenda another principal owns before the account's own, each
+//! naming its owner, redirect, refuse with a status, answer at a length
+//! past what a client reads, or never answer. What it answers is written by
 //! `answers`; the events created there are kept by `objects`, which says
 //! whether the server invites attendees itself and whom it knows the
 //! account as.
@@ -31,7 +32,10 @@ use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
-pub use self::answers::{INBOX_PATH, READ_ONLY_PATH, SHARED_PATH, SILENT_INBOX_PATH, WORK_PATH};
+pub use self::answers::{
+    INBOX_PATH, LATE_INBOX_PATH, PRINCIPAL_DELAY, READ_ONLY_PATH, SHARED_PATH, SILENT_INBOX_PATH,
+    WORK_PATH,
+};
 use self::answers::{PRINCIPAL_PATH, Rights, agenda, events, listing, multistatus, response};
 pub use self::objects::{Created, CreatedObject};
 use self::objects::{options, principal_properties, put};
@@ -88,7 +92,8 @@ pub enum CalDavBehaviour {
     /// Lists a read-only agenda, then « Personnel » and « Travail », both
     /// taking events; names, as the principal's scheduling Inbox, the first
     /// address, which names the second as the agenda for new events (RFC
-    /// 6638). At `SILENT_INBOX_PATH`, the Inbox never answers.
+    /// 6638). At `SILENT_INBOX_PATH`, the Inbox never answers; at
+    /// `LATE_INBOX_PATH`, the principal names it after `PRINCIPAL_DELAY`.
     DefaultAgenda(&'static str, &'static str),
     /// Lists « Équipe », taking events and owned by this principal, before
     /// « Personnel », owned by the account's (RFC 3744); names no default.
@@ -259,17 +264,23 @@ async fn answer(
             "/dav/",
             &format!("{names_principal}<d:resourcetype><d:collection/></d:resourcetype>"),
         )),
-        ("PROPFIND", PRINCIPAL_PATH, behaviour) => multistatus(&response(
-            PRINCIPAL_PATH,
-            &principal_properties(behaviour, &username, home, &body),
-        )),
+        ("PROPFIND", PRINCIPAL_PATH, behaviour) => {
+            let late = behaviour == CalDavBehaviour::DefaultAgenda(LATE_INBOX_PATH, WORK_PATH);
+            if late && body.contains("schedule-inbox-URL") {
+                tokio::time::sleep(PRINCIPAL_DELAY).await;
+            }
+            multistatus(&response(
+                PRINCIPAL_PATH,
+                &principal_properties(behaviour, &username, home, &body),
+            ))
+        }
         ("PROPFIND", SILENT_INBOX_PATH, CalDavBehaviour::DefaultAgenda(..)) => {
             tokio::time::sleep(std::time::Duration::from_secs(3600)).await;
             StatusCode::REQUEST_TIMEOUT.into_response()
         }
-        ("PROPFIND", INBOX_PATH, CalDavBehaviour::DefaultAgenda(_, default)) => {
+        ("PROPFIND", INBOX_PATH | LATE_INBOX_PATH, CalDavBehaviour::DefaultAgenda(_, default)) => {
             multistatus(&response(
-                INBOX_PATH,
+                &path,
                 &format!(
                     "<c:schedule-default-calendar-URL><d:href>{default}</d:href>\
                      </c:schedule-default-calendar-URL>"

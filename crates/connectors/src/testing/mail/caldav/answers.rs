@@ -28,6 +28,10 @@ pub const PRINCIPAL_PATH: &str = "/dav/principals/paul/";
 pub const INBOX_PATH: &str = "/dav/inbox/paul/";
 /// An Inbox that never answers, when the principal names it.
 pub const SILENT_INBOX_PATH: &str = "/dav/inbox/silent/";
+/// An Inbox the principal names only after `PRINCIPAL_DELAY`.
+pub const LATE_INBOX_PATH: &str = "/dav/inbox/late/";
+/// How long the principal takes to name `LATE_INBOX_PATH`.
+pub const PRINCIPAL_DELAY: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// What the account may do in an agenda: read it, or also write there.
 #[derive(Clone, Copy)]
