@@ -53,7 +53,7 @@ async fn an_action_allowed_alone_runs_when_the_guard_says_nothing() {
 async fn an_action_allowed_alone_waits_for_a_person_when_signalled_or_unread() {
     for (verdict, said) in [
         (
-            GuardVerdict::Signals(vec!["destinataire externe".into(), "montant élevé".into()]),
+            GuardVerdict::Signals(vec!["destinataire externe", "montant élevé"]),
             "Validation demandée par le service de décision : destinataire externe, montant élevé",
         ),
         (
@@ -88,7 +88,7 @@ async fn an_action_already_put_to_validation_keeps_it_with_the_signals_told() {
     // Signalled: the reason says so; unread: it says nothing more.
     for (verdict, said) in [
         (
-            GuardVerdict::Signals(vec!["données personnelles".into()]),
+            GuardVerdict::Signals(vec!["données personnelles"]),
             "Action modifiant des données · Signalé par le service de décision : données \
              personnelles",
         ),
@@ -111,7 +111,7 @@ async fn a_denied_call_is_never_asked_nor_lifted() {
     options.allowed_permissions = Some(HashSet::new());
     let h = setup(apply_then_answer(), options);
     h.ports
-        .guard_says(GuardVerdict::Signals(vec!["risque élevé".into()]));
+        .guard_says(GuardVerdict::Signals(vec!["risque élevé"]));
     let outcome = h.start().await;
     assert_eq!(outcome.status(), "completed");
     assert!(h.applied.lock().unwrap().is_empty());

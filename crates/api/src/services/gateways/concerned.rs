@@ -32,6 +32,7 @@ pub(super) fn shown_action(approval: &ApprovalRow) -> ShownAction<'_> {
     ShownAction {
         approval_id: approval.id,
         summary: &approval.action_summary,
+        reason: &approval.reason,
         risk: &approval.risk,
         parameters: &approval.payload,
     }

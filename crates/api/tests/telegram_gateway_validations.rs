@@ -1,6 +1,6 @@
 //! Validations given in Telegram (ADR-136): a run started there that
-//! pauses for its author's own validation shows the action with its exact
-//! parameters and its buttons; pressed, it is decided as its author,
+//! pauses for its author's own validation shows the action with why it
+//! awaits a validation (ADR-252), its exact parameters and its buttons; pressed, it is decided as its author,
 //! audited so, the press answered, the message written again with the
 //! action said as settled and without its buttons (ADR-148), the outcome
 //! said in answer to the message, and the run goes on. Only a button the
@@ -32,6 +32,7 @@ use support::telegram_conversations::{
     message_numbered,
 };
 use support::telegram_validations::asked;
+use support::validation_reasons::read_suspect_content;
 use uuid::Uuid;
 
 const MARC: (i64, &str) = (MARC_TELEGRAM, MARC_USERNAME);
@@ -49,8 +50,10 @@ async fn an_action_awaiting_its_author_is_validated_with_its_button() {
     let id = linked_bot(&api, &telegram, (&paul, &marc), MARC).await;
     let end = "Planning de INT-2052 appliqué.";
     let (run, approval) = asked(&api, &telegram, (id, MARC), end).await;
+    let reason = read_suspect_content(&api, &run).await;
 
-    // The pause: the action, its exact parameters, its buttons.
+    // The pause: the action, why it awaits him, its exact parameters, its
+    // buttons.
     assert_eq!(answer(&api).await, 1);
     let pause = last_said(&telegram, MARC_TELEGRAM);
     let number = latest_number(&telegram);
@@ -65,6 +68,8 @@ async fn an_action_awaiting_its_author_is_validated_with_its_button() {
         "{}",
         pause.text
     );
+    let why = format!("\n<b>Pourquoi :</b> {reason}\n<b>Risque :</b> ");
+    assert!(pause.text.contains(&why), "{}", pause.text);
     assert!(
         pause.text.contains("Paramètres exacts qui seront exécutés"),
         "{}",
@@ -122,6 +127,7 @@ async fn an_action_awaiting_its_author_is_validated_with_its_button() {
         "{}",
         rewritten.text
     );
+    assert!(rewritten.text.contains(&why), "{}", rewritten.text);
     assert!(
         rewritten.text.ends_with("</pre>\n<i>Validée.</i>"),
         "{}",

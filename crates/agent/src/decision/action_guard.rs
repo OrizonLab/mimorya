@@ -7,8 +7,6 @@
 //! question left unanswered counting as one: lowering the threshold makes
 //! the guard stricter, as for D3.
 
-use std::borrow::Cow;
-
 use mimorya_core::authz::Sensitivity;
 use mimorya_core::documents::level_at;
 
@@ -103,13 +101,15 @@ pub fn action_guard_request(action: &GuardedAction<'_>) -> DecisionRequest {
 
 /// The signals the decision raises at `threshold`, in French: each yes at
 /// the threshold, a risk at least « élevé » with that probability, and a
-/// question it left unanswered.
-pub fn guard_signals(decided: &Decided, threshold: f64) -> Vec<Cow<'static, str>> {
-    let mut signals: Vec<Cow<'static, str>> = Vec::new();
+/// question it left unanswered. Labels the platform writes, never a word of
+/// the engine's: the reason they make is shown outside the application too
+/// (ADR-252).
+pub fn guard_signals(decided: &Decided, threshold: f64) -> Vec<&'static str> {
+    let mut signals = Vec::new();
     let mut unanswered = false;
     for (name, _, signal) in QUESTIONS {
         match decided.yes(name) {
-            Some(yes) if yes >= threshold => signals.push(Cow::Borrowed(signal)),
+            Some(yes) if yes >= threshold => signals.push(signal),
             Some(_) => {}
             None => unanswered = true,
         }
@@ -121,13 +121,13 @@ pub fn guard_signals(decided: &Decided, threshold: f64) -> Vec<Cow<'static, str>
             ..
         }) => {
             if level_at(probabilities, *score, threshold) >= HIGH_RISK {
-                signals.push(Cow::Borrowed("risque élevé"));
+                signals.push("risque élevé");
             }
         }
         _ => unanswered = true,
     }
     if unanswered {
-        signals.push(Cow::Borrowed("décision incomplète"));
+        signals.push("décision incomplète");
     }
     signals
 }

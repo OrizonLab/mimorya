@@ -111,6 +111,7 @@ mod tests {
     fn an_action_validated_in_slack_is_shown_with_its_buttons() {
         let parameters = json!({ "intervention": "INT-2052" });
         let action = ShownAction {
+            reason: "Action modifiant des données",
             approval_id: Uuid::new_v4(),
             summary: "Planifier INT-2052",
             risk: "write",

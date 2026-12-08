@@ -26,7 +26,7 @@ pub use markdown::bounded;
 pub use time_saved::TimeSavedChoice;
 pub use validation::{
     ActionState, MAX_ACTION_CHARS, MAX_PARAMETERS_CHARS, ShownAction, exact_parameters, risk_label,
-    to_write_again, validated_in_gateway,
+    shown_reason, to_write_again, validated_in_gateway,
 };
 
 /// A gateway's name, as kept: bounded like the column.

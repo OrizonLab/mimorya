@@ -51,6 +51,8 @@ pub struct GatewayApprovalNotice {
     pub notice: ApprovalNotice,
     /// What the agent says it does.
     pub action_summary: String,
+    /// Why it awaits a validation, as the platform wrote it (ADR-252).
+    pub reason: String,
     /// Its exact parameters.
     pub payload: Value,
     /// The attempts made so far, through this gateway.
@@ -71,7 +73,7 @@ pub async fn gateway_approval_notices(
         "select a.id as approval_id, a.run_id, a.risk, a.expires_at, \
          a.requested_for_user_id, r.display_name as requested_for_name, a.approver_user_id, \
          m.email::text as approver_email, m.display_name as approver_name, t.name as company, \
-         a.action_summary, a.payload, coalesce(n.attempts, 0) as attempts \
+         a.action_summary, a.reason, a.payload, coalesce(n.attempts, 0) as attempts \
          from approvals a \
          join agent_runs ar on ar.id = a.run_id \
          join users r on r.id = a.requested_for_user_id \

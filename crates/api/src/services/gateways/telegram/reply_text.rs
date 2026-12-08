@@ -262,6 +262,7 @@ mod tests {
     fn a_pause_shows_the_person_s_own_actions_with_their_exact_parameters() {
         let parameters = serde_json::json!({ "proposalId": "<p-1>" });
         let action = ShownAction {
+            reason: "Action modifiant des données",
             approval_id: uuid::Uuid::new_v4(),
             summary: "Appliquer",
             risk: "write",

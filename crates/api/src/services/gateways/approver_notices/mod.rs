@@ -182,6 +182,7 @@ fn shown_action(request: &GatewayApprovalNotice) -> ShownAction<'_> {
     ShownAction {
         approval_id: request.notice.approval_id,
         summary: &request.action_summary,
+        reason: &request.reason,
         risk: &request.notice.risk,
         parameters: &request.payload,
     }

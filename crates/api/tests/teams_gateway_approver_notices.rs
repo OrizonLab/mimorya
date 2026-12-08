@@ -1,8 +1,8 @@
 //! Requests awaiting a manager told in Teams (ADR-142): the manager linked
 //! to the company's Teams bot is written, in their personal conversation
 //! with it, a paused run's requests awaiting them, once, the actions that
-//! may be validated there on a card with their exact parameters and
-//! buttons; pressed, the request is decided as that manager, audited so,
+//! may be validated there on a card with why they await (ADR-252), their
+//! exact parameters and buttons; pressed, the request is decided as that manager, audited so,
 //! the card written again without its buttons and the outcome said there.
 //! While the manager is away, whom they named to stand in for them is told
 //! instead, and decides. An action sent outside the company is told on no
@@ -26,6 +26,7 @@ use support::sso::SSO_DEPLOYMENT;
 use support::teams::{LEA_TEAMS, MARC_TEAMS, link_code};
 use support::teams_conversations::{last_said, linked_teams, said_to};
 use support::teams_validations::{buttons, card_text, choice, latest_card, message, press};
+use support::validation_reasons::read_suspect_content;
 use support::{TestApi, email};
 use uuid::Uuid;
 
@@ -57,9 +58,10 @@ async fn the_manager_is_told_in_teams_and_validates_on_its_card() {
     let (paul, marc) = (api.sign_in(user::PAUL).await, api.sign_in(user::MARC).await);
     let id = linked_teams(&api, &teams, (&paul, &marc), MARC_TEAMS, user::MARC).await;
     let (run, approval) = nadia_s_request(&api, &paul, "09:00").await;
+    let reason = read_suspect_content(&api, &run).await;
 
     // Told once, in his personal conversation, the action on a card with
-    // its exact parameters and its buttons.
+    // why it awaits him (ADR-252), its exact parameters and its buttons.
     let before = said_to(&teams, MARC_TEAMS.0).len();
     assert_eq!(notify(&api).await, 1);
     assert_eq!(notify(&api).await, 0);
@@ -79,6 +81,8 @@ async fn the_manager_is_told_in_teams_and_validates_on_its_card() {
     );
     let card = notice.card.clone().unwrap();
     assert!(card_text(&card).contains("proposalId"), "{card}");
+    let why = format!("Pourquoi : {reason}Risque : ");
+    assert!(card_text(&card).contains(&why), "{card}");
     assert_eq!(
         buttons(&card),
         [

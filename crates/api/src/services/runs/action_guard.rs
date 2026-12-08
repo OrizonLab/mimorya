@@ -100,7 +100,7 @@ fn verdict_of(outcome: &DecisionOutcome, threshold: f64) -> GuardVerdict {
             if signals.is_empty() {
                 GuardVerdict::Clear
             } else {
-                GuardVerdict::Signals(signals.into_iter().map(Into::into).collect())
+                GuardVerdict::Signals(signals)
             }
         }
         DecisionOutcome::Failed => GuardVerdict::Unread,
@@ -173,7 +173,7 @@ mod tests {
             panic!("signals expected")
         };
         assert_eq!(signals.len(), 4);
-        assert!(signals.contains(&"destinataire externe".to_string()));
+        assert!(signals.contains(&"destinataire externe"));
         let signalled = GuardVerdict::Signals(signals);
         assert_eq!(
             in_effect(DecisionMode::Observe, signalled),

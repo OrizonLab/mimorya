@@ -18,7 +18,7 @@ use super::mrkdwn::escaped;
 use super::press::press;
 use crate::gateways::bounded;
 use crate::gateways::validation::{
-    ActionState, MAX_ACTION_CHARS, ShownAction, exact_parameters, risk_label,
+    ActionState, MAX_ACTION_CHARS, ShownAction, exact_parameters, risk_label, shown_reason,
 };
 
 /// The buttons, as the application names them.
@@ -70,15 +70,20 @@ pub fn approval_choice(payload: &str) -> Option<ApprovalChoice> {
 }
 
 /// The blocks of a pause's message: `intro`, in Slack's markup, then each
-/// action: its description (escaped, bounded) and its risk, its exact
-/// parameters whole, as literal text, and its two buttons.
+/// action: its description (escaped, bounded), why it awaits a validation
+/// (ADR-252) and its risk, its exact parameters whole, as literal text, and
+/// its two buttons.
 pub fn approval_blocks(intro: &str, actions: &[ShownAction]) -> Vec<Value> {
     let mut blocks = vec![section(intro)];
     for action in actions {
         let (summary, _) = bounded(action.summary.trim(), MAX_ACTION_CHARS);
+        let mut said = escaped(&summary);
+        if let Some(reason) = shown_reason(action.reason) {
+            said.push_str(&format!("\n*Pourquoi :* {}", escaped(&reason)));
+        }
         blocks.push(section(&description(
             ActionState::Open,
-            &escaped(&summary),
+            &said,
             risk_label(action.risk),
         )));
         blocks.push(json!({
@@ -135,8 +140,9 @@ pub fn decided_blocks(blocks: &[Value], outcomes: &[(Uuid, String)]) -> Vec<Valu
     decided
 }
 
-/// An action's description: its heading and `summary`, its risk, and what
-/// its exact parameters below are, as `state` has them said.
+/// An action's description: its heading and `summary` (with why it awaits
+/// a validation), its risk, and what its exact parameters below are, as
+/// `state` has them said.
 fn description(state: ActionState, summary: &str, risk: &str) -> String {
     format!(
         "*{}* {summary}\n*Risque :* {risk}. {}",
@@ -148,7 +154,7 @@ fn description(state: ActionState, summary: &str, risk: &str) -> String {
 /// `block`, the description of an action to validate, as one settled;
 /// `None` for any other block. Its summary and risk, as written, are kept:
 /// the risk after the last « *Risque :* », which the platform writes after
-/// any summary, the summary itself (escaped) remaining as it was. Any
+/// any summary and its reason, both (escaped) remaining as they were. Any
 /// settled state has the same headings (`ActionState::heading`), what
 /// became of the action said in the block that replaces its buttons.
 fn settled(block: &Value) -> Option<Value> {
@@ -180,6 +186,8 @@ mod tests {
     use super::*;
 
     const APPROVAL: &str = "7b0e4c4e-55d0-4f55-9a43-2d1c1c7d2f10";
+    const REASON: &str = "Action modifiant des données · Contenu externe suspect lu pendant \
+                          cette demande";
 
     fn id() -> Uuid {
         Uuid::parse_str(APPROVAL).unwrap()
@@ -189,6 +197,7 @@ mod tests {
         ShownAction {
             approval_id: id(),
             summary,
+            reason: REASON,
             risk,
             parameters,
         }
@@ -260,7 +269,10 @@ mod tests {
             described.starts_with("*Action à valider :* Écrire à &lt;!channel&gt;"),
             "{described}"
         );
-        assert!(described.contains("*Risque :* Modification"), "{described}");
+        assert!(
+            described.contains(&format!("\n*Pourquoi :* {REASON}\n*Risque :* Modification")),
+            "{described}"
+        );
         // Literal text, never read as Slack's markup: shown as is.
         let exact = blocks[2]["elements"][0]["elements"][0]["text"]
             .as_str()
@@ -274,7 +286,7 @@ mod tests {
         let bounded = approval_blocks("Pause", &[shown(&long, "write", &parameters)]);
         let summary = bounded[1]["text"]["text"].as_str().unwrap();
         assert!(
-            summary.chars().count() < MAX_ACTION_CHARS + 120,
+            summary.chars().count() < MAX_ACTION_CHARS + REASON.chars().count() + 120,
             "{summary}"
         );
     }
@@ -297,7 +309,9 @@ mod tests {
             |blocks: &[Value], i: usize| blocks[i]["text"]["text"].as_str().unwrap().to_owned();
         assert_eq!(
             text(&decided, 1),
-            "*Action :* Appliquer\n*Risque :* Modification. Paramètres exacts :"
+            format!(
+                "*Action :* Appliquer\n*Pourquoi :* {REASON}\n*Risque :* Modification. Paramètres exacts :"
+            )
         );
         assert!(text(&decided, 4).starts_with("*Action à valider :* Autre"));
         assert!(text(&decided, 4).ends_with("Paramètres exacts qui seront exécutés :"));
@@ -309,6 +323,28 @@ mod tests {
         assert_eq!(text(&both, 1), text(&decided, 1), "settled once");
         assert!(text(&both, 4).starts_with("*Action :* Autre"));
         assert_eq!(buttons_in(&both), [id(), other], "named alike once decided");
+    }
+
+    #[test]
+    fn why_an_action_awaits_is_escaped_on_one_line_and_left_out_when_empty() {
+        let parameters = json!({});
+        let mut action = shown("Appliquer", "write", &parameters);
+        action.reason = "Action <!here>\n & co";
+        let blocks = approval_blocks("Pause", &[action]);
+        let described = blocks[1]["text"]["text"].as_str().unwrap();
+        assert!(
+            described.contains("\n*Pourquoi :* Action &lt;!here&gt; &amp; co\n*Risque :* "),
+            "{described}"
+        );
+        action.reason = " ";
+        let blocks = approval_blocks("Pause", &[action]);
+        let described = blocks[1]["text"]["text"].as_str().unwrap();
+        assert!(!described.contains("Pourquoi"), "{described}");
+        let decided = decided_blocks(&blocks, &[(id(), "Validée".into())]);
+        assert_eq!(
+            decided[1]["text"]["text"],
+            "*Action :* Appliquer\n*Risque :* Modification. Paramètres exacts :"
+        );
     }
 
     #[test]

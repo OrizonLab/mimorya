@@ -106,6 +106,7 @@ mod tests {
         ShownAction {
             approval_id: id,
             summary,
+            reason: "Action modifiant des données",
             risk: "write",
             parameters,
         }

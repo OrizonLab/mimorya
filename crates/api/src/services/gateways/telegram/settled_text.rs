@@ -84,6 +84,7 @@ mod tests {
 
     fn shown<'a>(summary: &'a str, parameters: &'a Value) -> ShownAction<'a> {
         ShownAction {
+            reason: "Action modifiant des données",
             approval_id: Uuid::new_v4(),
             summary,
             risk: "write",

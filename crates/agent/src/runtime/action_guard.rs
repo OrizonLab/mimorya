@@ -32,8 +32,10 @@ pub enum GuardVerdict {
     /// Nothing to say: not set, observed only, or nothing signalled.
     #[default]
     Clear,
-    /// What calls for a person, in French.
-    Signals(Vec<String>),
+    /// What calls for a person: labels the platform writes, in French,
+    /// never a word of the engine's, since the reason they make is shown
+    /// outside the application too (ADR-252).
+    Signals(Vec<&'static str>),
     /// No engine decided: the usage's prudent value is a validation.
     Unread,
 }
