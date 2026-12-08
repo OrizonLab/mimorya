@@ -287,6 +287,7 @@ impl Harness {
                 evidence: Vec::new(),
                 decided: Vec::new(),
                 skills_shown: Vec::new(),
+                earlier_suspect: None,
             })
             .await
             .expect("run")
@@ -303,6 +304,7 @@ impl Harness {
                 evidence,
                 decided: Vec::new(),
                 skills_shown: Vec::new(),
+                earlier_suspect: None,
             })
             .await
             .expect("run")

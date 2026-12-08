@@ -13,6 +13,7 @@ mod conversation_turn;
 mod db_ports;
 mod deliverables;
 mod document_ports;
+mod earlier_suspect;
 mod escalation_budget;
 mod events;
 mod executor;

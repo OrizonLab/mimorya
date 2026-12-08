@@ -6,13 +6,16 @@
 //! shown to the model behind a notice that it is data, and to the person as
 //! suspect; the run, suspect from then on, puts each later action to a
 //! person's validation and says why. A content the detection cannot read makes the
-//! run suspect as well, without the notice. Without a screen set, nothing
-//! is asked. It is no absolute protection: an instruction can be missed.
+//! run suspect as well, without the notice. A run that starts where an
+//! earlier one of its conversation was suspect starts held so (ADR-257).
+//! Without a screen set, nothing is asked. It is no absolute protection:
+//! an instruction can be missed.
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 
+use super::state::{EarlierSuspect, RunCheckpoint};
 use crate::decision::Counted;
 use crate::tools::platform::{
     DELEGATE_TASK, MANUAL_READ, MEMORY_REMEMBER, MEMORY_SEARCH, SKILL_PROPOSE, SKILL_READ,
@@ -85,16 +88,64 @@ pub(super) const SUSPECT_SUMMARY: &str =
 /// application and in the messaging services (ADR-252).
 pub const SUSPECT_CONTENT_READ: &str = "Contenu externe suspect lu pendant cette demande";
 
-/// `evaluation` in a run that read a suspect content: an action allowed
-/// alone waits for a person, one already put to validation says why too;
-/// never anything removed.
-pub(super) fn after_suspect_content(evaluation: ToolCallEvaluation) -> ToolCallEvaluation {
+/// The same, once an earlier turn of its conversation read it (ADR-257).
+pub const SUSPECT_CONTENT_READ_EARLIER: &str =
+    "Contenu externe suspect lu plus tôt dans cette conversation";
+
+/// The same, once an earlier stage of its mission read it (ADR-257).
+pub const SUSPECT_CONTENT_READ_EARLIER_IN_MISSION: &str =
+    "Contenu externe suspect lu plus tôt dans cette mission";
+
+/// Where the suspect content a run is held to was read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Suspicion {
+    /// By the run itself, or one of its sub-agents.
+    Read,
+    Earlier(EarlierSuspect),
+}
+
+impl Suspicion {
+    /// The run's, if it is held suspect: what it read itself first.
+    pub(super) fn of(state: &RunCheckpoint) -> Option<Self> {
+        match state.external_suspect {
+            true => Some(Self::Read),
+            false => state.earlier_suspect.map(Self::Earlier),
+        }
+    }
+
+    /// Said after the reason an action already awaited a validation for.
+    fn said(self) -> &'static str {
+        match self {
+            Self::Read => SUSPECT_CONTENT_READ,
+            Self::Earlier(EarlierSuspect::Conversation) => SUSPECT_CONTENT_READ_EARLIER,
+            Self::Earlier(EarlierSuspect::Mission) => SUSPECT_CONTENT_READ_EARLIER_IN_MISSION,
+        }
+    }
+
+    /// What read the content, opening the reason of an action that awaits
+    /// a validation for it alone.
+    fn reader(self) -> &'static str {
+        match self {
+            Self::Read => "cette demande a lu",
+            Self::Earlier(EarlierSuspect::Conversation) => "cette conversation a lu plus tôt",
+            Self::Earlier(EarlierSuspect::Mission) => "cette mission a lu plus tôt",
+        }
+    }
+}
+
+/// `evaluation` in a run held to a suspect content: an action allowed alone
+/// waits for a person, one already put to validation says why too; never
+/// anything removed.
+pub(super) fn after_suspect_content(
+    evaluation: ToolCallEvaluation,
+    suspicion: Suspicion,
+) -> ToolCallEvaluation {
     match evaluation {
         ToolCallEvaluation::Allow { tool, input } if tool.info.risk.has_side_effect() => {
             ToolCallEvaluation::RequireApproval {
                 tool,
                 input,
-                reason: suspect_reason(None),
+                reason: suspect_reason(None, suspicion),
             }
         }
         ToolCallEvaluation::RequireApproval {
@@ -104,19 +155,21 @@ pub(super) fn after_suspect_content(evaluation: ToolCallEvaluation) -> ToolCallE
         } if tool.info.risk.has_side_effect() => ToolCallEvaluation::RequireApproval {
             tool,
             input,
-            reason: suspect_reason(Some(&reason)),
+            reason: suspect_reason(Some(&reason), suspicion),
         },
         evaluation => evaluation,
     }
 }
 
-/// Why an action awaits a validation in a run that read a suspect content:
+/// Why an action awaits a validation in a run held to a suspect content:
 /// after `reason`, if it already awaited one.
-pub(super) fn suspect_reason(reason: Option<&str>) -> String {
+pub(super) fn suspect_reason(reason: Option<&str>, suspicion: Suspicion) -> String {
     match reason {
-        None => "Validation demandée : cette demande a lu un contenu externe qui contient, ou \
-                 peut contenir, des instructions destinées à l’IA"
-            .into(),
-        Some(reason) => format!("{reason} · {SUSPECT_CONTENT_READ}"),
+        None => format!(
+            "Validation demandée : {} un contenu externe qui contient, ou peut contenir, des \
+             instructions destinées à l’IA",
+            suspicion.reader()
+        ),
+        Some(reason) => format!("{reason} · {}", suspicion.said()),
     }
 }

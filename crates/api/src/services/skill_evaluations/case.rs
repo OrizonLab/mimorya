@@ -226,6 +226,7 @@ async fn answer_and_judge(
             evidence: Vec::new(),
             decided: Vec::new(),
             skills_shown: Vec::new(),
+            earlier_suspect: None,
         })
         .await?;
     let mut usage = outcome.checkpoint().usage;

@@ -37,8 +37,8 @@ pub use action_guard::{
 };
 pub use budget::{BudgetLimits, DEFAULT_BUDGET, MISSION_STAGE_BUDGET, check_budget, share_left};
 pub use content_screen::{
-    ContentScreen, NoContentScreen, SUSPECT_CONTENT_READ, ScreenReview, ScreenVerdict,
-    no_content_screen,
+    ContentScreen, NoContentScreen, SUSPECT_CONTENT_READ, SUSPECT_CONTENT_READ_EARLIER,
+    SUSPECT_CONTENT_READ_EARLIER_IN_MISSION, ScreenReview, ScreenVerdict, no_content_screen,
 };
 pub use context::{UserProfileContext, build_system_prompt, build_user_turn, french_date};
 pub use conversation_summary::{
@@ -66,7 +66,8 @@ pub use skill_choice::{
     with_skills, without_skills,
 };
 pub use state::{
-    AdvisorState, EscalationState, PendingApproval, PendingCalls, RunCheckpoint, RunUsageTotals,
+    AdvisorState, EarlierSuspect, EscalationState, PendingApproval, PendingCalls, RunCheckpoint,
+    RunUsageTotals,
 };
 pub use supply::SupplyLimit;
 pub use types::{

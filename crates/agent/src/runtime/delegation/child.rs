@@ -154,6 +154,7 @@ impl SubAgents {
             decided: Vec::new(),
             // Listed the skills its parent was (ADR-213, D2).
             skills_shown: parent.skills.to_vec(),
+            earlier_suspect: None,
         };
         let outcome = started_apart(&runtime, start).await?;
         Ok(SubAgentReport {
