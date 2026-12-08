@@ -188,10 +188,10 @@ async fn conversation(
         "with written as (insert into messages (tenant_id, conversation_id, role, author_user_id, \
          content, created_at) values ($1, $2, 'user', $3, 'question-' || $4, now()), \
          ($1, $2, 'assistant', null, 'réponse-' || $4, now() + interval '1 second') \
-         returning id, role) \
+         returning id, role, created_at) \
          insert into conversation_summaries (tenant_id, conversation_id, content, \
-         through_message_id, folded_messages) \
-         select $1, $2, 'résumé-' || $4, id, 1 from written where role = 'user'",
+         through_message_id, folded_messages, reflects_since) \
+         select $1, $2, 'résumé-' || $4, id, 1, created_at from written where role = 'user'",
     )
     .bind(tenant_id)
     .bind(id)

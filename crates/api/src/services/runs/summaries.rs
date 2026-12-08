@@ -8,7 +8,8 @@
 //! end. A failure loses that pass
 //! and stops the others, never the run: the history then replays the latest
 //! messages as before. What the folding cost is recorded like the run's;
-//! its text stays out of the audit.
+//! its text stays out of the audit. A text the retention erased (ADR-256)
+//! is written afresh from the message after it, never folded into.
 
 use std::sync::Arc;
 
@@ -18,7 +19,7 @@ use mimorya_core::conversation_summary::{MAX_PASSES, Speaker, Unfolded, messages
 use mimorya_db::Database;
 use mimorya_db::repositories::audit::{AuditEntry, append_audit};
 use mimorya_db::repositories::conversation_summaries::{
-    FoldedSummary, conversation_summary, earliest_messages_after, store_summary,
+    FoldedFrom, FoldedSummary, conversation_summary, earliest_messages_after, store_summary,
 };
 use mimorya_db::repositories::conversations::MessageRow;
 use serde_json::json;
@@ -158,7 +159,7 @@ impl ConversationSummaries {
                 content: &m.content,
             })
             .collect();
-        let previous = summary.as_ref().map(|s| s.content.as_str());
+        let previous = summary.as_ref().and_then(|s| s.content.as_deref());
         let answer = summarise_conversation(provider.as_ref(), previous, &folded).await?;
         // Counted on its own: what the call cost stays, whatever follows.
         let call = BackgroundCall {
@@ -180,8 +181,9 @@ impl ConversationSummaries {
                 content,
                 through_message_id: last.id,
                 folded,
+                first_folded_at: unfolded[0].created_at,
             },
-            from,
+            summary.as_ref().map(FoldedFrom::from),
         )
         .await?;
         if stored {

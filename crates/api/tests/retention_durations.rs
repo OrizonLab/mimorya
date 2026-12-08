@@ -95,7 +95,15 @@ async fn a_company_sets_its_retention_within_the_platform_s_bounds() {
     let platform = paul.get(RETENTION).await.json();
     assert_eq!(platform["shorteningDelayDays"], 7);
     let label = |view: &Value, at: usize| view["durations"][at]["label"].clone();
-    assert_eq!(label(&platform, 0), "Conversations inactives");
+    assert_eq!(label(&platform, 0), "Conversations");
+    // What the purge deletes under it, the active conversations included.
+    let effect = platform["durations"][0]["effect"]
+        .as_str()
+        .unwrap_or_default();
+    assert!(
+        effect.contains("Dans une conversation encore active"),
+        "{effect}"
+    );
     assert_eq!(
         (platform["durations"][2].clone())["unit"],
         "days",
@@ -174,10 +182,7 @@ async fn a_company_sets_its_retention_within_the_platform_s_bounds() {
     // Out of the bounds: refused with them, nothing changed.
     let read = version(&paul).await;
     for (body, said) in [
-        (
-            asked(&read, 0, 6, 10),
-            "Conversations inactives : de 1 à 60 mois",
-        ),
+        (asked(&read, 0, 6, 10), "Conversations : de 1 à 60 mois"),
         (
             asked(&read, 36, 37, 10),
             "Mémoires épisodiques : de 1 à 36 mois",

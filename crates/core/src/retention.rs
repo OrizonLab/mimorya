@@ -82,9 +82,29 @@ impl RetentionKind {
     /// What it is, as an administrator reads it.
     pub fn label(self) -> &'static str {
         match self {
-            Self::Conversations => "Conversations inactives",
+            Self::Conversations => "Conversations",
             Self::Episodes => "Mémoires épisodiques",
             Self::Departed => "Mémoires personnelles d’un compte désactivé",
+        }
+    }
+
+    /// What the purge deletes under it, as an administrator reads it
+    /// before setting it: an active conversation loses what it holds from
+    /// before, an idle one goes whole (ADR-256).
+    pub fn effect(self) -> &'static str {
+        match self {
+            Self::Conversations => {
+                "La purge supprime une conversation entière, sans activité depuis plus \
+                 longtemps. Dans une conversation encore active, elle supprime ce qui date \
+                 de plus longtemps : messages, demandes et missions terminées."
+            }
+            Self::Episodes => {
+                "La purge supprime les mémoires épisodiques enregistrées depuis plus longtemps."
+            }
+            Self::Departed => {
+                "La purge supprime la mémoire personnelle d’un compte désactivé depuis plus \
+                 longtemps."
+            }
         }
     }
 
@@ -135,7 +155,7 @@ mod tests {
         assert!(conversations.check(61).is_err());
         assert_eq!(
             conversations.check(0).unwrap_err().message,
-            "Conversations inactives : de 1 à 60 mois"
+            "Conversations : de 1 à 60 mois"
         );
     }
 }

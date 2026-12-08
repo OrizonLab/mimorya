@@ -1,7 +1,8 @@
 //! The history a conversation's new run is given (ADR-145): its summary, as
 //! data, then the latest messages the summary does not cover, as plain text
 //! turns (tool exchanges stay in their runs). Without a summary, the latest
-//! messages alone.
+//! messages alone; with its text erased by the retention (ADR-256), the
+//! latest of those after it alone.
 
 use mimorya_agent::llm::LlmMessage;
 use mimorya_agent::runtime::summary_message;
@@ -54,7 +55,9 @@ pub async fn queued_turn_history(
 }
 
 fn history_of(summary: Option<SummaryRow>, messages: Vec<MessageRow>) -> Vec<LlmMessage> {
-    let summary = summary.map(|s| summary_message(&s.content));
+    let summary = summary
+        .and_then(|s| s.content)
+        .map(|text| summary_message(&text));
     let turns = messages
         .into_iter()
         .filter(|m| !m.content.trim().is_empty())

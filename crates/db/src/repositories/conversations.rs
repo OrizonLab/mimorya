@@ -22,9 +22,12 @@ pub struct ConversationRow {
     pub archived_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    /// The horizon before which the retention last deleted its messages
+    /// (ADR-256).
+    pub messages_purged_before: Option<DateTime<Utc>>,
 }
 
-const CONVERSATION_COLUMNS: &str = "id, tenant_id, owner_user_id, title, visibility, org_unit_id, archived_at, created_at, updated_at";
+const CONVERSATION_COLUMNS: &str = "id, tenant_id, owner_user_id, title, visibility, org_unit_id, archived_at, created_at, updated_at, messages_purged_before";
 
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct MessageRow {

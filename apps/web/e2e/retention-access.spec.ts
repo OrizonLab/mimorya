@@ -60,7 +60,7 @@ test('the durations tab opens to who holds retention:manage, not settings:manage
   await rose.goto('/admin');
   await rose.getByRole('tab', { name: TAB }).click();
   const form = rose.getByRole('form', { name: 'Durées de conservation' });
-  await expect(form.getByLabel('Conversations inactives (mois)')).toHaveValue('24');
+  await expect(form.getByLabel('Conversations (mois)')).toHaveValue('24');
   await expect(rose.getByRole('tab', { name: 'Modèle d’IA' })).toHaveCount(0);
   await noError(rose);
 

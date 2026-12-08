@@ -2,7 +2,7 @@
 
 L'onglet « Conservation des données » de l'administration règle combien de temps votre
 entreprise garde trois sortes de données avant que la plateforme ne les supprime : les
-conversations inactives, les mémoires épisodiques et les mémoires personnelles des comptes
+conversations, les mémoires épisodiques et les mémoires personnelles des comptes
 désactivés. Chaque entreprise, responsable de ses traitements, choisit ces durées dans les
 bornes de la plateforme. Un raccourcissement attend une semaine avant de s'appliquer, pour
 laisser le temps de revenir en arrière.
@@ -23,10 +23,13 @@ durée supprime des données. Sans cette permission, l'onglet n'apparaît pas.
 
 La carte « Durées de conservation » présente trois champs :
 
-- **« Conversations inactives (mois) »** : une conversation sans activité depuis cette durée
+- **« Conversations (mois) »** : une conversation sans activité depuis cette durée
   est supprimée entière, avec ses messages, ses demandes et leurs étapes, ses validations, ses
   missions, son résumé et son fil dans une messagerie. Un message, un renommage ou un
-  archivage compte comme une activité. De 1 à 60 mois ; 24 mois pour la plateforme.
+  archivage compte comme une activité. Une conversation encore active perd, elle, ce
+  qu'elle contient de plus ancien que cette durée (voir
+  [Conversation encore active](#conversation-encore-active)). De 1 à 60 mois ; 24 mois pour
+  la plateforme.
 - **« Mémoires épisodiques (mois) »** : les mémoires épisodiques enregistrées depuis plus de
   cette durée sont supprimées. De 1 à 36 mois ; 12 mois pour la plateforme.
 - **« Mémoires personnelles d’un compte désactivé (jours) »** : la mémoire personnelle d'un
@@ -35,15 +38,18 @@ La carte « Durées de conservation » présente trois champs :
 
 Sous chaque champ, l'écran dit si la durée est « Durée choisie par votre entreprise. » ou
 « Durée de la plateforme, faute d’un choix de votre entreprise. », puis ses bornes et la durée
-de la plateforme.
+de la plateforme, enfin ce que la purge supprime sous cette durée, par exemple « La purge
+supprime les mémoires épisodiques enregistrées depuis plus longtemps. ».
 
 ## Changer une durée
 
 1. Saisissez la nouvelle durée dans son champ.
 2. Cliquez sur « Enregistrer » (actif seulement si une durée a changé).
-3. Si une durée devient plus courte que celle que la purge applique, confirmez le message
-   « Raccourcir … ? Dans 7 jours, la purge supprimera ce qui n’est plus gardé, sans retour
-   possible. ». Refusé, rien n'est envoyé.
+3. Si une durée devient plus courte que celle que la purge applique, confirmez le message.
+   Il commence par « Dans 7 jours, la purge supprimera ce qui n’est plus gardé, sans retour
+   possible. », dit chaque durée raccourcie et ce que la purge supprime sous elle, puis
+   demande « Raccourcir cette durée ? » (« Raccourcir ces durées ? » s'il y en a plusieurs).
+   Refusé, rien n'est envoyé.
 
 Un allongement s'applique aussitôt. Un raccourcissement s'applique sept jours plus tard :
 d'ici là, la purge garde la durée précédente, et l'écran le dit sous le champ (« Raccourcie à
@@ -60,10 +66,34 @@ et enregistrez. C'est un changement comme un autre, qui attend sa semaine s'il r
 ## Ce que vivent les utilisateurs
 
 Une purge passe chaque heure. Une conversation restée inactive au-delà de la durée disparaît
-de la liste de chacun, avec tout ce qu'elle contient ; une mémoire supprimée n'est plus
-retrouvée par l'assistant. Chaque purge est inscrite au journal d'audit de l'entreprise
-(`conversation.purged`, `memory.purged`), avec des nombres seulement, jamais un contenu ni un
-titre.
+de la liste de chacun, avec tout ce qu'elle contient ; une conversation encore active garde
+sa place dans la liste, mais perd ses messages plus anciens que la durée ; une mémoire
+supprimée n'est plus retrouvée par l'assistant. Chaque purge est inscrite au journal d'audit
+de l'entreprise (`conversation.purged`, `conversation.messages_purged`, `memory.purged`), avec
+des nombres seulement, jamais un contenu ni un titre.
+
+### Conversation encore active
+
+Une conversation toujours utilisée n'est jamais supprimée entière, mais la durée
+« Conversations » s'applique aussi à ce qu'elle contient. À chaque passage, la
+purge en retire :
+
+- les messages écrits avant la durée ;
+- les demandes terminées avant la durée, avec leurs étapes et leurs validations ;
+- les missions terminées avant la durée.
+
+La conversation garde sa date de dernière activité et sa place dans la liste. En tête de ce
+qu'il en reste, son propriétaire lit « La plateforme a supprimé les messages de cette
+conversation antérieurs au …, avec les demandes qu’ils avaient lancées, selon la durée de
+conservation fixée par votre entreprise. ». Si le résumé de ses premiers messages en reflétait un qui a
+été supprimé, ce résumé est effacé : l'assistant ne relit plus les messages qu'il couvrait,
+et la conversation le dit (voir
+[Conversations](../utilisateur/conversations.md)). Un nouveau résumé est écrit quand la
+conversation grandit à nouveau.
+
+Une conversation dont une demande est en cours ou attend une validation est laissée telle
+quelle jusqu'au passage qui suit sa fin. Une conversation renommée récemment, dont tous les
+messages sont anciens, peut ainsi se retrouver vide.
 
 ## Ce que la plateforme garde pour des durées fixes
 
@@ -79,15 +109,12 @@ règle pas :
 
 ## Bon à savoir
 
-- **Conversation encore active** : elle est gardée entière, quelle que soit l'ancienneté de ses
-  premiers messages. La plateforme ne supprime pas encore une conversation message par
-  message.
 - **Page restée ouverte** : si un autre administrateur a changé les durées depuis l'ouverture
   de la page, l'enregistrement est refusé (« Les durées de conservation ont changé depuis
   l’ouverture de cette page : rechargez-la pour voir les durées actuelles »). Rechargez la page
   et recommencez : la confirmation nommera alors les bons raccourcissements.
 - **Hors bornes** : une durée hors de ses bornes est refusée en les disant, par exemple
-  « Conversations inactives : de 1 à 60 mois ».
+  « Conversations : de 1 à 60 mois ».
 - **Sauvegardes** : une donnée supprimée reste dans les sauvegardes de la base jusqu'à leur
   retrait, selon la conservation que fixe l'exploitant.
 - **Données exportées** : ce que l'entreprise exporte (journal d'audit dans son SIEM, exports
@@ -107,7 +134,8 @@ règle pas :
 
 - ADR-185 (rétention appliquée), ADR-186 (conversations gardées après leur dernière activité),
   ADR-195 (durées réglées par l'entreprise, raccourcissement retardé), ADR-196 (écran des
-  durées), ADR-197 (consommation gardée cinq ans), ADR-198 (journal d'audit gardé cinq ans).
+  durées), ADR-197 (consommation gardée cinq ans), ADR-198 (journal d'audit gardé cinq ans),
+  ADR-256 (conversations actives purgées message par message).
 - `apps/web/components/admin/retention/`.
 - `crates/api/src/routes/admin/retention.rs`, `crates/api/src/services/admin/retention.rs`,
   `crates/core/src/retention.rs`, `crates/db/src/repositories/retention_durations.rs`.

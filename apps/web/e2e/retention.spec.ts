@@ -1,7 +1,8 @@
 // A company's own retention durations (ADR-195, ADR-196): Paul shortens its
 // episodes in « Conservation des données ». The page asks first (declined,
-// nothing is sent), then says, of each duration, whose it is and, of the
-// shorter one, the day the purge applies it and what it keeps meanwhile,
+// nothing is sent), then says, of each duration, whose it is and what the
+// purge deletes under it (ADR-256) and, of the shorter one, the day the
+// purge applies it and what it keeps meanwhile,
 // read back once the page is reloaded. Another duration shortened, only
 // that one is asked about, not the one waiting. Back to the platform's, a
 // lengthening, it applies at once without asking. A page left open while
@@ -83,7 +84,7 @@ test('a shortening is asked first, then waits its week', async ({ page }) => {
   });
   const form = page.getByRole('form', { name: 'Durées de conservation' });
   const save = form.getByRole('button', { name: 'Enregistrer' });
-  const conversations = form.getByLabel('Conversations inactives (mois)');
+  const conversations = form.getByLabel('Conversations (mois)');
   const episodes = form.getByLabel('Mémoires épisodiques (mois)');
   await expect(conversations).toHaveValue('24');
   await expect(episodes).toHaveValue('12');
@@ -94,9 +95,11 @@ test('a shortening is asked first, then waits its week', async ({ page }) => {
   // test shortens it then sets it back (admin-views.spec.ts). The test
   // reads whose the two others are, which only this file changes.
   await expect(departed).toHaveAccessibleDescription(whose(PLATFORM_OWN));
-  // Who reaches a field hears its help: whose it is and its bounds.
+  // Who reaches a field hears its help: whose it is, its bounds and what
+  // the purge deletes under it.
   await expect(episodes).toHaveAccessibleDescription(
-    `${PLATFORM_OWN} De 1 à 36 mois ; plateforme : 12 mois.`,
+    `${PLATFORM_OWN} De 1 à 36 mois ; plateforme : 12 mois. ` +
+      'La purge supprime les mémoires épisodiques enregistrées depuis plus longtemps.',
   );
   // The duration saved, written otherwise: nothing to save.
   await episodes.fill('012');
@@ -154,7 +157,11 @@ test('a shortening is asked first, then waits its week', async ({ page }) => {
   });
   await save.click();
   await expect.poll(() => asked.length).toBe(2);
-  expect(asked[1]).toContain('Conversations inactives : 12 mois');
+  expect(asked[1]).toContain('Conversations : 12 mois');
+  // What goes said, the active conversations' older messages included.
+  expect(asked[1]).toContain(
+    'Conversations : 12 mois. La purge supprime une conversation entière, sans activité depuis plus longtemps. Dans une conversation encore active, elle supprime ce qui date de plus longtemps : messages, demandes et missions terminées.',
+  );
   expect(asked[1]).not.toContain('Mémoires épisodiques');
   await page.reload();
   await page.getByRole('tab', { name: TAB }).click();
