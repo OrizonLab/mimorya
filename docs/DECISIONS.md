@@ -19461,6 +19461,10 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     `contract`, `invoice`…), `null` s'il n'est pas réglé ;
   - `document_search` accepte un champ facultatif `type`, l'un de ces neuf noms, décrit
     au modèle en français ; donné, seuls les documents réglés à ce type sont cherchés.
+    Depuis le 2026-12-08, cette description est tirée des types eux-mêmes : chaque nom,
+    puis ce qu'il couvre tel que le service de décision le lit
+    (`DocumentType::description`), de sorte qu'un type ajouté est décrit dès qu'il peut
+    être demandé (`type_field`, vérifié par `crates/agent/tests/document_tools.rs`).
     Le filtre s'ajoute à celui du lecteur dans la même sous-requête (`visible`, avant
     tout classement par les mots ou par le sens) : il ne fait que restreindre, et un
     document hors de portée n'est jamais classé, quel que soit son type ;

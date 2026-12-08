@@ -45,6 +45,21 @@ fn type_name(kind: Option<DocumentType>) -> Option<&'static str> {
     kind.map(DocumentType::as_str)
 }
 
+/// What the model reads of the search's `type` field: each type by its
+/// stored name, with what it covers as the decision service is asked it,
+/// so that a type added is described as soon as it can be asked.
+fn type_field() -> String {
+    let types: Vec<String> = DocumentType::ALL
+        .iter()
+        .map(|kind| format!("{} ({})", kind.as_str(), kind.description()))
+        .collect();
+    format!(
+        "Ne chercher que dans les documents de ce type : {}. Seuls les documents dont une \
+         personne a réglé le type sont alors cherchés ; sans ce champ, tous",
+        types.join(" ; ")
+    )
+}
+
 pub struct DocumentSearch {
     pub documents: Arc<dyn DocumentStore>,
 }
@@ -55,11 +70,8 @@ pub struct DocumentSearchInput {
     /// Ce qui est cherché, en langage naturel ou par mots-clés
     #[validate(length(min = 2, max = 300))]
     query: String,
-    /// Ne chercher que dans les documents de ce type : contract (contrat),
-    /// invoice (facture), quote (devis), procedure (procédure), minutes
-    /// (compte rendu), report (rapport), letter (courrier), technical_sheet
-    /// (fiche technique), other (autre). Seuls les documents dont une
-    /// personne a réglé le type sont alors cherchés ; sans ce champ, tous
+    // Described from the types themselves (`type_field`).
+    #[schemars(description = type_field())]
     #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
     kind: Option<DocumentType>,
     #[validate(range(min = 1, max = 10))]

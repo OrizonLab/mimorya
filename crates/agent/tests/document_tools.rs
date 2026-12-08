@@ -269,12 +269,16 @@ fn their_inputs_are_strict_and_bounded() {
         read.parse_input(&json!({ "document": Uuid::new_v4(), "from": 5000 }))
             .is_ok()
     );
-    // Each type is asked by its stored name, and named to the model.
-    let described = search.input_schema()["properties"]["type"].to_string();
+    // Each type is asked by its stored name, and described to the model by
+    // what it covers, as the decision service is asked it.
+    let field = &search.input_schema()["properties"]["type"];
+    let described = field["description"].as_str().unwrap();
+    assert!(described.starts_with("Ne chercher que dans les documents de ce type : "));
     for kind in DocumentType::ALL {
         let typed = json!({ "query": "purge", "type": kind.as_str() });
         assert!(search.parse_input(&typed).is_ok(), "{typed}");
-        assert!(described.contains(kind.as_str()), "{described}");
+        let meaning = format!("{} ({})", kind.as_str(), kind.description());
+        assert!(described.contains(&meaning), "{described}");
     }
     for tool in [search, read] {
         assert_eq!(tool.info().required_permissions, ["document:read"]);
