@@ -19180,6 +19180,9 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
       non offertes, signe, zéro en tête, identifiant en majuscules ou sans tirets) ;
     - `crates/api/src/services/gateways/telegram/reply_text.rs` : la question après la
       réponse et son lien ;
+    - `crates/api/src/services/gateways/replies/telegram.rs` : seule une demande terminée,
+      que la personne peut dire, sa réponse écrite, pose la question ; jamais une demande
+      échouée, arrêtée ou en pause ;
     - `crates/api/tests/telegram_gateway_time_saved.rs` :
       - la réponse pose la question, ses cinq boutons dessous ; pressé, un bouton
         enregistre la réponse de Marc, relue dans l'application, et la marque ; un autre

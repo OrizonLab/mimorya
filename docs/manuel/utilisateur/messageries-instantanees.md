@@ -196,8 +196,8 @@ l'application (voir [Conversations](conversations.md#dire-le-temps-gagné)).
 - Seule la personne pour qui la demande a été faite y répond. Si votre compte Telegram
   n'est plus relié, ou l'est à un autre compte, le bot répond « Rien n’a été
   enregistré. » et dit pourquoi.
-- La question n'est pas posée sous une pause ni sous une demande dont une action a été
-  refusée.
+- La question n'est pas posée sous une pause, ni sous une demande échouée, arrêtée ou
+  dont une action a été refusée.
 
 ## Microsoft Teams
 
