@@ -19395,10 +19395,12 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     avant que le cache ne soit sauvé) et `.github/actions/e2e-runner` (rôle applicatif
     de la base, dépendances de l'interface, Chromium et ses bibliothèques, programmes
     déballés) : ces étapes ne peuvent pas diverger d'un workflow à l'autre. Ce que
-    décrit le job lui-même reste écrit dans chacun, à garder pareil : le service
-    PostgreSQL (`pgvector/pgvector:pg16`) et les variables `NEXT_TELEMETRY_DISABLED`,
-    `E2E_DATABASE_URL`, `E2E_DATABASE_APP_URL` et `E2E_PREBUILT` ; une action
-    composite ne peut décrire ni l'un ni les autres.
+    décrit le job lui-même reste écrit dans chacun, à garder pareil : le système des
+    runners (`runs-on: ubuntu-24.04`) et le service PostgreSQL
+    (`pgvector/pgvector:pg16`), qu'une action composite ne peut pas décrire, et, à
+    côté d'eux par choix, les variables `NEXT_TELEMETRY_DISABLED`, `E2E_DATABASE_URL`,
+    `E2E_DATABASE_APP_URL` et `E2E_PREBUILT`, qu'une étape composite pourrait écrire
+    dans `$GITHUB_ENV` mais qui se lisent mieux avec le service qu'elles désignent.
 - **Ce qui ne change pas** : les tests eux-mêmes, leur configuration (`playwright.config.ts`,
   un worker, aucune nouvelle tentative), les trois lots de `CI` et `CI result`, seul
   contrôle exigé pour fusionner : ce workflow n'y est pas ajouté, une PR ne l'attendant

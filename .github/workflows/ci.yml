@@ -316,7 +316,8 @@ jobs:
           path: target/ci/lists/
           retention-days: 7
           if-no-files-found: error
-      - name: Leave the archive out of the cache
+      # The archive is already out (e2e-build); the lists, now.
+      - name: Leave the lists out of the cache
         run: rm -rf target/ci
 
   e2e:

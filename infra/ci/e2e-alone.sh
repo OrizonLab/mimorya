@@ -44,7 +44,12 @@ listing=$(printf '%s\n' "$listing" | sed -E 's/\x1b\[[0-9;]*m//g')
 mapfile -t files < <(printf '%s\n' "$listing" |
   sed -nE 's/^[[:space:]]*\[[^]]+\] › ([^:]+):[0-9]+:[0-9]+ › .*$/\1/p' | LC_ALL=C sort -u)
 total=$(printf '%s\n' "$listing" | sed -nE 's/^Total: [0-9]+ tests? in ([0-9]+) files?$/\1/p')
-if [ ${#files[@]} -eq 0 ] || [ "$total" != "${#files[@]}" ]; then
+if [ ${#files[@]} -eq 0 ]; then
+  printf '%s\n' "$listing" >&2
+  echo "Playwright lists no end-to-end file" >&2
+  exit 1
+fi
+if [ "$total" != "${#files[@]}" ]; then
   printf '%s\n' "$listing" >&2
   echo "${#files[@]} file(s) read, not the ${total:-(no)} total Playwright gives" >&2
   exit 1
