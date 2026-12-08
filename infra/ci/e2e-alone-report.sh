@@ -1,28 +1,35 @@
 #!/usr/bin/env bash
 # Says on an issue that the weekly run of « End-to-end, each file alone »
 # failed (ADR-253): the files that failed alone, read from the lists the
-# groups kept, and the run. The issue still open under the same title gets
-# a comment; otherwise one is opened. Nobody watches a scheduled run: an
-# issue is what the next contribution reads.
+# groups kept, the groups that kept none (they ran nothing), and the run.
+# The issue still open under the same title gets a comment; otherwise one
+# is opened. Nobody watches a scheduled run: an issue is what the next
+# contribution reads.
 #
-# Usage: infra/ci/e2e-alone-report.sh LISTS
-#   LISTS  the directory holding each group's failed.txt, at any depth
+# Usage: infra/ci/e2e-alone-report.sh LISTS GROUPS
+#   LISTS   the directory holding each group's failed.txt, at any depth
+#   GROUPS  how many groups ran
 # Reads GITHUB_REPOSITORY, GITHUB_SERVER_URL and GITHUB_RUN_ID, and calls
 # GitHub with `gh`, authenticated by GH_TOKEN.
 set -euo pipefail
 
-if [ $# -ne 1 ]; then
-  echo "usage: $0 LISTS" >&2
+if [ $# -ne 2 ]; then
+  echo "usage: $0 LISTS GROUPS" >&2
   exit 2
 fi
 lists=$1
+groups=$2
+case "$groups" in '' | *[!0-9]*) echo "GROUPS is a number" >&2 && exit 2 ;; esac
 title='Bout en bout : des fichiers échouent joués seuls'
 run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
 files=""
+kept=0
 if [ -d "$lists" ]; then
+  kept=$(find "$lists" -type f -name failed.txt | wc -l)
   files=$(find "$lists" -type f -name failed.txt -exec cat {} + | LC_ALL=C sort -u)
 fi
+silent=$((groups - kept))
 
 body=$(mktemp)
 {
@@ -37,8 +44,14 @@ body=$(mktemp)
     echo "Un fichier qui ne passe qu’après d’autres compte sur ce qu’ils laissent : il"
     echo "règle d’abord ce qu’il lit en entier (CLAUDE.md, « Tests »). Les traces de"
     echo "chaque échec sont dans les artefacts de l’exécution."
-  else
-    echo "Aucun fichier nommé : la construction ou la préparation a échoué avant les tests."
+  fi
+  if [ "$silent" -ge "$groups" ]; then
+    echo "Aucun fichier joué : la construction, la préparation ou la liste des tests a"
+    echo "échoué avant eux."
+  elif [ "$silent" -gt 0 ]; then
+    [ -z "$files" ] || echo
+    echo "$silent groupe(s) sur $groups n’ont joué aucun fichier (préparation ou liste des"
+    echo "tests en échec) : leurs fichiers ne sont pas vérifiés par ce passage."
   fi
 } >"$body"
 

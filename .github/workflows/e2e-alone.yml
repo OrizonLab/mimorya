@@ -21,8 +21,10 @@ on:
 permissions:
   contents: read
 
+# A pull request's newer push cancels its former run; on main, each run has
+# its own group, so that a run on demand never cancels the weekly one.
 concurrency:
-  group: e2e-alone-${{ github.ref }}
+  group: e2e-alone-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -39,11 +41,13 @@ jobs:
     name: Each file alone (${{ matrix.group }}/3)
     needs: build
     runs-on: ubuntu-24.04
-    # About thirty files a group, each with a start of its own.
+    # About thirty files a group, each with a start of its own: seven
+    # minutes on its pull request (ADR-253).
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        # As many groups as the report counts (`e2e-alone-report.sh … 3`).
         group: [1, 2, 3]
     defaults:
       run:
@@ -99,7 +103,9 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@v4
-      # None when the build failed: the issue says so.
+        with:
+          persist-credentials: false
+      # None from a group that ran nothing: the issue says so.
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -108,4 +114,4 @@ jobs:
       - name: Open or comment the issue
         env:
           GH_TOKEN: ${{ github.token }}
-        run: infra/ci/e2e-alone-report.sh target/ci/failed
+        run: infra/ci/e2e-alone-report.sh target/ci/failed 3

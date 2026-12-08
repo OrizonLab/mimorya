@@ -51,3 +51,7 @@ runs:
         compression-level: 0
         retention-days: 1
         if-no-files-found: error
+    # Out of the cache main's runs save, once uploaded.
+    - name: Leave the archive out of the cache
+      shell: bash
+      run: rm -f target/ci/e2e-build.tar.zst
