@@ -129,7 +129,7 @@ async fn lucas_finds(tx: &mut TenantTx, query: &str, along: usize) -> Vec<(Strin
         model: MODEL,
         min_similarity: 0.5,
     };
-    let hits = search_documents(tx, &filter, query, Some(meaning), 5)
+    let hits = search_documents(tx, &filter, query, None, Some(meaning), 5)
         .await
         .unwrap();
     hits.into_iter().map(|h| (h.title, h.ordinal)).collect()
@@ -325,7 +325,7 @@ async fn lucas_finds_shared(
         model: MODEL,
         min_similarity: 0.5,
     });
-    let hits = search_documents(tx, &filter, query, meaning, 5)
+    let hits = search_documents(tx, &filter, query, None, meaning, 5)
         .await
         .unwrap();
     hits.into_iter().map(|h| h.title).collect()

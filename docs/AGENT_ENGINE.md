@@ -365,7 +365,9 @@ Les documents déposés (ADR-095) se cherchent de même, mais à la demande de l
 seulement (ADR-096) : `document_search` classe leurs passages par les mots et par le
 sens, pré-filtrés par `document_read_filter` (espace, unités lues, habilitation) ;
 `document_read` lit un document dans l'ordre, cinq passages à la fois. Chaque document
-trouvé ou lu est cité ; un document hors de portée répond comme inexistant.
+trouvé ou lu est cité ; un document hors de portée répond comme inexistant. Chacun dit
+le type qu'une personne a réglé au document (`type`, `null` sinon), et `document_search`
+peut se limiter à un type, filtré avec le lecteur, avant tout classement (ADR-254).
 
 Le manuel de la plateforme (`docs/manuel`, ADR-228) est embarqué dans le serveur et se lit
 par `manual_read` (ADR-241, `core/src/manual/`, `agent/src/tools/platform/manual_tool.rs`) :

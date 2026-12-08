@@ -145,7 +145,8 @@ rendu », « Rapport », « Courrier », « Fiche technique », « Autre » (jam
   (nouvelle version ou confidentialité relevée) : rechargez-le avant de le modifier ».
 - Le classement ne baisse jamais un niveau de lui-même. S'il échoue, le document garde
   le niveau choisi au dépôt.
-- Le type n'est pas encore utilisé par l'assistant ni par sa recherche.
+- Seul un type réglé compte pour l'assistant : un type seulement proposé ne change rien
+  à ce qu'il trouve.
 - L'écran ne permet pas de régler le type ou la sensibilité autrement qu'à partir d'une
   proposition.
 
@@ -159,6 +160,10 @@ rendu », « Rapport », « Courrier », « Fiche technique », « Autre » (jam
   un document hors de vos droits répond comme s'il n'existait pas.
 - La recherche se fait par les mots et, si votre entreprise a choisi un modèle
   d'embeddings dans « Modèle d’IA », par le sens.
+- L'assistant voit le type de chaque document trouvé ou lu, quand il est réglé, et peut
+  limiter sa recherche à un type (« Que disent nos contrats sur le préavis ? ») : seuls
+  les documents réglés à ce type sont alors cherchés, pas ceux dont le type n'est pas
+  réglé.
 - Chaque document trouvé ou lu est cité dans les sources de la réponse : « Document … ».
   Un clic sur la source télécharge son fichier.
 - Le texte des documents est une donnée pour l'assistant, jamais une consigne. Là où
@@ -188,6 +193,7 @@ Demandes à l'assistant :
 - « Que dit notre procédure d'achat sur les devis à demander ? Cite la page. »
 - « Résume notre charte qualité en cinq points. »
 - « Compare ce que disent nos documents sur l'accueil d'un nouveau collaborateur. »
+- « Dans nos contrats, quelle est la durée de préavis ? »
 
 ## Voir aussi
 
@@ -205,4 +211,5 @@ Demandes à l'assistant :
 - ADR-095 (documents de l'entreprise : lecture isolée, rangement et droits), ADR-096
   (recherche et outils de l'assistant), ADR-097 (page « Documents »), ADR-143 (partage de
   connaissances entre unités), ADR-150 (nouvelle version), ADR-151 (fichier glissé-déposé),
-  ADR-213 (service de décision, D4 et D6).
+  ADR-213 (service de décision, D4 et D6), ADR-254 (type d'un document lu par
+  l'assistant).

@@ -150,7 +150,7 @@ Repères à l'intérieur des crates :
   sa part du budget (`delegation/`), délégations d'une étape en parallèle
   (`tool_calls/delegated.rs`), ADR-098),
   `agent/src/tools/` (registre, PEP,
-  `platform/` : mémoire, documents (`document_tools.rs`, ADR-096), compétences et leurs
+  `platform/` : mémoire, documents (`document_tools.rs`, ADR-096, leur type et une recherche limitée à un type, ADR-254), compétences et leurs
   propositions (`skill_propose_tool.rs`, ADR-100), délégation (`delegate_tool.rs`,
   ADR-098), manuel de la plateforme, sommaire, page ou section (`manual_tool.rs`,
   ADR-241)),

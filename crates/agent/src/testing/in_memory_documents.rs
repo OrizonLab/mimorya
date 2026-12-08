@@ -1,10 +1,10 @@
 //! The documents of the in-memory ports: what a run may read (as the
-//! platform filters it, space and clearance), found by shared words. For
-//! tests only.
+//! platform filters it, space and clearance), found by shared words, of
+//! one type if asked. For tests only.
 
 use async_trait::async_trait;
 use mimorya_core::authz::Sensitivity;
-use mimorya_core::documents::{DocumentReadFilter, DocumentSpace};
+use mimorya_core::documents::{DocumentReadFilter, DocumentSpace, DocumentType};
 use mimorya_core::memory::UnitFilter;
 use uuid::Uuid;
 
@@ -19,6 +19,8 @@ pub struct DocumentFixture {
     pub title: String,
     pub space: DocumentSpace,
     pub sensitivity: Sensitivity,
+    /// The type a person set it.
+    pub document_type: Option<DocumentType>,
     pub passages: Vec<String>,
 }
 
@@ -30,7 +32,16 @@ impl DocumentFixture {
             title: title.into(),
             space: DocumentSpace::Company,
             sensitivity: Sensitivity::Internal,
+            document_type: None,
             passages: passages.iter().map(|p| (*p).to_string()).collect(),
+        }
+    }
+
+    /// Of the type a person set it.
+    pub fn typed(self, document_type: DocumentType) -> Self {
+        Self {
+            document_type: Some(document_type),
+            ..self
         }
     }
 
@@ -64,6 +75,7 @@ impl DocumentStore for InMemoryPorts {
         &self,
         filter: &DocumentReadFilter,
         query: &str,
+        kind: Option<DocumentType>,
         limit: u32,
     ) -> anyhow::Result<Vec<DocumentHit>> {
         let terms = tokenize(query);
@@ -72,6 +84,7 @@ impl DocumentStore for InMemoryPorts {
             .documents
             .iter()
             .filter(|document| document.read_by(filter))
+            .filter(|document| kind.is_none_or(|kind| document.document_type == Some(kind)))
             .flat_map(|document| {
                 (0..document.passages.len()).map(move |ordinal| (document, ordinal))
             })
@@ -82,6 +95,7 @@ impl DocumentStore for InMemoryPorts {
                     let hit = DocumentHit {
                         document_id: document.id,
                         title: document.title.clone(),
+                        document_type: document.document_type,
                         passage: document.passage(ordinal),
                     };
                     (score, hit)
@@ -114,6 +128,7 @@ impl DocumentStore for InMemoryPorts {
             .collect();
         Ok(Some(DocumentExcerpt {
             title: document.title.clone(),
+            document_type: document.document_type,
             passages,
             total: u32::try_from(document.passages.len()).unwrap_or(u32::MAX),
         }))
