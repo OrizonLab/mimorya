@@ -19741,8 +19741,11 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
 - **Conséquences** :
   - une conversation devenue suspecte le reste : chaque action à effet y attend une
     validation, y compris celles que l'entreprise laisse partir seules ;
-  - une lecture de plus en base au départ de chaque run d'une conversation, sur l'index
-    `agent_runs_conversation_idx` ;
+  - une lecture de plus en base au départ de chaque run d'une conversation, sur un index
+    partiel des seuls runs suspects de chaque conversation (`agent_runs_suspect_idx`,
+    migration `0114_suspect_runs.sql`) : elle ne lit pas le point de reprise de chaque run
+    précédent, qui porte l'historique et les résultats d'outils, et ne coûte pas plus à une
+    longue conversation, celle d'une messagerie tenue jusqu'à `/nouvelle` par exemple ;
   - limites qui demeurent : une mémoire personnelle enregistrée par un run suspect peut
     revenir dans une autre conversation sans la rendre suspecte (D3 la garde en
     proposition si elle contient des données sensibles).
@@ -19756,5 +19759,6 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     reporté et signaux de D5 compris, tient dans les 300 caractères d'une messagerie ;
   - `crates/api/tests/decision_injection_carried.rs` (PostgreSQL) : le tour qui suit un
     tour suspect, puis celui d'après, attendent une validation qui le dit, la détection
-    désactivée et sans rien lui demander ; une autre conversation n'est pas touchée ;
-    l'étape d'une mission qui suit une étape suspecte le dit de même.
+    désactivée et sans rien lui demander, ce dernier par le seul tour qui l'a reçu, celui
+    qui l'a lu ne comptant plus, comme après la purge d'ADR-256 ; une autre conversation
+    n'est pas touchée ; l'étape d'une mission qui suit une étape suspecte le dit de même.

@@ -32,6 +32,16 @@ impl TestApi {
 
     /// The same, Jev given up on after `millis`.
     pub async fn start_with_jev_waiting(jev: &FakeJev, opened: bool, millis: &str) -> Self {
+        Self::with_jev(jev, opened, millis, true).await
+    }
+
+    /// Jev opened, the scripted model unpriced: a mission's stage spends
+    /// its steps before its cost, as `missions::spending_stage` has it.
+    pub async fn start_with_jev_unpriced(jev: &FakeJev) -> Self {
+        Self::with_jev(jev, true, "300", false).await
+    }
+
+    async fn with_jev(jev: &FakeJev, opened: bool, millis: &str, priced: bool) -> Self {
         let opened = if opened { "true" } else { "false" };
         Self::scripted(Setup {
             env: &[
@@ -40,7 +50,7 @@ impl TestApi {
                 ("MIMORYA_DECISION_TIMEOUT_MS", millis),
             ],
             typesafe_api: Some(jev.url.clone()),
-            priced: true,
+            priced,
             ..Setup::default()
         })
         .await

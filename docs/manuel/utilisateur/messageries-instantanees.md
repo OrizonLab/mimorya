@@ -108,9 +108,11 @@ ou dans l’application (ouvrir la conversation). La suite viendra dans ce fil. 
 action montre sa description, « Pourquoi : » suivi de la raison pour laquelle elle attend
 une validation, son « Risque », ses paramètres exacts et deux boutons : « Valider » et
 « Refuser ». La raison est celle de l'écran « Validations », par exemple « Action modifiant
-des données » ; quand le service de décision a demandé la validation, ou que la demande a
-lu un contenu externe suspect, la raison le dit aussi (voir
-[Validations](validations.md)).
+des données » ; quand le service de décision a demandé la validation, ou que la demande, ou
+une demande précédente de la même conversation, a lu un contenu externe suspect, la raison
+le dit aussi (voir [Validations](validations.md)). Dans ce dernier cas, chaque action de la
+suite de la conversation attend une validation : pour repartir sans, ouvrez une nouvelle
+conversation, par un nouveau fil dans Slack ou `/nouvelle` dans Telegram et Teams.
 
 1. Lisez les paramètres exacts : ce sont eux qui seront exécutés.
 2. Cliquez sur « Valider » ou sur « Refuser ».

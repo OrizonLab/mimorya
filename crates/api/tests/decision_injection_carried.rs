@@ -9,15 +9,20 @@
 mod support;
 
 use axum::http::StatusCode;
+use mimorya_agent::runtime::{
+    SUSPECT_CONTENT_READ, SUSPECT_CONTENT_READ_EARLIER, SUSPECT_CONTENT_READ_EARLIER_IN_MISSION,
+};
 use mimorya_agent::testing::ScriptedStep;
 use mimorya_connectors::testing::{FakeJev, JEV_KEY};
 use mimorya_core::demo::user;
 use serde_json::{Value, json};
 use support::decisions::{set, settings};
 use support::missions::{entrust, executing, spending_stage, stages, stop};
+use support::owner::owner_runs;
 use support::planning::{apply_proposal, propose};
 use support::queue::take_queued;
 use support::{Client, TestApi};
+use uuid::Uuid;
 
 /// The detection set to `mode` at 0.5, Jev the engine.
 fn detecting(mode: &str) -> Value {
@@ -97,26 +102,26 @@ async fn a_turn_after_a_suspect_one_waits_saying_so_even_once_the_detection_is_o
     set(&paul, detecting("active")).await;
     let held = opened(&marc).await;
     let reason = refused(&api, &marc, &held, ("INT-2049", "10:00")).await;
-    assert_eq!(
-        reason,
-        format!("{policy} · Contenu externe suspect lu pendant cette demande")
-    );
+    assert_eq!(reason, format!("{policy} · {SUSPECT_CONTENT_READ}"));
 
     // Off again: nothing asked, yet the conversation's next turn is held to
     // what its earlier one read.
     set(&paul, detecting("off")).await;
     let asked = jev.asked().len();
     let reason = refused(&api, &marc, &held, ("INT-2052", "11:00")).await;
-    assert_eq!(
-        reason,
-        format!("{policy} · Contenu externe suspect lu plus tôt dans cette conversation")
-    );
-    // And so is the one after it, through the turn it follows.
+    assert_eq!(reason, format!("{policy} · {SUSPECT_CONTENT_READ_EARLIER}"));
+    // And so is the one after it, through the turn it follows alone: the
+    // turn that read it no longer says so, as once the retention has
+    // deleted it (ADR-256).
+    let conversation = Uuid::parse_str(&held).unwrap();
+    owner_runs(
+        "update agent_runs set state = state - 'externalSuspect' \
+         where conversation_id = $1 and state->>'externalSuspect' = 'true'",
+        &[conversation],
+    )
+    .await;
     let reason = refused(&api, &marc, &held, ("INT-2052", "12:00")).await;
-    assert!(
-        reason.ends_with("lu plus tôt dans cette conversation"),
-        "{reason}"
-    );
+    assert!(reason.ends_with(SUSPECT_CONTENT_READ_EARLIER), "{reason}");
     assert_eq!(jev.asked().len(), asked);
 
     // Another conversation is not held.
@@ -128,7 +133,8 @@ async fn a_turn_after_a_suspect_one_waits_saying_so_even_once_the_detection_is_o
 #[ignore = "requires PostgreSQL"]
 async fn a_mission_stage_after_a_suspect_one_waits_saying_so() {
     let jev = FakeJev::serve().await;
-    let api = TestApi::start_with_jev(&jev, true).await;
+    // Unpriced: its first stage hands over once its steps are spent.
+    let api = TestApi::start_with_jev_unpriced(&jev).await;
     executing(&api);
     let paul = api.sign_in(user::PAUL).await;
     let marc = api.sign_in(user::MARC).await;
@@ -144,6 +150,7 @@ async fn a_mission_stage_after_a_suspect_one_waits_saying_so() {
         "Fait : INT-2049 relue. Reste : proposer son suivi.",
     ));
     assert_eq!(take_queued(&api).await, 1);
+    assert_eq!(api.model.as_ref().unwrap().remaining(), 0, "steps left");
 
     // The next stage, the detection off, asks to apply: held to what the
     // first one read.
@@ -155,7 +162,7 @@ async fn a_mission_stage_after_a_suspect_one_waits_saying_so() {
     let (_, reason) = reason_of(&marc, &both[1].0.to_string()).await;
     assert_eq!(
         reason,
-        format!("{policy} · Contenu externe suspect lu plus tôt dans cette mission")
+        format!("{policy} · {SUSPECT_CONTENT_READ_EARLIER_IN_MISSION}")
     );
     assert_eq!(stop(&marc, id).await, StatusCode::OK);
 }
