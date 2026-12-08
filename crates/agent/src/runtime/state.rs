@@ -106,6 +106,20 @@ pub struct RunCheckpoint {
     /// (not only unread): a sub-agent's report is then marked so.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub instructions_detected: bool,
+    /// An earlier run of its conversation was held suspect, or started so
+    /// (ADR-257): each action waits for a person as in a suspect run, its
+    /// reason saying where the content was read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub earlier_suspect: Option<EarlierSuspect>,
+}
+
+/// Where a run that starts held suspect had its suspect content read: in
+/// an earlier turn of its conversation, or an earlier stage of its mission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EarlierSuspect {
+    Conversation,
+    Mission,
 }
 
 /// A run's model escalation (ADR-207).
@@ -185,6 +199,7 @@ impl RunCheckpoint {
             skills_shown: Vec::new(),
             external_suspect: false,
             instructions_detected: false,
+            earlier_suspect: None,
         }
     }
 }

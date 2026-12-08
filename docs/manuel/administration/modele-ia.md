@@ -352,8 +352,9 @@ Ce que chaque usage change pour les utilisateurs, une fois « Actif » :
 - **« Instructions cachées dans les contenus externes » (D6)** : le début de chaque contenu
   externe qu'un outil rapporte (connecteurs, documents) est lu. Un contenu qui contient des
   instructions destinées à l'IA est remis à l'assistant comme une simple donnée et marqué pour
-  la personne ; chaque action suivante de la demande attend une validation. Ce n'est pas une
-  protection absolue.
+  la personne ; chaque action suivante de la demande attend une validation, et de même dans
+  les demandes suivantes de sa conversation ou les étapes suivantes de sa mission, même une
+  fois l'usage désactivé. Ce n'est pas une protection absolue.
 - **« Tri des e-mails entrants »** : affiché « (non disponible) », il ne peut pas être réglé.
 
 Pour enregistrer :
@@ -484,7 +485,8 @@ règlent pas cette limite ; ils voient la dépense et la limite dans l'onglet «
   ADR-077 (leçons), ADR-093 (limites des missions), ADR-108 (modèle de contrôle), ADR-154 et
   ADR-155 (limite des évaluations), ADR-207 (escalade, routeur, conseiller), ADR-208 à ADR-212
   (fourniture du modèle, alertes, montants payés), ADR-213 (service de décision, D1 à D6),
-  ADR-230 (niveaux du modèle, réglages avancés repliés).
+  ADR-230 (niveaux du modèle, réglages avancés repliés), ADR-257 (contenu suspect gardé
+  pour la suite d'une conversation ou d'une mission).
 - `apps/web/components/admin/llm/` (niveaux : `preset-section.tsx`).
 - `crates/api/src/routes/admin/` (`llm.rs`, `model_supply.rs`, `model_escalation.rs`,
   `decisions.rs`, `embedding.rs`, `memory_settings.rs`, `mission_settings.rs`,

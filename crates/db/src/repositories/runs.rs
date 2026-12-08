@@ -244,6 +244,24 @@ pub async fn list_runs_for_conversation(
     .await
 }
 
+/// Whether a run of `run_id`'s conversation started before it, a
+/// sub-agent's aside (its suspicion is its parent's), was held to a suspect
+/// external content (ADR-213, D6): read by it, or by one before it
+/// (ADR-257). Whatever the company's detection is set to now: what was read
+/// stays read.
+pub async fn earlier_run_suspect(conn: &mut PgConnection, run_id: Uuid) -> sqlx::Result<bool> {
+    sqlx::query_scalar(
+        "select exists (select 1 from agent_runs this \
+         join agent_runs earlier on earlier.conversation_id = this.conversation_id \
+         where this.id = $1 and earlier.parent_run_id is null and earlier.id <> this.id \
+         and earlier.created_at < this.created_at \
+         and (earlier.state->>'externalSuspect' = 'true' or earlier.state ? 'earlierSuspect'))",
+    )
+    .bind(run_id)
+    .fetch_one(conn)
+    .await
+}
+
 /// The user's latest runs, those of sub-agents aside (ADR-098): each is
 /// listed with the run that handed it its task.
 pub async fn list_runs(

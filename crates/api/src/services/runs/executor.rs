@@ -28,6 +28,7 @@ use mimorya_db::repositories::runs::{RunRow, RunStatus};
 use super::approval_notice::ApprovalNotifier;
 use super::context::{build_run_tools, recall_memories};
 use super::db_ports::{RunScope, engine_ports};
+use super::earlier_suspect::earlier_suspect;
 use super::escalation_budget::MonthlyBudget;
 use super::events::record_run_event;
 use super::fence::{LeaseFence, lost};
@@ -219,6 +220,7 @@ impl RunExecutor {
                     recall_memories(&self.db, &self.embeddings, access, &actor, wanted, run.id)
                         .await?;
                 let evidence = self.earlier_sources(access, run).await?;
+                let earlier_suspect = earlier_suspect(&self.db, run).await?;
                 runtime
                     .start(StartInput {
                         system: start.system,
@@ -228,6 +230,7 @@ impl RunExecutor {
                         evidence,
                         decided: start.decided,
                         skills_shown: start.shown,
+                        earlier_suspect,
                     })
                     .await?;
             }

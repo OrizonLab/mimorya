@@ -57,7 +57,13 @@ La raison de la demande s'affiche sous la carte, par exemple :
 - « Validation demandée : cette demande a lu un contenu externe qui contient, ou peut
   contenir, des instructions destinées à l’IA » ou « … · Contenu externe suspect lu pendant
   cette demande » :
-  la demande a lu un contenu qui semble vouloir donner des ordres à l'assistant.
+  la demande a lu un contenu qui semble vouloir donner des ordres à l'assistant ;
+- « Validation demandée : cette conversation a lu plus tôt un contenu externe… » ou « … ·
+  Contenu externe suspect lu plus tôt dans cette conversation » : une demande précédente de
+  la même conversation a lu un tel contenu, que sa réponse a pu reprendre. Chaque action de
+  la suite de cette conversation attend une validation ; une nouvelle conversation repart
+  sans. Pour une mission, la raison dit « cette mission a lu plus tôt » ou « … dans cette
+  mission » : une de ses étapes précédentes l'a lu.
 
 Une demande dont une action attend une validation est en pause, et sa conversation reste
 bloquée jusqu'à la décision.
@@ -235,4 +241,4 @@ sont pas. » Quand rien n'attend, elle affiche
   (auteur d'une tâche planifiée prévenu), ADR-094 (e-mails choisis), ADR-100 (compétences
   proposées par l'assistant), ADR-129, ADR-136 et ADR-141 (validations dans les
   messageries), ADR-213 (service de décision, D5 et D6), ADR-252 (raison dite dans les
-  messageries).
+  messageries), ADR-257 (contenu suspect lu plus tôt dans la conversation ou la mission).

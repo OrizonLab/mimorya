@@ -15558,7 +15558,8 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
 
 - **Statut** : accepté (2026-11-19), D0 livré le 2026-11-20, D1 à D6 le 2026-11-20, D7 inscrit à la feuille de route · s'appuie sur ADR-024 (modèle par entreprise),
   ADR-207 (routeur en amont, dont il remplace le classement), ADR-208 à ADR-212
-  (fourniture du modèle et montant payé).
+  (fourniture du modèle et montant payé) · D6 complété par ADR-257 (soupçon gardé pour la
+  suite d'une conversation ou d'une mission).
 - **Contexte** : le moteur et plusieurs fonctionnalités ont besoin de jugements courts et
   typés (oui ou non, une option parmi plusieurs, un niveau sur une échelle) : choisir le
   niveau du modèle, les compétences à charger, ne pas mémoriser une donnée sensible,
@@ -15922,7 +15923,8 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
     proposition si elle contient des données sensibles) ; le tour suivant d'une
     conversation repart d'un point de reprise neuf, non suspect, son historique rejouant
     pourtant la réponse du run suspect ; l'étape suivante d'une mission de même, depuis
-    le point d'étape que le modèle a écrit ; une évaluation de compétence, dont les
+    le point d'étape que le modèle a écrit (levée par ADR-257 : ce tour et cette étape
+    partent suspects) ; une évaluation de compétence, dont les
     actions ne partent jamais, ne demande pas la détection (ses outils ne font que lire) ;
   - **ce n'est pas une protection absolue** : une instruction placée après le début lu,
     tournée pour passer ou dans une langue que le moteur lit mal peut échapper à la
@@ -19685,3 +19687,82 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - `apps/web/e2e/conversation-summary.spec.ts` : deux conversations du serveur des
     tests (`e2e_server/summaries.rs`, Rivage et Falaise) disent en tête que leurs
     messages anciens ont été supprimés, et leur note ce que leur résumé ne reflète plus.
+
+## ADR-257 — Un contenu externe suspect garde la suite de sa conversation sous validation
+
+- **Statut** : accepté (2026-12-08) · complète ADR-213 (D6), dont il lève une limite
+  assumée ; s'appuie sur ADR-089 (missions), ADR-145 (résumé d'une conversation) et
+  ADR-252 (raison dite dans les messageries)
+- **Contexte** : depuis ADR-213 (D6), un run qui lit un contenu externe signalé comme
+  portant des instructions destinées à l'IA, ou que la détection n'a pas pu lire, devient
+  suspect : chaque action à effet qui suit attend une validation. Le soupçon restait dans
+  le point de reprise de ce run. Le tour suivant de la conversation repartait d'un point
+  de reprise neuf, non suspect, alors que son historique rejoue la réponse du run
+  suspect, qui a pu reprendre les instructions lues ; l'étape suivante d'une mission de
+  même, depuis le point d'étape que le modèle a écrit. Une instruction cachée pouvait
+  ainsi attendre un tour pour faire agir l'assistant sans validation.
+- **Décision** :
+  - **le soupçon passe au run suivant** : un run qui démarre dans une conversation dont
+    un run précédent a été suspect part suspect (`earlier_suspect`, gardé dans son point
+    de reprise dès son départ). La plateforme le lit au départ du run
+    (`services/runs/earlier_suspect.rs`, `earlier_run_suspect` dans
+    `db/src/repositories/runs.rs`) : un run de la même conversation, créé avant lui, hors
+    sous-agents (leur soupçon est déjà celui de leur parent), dont le point de reprise dit
+    `externalSuspect` ou `earlierSuspect`. Le soupçon se transmet ainsi de tour en tour.
+    Les étapes d'une mission partageant sa conversation, la règle est la même ;
+  - **quel que soit le réglage de la détection** : ce qui a été lu reste lu. Une
+    entreprise qui passe D6 en observation ou le désactive ne lève pas le soupçon d'une
+    conversation déjà suspecte ; rien n'est demandé au service de décision pour le
+    reporter ;
+  - **le même effet que D6** : chaque action à effet attend une validation, une action
+    déjà mise en validation le disant dans sa raison ; rien n'est levé (un refus reste un
+    refus) ; les lectures et les brouillons passent ; seuls les contenus que la détection
+    signale passent derrière l'avertissement au modèle ;
+  - **la raison dit d'où vient le soupçon**, et la plus longue tient dans les 300
+    caractères qu'une messagerie montre (ADR-252), signaux de D5 compris :
+    - seule : « Validation demandée : cette conversation a lu plus tôt un contenu externe
+      qui contient, ou peut contenir, des instructions destinées à l’IA », ou « cette
+      mission a lu plus tôt » pour l'étape d'une mission ;
+    - après une raison : « … · Contenu externe suspect lu plus tôt dans cette
+      conversation », ou « … dans cette mission » ;
+    - un contenu que le run lit lui-même le dit d'abord (« … pendant cette demande ») ;
+  - **une autre conversation repart sans** : le soupçon tient à la conversation, dont
+    l'historique peut porter le contenu ; qui veut repartir sans validation en ouvre une
+    autre. Le manuel le dit (« Validations »).
+- **Ce qui ne change pas** : la détection, ses réglages et son coût (ADR-213) ; un
+  sous-agent rend son parent suspect ; une évaluation de compétence ne lit aucune
+  conversation.
+- **Écartés** :
+  - une marque sur la conversation : une écriture de plus à la fin de chaque run, à tenir
+    à la purge ; le point de reprise de chaque run porte déjà le soupçon, et un run
+    supprimé par la purge d'ADR-256 part avec les messages qui pouvaient porter le contenu
+    (un run suivant qui l'a reçu le garde) ;
+  - ne reporter le soupçon que tant que la détection est active : un réglage lèverait ce
+    qui a été lu ;
+  - ne le reporter qu'aux tours dont l'historique rejoue encore la réponse suspecte : le
+    résumé de la conversation (ADR-145) peut la reprendre bien après ; la règle serait
+    plus fragile pour un gain faible.
+- **Conséquences** :
+  - une conversation devenue suspecte le reste : chaque action à effet y attend une
+    validation, y compris celles que l'entreprise laisse partir seules ;
+  - une lecture de plus en base au départ de chaque run d'une conversation, sur un index
+    partiel des seuls runs suspects de chaque conversation (`agent_runs_suspect_idx`,
+    migration `0114_suspect_runs.sql`) : elle ne lit pas le point de reprise de chaque run
+    précédent, qui porte l'historique et les résultats d'outils, et ne coûte pas plus à une
+    longue conversation, celle d'une messagerie tenue jusqu'à `/nouvelle` par exemple ;
+  - limites qui demeurent : une mémoire personnelle enregistrée par un run suspect peut
+    revenir dans une autre conversation sans la rendre suspecte (D3 la garde en
+    proposition si elle contient des données sensibles).
+- **Tests** :
+  - `crates/agent/tests/runtime_suspicion_carried.rs` : une action qui partirait seule
+    attend une validation, sa raison disant la conversation ou la mission ; une action
+    déjà mise en validation le dit après sa raison ; un contenu que le run lit lui-même le
+    dit d'abord ; sans soupçon reporté, rien ne change ; repris, le run reste suspect,
+    son point de reprise gardant `earlierSuspect`, et un refus reste un refus ;
+  - `crates/agent/src/runtime/action_guard_tests.rs` : la plus longue raison, soupçon
+    reporté et signaux de D5 compris, tient dans les 300 caractères d'une messagerie ;
+  - `crates/api/tests/decision_injection_carried.rs` (PostgreSQL) : le tour qui suit un
+    tour suspect, puis celui d'après, attendent une validation qui le dit, la détection
+    désactivée et sans rien lui demander, ce dernier par le seul tour qui l'a reçu, celui
+    qui l'a lu ne comptant plus, comme après la purge d'ADR-256 ; une autre conversation
+    n'est pas touchée ; l'étape d'une mission qui suit une étape suspecte le dit de même.

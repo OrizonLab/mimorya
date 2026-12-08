@@ -11,7 +11,7 @@ use uuid::Uuid;
 use super::budget::BudgetLimits;
 use super::escalation::Escalation;
 use super::ports::{AccessSource, EnginePorts, SkillSummary};
-use super::state::{PendingApproval, RunCheckpoint};
+use super::state::{EarlierSuspect, PendingApproval, RunCheckpoint};
 use super::supply::SupplyLimit;
 use super::verification::VerificationReport;
 use mimorya_core::tools::Citation;
@@ -196,4 +196,7 @@ pub struct StartInput {
     /// (ADR-213, D2), kept for its sub-agents; none when the system prompt
     /// lists them.
     pub skills_shown: Vec<SkillSummary>,
+    /// Where an earlier run of its conversation read a suspect external
+    /// content, if one did (ADR-257): it starts held suspect.
+    pub earlier_suspect: Option<EarlierSuspect>,
 }

@@ -60,6 +60,7 @@ impl AgentRuntime {
         let mut state = RunCheckpoint::new(input.system, messages);
         state.evidence = input.evidence;
         state.skills_shown = input.skills_shown;
+        state.earlier_suspect = input.earlier_suspect;
         let events = &self.deps.ports.events;
         let objective = self.config.objective.clone();
         events.emit(RunEvent::RunStarted { objective }).await?;
