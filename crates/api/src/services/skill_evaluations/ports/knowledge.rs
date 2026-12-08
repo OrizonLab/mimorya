@@ -14,7 +14,7 @@ use mimorya_agent::runtime::{
     SkillStore, SkillSummary,
 };
 use mimorya_core::authz::Sensitivity;
-use mimorya_core::documents::DocumentReadFilter;
+use mimorya_core::documents::{DocumentReadFilter, DocumentType};
 use mimorya_core::memory::{MemoryReadFilter, MemoryStatus};
 use mimorya_core::skill_proposals::{ProposalOutcome, SkillProposal};
 use mimorya_db::Database;
@@ -110,9 +110,11 @@ impl DocumentStore for Knowledge {
         &self,
         filter: &DocumentReadFilter,
         query: &str,
+        kind: Option<DocumentType>,
         limit: u32,
     ) -> anyhow::Result<Vec<DocumentHit>> {
-        self.reader().search_documents(filter, query, limit).await
+        let reader = self.reader();
+        reader.search_documents(filter, query, kind, limit).await
     }
 
     async fn read(

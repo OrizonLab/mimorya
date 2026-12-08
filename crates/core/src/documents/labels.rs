@@ -6,12 +6,17 @@
 //! is only proposed, for a person who may write the document at both
 //! levels to apply. Nothing here ever lowers a level by itself.
 
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
 use crate::authz::{Actor, AuthorizationEngine, Sensitivity, Subject};
 
 use super::spaces::{DocumentSpace, can_write_document};
 
-/// A document's type.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// A document's type, read by its stored name (`as_str`), as the agent's
+/// document search asks it (ADR-254).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
 pub enum DocumentType {
     Contract,
     Invoice,
@@ -177,6 +182,16 @@ pub fn can_set_labels(
 mod tests {
     use super::*;
     use Sensitivity::{Confidential, Internal, Public, Restricted};
+
+    #[test]
+    fn each_type_is_read_by_its_stored_name() {
+        for kind in DocumentType::ALL {
+            let read: DocumentType = serde_json::from_value(kind.as_str().into()).unwrap();
+            assert_eq!(read, kind);
+            assert_eq!(DocumentType::parse(kind.as_str()), Some(kind));
+        }
+        assert!(serde_json::from_value::<DocumentType>("Contract".into()).is_err());
+    }
 
     #[test]
     fn the_level_is_the_strictest_reaching_the_threshold_from_the_top() {

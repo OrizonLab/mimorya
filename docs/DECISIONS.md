@@ -15835,7 +15835,8 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
   - aucune donnée personnelle nouvelle : demandes et propositions ne nomment personne,
     suivent le document et son entreprise ; un remplacement abandonne la proposition de
     la version d'avant ;
-  - le type n'est pas encore lu par les outils de l'agent ni par sa recherche ;
+  - le type n'est pas encore lu par les outils de l'agent ni par sa recherche (levée par
+    ADR-254 : les deux outils disent le type réglé, et la recherche peut s'y limiter) ;
   - avec Jev, le titre et les premières pages du document partent chez TypeSafe.
 - **D5, garde-fou des actions sensibles (livré)** :
   - constat : sur la plateforme telle qu'elle est, aucune action qui agit (écriture, envoi,
@@ -19438,3 +19439,58 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   avec un `gh` simulé (issue ouverte, puis commentée quand elle l'est déjà, une PR du
   même titre ignorée ; un groupe sans liste dit, et aucun fichier joué quand aucun
   groupe n'en a) ; le workflow a tourné sur sa propre PR, aux chiffres ci-dessus.
+
+## ADR-254 — Le type d'un document lu par l'assistant
+
+- **Statut** : accepté (2026-12-08) · complète ADR-096 et ADR-213 (D4)
+- **Contexte** : depuis D4, un document déposé peut porter un type (contrat, facture,
+  devis, procédure, compte rendu, rapport, courrier, fiche technique, autre), réglé par
+  une personne qui peut l'écrire, le plus souvent en appliquant ce que son classement
+  propose. Ni `document_search` ni `document_read` ne le lisaient : à « Que disent nos
+  contrats sur le préavis ? », l'assistant cherchait dans tous les documents, et une
+  procédure ou un devis qui parlent de préavis passaient avant un contrat.
+- **Décision** :
+  - chaque passage trouvé par `document_search` et chaque document lu par
+    `document_read` disent le type de leur document (`"type"`, le nom enregistré :
+    `contract`, `invoice`…), `null` s'il n'est pas réglé ;
+  - `document_search` accepte un champ facultatif `type`, l'un de ces neuf noms, décrit
+    au modèle en français ; donné, seuls les documents réglés à ce type sont cherchés.
+    Le filtre s'ajoute à celui du lecteur dans la même sous-requête (`visible`, avant
+    tout classement par les mots ou par le sens) : il ne fait que restreindre, et un
+    document hors de portée n'est jamais classé, quel que soit son type ;
+  - seul compte le type réglé par une personne (`documents.document_type`) : un type
+    seulement proposé par le classement (`document_label_proposals`) ne dit rien à
+    l'assistant, ni ne le fait trouver. Un document sans type réglé n'est pas trouvé par
+    une recherche limitée à un type, « autre » compris ; l'outil le dit au modèle, qui
+    peut chercher sans type ;
+  - un nom de type que la plateforme n'écrit pas est refusé à l'entrée de l'outil
+    (énumération stricte, le type même du domaine, `DocumentType`, lu par son nom
+    enregistré : un type ajouté y est aussitôt cherchable) ; lu de la base, il n'est pas
+    dit (le type est alors `null`).
+- **Ce qui ne change pas** : les droits (`document:read`, filtre du lecteur relu à chaque
+  étape), l'enveloppe des résultats, les citations, la recherche de la mémoire. Aucune
+  donnée nouvelle : le type est déjà gardé avec le document, supprimé avec lui.
+- **Écartés** :
+  - prendre aussi le type proposé : il n'a été validé par personne, et la recherche
+    dépendrait d'un classement que l'entreprise n'a peut-être qu'observé ;
+  - un type parmi plusieurs (une liste) : une demande ne vise presque toujours qu'un
+    type, et l'assistant peut chercher deux fois ;
+  - des noms français dans l'énumération : les noms enregistrés sont ceux de l'API et
+    de l'interface ; leur sens est dit en français dans la description du champ.
+- **Tests** :
+  - `crates/agent/tests/document_tools.rs` : chaque passage et le document lu disent
+    leur type ou `null` ; une recherche limitée aux contrats ne trouve que le contrat
+    lisible, ni le devis, ni le document sans type, ni le contrat d'une autre équipe ;
+    un type inconnu ou mal écrit est refusé à l'entrée ; chaque type se demande par son
+    nom enregistré et est nommé au modèle (`crates/core/src/documents/labels.rs` : chaque
+    type se lit par ce nom) ;
+  - `crates/api/tests/document_types_read.rs` (PostgreSQL) : les types réglés par la
+    route des étiquettes, comme une personne les règle ; Lucas, limité aux contrats,
+    ne trouve que celui de son équipe, jamais celui de l'équipe Sud ni le contrat
+    confidentiel du service technique, ni ses notes que leur classement propose comme
+    contrat (dites sans type par les deux outils) ; Marc, sur tout le service et habilité
+    au confidentiel, trouve les trois et aucun autre type ; un type sans document ne
+    trouve rien ; `document_read` dit le type, ou `null` ;
+  - `crates/db/tests/document_search_types.rs` (PostgreSQL) : par le sens seul, une
+    recherche limitée à un type ne classe que les documents de ce type, jamais celui
+    d'une autre équipe, aussi proche soit-il.

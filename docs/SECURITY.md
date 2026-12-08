@@ -976,7 +976,8 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   effacé si son compte est supprimé, comme celui qui l'a déposé. L'agent n'en lit,
   par `document_search` et `document_read` (ADR-096), que ce que son utilisateur peut
   lire, avec ses droits du moment ; un document hors de portée lui répond comme
-  inexistant, et ses passages lui sont remis comme données. Une suppression n'atteint
+  inexistant, et ses passages lui sont remis comme données. Une recherche limitée à un
+  type ne fait que restreindre ce filtre, dans la même sous-requête (ADR-254). Une suppression n'atteint
   pas les sauvegardes déjà faites (ADR-166), ni l'archive des WAL (ADR-206) : la donnée y
   reste, chiffrée, jusqu'à ce que la conservation fixée par l'exploitant les retire
   (`infra/backup/prune.sh <jours>`, ADR-215) : au plus ce nombre de jours, plus

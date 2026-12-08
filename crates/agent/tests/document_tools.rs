@@ -1,7 +1,8 @@
 //! The document tools (ADR-096), on the demo company: a run finds and reads
 //! the documents its user may read only, through the agent, each found
-//! document cited once; one out of reach answers as absent. Their inputs
-//! are strict and bounded.
+//! document cited once; one out of reach answers as absent. Each says its
+//! document's type, and a search kept to a type finds no other, nor one out
+//! of reach (ADR-254). Their inputs are strict and bounded.
 
 use std::sync::Arc;
 
@@ -9,7 +10,7 @@ use mimorya_agent::testing::{DocumentFixture, InMemoryPorts};
 use mimorya_agent::tools::platform::platform_tools;
 use mimorya_core::authz::{Actor, Sensitivity};
 use mimorya_core::demo::{self, unit, user};
-use mimorya_core::documents::DocumentSpace;
+use mimorya_core::documents::{DocumentSpace, DocumentType};
 use mimorya_core::tools::{BoundAuthorization, ToolContext, ToolRef, ToolResult};
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -149,6 +150,75 @@ async fn a_run_finds_and_reads_what_its_user_may_read_only() {
 }
 
 #[tokio::test]
+async fn a_search_kept_to_a_type_finds_no_other_and_each_says_its_type() {
+    let contract = DocumentFixture::new(
+        "Contrat Dupont",
+        &["Entretien de la chaudière : 150 euros."],
+    )
+    .typed(DocumentType::Contract);
+    let quote = DocumentFixture::new(
+        "Devis Martin",
+        &["Remplacement de la chaudière : 4 000 euros."],
+    )
+    .typed(DocumentType::Quote);
+    let untyped = DocumentFixture::new("Notes", &["Chaudière du dépôt à revoir."]);
+    // A contract of the South team, out of Lucas's reach.
+    let south = in_space(
+        "Contrat Sud",
+        DocumentSpace::Unit(unit::TEAM_SOUTH),
+        "Entretien de la chaudière du dépôt Sud.",
+    )
+    .typed(DocumentType::Contract);
+    let all = [contract.clone(), quote.clone(), untyped.clone(), south];
+    let lucas = Harness::new(user::LUCAS, &all);
+
+    let found = lucas
+        .call(
+            "document_search",
+            json!({ "query": "chaudière", "limit": 10 }),
+        )
+        .await;
+    let typed: Vec<(&Value, &Value)> = (found.content.as_array().unwrap().iter())
+        .map(|hit| (&hit["document"], &hit["type"]))
+        .collect();
+    assert_eq!(typed.len(), 3, "{}", found.content);
+    for (id, kind) in [
+        (contract.id, json!("contract")),
+        (quote.id, json!("quote")),
+        (untyped.id, Value::Null),
+    ] {
+        assert!(typed.contains(&(&json!(id), &kind)), "{}", found.content);
+    }
+
+    let contracts = lucas
+        .call(
+            "document_search",
+            json!({ "query": "chaudière", "type": "contract", "limit": 10 }),
+        )
+        .await;
+    let hits = contracts.content.as_array().unwrap();
+    assert_eq!(hits.len(), 1, "{}", contracts.content);
+    assert_eq!(hits[0]["document"], json!(contract.id));
+    assert_eq!(contracts.citations.len(), 1);
+    let letters = lucas
+        .call(
+            "document_search",
+            json!({ "query": "chaudière", "type": "letter" }),
+        )
+        .await;
+    assert_eq!(letters.content, json!([]));
+
+    let read = lucas
+        .call("document_read", json!({ "document": quote.id }))
+        .await;
+    assert_eq!(read.content["type"], "quote");
+    let read = lucas
+        .call("document_read", json!({ "document": untyped.id }))
+        .await;
+    assert_eq!(read.content["type"], Value::Null);
+}
+
+#[tokio::test]
 async fn a_document_of_many_passages_is_read_to_its_end() {
     let articles: Vec<String> = (1..=2100).map(|n| format!("Article {n}.")).collect();
     let articles: Vec<&str> = articles.iter().map(String::as_str).collect();
@@ -183,6 +253,8 @@ fn their_inputs_are_strict_and_bounded() {
         json!({ "query": "purge", "limit": 11 }),
         json!({ "query": "purge", "limit": 0 }),
         json!({ "query": "purge", "scope": "all" }),
+        json!({ "query": "purge", "type": "facture" }),
+        json!({ "query": "purge", "type": "Contract" }),
     ] {
         assert!(search.parse_input(&refused).is_err(), "{refused}");
     }
@@ -197,6 +269,13 @@ fn their_inputs_are_strict_and_bounded() {
         read.parse_input(&json!({ "document": Uuid::new_v4(), "from": 5000 }))
             .is_ok()
     );
+    // Each type is asked by its stored name, and named to the model.
+    let described = search.input_schema()["properties"]["type"].to_string();
+    for kind in DocumentType::ALL {
+        let typed = json!({ "query": "purge", "type": kind.as_str() });
+        assert!(search.parse_input(&typed).is_ok(), "{typed}");
+        assert!(described.contains(kind.as_str()), "{described}");
+    }
     for tool in [search, read] {
         assert_eq!(tool.info().required_permissions, ["document:read"]);
     }

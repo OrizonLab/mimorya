@@ -6,7 +6,7 @@
 
 use async_trait::async_trait;
 use mimorya_agent::runtime::{DocumentExcerpt, DocumentHit, DocumentStore};
-use mimorya_core::documents::DocumentReadFilter;
+use mimorya_core::documents::{DocumentReadFilter, DocumentType};
 use uuid::Uuid;
 
 use super::db_ports::DbPorts;
@@ -17,9 +17,11 @@ impl DocumentStore for DbPorts {
         &self,
         filter: &DocumentReadFilter,
         query: &str,
+        kind: Option<DocumentType>,
         limit: u32,
     ) -> anyhow::Result<Vec<DocumentHit>> {
-        self.reader().search_documents(filter, query, limit).await
+        let reader = self.reader();
+        reader.search_documents(filter, query, kind, limit).await
     }
 
     async fn read(
