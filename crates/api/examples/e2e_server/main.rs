@@ -63,10 +63,12 @@
 //! has since passed (`catalog_updates`, ADR-235),
 //! and the demo company's audit log sealed from the start (`audit_chain`,
 //! ADR-179), and what its model calls cost, by role (`usage_records`,
-//! ADR-207).
+//! ADR-207), and its contact details as controller, recorded as its
+//! operator would (`controller_contact`, ADR-255).
 
 mod audit_chain;
 mod catalog_updates;
+mod controller_contact;
 mod dns_server;
 mod documents;
 mod evaluation_records;
@@ -260,6 +262,8 @@ async fn main() -> anyhow::Result<()> {
     usage_records::leave(&app).await?;
     unreadable_oauth::leave(&app).await?;
     person_renewal::leave(&app).await?;
+    // Before the seal: its audit entry sealed with the rest.
+    controller_contact::leave(&app).await?;
     audit_chain::leave(&app).await?;
     rate_limits::forget().await?;
     let listener = tokio::net::TcpListener::bind(&address).await?;

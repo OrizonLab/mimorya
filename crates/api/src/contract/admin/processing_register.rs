@@ -59,12 +59,29 @@ pub struct RegisterActivity {
     pub notes: Vec<String>,
 }
 
+/// The controller's contact details, as its operator recorded them
+/// (ADR-244, ADR-255).
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ControllerContactView {
+    pub legal_name: String,
+    pub address: String,
+    pub contact: String,
+    /// Its representative in the Union, if it has one.
+    pub representative: Option<String>,
+    /// Its data protection officer, if it designated one.
+    pub protection_officer: Option<String>,
+}
+
 /// `GET /admin/processing-register`.
 #[derive(Debug, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct ProcessingRegisterView {
     /// The controller: the company's name.
     pub controller: String,
+    /// Its contact details, if its operator recorded them; else they are
+    /// first in `to_complete`.
+    pub contact: Option<ControllerContactView>,
     /// When it was drawn (RFC 3339): it states the settings of that moment.
     pub drawn_at: String,
     pub activities: Vec<RegisterActivity>,

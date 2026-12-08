@@ -26,6 +26,13 @@ L'en-tête « Registre des traitements » nomme le « Responsable du traitement 
 entreprise) et la date à laquelle le registre a été tiré de vos réglages. Il suit chaque
 changement de vos modèles, connecteurs, passerelles et durées de conservation.
 
+Quand l'exploitant de la plateforme a enregistré vos coordonnées d'après votre contrat, la
+carte « Coordonnées du responsable du traitement » les donne : « Raison sociale »,
+« Adresse », « Contact » et, si vous en avez, « Représentant dans l’Union » et « Délégué à
+la protection des données ». Elle se lit seulement : pour corriger l'une d'elles,
+adressez-vous à l'exploitant, qui la change pour vous. Sans coordonnées enregistrées, la
+carte n'apparaît pas et elles restent dans la liste « À compléter par votre entreprise ».
+
 Suit une carte par traitement :
 
 - « Comptes et connexion » ;
@@ -61,9 +68,10 @@ Viennent enfin deux listes :
 - « Mesures de sécurité » : une description générale, dont le second facteur que l'entreprise
   exige et sa connexion par un fournisseur d'identité ;
 - « À compléter par votre entreprise » : ce que seule l'entreprise peut dire (coordonnées du
-  responsable et de son délégué, coordonnées et contrat de l'exploitant, base légale de chaque
-  traitement, garanties des transferts hors de l'Union européenne, information des personnes,
-  analyse d'impact, conservation de ce qu'elle exporte).
+  responsable et de son délégué, tant que l'exploitant ne les a pas enregistrées, coordonnées
+  et contrat de l'exploitant, base légale de chaque traitement, garanties des transferts hors
+  de l'Union européenne, information des personnes, analyse d'impact, conservation de ce
+  qu'elle exporte).
 
 ## Les localisations
 
@@ -98,7 +106,9 @@ Un destinataire est nommé là où vont les données maintenant :
   journal existe ;
 - le relais d'e-mails de l'exploitant, quand la plateforme envoie des e-mails.
 
-Le registre ne contient jamais de clé, de jeton ni d'adresse e-mail.
+Hors les coordonnées que l'exploitant a enregistrées pour vous (dont le contact et le
+délégué, qui peuvent être une adresse e-mail), le registre ne contient jamais de clé, de
+jeton ni d'adresse e-mail.
 
 ## Télécharger le registre
 
@@ -110,7 +120,9 @@ compte une ligne par destinataire de chaque traitement (une seule pour un traite
 destinataire), en colonnes : « Responsable du traitement », « Traitement », « Finalité »,
 « Personnes concernées », « Catégories de données », « Données sensibles », « Destinataire »,
 « Reçoit les données pour », « Localisation », « Choisi par », « Durées de conservation » et
-« Remarques ». Les mesures de sécurité et la liste à compléter restent à l'écran.
+« Remarques ». La colonne « Responsable du traitement » donne le nom de l'entreprise, suivi,
+une par ligne dans la même cellule, de ses coordonnées quand l'exploitant les a enregistrées.
+Les mesures de sécurité et la liste à compléter restent à l'écran.
 
 ## Bon à savoir
 
@@ -138,7 +150,8 @@ destinataire), en colonnes : « Responsable du traitement », « Traitement », 
 
 - ADR-217 (registre tiré des réglages), ADR-218 (écran et téléchargement), ADR-220 (ce que
   garde un connecteur désactivé), ADR-242 (ce que garde une passerelle désactivée),
-  ADR-245 (temps gagné).
+  ADR-244 (coordonnées enregistrées par l'exploitant), ADR-245 (temps gagné), ADR-255
+  (coordonnées montrées dans le registre de l'entreprise).
 - `apps/web/components/admin/register/`.
 - `crates/api/src/routes/admin/processing_register.rs`,
   `crates/api/src/services/admin/processing_register/`,

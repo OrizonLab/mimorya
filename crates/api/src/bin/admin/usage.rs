@@ -72,7 +72,8 @@ Commandes :
   set-company-contact
                    enregistre les coordonnées du responsable du traitement d’une
                    entreprise, telles que votre contrat les donne ; remplace les
-                   précédentes, une option facultative omise étant retirée
+                   précédentes, une option facultative omise étant retirée ;
+                   l’entreprise les lit dans son registre des traitements
                      --slug <sigle>  --legal-name <raison sociale>  --address <adresse>
                      --contact <adresse e-mail ou téléphone>
                      [--representative <représentant>]  [--protection-officer <délégué>]

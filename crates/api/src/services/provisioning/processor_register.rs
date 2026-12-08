@@ -9,11 +9,8 @@ use std::sync::Arc;
 
 use mimorya_agent::llm::{PriceTable, create_provider};
 use mimorya_core::DomainError;
-use mimorya_core::processing_register::{
-    ControllerContact, ProcessorRecord, processor_record, register,
-};
+use mimorya_core::processing_register::{ProcessorRecord, processor_record, register};
 use mimorya_db::Database;
-use mimorya_db::repositories::controller_contacts::controller_contact;
 use mimorya_db::repositories::tenants::{all_tenant_ids, tenant_identity};
 use uuid::Uuid;
 
@@ -121,22 +118,15 @@ async fn company_record(
 ) -> anyhow::Result<Option<CompanyRecord>> {
     let mut tx = sources.db.begin(tenant_id).await?;
     let identity = tenant_identity(&mut tx, tenant_id).await?;
-    let contact = controller_contact(&mut tx).await?;
     tx.commit().await?;
     let Some((slug, name, status)) = identity else {
         return Ok(None);
     };
+    // Its contact details read with its settings.
     let facts = register_facts(sources, tenant_id, name).await?;
-    let contact = contact.map(|row| ControllerContact {
-        legal_name: row.legal_name,
-        address: row.address,
-        contact: row.contact,
-        representative: row.representative,
-        protection_officer: row.protection_officer,
-    });
     Ok(Some(CompanyRecord {
         slug,
         suspended: status == "suspended",
-        record: processor_record(register(&facts), contact),
+        record: processor_record(register(&facts)),
     }))
 }

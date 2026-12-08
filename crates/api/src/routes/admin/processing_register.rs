@@ -4,12 +4,12 @@
 use axum::Json;
 use axum::extract::State;
 use chrono::Utc;
-use mimorya_core::processing_register::{Activity, ChosenBy, Place, Recipient};
+use mimorya_core::processing_register::{Activity, ChosenBy, ControllerContact, Place, Recipient};
 
 use crate::app::AppState;
 use crate::contract::admin::{
-    ProcessingRegisterView, RecipientChoiceView, RecipientPlaceView, RegisterActivity,
-    RegisterRecipient,
+    ControllerContactView, ProcessingRegisterView, RecipientChoiceView, RecipientPlaceView,
+    RegisterActivity, RegisterRecipient,
 };
 use crate::http::{ApiResult, iso};
 use crate::plugins::Auth;
@@ -30,11 +30,22 @@ pub async fn show(
     let register = processing_register(sources, &access).await?;
     Ok(Json(ProcessingRegisterView {
         controller: register.controller,
+        contact: register.contact.map(contact),
         drawn_at: iso(&Utc::now()),
         activities: register.activities.into_iter().map(activity).collect(),
         measures: register.measures,
         to_complete: register.to_complete.into_iter().map(String::from).collect(),
     }))
+}
+
+fn contact(contact: ControllerContact) -> ControllerContactView {
+    ControllerContactView {
+        legal_name: contact.legal_name,
+        address: contact.address,
+        contact: contact.contact,
+        representative: contact.representative,
+        protection_officer: contact.protection_officer,
+    }
 }
 
 fn activity(activity: Activity) -> RegisterActivity {

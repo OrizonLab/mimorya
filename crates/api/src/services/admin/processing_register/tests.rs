@@ -52,6 +52,7 @@ fn placed(service: ModelService) -> (String, Place) {
         mail_relay: None,
         retention: Vec::new(),
         second_factor: Requirement::Optional,
+        contact: None,
     };
     let register = register(&facts);
     let assistance = register

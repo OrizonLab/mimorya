@@ -4,8 +4,10 @@
 //! stored nowhere. A model is named where the company's data go now: the
 //! one its runs resolve to, the operator's on its key when its formula
 //! supplies it (ADR-208), at the server the operator set for it if any,
-//! nothing for a choice that cannot be used. The operator's record as
-//! processor is drawn from the same settings (ADR-244).
+//! nothing for a choice that cannot be used. The contact details its
+//! operator recorded are read with them, shown to the company (ADR-255).
+//! The operator's record as processor is drawn from the same settings
+//! (ADR-244).
 
 mod reading;
 
@@ -14,13 +16,14 @@ mod tests;
 
 use mimorya_core::identity_providers::ProviderKind;
 use mimorya_core::processing_register::{
-    IdentityFact, MailRelay, Register, RegisterFacts, register,
+    ControllerContact, IdentityFact, MailRelay, Register, RegisterFacts, register,
 };
 use mimorya_core::retention::RetentionKind;
 use mimorya_core::second_factor::Requirement;
 use mimorya_db::Database;
 use mimorya_db::repositories::bearer_tokens::{TokenTable, count_tokens};
 use mimorya_db::repositories::connectors::list_connector_instances;
+use mimorya_db::repositories::controller_contacts::controller_contact;
 use mimorya_db::repositories::decision_settings::decision_usages;
 use mimorya_db::repositories::embedding_settings::get_embedding_settings;
 use mimorya_db::repositories::identity_providers::list_identity_providers;
@@ -98,6 +101,7 @@ pub(crate) async fn register_facts(
     // Read with the rest: the model the embedder serves must be the one
     // stored now.
     let embedding_row = get_embedding_settings(&mut tx).await?;
+    let contact = controller_contact(&mut tx).await?;
     tx.commit().await?;
 
     let runs_model = match &models.runs {
@@ -156,5 +160,12 @@ pub(crate) async fn register_facts(
             .as_deref()
             .and_then(Requirement::parse)
             .unwrap_or_default(),
+        contact: contact.map(|row| ControllerContact {
+            legal_name: row.legal_name,
+            address: row.address,
+            contact: row.contact,
+            representative: row.representative,
+            protection_officer: row.protection_officer,
+        }),
     })
 }

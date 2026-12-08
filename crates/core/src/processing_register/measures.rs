@@ -50,10 +50,14 @@ fn second_factor(requirement: Requirement) -> &'static str {
     }
 }
 
-/// What only the company, controller of the processing, can say.
-pub(super) const TO_COMPLETE: [&str; 7] = [
-    "Coordonnées du responsable du traitement, de son représentant et de son délégué à la \
-     protection des données",
+/// The controller's contact details, to complete until its operator
+/// records them (ADR-244, ADR-255).
+pub(super) const CONTROLLER_CONTACT: &str = "Coordonnées du responsable du traitement, de son \
+     représentant et de son délégué à la protection des données";
+
+/// What only the company, controller of the processing, can say, its
+/// contact details aside.
+const TO_COMPLETE: [&str; 6] = [
     "Coordonnées de l’exploitant de la plateforme, sous-traitant qui héberge les données et \
      leurs sauvegardes, et son contrat (article 28)",
     "Base légale de chaque traitement (contrat de travail, intérêt légitime, obligation \
@@ -64,3 +68,10 @@ pub(super) const TO_COMPLETE: [&str; 7] = [
     "Conservation des données que l’entreprise exporte (journal d’audit dans son SIEM, \
      exports personnels)",
 ];
+
+/// What the company completes: its contact details first, unless its
+/// operator recorded them, `contact_recorded`.
+pub(super) fn to_complete(contact_recorded: bool) -> Vec<&'static str> {
+    let contact = (!contact_recorded).then_some(CONTROLLER_CONTACT);
+    contact.into_iter().chain(TO_COMPLETE).collect()
+}

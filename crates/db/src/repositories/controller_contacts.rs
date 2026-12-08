@@ -1,7 +1,8 @@
 //! The controller's contact details of a company, as its operator records
 //! them for its own register as processor (RGPD art. 30, 2, ADR-244): read
 //! and written in the company's own transaction, under its row-level
-//! security. No route of the application reaches them.
+//! security. No route of the application writes them; the company's own
+//! register reads them (ADR-255).
 
 use chrono::{DateTime, Utc};
 use sqlx::PgConnection;

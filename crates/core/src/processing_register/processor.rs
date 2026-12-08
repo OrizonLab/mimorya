@@ -45,8 +45,9 @@ pub const PROCESSOR_TO_COMPLETE: [&str; 4] = [
      l’entreprise vous a données pour les siens",
 ];
 
-/// The operator's record for the company whose register is `register`.
-pub fn processor_record(register: Register, contact: Option<ControllerContact>) -> ProcessorRecord {
+/// The operator's record for the company whose register is `register`,
+/// with the contact details it names.
+pub fn processor_record(register: Register) -> ProcessorRecord {
     let recipients: Vec<&Recipient> = register
         .activities
         .iter()
@@ -54,7 +55,7 @@ pub fn processor_record(register: Register, contact: Option<ControllerContact>) 
         .collect();
     ProcessorRecord {
         controller: register.controller,
-        contact,
+        contact: register.contact,
         categories: register
             .activities
             .iter()
