@@ -269,12 +269,25 @@ fn their_inputs_are_strict_and_bounded() {
         read.parse_input(&json!({ "document": Uuid::new_v4(), "from": 5000 }))
             .is_ok()
     );
-    // Each type is asked by its stored name, and named to the model.
-    let described = search.input_schema()["properties"]["type"].to_string();
+    // Each type is asked by its stored name, and described to the model by
+    // what it covers, as the decision service is asked it.
+    let field = &search.input_schema()["properties"]["type"];
+    let described = field["description"].as_str().unwrap();
+    assert!(described.starts_with("Ne chercher que dans les documents de ce type : "));
+    // What the model is told of documents no person typed.
+    assert!(described.ends_with(
+        "Seuls les documents dont une personne a réglé le type sont alors cherchés ; sans ce \
+         champ, tous"
+    ));
+    // Within the sentence, each meaning opens in lower case.
+    assert!(described.contains("contract (contrat, avenant, conditions générales ou accord"));
+    assert!(described.contains("other (aucun des types précédents)"));
+    let lowered = described.to_lowercase();
     for kind in DocumentType::ALL {
         let typed = json!({ "query": "purge", "type": kind.as_str() });
         assert!(search.parse_input(&typed).is_ok(), "{typed}");
-        assert!(described.contains(kind.as_str()), "{described}");
+        let meaning = format!("{} ({})", kind.as_str(), kind.description());
+        assert!(lowered.contains(&meaning.to_lowercase()), "{described}");
     }
     for tool in [search, read] {
         assert_eq!(tool.info().required_permissions, ["document:read"]);
