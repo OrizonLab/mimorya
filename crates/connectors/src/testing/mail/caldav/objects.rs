@@ -1,6 +1,7 @@
 //! What the CalDAV server of the tests does with events created there
 //! (ADR-205): whether it sends invitations itself (its `DAV` header, RFC
-//! 6638), the addresses it knows an account's principal by, and the
+//! 6638), what an account's principal says of what it is asked (its
+//! calendar home, the addresses it is known by, its scheduling Inbox), and the
 //! calendar objects put into an agenda that takes them, each kept as
 //! received; one put over another with `If-None-Match: *` refused. It may
 //! refuse what is put with a status, or keep it and never answer.
@@ -11,7 +12,7 @@ use std::time::Duration;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 
-use super::answers::WORK_PATH;
+use super::answers::{SHARED_PATH, WORK_PATH};
 use super::{AGENDA_PATH, CalDavBehaviour};
 
 /// A calendar object put on the server, as received.
@@ -46,8 +47,32 @@ pub fn options(behaviour: CalDavBehaviour) -> Response {
     (StatusCode::OK, headers).into_response()
 }
 
+/// What the principal of `username` says of the properties `asked` (a
+/// `PROPFIND`) names: its calendar `home`, its addresses, its scheduling
+/// Inbox; nothing else.
+pub fn principal_properties(
+    behaviour: CalDavBehaviour,
+    username: &str,
+    home: &str,
+    asked: &str,
+) -> String {
+    let mut said = String::new();
+    if asked.contains("calendar-home-set") {
+        said.push_str(&format!(
+            "<c:calendar-home-set><d:href>{home}</d:href></c:calendar-home-set>"
+        ));
+    }
+    if asked.contains("calendar-user-address-set") {
+        said.push_str(&principal_addresses(behaviour, username));
+    }
+    if asked.contains("schedule-inbox-URL") {
+        said.push_str(&scheduling_inbox(behaviour));
+    }
+    said
+}
+
 /// The addresses of the principal of `username`, as a property.
-pub fn principal_addresses(behaviour: CalDavBehaviour, username: &str) -> String {
+fn principal_addresses(behaviour: CalDavBehaviour, username: &str) -> String {
     let addresses: Vec<String> = match behaviour {
         CalDavBehaviour::Addresses(given) => given.iter().map(|a| (*a).to_string()).collect(),
         _ => vec!["/dav/principals/paul/".into(), format!("mailto:{username}")],
@@ -61,7 +86,7 @@ pub fn principal_addresses(behaviour: CalDavBehaviour, username: &str) -> String
 
 /// The principal's scheduling Inbox, as a property, when the server names
 /// a default agenda.
-pub fn scheduling_inbox(behaviour: CalDavBehaviour) -> String {
+fn scheduling_inbox(behaviour: CalDavBehaviour) -> String {
     match behaviour {
         CalDavBehaviour::DefaultAgenda(inbox, _) => {
             format!("<c:schedule-inbox-URL><d:href>{inbox}</d:href></c:schedule-inbox-URL>")
@@ -82,6 +107,7 @@ fn in_agenda(behaviour: CalDavBehaviour, path: &str) -> bool {
             inside("/dav/")
         }
         CalDavBehaviour::DefaultAgenda(..) => inside(AGENDA_PATH) || inside(WORK_PATH),
+        CalDavBehaviour::SharedFirst(_) => inside(AGENDA_PATH) || inside(SHARED_PATH),
         _ => inside(AGENDA_PATH),
     }
 }

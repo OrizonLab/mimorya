@@ -1,6 +1,7 @@
 //! What the CalDAV server of the tests answers (ADR-205): a multi-status of
 //! responses, its calendar home and the agendas it lists, each with what
-//! the account may do there, and the events it holds.
+//! the account may do there and, where it says, who owns it, and the
+//! events it holds.
 
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
@@ -18,10 +19,19 @@ pub const ELSEWHERE_AGENDAS: [&str; 3] = [
 pub const READ_ONLY_PATH: &str = "/dav/calendars/paul/anniversaires/";
 /// The agenda listed after « Personnel », when the server names a default.
 pub const WORK_PATH: &str = "/dav/calendars/paul/travail/";
+/// An agenda of events another principal shares, listed first when the
+/// server lists one.
+pub const SHARED_PATH: &str = "/dav/calendars/paul/equipe/";
+/// The account's principal, as the server names it.
+pub const PRINCIPAL_PATH: &str = "/dav/principals/paul/";
 /// The principal's scheduling Inbox, when the server names a default.
 pub const INBOX_PATH: &str = "/dav/inbox/paul/";
 /// An Inbox that never answers, when the principal names it.
 pub const SILENT_INBOX_PATH: &str = "/dav/inbox/silent/";
+/// An Inbox the principal names only after `PRINCIPAL_DELAY`.
+pub const LATE_INBOX_PATH: &str = "/dav/inbox/late/";
+/// How long the principal takes to name `LATE_INBOX_PATH`.
+pub const PRINCIPAL_DELAY: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// What the account may do in an agenda: read it, or also write there.
 #[derive(Clone, Copy)]
@@ -67,6 +77,13 @@ pub fn listing(behaviour: CalDavBehaviour) -> String {
             personal(Rights::Write),
         ],
         CalDavBehaviour::ReadOnly => vec![personal(Rights::Read)],
+        CalDavBehaviour::SharedFirst(owner) => vec![
+            owned(
+                agenda(SHARED_PATH, "Équipe", "VEVENT", Rights::Write),
+                owner,
+            ),
+            owned(personal(Rights::Write), PRINCIPAL_PATH),
+        ],
         CalDavBehaviour::DefaultAgenda(..) => vec![
             agenda(READ_ONLY_PATH, "Anniversaires", "VEVENT", Rights::Read),
             personal(Rights::Write),
@@ -110,6 +127,12 @@ pub fn agenda(href: &str, name: &str, component: &str, rights: Rights) -> String
              <d:current-user-privilege-set>{privileges}</d:current-user-privilege-set>"
         ),
     )
+}
+
+/// `agenda` naming `owner` as the principal owning it (RFC 3744).
+fn owned(agenda: String, owner: &str) -> String {
+    let named = format!("<d:prop><d:owner><d:href>{owner}</d:href></d:owner>");
+    agenda.replacen("<d:prop>", &named, 1)
 }
 
 /// Each event as a calendar object, its text escaped for XML.

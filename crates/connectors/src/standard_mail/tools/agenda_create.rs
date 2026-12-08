@@ -2,7 +2,8 @@
 //! CalDAV server and with the account the person the run serves linked,
 //! the event they validated, in the agenda their server takes new events
 //! in by default (RFC 6638) when it is one where the account may add
-//! them, or else the first such agenda: its subject, start and length,
+//! them, or else the first such agenda they own, or else the first such
+//! agenda: its subject, start and length,
 //! place, text and attendees,
 //! exactly as shown to them. Its attendees are invited by the server
 //! itself (RFC 6638), from an address it knows the account by; a server
@@ -32,8 +33,8 @@ use crate::delegated::shape::bounded;
 use crate::outbound::{CONNECTOR_USE, Cause, TOO_SLOW};
 use crate::standard_mail::CREDENTIALS_REFUSED;
 use crate::standard_mail::caldav::{
-    CalDav, Discovered, NO_ORGANIZER, NO_SCHEDULING, Stamped, Unmade, calendar_object, chosen,
-    default_agenda, discover, organizer, put, schedules, written_as_is,
+    CalDav, Discovered, NO_ORGANIZER, NO_SCHEDULING, Principal, Stamped, Unmade, Wanted,
+    calendar_object, chosen, default_agenda, discover, organizer, put, schedules, written_as_is,
 };
 
 /// What a person with no agenda taking new events is told.
@@ -159,20 +160,28 @@ impl MailCalendarEventCreate {
         };
         // The server's default is asked only where there is a choice.
         let choice = agendas.iter().filter(|agenda| agenda.takes_events).count() > 1;
-        let default = match (choice, principal.as_ref()) {
-            (true, Some(principal)) => {
+        let inviting = !input.attendees.is_empty();
+        let mut asked = principal.clone().map(Principal::new);
+        let default = match (choice, asked.as_mut()) {
+            (true, Some(asked)) => {
+                // Both its Inbox and its addresses wanted: the principal is
+                // asked them at once, and waited for whole, as the
+                // attendees need it; the patience is the Inbox's.
+                if inviting {
+                    asked.ask(&dav, Wanted::BOTH).await;
+                }
                 let patience = default_patience(self.reach.call_timeout, started.elapsed());
-                default_agenda(&dav, principal, patience).await
+                default_agenda(&dav, asked, patience).await
             }
             _ => None,
         };
-        let Some(agenda) = chosen(agendas, default.as_ref()) else {
+        let Some(agenda) = chosen(agendas, default.as_ref(), principal.as_ref()) else {
             return Err(nothing_created(NO_WRITABLE_AGENDA));
         };
-        let organizer = match input.attendees.is_empty() {
-            true => None,
-            false => {
-                let invited = invites(&dav, &agenda.url, principal.as_ref(), sender(&account));
+        let organizer = match inviting {
+            false => None,
+            true => {
+                let invited = invites(&dav, &agenda.url, asked.as_mut(), sender(&account));
                 match invited.await {
                     Ok(Ok(organizer)) => Some(organizer),
                     Ok(Err(why)) => {
@@ -219,7 +228,7 @@ fn default_patience(call: Duration, spent: Duration) -> Duration {
 async fn invites(
     dav: &CalDav<'_>,
     agenda: &Url,
-    principal: Option<&Url>,
+    principal: Option<&mut Principal>,
     sender: Option<&str>,
 ) -> Result<Result<String, &'static str>, Cause> {
     if !schedules(dav, agenda).await? {
@@ -228,7 +237,8 @@ async fn invites(
     let Some(principal) = principal else {
         return Ok(Err(NO_ORGANIZER));
     };
-    Ok(organizer(dav, principal, sender).await?.ok_or(NO_ORGANIZER))
+    let addresses = principal.addresses(dav).await?;
+    Ok(organizer(&addresses, sender).ok_or(NO_ORGANIZER))
 }
 
 /// The address of a new object named `uid` in `agenda`, a collection

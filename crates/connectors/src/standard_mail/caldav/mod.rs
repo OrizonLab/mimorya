@@ -4,14 +4,16 @@
 //! (`report`), what the server answers (`xml`) and the events it holds
 //! (`ical`), when they start, end and last (`time`); an event written
 //! (`write`) and created there (`create`), in the agenda the server names
-//! for new events (`default`); and an account checked against it when a
-//! person links it.
+//! for new events, or else one the person owns (`default`), their
+//! principal asked once for what that needs (`principal`); and an account
+//! checked against it when a person links it.
 
 mod agendas;
 mod client;
 mod create;
 mod default;
 mod ical;
+mod principal;
 mod report;
 mod time;
 mod write;
@@ -26,6 +28,7 @@ pub use create::{
 };
 pub use default::{chosen, default_agenda};
 pub use ical::{Event, Person, When};
+pub use principal::{Principal, Wanted};
 pub use report::agenda_events;
 pub use time::in_zone;
 pub use write::{Stamped, calendar_object, written_as_is};
