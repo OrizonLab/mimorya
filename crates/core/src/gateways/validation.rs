@@ -3,8 +3,9 @@
 //! outside the company and can be undone, whose exact parameters fit whole
 //! in a message (`validated_in_gateway`); any other, in the application,
 //! which shows them whole. How such an action is shown, whatever the
-//! service: its description, its risk, its exact parameters; once settled,
-//! no longer as one to validate, but with what became of it (ADR-147).
+//! service: its description, why it awaits a validation (ADR-252), its
+//! risk, its exact parameters; once settled, no longer as one to validate,
+//! but with what became of it (ADR-147).
 
 use serde_json::Value;
 use uuid::Uuid;
@@ -16,6 +17,9 @@ pub const MAX_ACTION_CHARS: usize = 500;
 /// The most of an action's exact parameters a message shows: beyond, it is
 /// validated in the application, which shows them whole.
 pub const MAX_PARAMETERS_CHARS: usize = 2_500;
+/// The most of why an action awaits a validation a message shows: the
+/// platform writes it, its longest whole (ADR-252, tested in the agent).
+pub const MAX_REASON_CHARS: usize = 300;
 
 /// An action awaiting a person's validation, shown in a messaging service.
 #[derive(Debug, Clone, Copy)]
@@ -23,6 +27,9 @@ pub struct ShownAction<'a> {
     pub approval_id: Uuid,
     /// What the agent says it does.
     pub summary: &'a str,
+    /// Why it awaits a validation, as the platform wrote it: the policy's
+    /// reason, and what the decision service added to it (ADR-213, ADR-252).
+    pub reason: &'a str,
     /// Its risk, as stored (`write`…).
     pub risk: &'a str,
     /// Its exact parameters, as they will be carried out.
@@ -40,6 +47,21 @@ pub fn validated_in_gateway(risk: &str, parameters: &Value) -> bool {
         Some(ToolRisk::Read | ToolRisk::Draft | ToolRisk::Write)
     );
     undone && exact_parameters(parameters).chars().count() <= MAX_PARAMETERS_CHARS
+}
+
+/// Why an action awaits a validation, as a message shows it, unescaped: on
+/// one line, cut at its characters beyond the bound; nothing for a reason
+/// left empty.
+pub fn shown_reason(reason: &str) -> Option<String> {
+    let line = reason.split_whitespace().collect::<Vec<_>>().join(" ");
+    if line.is_empty() {
+        return None;
+    }
+    if line.chars().count() <= MAX_REASON_CHARS {
+        return Some(line);
+    }
+    let cut: String = line.chars().take(MAX_REASON_CHARS - 1).collect();
+    Some(format!("{}…", cut.trim_end()))
 }
 
 /// The exact parameters, as a message shows them: indented JSON.
@@ -143,6 +165,22 @@ mod tests {
         assert!(!validated_in_gateway("inconnu", &small));
         let large = json!({ "body": "x".repeat(MAX_PARAMETERS_CHARS) });
         assert!(!validated_in_gateway("write", &large));
+    }
+
+    #[test]
+    fn a_reason_is_shown_on_one_line_bounded_an_empty_one_not_at_all() {
+        let suspect = "Action modifiant des données · Contenu externe suspect lu pendant \
+                       cette demande";
+        assert_eq!(shown_reason(suspect).as_deref(), Some(suspect));
+        assert_eq!(
+            shown_reason("  Action à impact externe\n\n · montant élevé ").as_deref(),
+            Some("Action à impact externe · montant élevé")
+        );
+        let long = shown_reason(&"mot ".repeat(200)).unwrap();
+        assert!(long.chars().count() <= MAX_REASON_CHARS && long.ends_with('…'));
+        let fenced = shown_reason(&format!("```{}", "x".repeat(400))).unwrap();
+        assert!(!fenced.contains('\n') && fenced.chars().count() == MAX_REASON_CHARS);
+        assert_eq!(shown_reason(" \n "), None);
     }
 
     #[test]

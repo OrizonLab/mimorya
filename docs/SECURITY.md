@@ -178,7 +178,10 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
 - Validations dans Slack (ADR-129) : seule une action de la personne elle-même qui ne
   sort rien de l'entreprise et peut être défaite (lecture, brouillon, modification),
   dont les paramètres exacts tiennent entiers dans un message, s'y montre avec ses
-  paramètres exacts, son risque et deux boutons ; un e-mail envoyé en son nom, une
+  paramètres exacts, son risque, la raison de sa validation et deux boutons ; cette
+  raison, montrée aussi dans Telegram et Teams et dans l'avis au responsable (ADR-252),
+  n'est faite que de textes de la plateforme, jamais d'un mot du modèle, d'un outil ou du
+  moteur de décision, et s'écrit échappée comme le reste ; un e-mail envoyé en son nom, une
   action irréversible ou aux paramètres trop longs se valide dans l'application. Slack
   envoie le bouton pressé à la même adresse, signé comme ses événements (même secret,
   cinq minutes), sans nouvelle exception à l'en-tête du navigateur. Rien n'est décidé

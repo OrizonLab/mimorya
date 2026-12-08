@@ -103,6 +103,7 @@ pub mod time_saved;
 pub mod token_endpoints;
 pub mod usage_records;
 pub mod usage_roles;
+pub mod validation_reasons;
 pub mod value_report;
 
 pub use client::{Client, TestResponse};

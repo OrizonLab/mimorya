@@ -1,22 +1,22 @@
-//! The card the Teams bot shows a pause's actions on (ADR-141): those that
-//! may be validated outside the application (`validated_in_gateway`), as
-//! many as one card holds, each with its description, its risk and its
-//! exact parameters, whole, then its « Valider » and « Refuser » buttons;
-//! once validated, refused, or awaiting nothing more (expired, its request
-//! stopped), an action stays shown, without buttons, no longer as one to
-//! validate, saying what became of it (ADR-147). Every text the
-//! card shows is a run of plain text (`TextRun`), which Teams never reads
-//! as Markdown: nothing the agent wrote reads as markup there. A button
-//! carries its choice and its approval; pressed, Teams sends it back as a
-//! message whose value it is (`card_choice`), with the card it was pressed
-//! on, which the platform keeps.
+//! The card the Teams bot shows a pause's actions on (ADR-141): those that may
+//! be validated outside the application (`validated_in_gateway`), as many as
+//! one card holds, each with its description, why it awaits a validation
+//! (ADR-252), its risk and its exact parameters, whole, then its « Valider »
+//! and « Refuser » buttons; once validated, refused, or awaiting nothing more
+//! (expired, its request stopped), an action stays shown, without buttons, no
+//! longer as one to validate, saying what became of it (ADR-147). Every text
+//! the card shows is a run of plain text (`TextRun`), which Teams never reads
+//! as Markdown: nothing the agent wrote reads as markup there. A button carries
+//! its choice and its approval; pressed, Teams sends it back as a message whose
+//! value it is (`card_choice`), with the card it was pressed on, which the
+//! platform keeps.
 
 use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::gateways::{
     ActionState, MAX_ACTION_CHARS, ShownAction, bounded, exact_parameters, risk_label,
-    validated_in_gateway,
+    shown_reason, validated_in_gateway,
 };
 
 /// The most actions shown on one card.
@@ -53,7 +53,10 @@ pub fn shown_in_card<'a>(
             continue;
         }
         let (summary, _) = bounded(action.summary.trim(), MAX_ACTION_CHARS);
-        let size = summary.chars().count() + exact_parameters(action.parameters).chars().count();
+        let reason = shown_reason(action.reason).unwrap_or_default();
+        let size = summary.chars().count()
+            + reason.chars().count()
+            + exact_parameters(action.parameters).chars().count();
         if shown.len() == MAX_CARD_ACTIONS || chars + size > MAX_CARD_CHARS {
             break;
         }
@@ -64,8 +67,8 @@ pub fn shown_in_card<'a>(
 }
 
 /// The Adaptive Card showing `actions`: each numbered when there are
-/// several, its description (bounded) and its risk, its exact parameters
-/// whole, then its buttons while it is open.
+/// several, its description (bounded), why it awaits a validation and its
+/// risk, its exact parameters whole, then its buttons while it is open.
 pub fn validation_card(actions: &[CardAction]) -> Value {
     let mut body = Vec::new();
     for (i, action) in actions.iter().enumerate() {
@@ -80,6 +83,9 @@ pub fn validation_card(actions: &[CardAction]) -> Value {
             bold(&format!("{} ", state.heading(&number))),
             plain(&summary),
         ]));
+        if let Some(reason) = shown_reason(shown.reason) {
+            body.push(runs(&[bold("Pourquoi : "), plain(&reason)]));
+        }
         body.push(runs(&[
             bold("Risque : "),
             plain(&format!(

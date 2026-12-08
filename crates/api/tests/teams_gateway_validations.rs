@@ -1,10 +1,10 @@
-//! Validations given in Teams (ADR-141): a run started there that pauses
-//! for its author's own validation shows the action on a card, with its
-//! exact parameters and its buttons; pressed, it is decided as its author,
-//! audited so, the card written again without its buttons and the outcome
-//! said in the conversation, and the run goes on. An action decided
-//! meanwhile in the application has its buttons taken off at the next
-//! press, which decides nothing, but never by someone it is not for; one
+//! Validations given in Teams (ADR-141): a run started there that pauses for
+//! its author's own validation shows the action on a card, with why it awaits a
+//! validation (ADR-252), its exact parameters and its buttons; pressed, it is
+//! decided as its author, audited so, the card written again without its
+//! buttons and the outcome said in the conversation, and the run goes on. An
+//! action decided meanwhile in the application has its buttons taken off at the
+//! next press, which decides nothing, but never by someone it is not for; one
 //! expired is said to await nothing more, its card promising no answer.
 
 mod support;
@@ -23,6 +23,7 @@ use support::sso::SSO_DEPLOYMENT;
 use support::teams::{MARC_TEAMS, link_code};
 use support::teams_conversations::{TIME_SAVED, last_said, linked_teams, said_to};
 use support::teams_validations::{asked, buttons, card_text, choice, latest_card, message, press};
+use support::validation_reasons::read_suspect_content;
 
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
@@ -33,9 +34,10 @@ async fn an_action_awaiting_its_author_is_validated_on_its_card() {
     let id = linked_teams(&api, &teams, (&paul, &marc), MARC_TEAMS, user::MARC).await;
     let end = "Planning de INT-2052 appliqué.";
     let (run, approval) = asked(&api, &teams, (id, MARC_TEAMS), end).await;
+    let reason = read_suspect_content(&api, &run).await;
 
-    // The pause: what to do, then the card of the action, its exact
-    // parameters and its buttons.
+    // The pause: what to do, then the card of the action, why it awaits
+    // him, its exact parameters and its buttons.
     assert_eq!(answer(&api).await, 1);
     let pause = latest_card(&teams, MARC_TEAMS.0);
     assert!(
@@ -49,6 +51,8 @@ async fn an_action_awaiting_its_author_is_validated_on_its_card() {
     let card = pause.card.clone().unwrap();
     let shown = card_text(&card);
     assert!(shown.contains("Action à valider : "), "{shown}");
+    let why = format!("Pourquoi : {reason}Risque : ");
+    assert!(shown.contains(&why), "{shown}");
     assert!(
         shown.contains("Paramètres exacts qui seront exécutés"),
         "{shown}"
@@ -92,6 +96,7 @@ async fn an_action_awaiting_its_author_is_validated_on_its_card() {
     let shown = card_text(&card);
     assert!(shown.contains("Validée."), "{shown}");
     assert!(shown.contains("Action : "), "{shown}");
+    assert!(shown.contains(&why), "{shown}");
     assert!(!shown.contains("à valider"), "{shown}");
     assert!(!shown.contains("qui seront exécutés"), "{shown}");
     assert_eq!(listed(&marc, &run).await.unwrap()["status"], "approved");

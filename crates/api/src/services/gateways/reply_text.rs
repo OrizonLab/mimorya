@@ -133,6 +133,7 @@ mod tests {
 
     fn shown(parameters: &serde_json::Value) -> ShownAction<'_> {
         ShownAction {
+            reason: "Action modifiant des données",
             approval_id: uuid::Uuid::new_v4(),
             summary: "Appliquer le planning",
             risk: "write",

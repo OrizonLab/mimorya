@@ -103,6 +103,7 @@ mod tests {
     fn a_notice_names_whom_the_agent_acts_for_in_bold_and_escaped() {
         let parameters = json!({ "proposalId": "p-1" });
         let shown = [ShownAction {
+            reason: "Action modifiant des données",
             approval_id: Uuid::new_v4(),
             summary: "Planifier",
             risk: "write",

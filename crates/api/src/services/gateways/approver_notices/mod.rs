@@ -7,8 +7,8 @@
 //! application (`slack`), a message in their private chat with its Telegram
 //! bot (`telegram`), in their personal conversation with its Teams bot
 //! (`teams`). For whom the agent acts, the actions that may be validated
-//! there with their exact parameters and buttons (ADR-129, ADR-136,
-//! ADR-141), the others to validate in the application. One message per
+//! there with why they await (ADR-252), their exact parameters and buttons
+//! (ADR-129, ADR-136, ADR-141), the others to validate in the application. One message per
 //! run, manager and gateway, by the pass of a process that executes runs,
 //! one at a time (ADR-086), within `NOTIFIED_WITHIN` of the requests. Only
 //! whom may decide them now is told: a manager who lost `approval:decide`
@@ -177,11 +177,13 @@ impl Told<'_> {
     }
 }
 
-/// A request as a message shows it, with its exact parameters.
+/// A request as a message shows it, with why it awaits (ADR-252) and its
+/// exact parameters.
 fn shown_action(request: &GatewayApprovalNotice) -> ShownAction<'_> {
     ShownAction {
         approval_id: request.notice.approval_id,
         summary: &request.action_summary,
+        reason: &request.reason,
         risk: &request.notice.risk,
         parameters: &request.payload,
     }

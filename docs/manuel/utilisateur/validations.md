@@ -213,8 +213,8 @@ sont pas. » Quand rien n'attend, elle affiche
   planifiées, missions et déclencheurs qui attendent ma validation », dans
   [Mon compte](mon-compte.md)).
 - **Depuis une messagerie** : certaines actions se valident aussi depuis Slack, Telegram
-  ou Teams (voir [Messageries instantanées](messageries-instantanees.md)) ; la raison de
-  la demande n'y est montrée que sur cette page.
+  ou Teams (voir [Messageries instantanées](messageries-instantanees.md)) ; chaque action
+  y montre la même raison qu'ici, après « Pourquoi : ».
 
 ## Voir aussi
 
@@ -234,4 +234,5 @@ sont pas. » Quand rien n'attend, elle affiche
   « Validations »), ADR-078 et ADR-079 (absence déclarée par l'administrateur), ADR-082
   (auteur d'une tâche planifiée prévenu), ADR-094 (e-mails choisis), ADR-100 (compétences
   proposées par l'assistant), ADR-129, ADR-136 et ADR-141 (validations dans les
-  messageries), ADR-213 (service de décision, D5 et D6).
+  messageries), ADR-213 (service de décision, D5 et D6), ADR-252 (raison dite dans les
+  messageries).

@@ -43,6 +43,7 @@ pub(super) async fn answer(
             .map(|a| ShownAction {
                 approval_id: a.id,
                 summary: &a.action_summary,
+                reason: &a.reason,
                 risk: &a.risk,
                 parameters: &a.payload,
             })

@@ -15863,7 +15863,7 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
     d'une validation n'est montrée que sur la page « Validations » de l'application :
     les passerelles (Slack, Telegram, Teams) et l'e-mail au responsable montrent
     l'action, son risque et ses paramètres, pas sa raison ; les y montrer est laissé à
-    une étape à part ;
+    une étape à part (faite dans les passerelles par l'ADR-252) ;
   - il ne lève jamais rien : un refus reste un refus, une validation reste une
     validation ; l'autonomie et le PEP décident avant lui ;
   - observé, il est demandé, compté et journalisé, sans effet ; ses réglages sont relus
@@ -19278,3 +19278,74 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
         un mot de passe provisoire, une personne Teams non reliée (le lien offert) et
         l'identité Teams de Marc reliée depuis au compte de Léa n'enregistrent rien, et la
         carte reste telle quelle.
+
+## ADR-252 — La raison d'une validation dite dans les messageries
+
+- **Statut** : accepté (2026-12-08) · complète ADR-129, ADR-130, ADR-136, ADR-137, ADR-141,
+  ADR-142 et ADR-213 (D5, D6)
+- **Contexte** : une action qui attend une validation porte sa raison, écrite par la
+  plateforme : celle de la politique (« Action modifiant des données », « Action à impact
+  externe »…), et ce que le service de décision y ajoute, les signaux du garde-fou des
+  actions (D5 : « destinataire externe », « montant élevé »…) ou le contenu externe suspect
+  lu par la demande (D6). La page « Validations » de l'application la montre ; Slack,
+  Telegram et Teams, où une action peut être validée par son bouton, ne montraient que
+  l'action, son risque et ses paramètres exacts. Une personne qui valide dans une
+  messagerie ne savait donc pas que la demande avait lu des instructions destinées à l'IA,
+  ni ce que le garde-fou avait relevé : c'est pourtant ce qui doit la faire regarder de
+  plus près. ADR-213 l'avait laissé à une étape à part.
+- **Décision** :
+  - **dans Slack, Telegram et Teams**, chaque action montrée avec ses boutons dit pourquoi
+    elle attend une validation, sous sa description, avant son risque :
+    « Pourquoi : » puis la raison enregistrée de la demande, telle quelle, sur une ligne,
+    300 caractères au plus (la plus longue que la plateforme puisse écrire, tous les signaux
+    comptés, en compte 278 ; un test de l'agent vérifie qu'elle tient dans ces 300) ; une raison vide n'ajoute
+    rien. Cela vaut pour la pause écrite à qui la demande sert comme pour l'avis écrit au
+    responsable, et une fois l'action réglée, le message réécrit garde la raison ;
+  - chaque service l'écrit comme le reste de l'action : échappée dans le balisage de
+    Slack et dans le HTML de Telegram, en texte simple sur la carte de Teams, que Teams ne
+    lit jamais comme du Markdown ; elle compte dans ce qu'un message ou une carte tient.
+    Dans Slack, elle s'écrit avant `*Risque :*`, que la réécriture d'une action réglée
+    relit après la dernière occurrence : elle est gardée sans être relue ;
+  - **seul un texte de la plateforme** : la raison n'est faite que de phrases fixes et des
+    libellés des signaux. Ces signaux sont désormais des textes du programme lui-même
+    (`&'static str`, `GuardVerdict::Signals`, `guard_signals`), jamais un mot du moteur
+    de décision, qui ne fait que choisir lesquels sont dits : rien de ce qu'écrivent le
+    modèle, un outil ou un serveur n'entre dans une raison ;
+  - **l'e-mail au responsable ne change pas** : il ne dit ni l'action ni ses paramètres,
+    parce qu'il quitte la plateforme (ADR-060) ; la raison, qui peut dire « données
+    personnelles » ou « montant élevé », n'y entre pas davantage. Le lien mène à
+    « Validations », qui la montre. Une action que la messagerie ne valide pas (envoyée
+    hors de l'entreprise, irréversible, aux paramètres trop longs) y reste comptée
+    seulement : sa raison se lit dans l'application, avec l'action.
+- **Conséquences** :
+  - aucune donnée nouvelle : la raison, un texte de la plateforme sur l'action et non sur
+    une personne, est déjà gardée avec la demande et dans le journal d'audit ; elle est
+    lue en plus pour l'avis au responsable dans une messagerie
+    (`gateway_approval_notices`) ;
+  - les messages d'une pause ou d'un avis s'allongent d'une ligne par action ; une carte de
+    Teams en tient d'autant moins ;
+  - tests :
+    - `crates/core/src/gateways/validation.rs` : une raison montrée sur une ligne, coupée à
+      ses caractères au-delà de la borne, même si elle commence comme un bloc de code ;
+      vide, rien ;
+    - `crates/agent/src/runtime/action_guard_tests.rs` : la raison la plus longue que la
+      plateforme écrit, chaque raison de la politique d'autonomie, puis un contenu suspect
+      lu (D6), puis tous les signaux du garde-fou (D5), dans l'ordre où un appel les
+      rencontre, ou celle d'un garde-fou qui n'a pas pu se prononcer, tient entière dans la
+      borne ;
+    - `crates/core/src/gateways/slack/interactions.rs`,
+      `crates/core/src/gateways/telegram/shown.rs`,
+      `crates/core/src/gateways/teams/card_tests.rs` : la raison sous la description et
+      avant le risque, échappée (Slack, Telegram) ou en texte simple (Teams), gardée une
+      fois l'action réglée, absente si elle est vide ; sur la carte de Teams, comptée dans
+      ce qu'elle tient ;
+    - `crates/api/tests/slack_gateway_validations.rs`,
+      `crates/api/tests/telegram_gateway_validations.rs`,
+      `crates/api/tests/teams_gateway_validations.rs` : la pause d'une demande dont la
+      raison dit un contenu externe suspect (D6, `support/validation_reasons.rs`) montre
+      cette raison, celle que relit l'application, et le message réécrit une fois l'action
+      validée la garde ;
+    - `crates/api/tests/slack_gateway_approver_notices.rs`,
+      `crates/api/tests/telegram_gateway_approver_notices.rs`,
+      `crates/api/tests/teams_gateway_approver_notices.rs` : l'avis au responsable montre
+      la même raison.

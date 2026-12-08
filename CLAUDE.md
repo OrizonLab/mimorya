@@ -79,7 +79,7 @@ Repères à l'intérieur des crates :
   autant qu'il en tient (`shown.rs`), ADR-136, ADR-137, question du temps gagné et ses
   cinq boutons (`time_saved.rs`), ADR-251 ; motifs Markdown lus par chaque
   service et texte trop long coupé, `markdown.rs` ; actions validées hors de
-  l'application et où en est chacune, `validation.rs`, ADR-129, ADR-136, ADR-147 ; bot Teams : déclaration, jeton du
+  l'application, où en est chacune et pourquoi elle attend, `validation.rs`, ADR-129, ADR-136, ADR-147, ADR-252 ; bot Teams : déclaration, jeton du
   Bot Framework vérifié (`token.rs`), activité lue, services Teams de Microsoft, preuve
   d'une personne, texte en Markdown, `teams/`, ADR-138 ; réponse de l'agent écrite dans
   le Markdown de Teams, `teams/markdown.rs`, ADR-140 ; carte des actions à valider, en

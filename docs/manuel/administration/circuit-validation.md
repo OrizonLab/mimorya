@@ -151,8 +151,8 @@ Sinon, les actions des personnes sans responsable habilité sont refusées.
 - **Relance** : la veille de l'échéance, le responsable reçoit une seule relance par
   demande, sans le détail des actions.
 - **Messageries** : si le responsable a relié son compte à l'application Slack, au bot
-  Telegram ou au bot Teams de l'entreprise, il y est aussi prévenu (voir
-  [Passerelles](passerelles.md)).
+  Telegram ou au bot Teams de l'entreprise, il y est aussi prévenu, chaque action qui s'y
+  valide montrée avec la raison de sa validation (voir [Passerelles](passerelles.md)).
 - **Sans relais d'e-mail**, rien n'est envoyé : l'onglet le dit (« Ce serveur n’envoie
   pas d’e-mail (l’exploitant n’a pas configuré de relais) : le responsable trouve les
   demandes dans « Validations ». »).
@@ -206,7 +206,8 @@ lui-même ne le peut pas (maladie, accident), l'administrateur des comptes le fa
   (expiration), ADR-062 (relance), ADR-071 à ADR-073 (absence et remplaçant), ADR-078
   et ADR-079 (absence déclarée par l'administrateur), ADR-094 (e-mails choisis par
   chacun), ADR-130, ADR-137 et ADR-142 (avis dans Slack, Telegram et Teams), ADR-213
-  (service de décision, D5 et D6), ADR-240 (niveau d'autonomie de l'entreprise).
+  (service de décision, D5 et D6), ADR-240 (niveau d'autonomie de l'entreprise), ADR-252
+  (raison dite dans les messageries).
 - `apps/web/components/admin/approval-routing/`,
   `crates/api/src/routes/admin/approval_routing.rs`, `crates/api/src/routes/admin/autonomy.rs`,
   `crates/api/src/services/admin/autonomy.rs`,

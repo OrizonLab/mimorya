@@ -1,10 +1,10 @@
-//! Validations given in Slack (ADR-129): a run started there that pauses
-//! for its author's own validation shows the action with its exact
-//! parameters and its buttons; pressed, it is decided as its author,
-//! audited so, the message showing the outcome in place of the buttons, and
-//! the run goes on. Only whom the request awaits decides it: another linked
-//! person, a Slack user not linked, one no longer the person, another
-//! workspace, a paused gateway or an unsigned press decide nothing (a
+//! Validations given in Slack (ADR-129): a run started there that pauses for
+//! its author's own validation shows the action with why it awaits a validation
+//! (ADR-252), its exact parameters and its buttons; pressed, it is decided as
+//! its author, audited so, the message showing the outcome in place of the
+//! buttons, and the run goes on. Only whom the request awaits decides it:
+//! another linked person, a Slack user not linked, one no longer the person,
+//! another workspace, a paused gateway or an unsigned press decide nothing (a
 //! temporary password, a suspended company: `slack_gateway_validation_checks`).
 //! An action a manager decides, one sent outside the company or whose
 //! parameters do not fit is shown without buttons, and no press decides it.
@@ -27,6 +27,7 @@ use support::slack_validations::{
     ASKED_IN, asked, buttons_of, moved_to, paused, posts_in, press, pressed, pressed_by,
 };
 use support::sso::SSO_DEPLOYMENT;
+use support::validation_reasons::read_suspect_content;
 use support::{TestApi, email};
 
 const LEA_SLACK: &str = "U0LEAFONT";
@@ -38,6 +39,7 @@ fn with_buttons(post: &SlackPost, approval: uuid::Uuid) -> SlackPost {
     let action = ShownAction {
         approval_id: approval,
         summary: "Appliquer",
+        reason: "Action modifiant des données",
         risk: "write",
         parameters: &parameters,
     };
@@ -54,14 +56,12 @@ async fn an_action_awaiting_its_author_is_validated_with_its_button() {
     let (paul, marc) = (api.sign_in(user::PAUL).await, api.sign_in(user::MARC).await);
     let address = email(user::MARC);
     let gateway = linked(&api, &slack, &paul, &marc, (MARC_SLACK, &address)).await;
-    let (run, pause) = paused(
-        &api,
-        &slack,
-        (gateway, MARC_SLACK),
-        "Planning de INT-2052 appliqué.",
-    )
-    .await;
-    // The pause: the action, with its buttons.
+    let end = "Planning de INT-2052 appliqué.";
+    let run = asked(&api, (gateway, MARC_SLACK), end).await;
+    let reason = read_suspect_content(&api, &run).await;
+    assert_eq!(answer(&api).await, 1);
+    let pause = posts_in(&slack, ASKED_IN).remove(0);
+    // The pause: the action, why it awaits him, with its buttons.
     assert!(
         pause.text.contains("attend votre validation"),
         "{}",
@@ -74,6 +74,9 @@ async fn an_action_awaiting_its_author_is_validated_with_its_button() {
     );
     let blocks = pause.blocks.clone().unwrap().to_string();
     assert!(blocks.contains("Action à valider"), "{blocks}");
+    assert_eq!(request["reason"], reason.as_str());
+    let why = format!("\\n*Pourquoi :* {reason}\\n*Risque :* ");
+    assert!(blocks.contains(&why), "{blocks}");
 
     // Validated in Slack: decided as him, audited so, shown in the message.
     let since = latest_entry(&api).await;
@@ -92,8 +95,9 @@ async fn an_action_awaiting_its_author_is_validated_with_its_button() {
         "{blocks}"
     );
     assert!(!blocks.contains("approval_approve"), "{blocks}");
-    // No longer one to validate (ADR-147).
+    // No longer one to validate (ADR-147), why it awaited kept.
     assert!(blocks.contains("*Action :* "), "{blocks}");
+    assert!(blocks.contains(&why), "{blocks}");
     assert!(!blocks.contains("Action à valider"), "{blocks}");
     assert!(!blocks.contains("qui seront exécutés"), "{blocks}");
     // The run went on: its end follows in the thread.

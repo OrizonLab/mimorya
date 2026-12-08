@@ -1,14 +1,14 @@
-//! Requests awaiting a manager told in Telegram (ADR-137): the manager
-//! linked to the company's bot is written, in their private chat with it, a
-//! paused run's requests awaiting them, once, the actions that may be
-//! validated there with their exact parameters and buttons; pressed, the
-//! request is decided as that manager, audited so, the press answered, the
-//! notice written again with the action said as settled and without its
-//! buttons (ADR-148), the outcome said in answer. While the manager is
-//! away, whom they named to stand in for them is told instead, and decides.
-//! An action sent outside the company is told without buttons, and no press
-//! decides it; nor does another linked person's press. A manager who lost
-//! the right to decide is written nothing.
+//! Requests awaiting a manager told in Telegram (ADR-137): the manager linked
+//! to the company's bot is written, in their private chat with it, a paused
+//! run's requests awaiting them, once, the actions that may be validated there
+//! with why they await (ADR-252), their exact parameters and buttons; pressed,
+//! the request is decided as that manager, audited so, the press answered, the
+//! notice written again with the action said as settled and without its buttons
+//! (ADR-148), the outcome said in answer. While the manager is away, whom they
+//! named to stand in for them is told instead, and decides. An action sent
+//! outside the company is told without buttons, and no press decides it; nor
+//! does another linked person's press. A manager who lost the right to decide
+//! is written nothing.
 
 mod support;
 
@@ -29,6 +29,7 @@ use support::telegram_conversations::{
     chat_of, claimed_press, deliver, keyboard_of, last_brief, last_said, latest_number, link_to,
     linked_bot, message_numbered,
 };
+use support::validation_reasons::read_suspect_content;
 use uuid::Uuid;
 
 const MARC: (i64, &str) = (MARC_TELEGRAM, MARC_USERNAME);
@@ -60,9 +61,10 @@ async fn the_manager_is_told_in_telegram_and_validates_with_a_button() {
     let (paul, marc) = (api.sign_in(user::PAUL).await, api.sign_in(user::MARC).await);
     let id = linked_bot(&api, &telegram, (&paul, &marc), MARC).await;
     let (run, approval) = nadia_s_request(&api, &paul, "09:00").await;
+    let reason = read_suspect_content(&api, &run).await;
 
-    // Told once, in his private chat, with the action's exact parameters
-    // and its buttons.
+    // Told once, in his private chat, with the action, why it awaits him
+    // (ADR-252), its exact parameters and its buttons.
     let before = chat_of(&telegram, MARC_TELEGRAM).len();
     assert_eq!(notify(&api).await, 1);
     assert_eq!(notify(&api).await, 0);
@@ -80,6 +82,8 @@ async fn the_manager_is_told_in_telegram_and_validates_with_a_button() {
     assert!(notice.text.contains("/approvals\">"), "{}", notice.text);
     assert!(notice.text.contains("<pre>"), "{}", notice.text);
     assert!(notice.text.contains("proposalId"), "{}", notice.text);
+    let why = format!("\n<b>Pourquoi :</b> {reason}\n<b>Risque :</b> ");
+    assert!(notice.text.contains(&why), "{}", notice.text);
     let keyboard = keyboard_of(&telegram, number);
     assert_eq!(
         keyboard["inline_keyboard"][0][0]["callback_data"],

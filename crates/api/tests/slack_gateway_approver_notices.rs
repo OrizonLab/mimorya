@@ -1,12 +1,12 @@
-//! Requests awaiting a manager told in Slack (ADR-130): the manager linked
-//! to the company's Slack application is written a direct message of a
-//! paused run's requests awaiting them, once, with the buttons of those
-//! Slack may validate; pressed, the request is decided as that manager,
-//! audited so, the message showing the outcome. While the manager is away,
-//! whom they named to stand in for them is told instead, and decides. An
-//! action sent outside the company is told without buttons, and no press
-//! decides it; nor does a press of another person's. A manager who lost
-//! the right to decide is written nothing; a stand-in who could not decide
+//! Requests awaiting a manager told in Slack (ADR-130): the manager linked to
+//! the company's Slack application is written a direct message of a paused
+//! run's requests awaiting them, once, with the buttons of those Slack may
+//! validate, each saying why it awaits (ADR-252); pressed, the request is
+//! decided as that manager, audited so, the message showing the outcome. While
+//! the manager is away, whom they named to stand in for them is told instead,
+//! and decides. An action sent outside the company is told without buttons, and
+//! no press decides it; nor does a press of another person's. A manager who
+//! lost the right to decide is written nothing; a stand-in who could not decide
 //! leaves the manager told.
 
 mod support;
@@ -24,6 +24,7 @@ use support::refusals::{entries_since, latest_entry};
 use support::slack_conversations::{MARC_SLACK, confirm, link_code, linked, settle};
 use support::slack_validations::{buttons_of, moved_to, press, pressed, pressed_by};
 use support::sso::SSO_DEPLOYMENT;
+use support::validation_reasons::read_suspect_content;
 use support::{TestApi, email};
 use uuid::Uuid;
 
@@ -54,8 +55,10 @@ async fn the_manager_is_told_in_slack_and_validates_with_a_button() {
     let address = email(user::MARC);
     let gateway = linked(&api, &slack, &paul, &marc, (MARC_SLACK, &address)).await;
     let (run, approval) = nadia_s_request(&api, &paul, "09:00").await;
+    let reason = read_suspect_content(&api, &run).await;
 
-    // Told once, in his direct conversation, with the buttons.
+    // Told once, in his direct conversation, with the buttons and why the
+    // action awaits him (ADR-252).
     assert_eq!(notify(&api).await, 1);
     assert_eq!(notify(&api).await, 0);
     let told = direct_to(&slack, MARC_SLACK);
@@ -71,6 +74,8 @@ async fn the_manager_is_told_in_slack_and_validates_with_a_button() {
     assert_eq!(buttons_of(notice), approval);
     let blocks = notice.blocks.clone().unwrap().to_string();
     assert!(blocks.contains("proposalId"), "{blocks}");
+    let why = format!("\\n*Pourquoi :* {reason}\\n*Risque :* ");
+    assert!(blocks.contains(&why), "{blocks}");
     assert_eq!(
         notice_of(&api, approval).await,
         Some((Some("sent".into()), 1))
@@ -184,6 +189,7 @@ async fn an_action_sent_outside_the_company_is_told_without_buttons() {
         &[mimorya_core::gateways::ShownAction {
             approval_id: approval,
             summary: "Envoyer",
+            reason: "Action modifiant des données",
             risk: "write",
             parameters: &json!({}),
         }]

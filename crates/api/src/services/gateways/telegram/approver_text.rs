@@ -73,6 +73,7 @@ mod tests {
     fn an_action_validated_in_telegram_is_shown_with_its_exact_parameters() {
         let parameters = json!({ "intervention": "<INT-2052>" });
         let action = ShownAction {
+            reason: "Action modifiant des données",
             approval_id: Uuid::new_v4(),
             summary: "Planifier INT-2052",
             risk: "write",
@@ -108,6 +109,7 @@ mod tests {
     fn the_others_and_an_absence_are_said() {
         let parameters = json!({});
         let action = ShownAction {
+            reason: "Action modifiant des données",
             approval_id: Uuid::new_v4(),
             summary: "Planifier",
             risk: "write",

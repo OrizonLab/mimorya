@@ -3,10 +3,14 @@ use uuid::Uuid;
 
 use super::*;
 
+const REASON: &str = "Action modifiant des données · Contenu externe suspect lu pendant cette \
+                      demande";
+
 fn shown<'a>(id: u128, summary: &'a str, risk: &'a str, parameters: &'a Value) -> ShownAction<'a> {
     ShownAction {
         approval_id: Uuid::from_u128(id),
         summary,
+        reason: REASON,
         risk,
         parameters,
     }
@@ -74,11 +78,12 @@ fn a_card_shows_each_action_whole_as_plain_text_with_its_buttons() {
     assert_eq!(texts[0], "Action à valider : ");
     // As the agent wrote it, in a run Teams never reads as Markdown.
     assert_eq!(texts[1], "Planifier *INT-2052* [ici](x)");
+    assert_eq!(texts[2..5], ["Pourquoi : ", REASON, "Risque : "]);
     assert_eq!(
-        texts[3],
+        texts[5],
         "Modification. Paramètres exacts qui seront exécutés :"
     );
-    assert_eq!(texts[4], serde_json::to_string_pretty(&parameters).unwrap());
+    assert_eq!(texts[6], serde_json::to_string_pretty(&parameters).unwrap());
     let approval = Uuid::from_u128(7).to_string();
     assert_eq!(
         buttons(&card),
@@ -93,6 +98,31 @@ fn a_card_shows_each_action_whole_as_plain_text_with_its_buttons() {
             ),
         ]
     );
+}
+
+#[test]
+fn why_an_action_awaits_is_plain_text_on_one_line_and_left_out_when_empty() {
+    let small = json!({});
+    let mut action = shown(1, "Planifier", "write", &small);
+    action.reason = "Données **sensibles**\n[ici](x)";
+    let open = |shown| {
+        texts(&validation_card(&[CardAction {
+            shown,
+            state: ActionState::Open,
+        }]))
+    };
+    assert_eq!(open(action)[3], "Données **sensibles** [ici](x)");
+    action.reason = "";
+    assert!(!open(action).contains(&"Pourquoi : ".to_owned()));
+    // Counted in what a card holds: two such actions fit without it, not
+    // with it.
+    let half = json!({ "body": "x".repeat(1_500) });
+    let mut large = shown(2, "Planifier", "write", &half);
+    large.reason = "";
+    assert_eq!(shown_in_card([large, large]).len(), 2);
+    let long = "mot ".repeat(200);
+    large.reason = &long;
+    assert_eq!(shown_in_card([large, large]).len(), 1);
 }
 
 #[test]
@@ -119,7 +149,8 @@ fn several_actions_are_numbered_a_settled_one_shown_as_such_without_its_buttons(
     let texts = texts(&card);
     // Settled: no longer one to validate, nor to be carried out.
     assert_eq!(texts[0], "Action 1 : ");
-    assert_eq!(texts[3], "Modification. Paramètres exacts :");
+    assert_eq!(texts[3], REASON, "why it awaited, kept once settled");
+    assert_eq!(texts[5], "Modification. Paramètres exacts :");
     for said in ["Validée.", "Refusée.", "N’attend plus de décision."] {
         assert!(texts.contains(&said.to_owned()), "{said}: {texts:?}");
     }

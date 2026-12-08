@@ -105,8 +105,12 @@ Quand une demande attend votre validation pour une action qui se valide hors de
 l'application (voir plus bas), le fil dit « Une action de cette demande attend votre
 validation : validez-la ou refusez-la ci-dessous, après en avoir lu les paramètres exacts,
 ou dans l’application (ouvrir la conversation). La suite viendra dans ce fil. » Chaque
-action montre sa description, son « Risque », ses paramètres exacts et deux boutons :
-« Valider » et « Refuser ».
+action montre sa description, « Pourquoi : » suivi de la raison pour laquelle elle attend
+une validation, son « Risque », ses paramètres exacts et deux boutons : « Valider » et
+« Refuser ». La raison est celle de l'écran « Validations », par exemple « Action modifiant
+des données » ; quand le service de décision a demandé la validation, ou que la demande a
+lu un contenu externe suspect, la raison le dit aussi (voir
+[Validations](validations.md)).
 
 1. Lisez les paramètres exacts : ce sont eux qui seront exécutés.
 2. Cliquez sur « Valider » ou sur « Refuser ».
@@ -186,9 +190,9 @@ personne de ce compte peut le retirer, depuis sa page « Mon compte ». »
 
 ### Valider dans Telegram
 
-Le message de pause montre chaque action à valider (description, risque, paramètres
-exacts), avec, dessous, les boutons « Valider » et « Refuser » (« Valider l’action 2 »…
-quand il y en a plusieurs).
+Le message de pause montre chaque action à valider (description, « Pourquoi : » et la
+raison de la validation, risque, paramètres exacts), avec, dessous, les boutons
+« Valider » et « Refuser » (« Valider l’action 2 »… quand il y en a plusieurs).
 
 1. Lisez les paramètres exacts.
 2. Appuyez sur « Valider » ou sur « Refuser ».
@@ -247,9 +251,9 @@ l’application : écrivez de nouveau au bot pour recevoir un lien de liaison. �
 
 ### Valider dans Teams
 
-La pause porte une carte : chaque action y figure avec sa description, son risque, ses
-paramètres exacts et ses boutons « Valider » et « Refuser » (« Valider 1 »… quand il y en
-a plusieurs).
+La pause porte une carte : chaque action y figure avec sa description, « Pourquoi : » et
+la raison de la validation, son risque, ses paramètres exacts et ses boutons « Valider »
+et « Refuser » (« Valider 1 »… quand il y en a plusieurs).
 
 1. Lisez les paramètres exacts.
 2. Cliquez sur « Valider » ou sur « Refuser ».
@@ -309,8 +313,8 @@ vous écrit, en plus de l'e-mail :
 
 - « <Nom> : l’assistant attend votre validation pour une action » (suivi de « , en l’absence
   de <responsable> » si vous remplacez quelqu'un) ;
-- les actions qui se valident hors de l'application, avec leurs paramètres exacts et
-  leurs boutons ;
+- les actions qui se valident hors de l'application, avec la raison de leur validation,
+  leurs paramètres exacts et leurs boutons ;
 - le nombre d'actions à valider dans l'application, et le lien de l'écran
   « Validations ».
 
@@ -371,4 +375,4 @@ personnelle avec lui, pas dans un canal ni dans une conversation de groupe.
 - ADR-125 à ADR-132 (Slack : liaison, conversations, validations, responsable prévenu,
   conversation directe, permissions), ADR-133 à ADR-137 (Telegram), ADR-138 à ADR-142
   (Teams), ADR-147 et ADR-148 (action réglée dite telle quelle), ADR-251 (temps gagné
-  dit dans Slack, Telegram et Teams).
+  dit dans Slack, Telegram et Teams), ADR-252 (raison d'une validation dite).

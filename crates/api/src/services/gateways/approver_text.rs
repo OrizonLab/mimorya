@@ -130,6 +130,7 @@ mod tests {
     fn the_actions_shown_are_validated_below_the_others_in_the_application() {
         let parameters = json!({});
         let action = ShownAction {
+            reason: "Action modifiant des données",
             approval_id: Uuid::new_v4(),
             summary: "Planifier",
             risk: "write",
