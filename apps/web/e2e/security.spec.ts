@@ -16,11 +16,14 @@ test('every page has a fresh nonce on its policy and its scripts', async ({ page
   expect(policy).not.toContain('unsafe-eval');
   const nonce = nonceOf(policy);
   expect(nonce).toBeTruthy();
-  const scripts = await page
-    .locator('script')
-    .evaluateAll((nodes) => nodes.map((node) => (node as HTMLScriptElement).nonce));
+  // The scripts the page is served with. Those its runtime adds later to
+  // load a chunk carry none: 'strict-dynamic' trusts them as added by a
+  // script that does, and a page that broke the policy would fail the test.
+  const html = (await response?.text()) ?? '';
+  const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag);
   expect(scripts.length).toBeGreaterThan(0);
-  expect(scripts.every((value) => value === nonce)).toBe(true);
+  const nonces = scripts.map((tag) => /\snonce="([^"]*)"/.exec(tag)?.[1]);
+  expect(nonces.filter((value) => value !== nonce)).toEqual([]);
   const again = await request.get('/login');
   expect(nonceOf(again.headers()['content-security-policy'] ?? '')).not.toBe(nonce);
 });
