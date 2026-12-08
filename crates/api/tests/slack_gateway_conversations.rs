@@ -19,6 +19,7 @@ use mimorya_api::services::runs::GatewayThread;
 use mimorya_core::DomainError;
 use mimorya_core::demo::{tenant, user};
 use mimorya_core::gateways::GatewayKind;
+use mimorya_core::time_saved::TIME_SAVED_QUESTION;
 use serde_json::{Value, json};
 use support::gateways::{ACCOUNT, declare_slack};
 use support::manager_approvals::{listed, without};
@@ -76,14 +77,16 @@ async fn a_linked_person_talks_with_the_agent_in_a_thread() {
     assert_eq!(runs.len(), 1);
     assert_eq!(runs[0].1, "completed");
 
-    // Its end, written in the thread, once.
+    // Its end, written in the thread, once, then whether it saved time
+    // (ADR-251).
     assert_eq!(answer(&api).await, 1);
     let link = format!("<{WEB_ORIGIN}/chat/{conversation}|ouvrir la conversation>");
     assert_eq!(
         in_thread(&slack, FIRST),
-        [format!(
-            "*Trois* visites demain à Lyon.\n\n_Dans l’application : {link}._"
-        )]
+        [
+            format!("*Trois* visites demain à Lyon.\n\n_Dans l’application : {link}._"),
+            TIME_SAVED_QUESTION.to_owned(),
+        ]
     );
     assert_eq!(answer(&api).await, 0);
 
@@ -107,7 +110,7 @@ async fn a_linked_person_talks_with_the_agent_in_a_thread() {
         .json();
     assert_eq!(shown["messages"].as_array().unwrap().len(), 4, "{shown}");
     assert_eq!(answer(&api).await, 1);
-    assert_eq!(in_thread(&slack, FIRST).len(), 2);
+    assert_eq!(in_thread(&slack, FIRST).len(), 4);
 
     // A new message opens another conversation.
     api.script(vec![ScriptedStep::text("Bonjour Marc.")]);

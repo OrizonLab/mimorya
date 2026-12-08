@@ -68,7 +68,9 @@ Repères à l'intérieur des crates :
   conversation : application Slack déclarée, signature de ses événements, messages
   pris, preuve qu'un utilisateur Slack est la personne d'un compte, ADR-125 ; texte
   écrit dans Slack en son balisage et message lu en texte simple, `mrkdwn.rs`, ADR-127 ;
-  boutons de validation et bouton pressé, `interactions.rs`, ADR-129 ; permissions du
+  boutons de validation et bouton pressé, `interactions.rs`, ADR-129 ; pression d'un
+  bouton lue une fois, `press.rs`, question du temps gagné et ses cinq boutons dans un
+  message à part, `time_saved.rs`, ADR-251 ; permissions du
   jeton lues, manquantes et en plus, `scopes.rs`, ADR-132 ; bot Telegram : jeton,
   secret du webhook, mise à jour lue, code de liaison, `telegram/`, ADR-133, commandes
   du bot (`command.rs`, communes à Telegram et Teams, ADR-140) et réponse écrite dans
@@ -246,9 +248,12 @@ Repères à l'intérieur des crates :
   la session de la personne (`link.rs`), identités listées et retirées
   (`identities.rs`), ADR-125 ; message d'une personne reliée répondu dans une
   conversation tenue dans son fil (`conversations.rs`), fin ou pause des runs écrite
-  dans le fil (`replies/`, un module par service, `reply_text.rs`), ADR-127 ; action validée ou refusée par
+  dans le fil (`replies/`, un module par service, `reply_text.rs`), ADR-127, et si la
+  réponse pose la question du temps gagné (`replies/time_saved.rs`), ADR-251 ; action validée ou refusée par
   son bouton dans le fil (`choices.rs`), qui peut agir, pour un message comme pour un
-  bouton (`person.rs`), ADR-129 ; demandes qui attendent un responsable annoncées par
+  bouton (`person.rs`), ADR-129 ; réponse au temps gagné enregistrée comme celle de la
+  personne, commune aux services, et donnée dans Slack par son bouton sous la réponse
+  (`time_saved/`), ADR-251 ; demandes qui attendent un responsable annoncées par
   message direct (`approver_notices/`, un module par service, mots communs aux
   services : `approver_text.rs`), ADR-130 ; dans Teams sur une carte, à la
   conversation où le bot l'a vu en dernier (`approver_notices/teams.rs`,

@@ -7,7 +7,8 @@
 //! the account (no longer so: the identity is unlinked, audited with the
 //! reason, and a link to link it again offered), its temporary password
 //! replaced, its company active. Why not is said in the thread, with what
-//! was not done: a request not started, a validation not decided. The
+//! was not done: a request not started, a validation not decided, an
+//! answer to whether a request saved time not recorded (ADR-251). The
 //! account's own conditions are those of a Telegram bot's too (`may_act`,
 //! ADR-135).
 
@@ -84,7 +85,8 @@ pub(super) async fn acting_person(
     let account = linked_account(&mut tx, incoming.gateway.id, &incoming.message.person).await?;
     tx.commit().await?;
     let Some(account) = account else {
-        if act == Act::Decide {
+        // Said to whoever pressed a button.
+        if act != Act::Start {
             let unlinked = format!(
                 "Ce compte Slack n’est pas relié à votre compte : {}.",
                 act.not_done()

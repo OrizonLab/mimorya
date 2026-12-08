@@ -8,7 +8,9 @@
 //! message is answered in a conversation of theirs (`conversations`), and
 //! the run's end or pause written in its thread (`replies`); an action
 //! awaiting their own validation is validated or refused there with its
-//! buttons (`choices`, ADR-129). A manager, or whom they named to stand in
+//! buttons (`choices`, ADR-129). The answer to a request that came to its
+//! end asks whether it saved the person time, answered with buttons in
+//! Slack and Telegram (`time_saved`, ADR-251). A manager, or whom they named to stand in
 //! for them, linked there is told in Slack of the requests awaiting them
 //! and decides them with the same buttons (`approver_notices`, ADR-130).
 //! Whatever comes from a person, Slack is first asked whether it comes from
@@ -51,6 +53,7 @@ mod settled_words;
 mod started;
 mod teams;
 mod telegram;
+mod time_saved;
 
 use std::sync::Arc;
 
@@ -77,6 +80,7 @@ pub use telegram::{
     ChatMessage, PendingLink, TelegramChoice, TelegramLinkCode, TelegramTimeSaved, UpdateOutcome,
     answer_in_telegram, converse_in_telegram, decide_in_telegram,
 };
+pub use time_saved::{SlackTimeSaved, answer_in_slack};
 
 /// Where Slack sends a gateway's events, under the API's address: with the
 /// SAML reception, the inbound hooks' and a Telegram bot's updates, the

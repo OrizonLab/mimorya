@@ -73,7 +73,8 @@ async fn a_conversation_held_in_slack_is_shown_as_such() {
     assert_eq!(sent.status, StatusCode::ACCEPTED, "{}", sent.text());
     settle(&api).await;
     assert_eq!(answer(&api).await, 0);
-    assert_eq!(in_thread(&slack, FIRST).len(), 1);
+    // Only the first answer and its question whether it saved time (ADR-251).
+    assert_eq!(in_thread(&slack, FIRST).len(), 2);
     let detail = marc.get(&path).await.json();
     let messages = detail["messages"].as_array().unwrap();
     assert_eq!(messages.len(), 4);

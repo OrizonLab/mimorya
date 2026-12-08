@@ -15,12 +15,16 @@
 //! service refuses is recorded and not tried again; the service
 //! unreachable, tried again a few times, then given up. An answer is
 //! written twice when the service took it but answered too late, or the
-//! service stopped between the message sent and its record. Nothing
-//! written is logged nor recorded: it is in the conversation.
+//! service stopped between the message sent and its record. In Slack, the
+//! question whether a request saved time follows its answer once that is
+//! recorded (ADR-251): lost if the service stops in between, never the
+//! answer written again for it. Nothing written is logged nor recorded: it
+//! is in the conversation.
 
 mod slack;
 mod teams;
 mod telegram;
+mod time_saved;
 
 use std::collections::HashSet;
 
@@ -144,7 +148,7 @@ async fn reply(
         Vec::new()
     };
     tx.commit().await?;
-    let record = match (token, kind) {
+    let record = match (token.as_deref(), kind) {
         // No master key, or another one: told the operator.
         (None, _) | (_, None) => {
             let gateway = target.gateway_id;
@@ -152,12 +156,13 @@ async fn reply(
             ReplyRecord::Done("failed")
         }
         (Some(token), Some(GatewayKind::Slack)) => {
-            slack::answer(gateways, &target, &awaiting, &token, now).await
+            slack::answer(gateways, &target, &awaiting, token, now).await
         }
         (Some(token), Some(GatewayKind::Telegram)) => {
-            telegram::answer(gateways, (tenant_id, &target), &awaiting, &token, now).await
+            telegram::answer(gateways, (tenant_id, &target), &awaiting, token, now).await
         }
         (Some(secret), Some(GatewayKind::Teams)) => {
+            let secret = secret.to_owned();
             teams::answer(gateways, (tenant_id, &target), &awaiting, secret, now).await
         }
     };
@@ -167,5 +172,11 @@ async fn reply(
     if matches!(record, ReplyRecord::Done(_)) {
         held.remove(&thread_id);
     }
-    Ok(record == ReplyRecord::Done("sent"))
+    let sent = record == ReplyRecord::Done("sent");
+    // In Slack, whether it saved time asked apart, once the answer is
+    // recorded (ADR-251).
+    if let (true, Some(token), Some(GatewayKind::Slack)) = (sent, token.as_deref(), kind) {
+        slack::ask_time_saved(gateways, &target, token).await;
+    }
+    Ok(sent)
 }

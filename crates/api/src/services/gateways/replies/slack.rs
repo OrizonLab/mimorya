@@ -1,14 +1,24 @@
 //! An end or pause answered in the Slack thread its conversation is held
 //! in (ADR-127), in Slack's markup (`reply_text`): a pause shows the
 //! actions awaiting the person's own validation with their buttons
-//! (ADR-129), said without them when Slack would not show them.
+//! (ADR-129), said without them when Slack would not show them. The answer
+//! to a request of the person's that came to its end without an action
+//! refused is followed, in the thread, by the question whether it saved
+//! them time, its five answers as buttons, the one they gave in the
+//! application already marked (ADR-251): a message of its own, the answer
+//! staying in Slack's markup whatever its length. Asked once the answer is
+//! recorded as sent (`ask_time_saved`), so that asking never makes it
+//! written twice; the question not written is not tried again.
 
 use chrono::{DateTime, Utc};
 use mimorya_connectors::slack::SlackFailure;
+use mimorya_core::gateways::slack::time_saved_blocks;
 use mimorya_core::gateways::{ShownAction, validated_in_gateway};
+use mimorya_core::time_saved::{TIME_SAVED_QUESTION, TimeSavedAnswer};
 use mimorya_db::repositories::approvals::ApprovalRow;
 use mimorya_db::repositories::gateway_replies::{ReplyRecord, ReplyTarget};
 
+use super::time_saved::asks_time_saved;
 use crate::services::gateways::GatewayService;
 use crate::services::gateways::reply_text::{Pause, pause_reply, reply_text};
 use crate::services::gateways::retry::later;
@@ -68,6 +78,26 @@ pub(super) async fn answer(
     match posted {
         Ok(_) => ReplyRecord::Done("sent"),
         Err(failure) => after_failure(&failure, target.attempts + 1, now),
+    }
+}
+
+/// Asks under the answer to `target`, once it is recorded as sent, in its
+/// thread, whether the request saved the person time, if it is one that
+/// asks (ADR-251); not written, only logged.
+pub(super) async fn ask_time_saved(gateways: &GatewayService, target: &ReplyTarget, token: &str) {
+    if !asks_time_saved(target) {
+        return;
+    }
+    let given = (target.feedback_minutes).and_then(TimeSavedAnswer::of_minutes);
+    let blocks = time_saved_blocks(target.run_id, given);
+    let thread = Some(target.thread_ts.as_str());
+    let channel = &target.channel_id;
+    let asked = (gateways.slack())
+        .post_blocks(token, channel, thread, TIME_SAVED_QUESTION, Some(&blocks))
+        .await;
+    if let Err(failure) = asked {
+        let (gateway, reason) = (target.gateway_id, failure.message());
+        tracing::warn!(%gateway, %reason, "Slack question of the time saved not written");
     }
 }
 

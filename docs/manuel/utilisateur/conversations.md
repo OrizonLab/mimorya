@@ -162,9 +162,9 @@ vous a-t-elle fait gagner du temps ? », avec « Non », « ~5 min », « ~15 mi
   notée ; vous pouvez la changer. » s'affiche. Pressez-en une autre pour la changer : une
   demande garde une seule réponse.
 - Seule la personne pour qui la demande a été faite y répond.
-- Une demande faite dans Telegram pose aussi la question sous sa réponse, avec les mêmes
-  boutons : une réponse donnée là est relue ici (voir
-  [Messageries instantanées](messageries-instantanees.md#dire-le-temps-gagné-dans-telegram)).
+- Une demande faite dans Slack ou dans Telegram pose aussi la question sous sa réponse,
+  avec les mêmes boutons : une réponse donnée là est relue ici (voir
+  [Messageries instantanées](messageries-instantanees.md#dire-le-temps-gagné-dans-slack)).
 - La question n'est pas posée sous une demande qui a échoué, qui a été arrêtée, ou dont une
   action a été refusée : elle ne compte aucun temps gagné.
 - Votre réponse sert à estimer le temps que l'assistant fait gagner. Sans réponse, une
@@ -336,4 +336,4 @@ La dernière, celle de la mémoire, reste toujours en dernier.
   personne), ADR-186 (conservation des conversations), ADR-195 (durées de rétention),
   ADR-208 (fourniture du modèle), ADR-227 (accueil et saisie sans modèle), ADR-241
   (manuel lu par l'assistant), ADR-245 (temps gagné), ADR-251 (temps gagné dit dans
-  Telegram).
+  Slack et Telegram).

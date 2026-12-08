@@ -11,13 +11,11 @@
 //! became of each of its actions in place of their buttons, no longer as
 //! one to validate (ADR-147).
 
-use regex::Regex;
 use serde_json::{Value, json};
-use std::sync::LazyLock;
 use uuid::Uuid;
 
-use super::events::{is_person, is_workspace};
 use super::mrkdwn::escaped;
+use super::press::press;
 use crate::gateways::bounded;
 use crate::gateways::validation::{
     ActionState, MAX_ACTION_CHARS, ShownAction, exact_parameters, risk_label,
@@ -28,15 +26,6 @@ pub const APPROVE_ACTION: &str = "approval_approve";
 pub const REJECT_ACTION: &str = "approval_reject";
 /// How an action's buttons are named in their message, before its approval.
 const BLOCK_PREFIX: &str = "approval:";
-/// The most blocks a message holds (Slack refuses more than 50).
-const MAX_BLOCKS: usize = 50;
-
-/// Any conversation the application writes in.
-static CHANNEL: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[CDG][A-Z0-9]{2,30}$").expect("valid regex"));
-/// A message's timestamp, which names it in its conversation.
-static TIMESTAMP: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[0-9]{1,12}\.[0-9]{1,9}$").expect("valid regex"));
 
 /// A person's choice on an action awaiting their validation, as Slack sent
 /// it: which button, on which message.
@@ -61,48 +50,22 @@ pub struct ApprovalChoice {
 /// The choice `payload` (the JSON Slack posts, form-encoded, as `payload`)
 /// tells, if it is a press of one of the application's buttons.
 pub fn approval_choice(payload: &str) -> Option<ApprovalChoice> {
-    let payload: Value = serde_json::from_str(payload).ok()?;
-    if payload.get("type")?.as_str()? != "block_actions" {
-        return None;
-    }
-    let text = |value: &Value, key: &str| value.get(key)?.as_str().map(str::to_owned);
-    let team_id = text(payload.get("team")?, "id")?;
-    let person = text(payload.get("user")?, "id")?;
-    let container = payload.get("container")?;
-    let channel = text(container, "channel_id")?;
-    let message_ts = text(container, "message_ts")?;
-    let thread_ts = text(container, "thread_ts");
-    // One button pressed at a time.
-    let [action] = payload.get("actions")?.as_array()?.as_slice() else {
-        return None;
-    };
-    let approved = match action.get("action_id")?.as_str()? {
+    let press = press(payload)?;
+    let approved = match press.action_id.as_str() {
         APPROVE_ACTION => true,
         REJECT_ACTION => false,
         _ => return None,
     };
-    let approval_id = Uuid::parse_str(action.get("value")?.as_str()?).ok()?;
-    let blocks = payload
-        .get("message")
-        .and_then(|m| m.get("blocks"))
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    let named = is_workspace(&team_id)
-        && is_person(&person)
-        && CHANNEL.is_match(&channel)
-        && TIMESTAMP.is_match(&message_ts)
-        && thread_ts.as_deref().is_none_or(|ts| TIMESTAMP.is_match(ts))
-        && blocks.len() <= MAX_BLOCKS;
-    named.then_some(ApprovalChoice {
-        team_id,
-        person,
-        channel,
-        message_ts,
-        thread_ts,
+    let approval_id = Uuid::parse_str(&press.value).ok()?;
+    Some(ApprovalChoice {
+        team_id: press.team_id,
+        person: press.person,
+        channel: press.channel,
+        message_ts: press.message_ts,
+        thread_ts: press.thread_ts,
         approval_id,
         approved,
-        blocks,
+        blocks: press.blocks,
     })
 }
 

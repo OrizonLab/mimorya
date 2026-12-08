@@ -12,6 +12,7 @@ use mimorya_agent::testing::ScriptedStep;
 use mimorya_connectors::testing::{FakeSlack, SIGNING_SECRET, WORKSPACE, signed};
 use mimorya_core::demo::{tenant, user};
 use mimorya_core::gateways::slack::signature as sign;
+use mimorya_core::time_saved::TIME_SAVED_QUESTION;
 use mimorya_db::repositories::gateways::purge_gateway_events;
 use serde_json::json;
 use support::TestApi;
@@ -166,11 +167,14 @@ async fn each_company_is_answered_in_its_own_threads() {
             .map(|p| p.text)
             .collect()
     };
+    // Each answer, then whether it saved time (ADR-251).
     let marcs = said_in(MARC_DM);
-    assert_eq!(marcs.len(), 1);
+    assert_eq!(marcs.len(), 2, "{marcs:?}");
     assert!(marcs[0].starts_with("Réponse Néo."), "{marcs:?}");
+    assert_eq!(marcs[1], TIME_SAVED_QUESTION);
     let jeannes = said_in(JEANNE_DM);
-    assert_eq!(jeannes.len(), 1);
+    assert_eq!(jeannes.len(), 2, "{jeannes:?}");
     assert!(jeannes[0].starts_with("Réponse Acme."), "{jeannes:?}");
+    assert_eq!(jeannes[1], TIME_SAVED_QUESTION);
     assert!(!jeannes[0].contains("Néo"), "{jeannes:?}");
 }

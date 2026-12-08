@@ -2,7 +2,8 @@
 // (ADR-127, ADR-128): Léa, her Slack account linked from the link the
 // company's application sends her, asks it a question in Slack; the answer
 // is written in the thread of her message, in Slack's markup, with the
-// address of its conversation. Opened there, the conversation is listed as
+// address of its conversation, then whether it saved her time is asked
+// under it (ADR-251). Opened there, the conversation is listed as
 // held in Slack, her message marked as written there, and a note says that
 // what is written in the application is answered there only. She follows
 // up in the thread: answered there again, and in the conversation. Each
@@ -35,6 +36,8 @@ const WRITE = { 'X-Mimorya-Request': '1' };
 const ASKED = 'Quelles interventions sont prévues demain à Lyon ?';
 const FOLLOW_UP = 'Laquelle commence en premier ?';
 const FOLLOW_UP_ANSWER = 'La mise en service commence la première, à 8 h.';
+/** Asked under the answer to a request that came to its end (ADR-251). */
+const TIME_SAVED = 'Cette réponse vous a-t-elle fait gagner du temps ?';
 
 /** Léa, once signed in: her conversations of the question are archived after the test. */
 let signedIn: Page | null = null;
@@ -93,11 +96,13 @@ test('a question asked in Slack is answered in its thread, its conversation show
   await expect(lea.getByRole('status')).toHaveText('Votre compte Slack est relié à votre compte.');
 
   // She asks in Slack: answered in the thread of her message, in Slack's
-  // markup, with the address of its conversation.
+  // markup, with the address of its conversation, then asked whether it
+  // saved her time (ADR-251).
   const asked = slackTs();
   const sent = await sendDirectMessage(request, eventsUrl, LEA_SLACK, ASKED, { ts: asked });
   expect(sent.status()).toBe(200);
-  const [answer = ''] = await inThread(request, asked, 1);
+  const [answer = '', question] = await inThread(request, asked, 2);
+  expect(question).toBe(TIME_SAVED);
   expect(answer).toContain('*Deux interventions* sont prévues demain à Lyon');
   const address = /<(http[^|>]+)\|ouvrir la conversation>/.exec(answer)?.[1] ?? '';
   expect(address).toMatch(/^http:\/\/localhost:3000\/chat\/[0-9a-f-]{36}$/);
@@ -131,8 +136,9 @@ test('a question asked in Slack is answered in its thread, its conversation show
     threadTs: asked,
   });
   expect(followed.status()).toBe(200);
-  const said = await inThread(request, asked, 2);
-  expect(said[1]).toContain(FOLLOW_UP_ANSWER);
+  const said = await inThread(request, asked, 4);
+  expect(said[2]).toContain(FOLLOW_UP_ANSWER);
+  expect(said[3]).toBe(TIME_SAVED);
   await lea.reload();
   await expect(lea.getByText(FOLLOW_UP_ANSWER)).toBeVisible();
   await expect(lea.getByText('Écrit dans Slack', { exact: true })).toHaveCount(2);
