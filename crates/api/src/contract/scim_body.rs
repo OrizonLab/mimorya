@@ -7,7 +7,7 @@
 //! its mapping holds, and a strict body would refuse its accounts. A kept
 //! attribute of the wrong type is refused.
 
-use mimorya_core::scim::{ScimGroupFields, ScimUserFields};
+use mimorya_core::scim::{ScimGroupFields, ScimUserFields, listed_members};
 use serde_json::{Map, Value};
 
 /// The kept attributes of the account `body` describes, or why they cannot
@@ -41,20 +41,7 @@ pub fn read_group_fields(body: &Value) -> Result<ScimGroupFields, String> {
     let object = body.as_object().ok_or("Le corps doit être un objet JSON")?;
     let members = match attribute(object, "members") {
         None | Some(Value::Null) => None,
-        Some(Value::Array(members)) => Some(
-            members
-                .iter()
-                .map(|member| {
-                    member
-                        .as_object()
-                        .and_then(|member| attribute(member, "value"))
-                        .and_then(Value::as_str)
-                        .map(str::to_string)
-                        .ok_or_else(|| "members : une liste de { \"value\": \"…\" }".to_string())
-                })
-                .collect::<Result<Vec<_>, _>>()?,
-        ),
-        Some(_) => return Err("members : une liste de { \"value\": \"…\" }".into()),
+        Some(listed) => Some(listed_members(listed)?),
     };
     Ok(ScimGroupFields {
         display_name: text(object, "displayName", "")?,

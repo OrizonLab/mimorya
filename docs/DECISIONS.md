@@ -19792,11 +19792,13 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     migration `0115_scim_groups.sql`, `crates/core/src/scim/group.rs`) ;
   - **les membres** : un membre inconnu, d'une autre entreprise ou retiré par SCIM est
     refusé comme inconnu (400 `invalidValue`), sans rien changer ; un compte retiré par
-    le fournisseur (ADR-183) quitte tous ses groupes, la suppression disant combien
-    (`groupsLeft`) ; un compte désactivé y reste, comme dans l'annuaire du fournisseur ;
+    le fournisseur (ADR-183) quitte tous ses groupes, chacun daté de ce changement
+    (`meta.lastModified`), la suppression disant combien (`groupsLeft`) ; un compte désactivé y reste, comme dans l'annuaire du fournisseur ;
     un compte effacé (ADR-189) en part avec ses lignes ;
   - **comme Entra ID et Okta l'envoient** : la liste filtrée par `displayName eq` ou
-    `externalId eq`, et elle seule (un autre filtre est refusé, `invalidFilter`) ; les
+    `externalId eq`, et elle seule (un autre filtre est refusé, `invalidFilter`, comme une
+    valeur portant un caractère nul, que la base ne garde pas) ; page par page, dans
+    l'ordre où les groupes ont été faits (`startIndex`, `count`) ; les
     membres laissés de côté sur demande (`excludedAttributes=members`, ce qu'Entra ID
     demande) ; un patch qui ajoute ou retire des membres par leur `value`, remplace le
     nom ou l'identifiant, avec ou sans `path` ; un membre retiré par
@@ -19847,13 +19849,15 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     trouvé par son nom sans égard à la casse et sans ses membres, par son identifiant avec
     eux ; des membres ajoutés et retirés et un nom changé comme Entra ID les envoie, un
     remplacement et un retrait par filtre comme Okta ; ce qui ne change rien, non tracé ;
-    supprimé, il n'est plus là ; chaque changement tracé sans le nom ; un compte retiré
-    par SCIM quitte ses groupes et ne peut plus y être ajouté ;
+    supprimé, il n'est plus là ; chaque changement tracé sans le nom ; un compte
+    désactivé reste membre, un compte retiré par SCIM quitte ses groupes, datés de ce
+    changement, et ne peut plus y être ajouté ; les groupes lus page par page, dans
+    l'ordre où ils ont été faits, chacun avec ses membres ou sans eux ;
   - `crates/api/tests/scim_group_refusals.rs` (PostgreSQL) : un groupe sans nom, un membre
     inconnu ou d'une autre entreprise, un nom ou un identifiant déjà pris, un nom retiré,
     un filtre non lu sont refusés comme SCIM refuse ; un jeton ne lit, ne change ni ne
     supprime les groupes d'une autre entreprise, qui peut prendre le même nom ; une
-    session ne fait rien par SCIM ;
-  - `crates/api/tests/scim_refusals.rs` : une requête refusée sur les groupes note l'usage
-    du jeton ; `crates/api/tests/personal_export_isolation.rs` : ses groupes seuls dans
+    session ne fait rien par SCIM ; la liste de l'entreprise montre les siens ;
+  - `crates/api/tests/scim_refusals.rs` : une requête refusée sur les groupes, ou un
+    filtre portant un caractère nul, note l'usage du jeton ; `crates/api/tests/personal_export_isolation.rs` : ses groupes seuls dans
     l'export de chacun.

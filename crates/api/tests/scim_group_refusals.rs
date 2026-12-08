@@ -175,6 +175,13 @@ async fn a_token_reaches_its_company_s_groups_only() {
     // name, not read, changed nor deleted.
     let listed = get(&api, Some(&theirs), "/Groups").await.json();
     assert_eq!(listed["totalResults"], 0, "{listed}");
+    let ours_listed = get(&api, Some(&ours), "/Groups").await.json();
+    let resources = ours_listed["Resources"].as_array().unwrap();
+    let group_id = path.trim_start_matches("/Groups/");
+    assert!(
+        resources.iter().any(|group| group["id"] == group_id),
+        "{ours_listed}"
+    );
     assert_eq!(named(&api, &theirs, "Partag%C3%A9").await, 0);
     let rename = patch_of(json!([{ "op": "replace", "path": "displayName", "value": "Pris" }]));
     for refused in [

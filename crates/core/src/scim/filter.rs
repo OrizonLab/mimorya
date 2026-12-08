@@ -69,6 +69,10 @@ pub(super) fn equality(filter: &str) -> Option<(&str, String)> {
         return None;
     }
     let value: String = serde_json::from_str(value).ok()?;
+    // A NUL is no text the database holds: no account nor group has one.
+    if value.contains('\0') {
+        return None;
+    }
     Some((attribute, value))
 }
 
@@ -108,6 +112,7 @@ mod tests {
             r#"emails[type eq "work"].value eq "a@b.example""#,
             r#"displayName eq "Léa""#,
             r#"userName eq "unterminated"#,
+            r#"userName eq "a\u0000@b.example""#,
         ] {
             assert_eq!(parse_user_filter(filter), Err(FILTER_REFUSED), "{filter}");
         }
@@ -129,6 +134,7 @@ mod tests {
             r#"id eq "8f2c""#,
             r#"displayName eq "A" and members.value eq "x""#,
             r#"members[value eq "x"]"#,
+            r#"displayName eq "\u0000""#,
         ] {
             assert_eq!(
                 parse_group_filter(filter),

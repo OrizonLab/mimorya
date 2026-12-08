@@ -240,6 +240,17 @@ async fn a_refused_request_still_notes_the_token_s_use() {
             )),
         ),
         (Method::DELETE, format!("/Users/{}", Uuid::new_v4()), None),
+        // A NUL, which no account nor group holds.
+        (
+            Method::GET,
+            "/Users?filter=userName%20eq%20%22%5Cu0000%22".to_string(),
+            None,
+        ),
+        (
+            Method::GET,
+            "/Groups?filter=displayName%20eq%20%22%5Cu0000%22".to_string(),
+            None,
+        ),
         // A group: not there, nameless, or changed by nothing.
         (Method::GET, format!("/Groups/{}", Uuid::new_v4()), None),
         (

@@ -7,6 +7,7 @@
 
 use std::collections::HashSet;
 
+use serde_json::Value;
 use uuid::Uuid;
 
 use super::user::{NUL, external_id_of, filled};
@@ -71,6 +72,30 @@ pub(super) fn group_name(name: Option<&str>) -> Result<String, String> {
 
 /// The accounts `values` name, each once, in their order: refused when one
 /// is not an account's identifier.
+/// Why a list of members cannot be read.
+const NOT_A_LIST: &str = "members : une liste de { \"value\": \"…\" }";
+
+/// The values of a list of members (`[{ "value": "…" }]`), as sent, the
+/// `value` named in any case; anything else is refused.
+pub fn listed_members(listed: &Value) -> Result<Vec<String>, String> {
+    let listed = listed.as_array().ok_or(NOT_A_LIST)?;
+    listed
+        .iter()
+        .map(|member| {
+            member
+                .as_object()
+                .and_then(|member| {
+                    member
+                        .iter()
+                        .find(|(name, _)| name.eq_ignore_ascii_case("value"))
+                })
+                .and_then(|(_, value)| value.as_str())
+                .map(str::to_string)
+                .ok_or_else(|| NOT_A_LIST.to_string())
+        })
+        .collect()
+}
+
 pub(super) fn members_of(values: Vec<String>) -> Result<Vec<Uuid>, String> {
     let mut seen = HashSet::new();
     let mut members = Vec::new();

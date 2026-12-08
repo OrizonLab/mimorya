@@ -5,7 +5,8 @@
 //! it without a path. Each change audited by the platform, naming the token
 //! and the accounts added and removed, never the group's name; a change
 //! that changes nothing is not. A deleted group is gone; an account the
-//! provider removes leaves every group.
+//! provider disables stays a member, one it removes leaves every group.
+//! The groups are read page by page, in the order they were made.
 
 mod support;
 
@@ -218,13 +219,24 @@ async fn an_account_the_provider_removes_leaves_its_groups() {
     let created = send(&api, token, Method::POST, "/Groups", &group).await;
     assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
     let path = format!("/Groups/{}", created.json()["id"].as_str().unwrap());
+    let account_path = format!("/Users/{ines}");
 
-    // Removed by the provider: out of every group, and the removal says how
-    // many it left.
-    let removal = scim_as(&api, token, Method::DELETE, &format!("/Users/{ines}"), None).await;
+    // Disabled, the account stays a member, as in the provider's directory.
+    let disabling = patch_of(json!([{ "op": "replace", "path": "active", "value": false }]));
+    let disabled = send(&api, token, Method::PATCH, &account_path, &disabling).await;
+    assert_eq!(disabled.json()["active"], false, "{}", disabled.text());
+    let group = get(&api, token, &path).await.json();
+    assert_eq!(members(&group), ids(&[ines, user::MARC]));
+    let before = group["meta"]["lastModified"].as_str().unwrap().to_string();
+
+    // Removed by the provider: out of every group, each changed then, and
+    // the removal says how many it left.
+    let removal = scim_as(&api, token, Method::DELETE, &account_path, None).await;
     assert_eq!(removal.status, StatusCode::NO_CONTENT, "{}", removal.text());
     let group = get(&api, token, &path).await.json();
     assert_eq!(members(&group), ids(&[user::MARC]));
+    let after = group["meta"]["lastModified"].as_str().unwrap();
+    assert!(after > before.as_str(), "{before} then {after}");
     let audited = audit_log(&paul)
         .await
         .into_iter()
@@ -241,4 +253,74 @@ async fn an_account_the_provider_removes_leaves_its_groups() {
     );
     let group = get(&api, token, &path).await.json();
     assert_eq!(members(&group), ids(&[user::MARC]));
+    let deleted = scim_as(&api, token, Method::DELETE, &path, None).await;
+    assert_eq!(deleted.status, StatusCode::NO_CONTENT, "{}", deleted.text());
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn the_provider_reads_the_groups_page_by_page() {
+    let api = TestApi::start().await;
+    let paul = api.sign_in(user::PAUL).await;
+    let (_, secret) = made(&paul, "Okta").await;
+    let token = Some(secret.as_str());
+    let counted = get(&api, token, "/Groups?count=0").await.json();
+    assert_eq!(counted["Resources"], json!([]), "{counted}");
+    let before = counted["totalResults"].as_i64().unwrap();
+
+    // Three groups, made one after the other, each with its own members.
+    let groups = [
+        ("Atelier", vec![user::MARC]),
+        ("Bureau", vec![user::LEA, user::LUCAS]),
+        ("Chantier", Vec::new()),
+    ];
+    let mut paths = Vec::new();
+    for (name, accounts) in &groups {
+        let listed: Vec<Value> = accounts.iter().map(|id| json!({ "value": id })).collect();
+        let group = json!({ "displayName": name, "members": listed });
+        let created = send(&api, token, Method::POST, "/Groups", &group).await;
+        assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+        paths.push(format!(
+            "/Groups/{}",
+            created.json()["id"].as_str().unwrap()
+        ));
+    }
+
+    // Read as Okta imports them: in the order they were made, each with its
+    // members; the page says where it starts and how many it holds.
+    let page = format!("/Groups?startIndex={}&count=10", before + 1);
+    let page = get(&api, token, &page).await.json();
+    assert_eq!(page["totalResults"], before + 3);
+    assert_eq!(page["startIndex"], before + 1);
+    assert_eq!(page["itemsPerPage"], 3);
+    let shown = page["Resources"].as_array().unwrap();
+    assert_eq!(shown.len(), 3, "{page}");
+    for ((name, accounts), group) in groups.iter().zip(shown) {
+        assert_eq!(group["displayName"], *name);
+        assert_eq!(members(group), ids(accounts), "{name}");
+    }
+    // One at a time: the second.
+    let one = format!("/Groups?startIndex={}&count=1", before + 2);
+    let one = get(&api, token, &one).await.json();
+    assert_eq!(
+        (&one["totalResults"], &one["itemsPerPage"]),
+        (&json!(before + 3), &json!(1))
+    );
+    assert_eq!(one["Resources"][0]["displayName"], "Bureau");
+    // Without their members, as Entra ID asks.
+    let bare = format!(
+        "/Groups?startIndex={}&excludedAttributes=members",
+        before + 1
+    );
+    let bare = get(&api, token, &bare).await.json();
+    let bare = bare["Resources"].as_array().unwrap();
+    assert_eq!(bare.len(), 3);
+    assert!(bare.iter().all(|group| group.get("members").is_none()));
+
+    for path in paths {
+        let deleted = scim_as(&api, token, Method::DELETE, &path, None).await;
+        assert_eq!(deleted.status, StatusCode::NO_CONTENT, "{}", deleted.text());
+    }
+    let counted = get(&api, token, "/Groups?count=0").await.json();
+    assert_eq!(counted["totalResults"], before);
 }

@@ -7,12 +7,12 @@
 //! `value`, Okta removes one by `members[value eq "…"]`. Anything else is
 //! read by no one, as at creation.
 
-use serde_json::{Map, Value};
+use serde_json::Value;
 use uuid::Uuid;
 
 use super::changes::{ChangeRefused, attribute_in, field, optional, required, syntax, text};
 use super::filter::equality;
-use super::group::{ScimGroupFields, group_name, members_of};
+use super::group::{ScimGroupFields, group_name, listed_members, members_of};
 use super::user::{NUL, external_id_of};
 
 /// The lowercase prefix of the group's core schema, which a path may carry.
@@ -177,23 +177,10 @@ fn remove(
 /// The accounts a list of members (`[{ "value": "…" }]`) names; none when
 /// it is null.
 fn member_values(value: &Value) -> Result<Vec<Uuid>, ChangeRefused> {
-    let refused = || ChangeRefused::Value("members : une liste de { \"value\": \"…\" }".into());
-    let listed = match value {
-        Value::Null => return Ok(Vec::new()),
-        Value::Array(listed) => listed,
-        _ => return Err(refused()),
+    let values = match value {
+        Value::Null => Vec::new(),
+        listed => listed_members(listed).map_err(ChangeRefused::Value)?,
     };
-    let values = listed
-        .iter()
-        .map(|member| {
-            member
-                .as_object()
-                .and_then(|member: &Map<String, Value>| field(member, "value"))
-                .and_then(Value::as_str)
-                .map(str::to_string)
-                .ok_or_else(refused)
-        })
-        .collect::<Result<Vec<_>, _>>()?;
     members_of(values).map_err(ChangeRefused::Value)
 }
 

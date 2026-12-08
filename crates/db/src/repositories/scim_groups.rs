@@ -192,21 +192,6 @@ pub async fn group_member_ids(conn: &mut PgConnection, group_id: Uuid) -> sqlx::
         .await
 }
 
-/// Of `ids`, the accounts of the company SCIM sees: those the provider
-/// has not removed.
-pub async fn scim_visible_accounts(
-    conn: &mut PgConnection,
-    ids: &[Uuid],
-) -> sqlx::Result<Vec<Uuid>> {
-    sqlx::query_scalar(
-        "select u.id from users u left join scim_accounts s on s.user_id = u.id \
-         where u.id = any($1) and s.removed_at is null",
-    )
-    .bind(ids)
-    .fetch_all(conn)
-    .await
-}
-
 /// Makes the accounts `user_ids` members of the group `group_id`.
 pub async fn add_group_members(
     conn: &mut PgConnection,
@@ -241,10 +226,16 @@ pub async fn remove_group_members(
 }
 
 /// The account `user_id` a member of no group: the provider removed it.
-pub async fn leave_scim_groups(conn: &mut PgConnection, user_id: Uuid) -> sqlx::Result<u64> {
-    let left = sqlx::query("delete from scim_group_members where user_id = $1")
-        .bind(user_id)
-        .execute(conn)
-        .await?;
-    Ok(left.rows_affected())
+/// Each group it leaves is changed then; how many it left.
+pub async fn leave_scim_groups(conn: &mut PgConnection, user_id: Uuid) -> sqlx::Result<i64> {
+    sqlx::query_scalar(
+        "with left_groups as (delete from scim_group_members where user_id = $1 \
+         returning group_id), \
+         changed as (update scim_groups set updated_at = now() \
+         where id in (select group_id from left_groups)) \
+         select count(*) from left_groups",
+    )
+    .bind(user_id)
+    .fetch_one(conn)
+    .await
 }

@@ -12,7 +12,8 @@ mod user;
 pub use changes::{ChangeRefused, ScimChanges, patch, replacement};
 pub use filter::{GroupFilter, UserFilter, parse_group_filter, parse_user_filter};
 pub use group::{
-    GROUP_NAME_MAX_CHARS, NewScimGroup, ScimGroupFields, UNKNOWN_MEMBER, read_new_group,
+    GROUP_NAME_MAX_CHARS, NewScimGroup, ScimGroupFields, UNKNOWN_MEMBER, listed_members,
+    read_new_group,
 };
 pub use group_changes::{GroupChanges, MemberChange, group_patch, group_replacement};
 pub use user::{

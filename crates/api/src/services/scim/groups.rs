@@ -19,8 +19,8 @@ use mimorya_db::repositories::audit::{AuditEntry, append_audit};
 use mimorya_db::repositories::scim_groups::{
     ScimGroupRow, ScimMemberRow, add_group_members, count_scim_groups, create_scim_group,
     group_members, scim_group, scim_group_by_external_id, scim_group_by_name, scim_groups_page,
-    scim_visible_accounts,
 };
+use mimorya_db::repositories::scim_users::scim_visible_accounts;
 use serde_json::{Value, json};
 use uuid::Uuid;
 

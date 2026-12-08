@@ -167,7 +167,8 @@ pub struct ScimConfigMeta {
 
 impl ScimServiceProviderConfig {
     /// What this server supports, reached at `base`: patches, filters on
-    /// `userName` and `externalId`, nothing of bulk, sort, ETags or
+    /// `userName` and `externalId` (accounts), `displayName` and
+    /// `externalId` (groups, ADR-258), nothing of bulk, sort, ETags or
     /// passwords.
     pub fn at(base: &str) -> Self {
         let no = || ScimSupported { supported: false };
