@@ -1,6 +1,7 @@
 //! Rules of workspace administration: which permissions only make sense for
-//! the whole company, how roles may be assigned, and how the organisation
-//! tree may change. Pure functions; the API applies them and audits.
+//! the whole company, how roles may be assigned, directly or through a
+//! group of the identity provider (ADR-259), and how the organisation tree
+//! may change. Pure functions; the API applies them and audits.
 
 use uuid::Uuid;
 
@@ -33,10 +34,38 @@ pub fn is_tenant_wide(permission: &str) -> bool {
 
 /// Whether a role (its permission patterns) may only be assigned company-wide.
 pub fn requires_tenant_scope(role_permissions: &[String]) -> bool {
-    role_permissions.iter().any(|pattern| {
-        TENANT_WIDE_PERMISSIONS
-            .iter()
-            .any(|permission| matches_permission(pattern, permission))
+    !administration_permissions(role_permissions).is_empty()
+}
+
+/// The company-wide permissions (`TENANT_WIDE_PERMISSIONS`) a role's
+/// patterns grant, in their order: what makes it an administration role.
+pub fn administration_permissions(role_permissions: &[String]) -> Vec<&'static str> {
+    TENANT_WIDE_PERMISSIONS
+        .iter()
+        .copied()
+        .filter(|permission| {
+            role_permissions
+                .iter()
+                .any(|pattern| matches_permission(pattern, permission))
+        })
+        .collect()
+}
+
+/// Why a group of the identity provider may not be made to give the
+/// administration permissions `given`, a role's or those a change adds to
+/// a role a group gives (ADR-259), in French; `None` when it may. Whoever
+/// the provider puts in the group holds them, its administrator included:
+/// so a group gives no administration permission its administrator does
+/// not hold on the whole company (`held`).
+pub fn group_grant_problem(given: &[&str], held: impl Fn(&str) -> bool) -> Option<String> {
+    let missing: Vec<&str> = given.iter().copied().filter(|p| !held(p)).collect();
+    (!missing.is_empty()).then(|| {
+        format!(
+            "Ce rôle donne des droits d’administration que vous ne détenez pas sur toute \
+             l’entreprise ({}). Seul un administrateur qui les détient peut les faire donner \
+             par un groupe.",
+            missing.join(", ")
+        )
     })
 }
 
@@ -117,6 +146,28 @@ mod tests {
             assignment_problem(&business, &unknown, &tree),
             Some("Unité inconnue")
         );
+    }
+
+    #[test]
+    fn a_group_gives_no_administration_its_administrator_lacks() {
+        // A role's administration permissions, wildcards read.
+        assert_eq!(
+            administration_permissions(&perms(&["user:*", "intervention:read"])),
+            ["user:manage", "user:erase"]
+        );
+        assert!(administration_permissions(&perms(&["document:write"])).is_empty());
+        assert_eq!(
+            administration_permissions(&perms(&["*"])).len(),
+            TENANT_WIDE_PERMISSIONS.len()
+        );
+
+        let held = |p: &str| p == "user:manage";
+        assert_eq!(group_grant_problem(&["user:manage"], held), None);
+        assert_eq!(group_grant_problem(&[], held), None);
+        let problem = group_grant_problem(&["user:manage", "audit:read", "role:manage"], held)
+            .expect("refused");
+        assert!(problem.contains("(audit:read, role:manage)"), "{problem}");
+        assert!(!problem.contains("user:manage"), "{problem}");
     }
 
     #[test]

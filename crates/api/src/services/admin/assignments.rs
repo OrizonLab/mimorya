@@ -1,6 +1,7 @@
 //! Granting and revoking roles. Administration roles are only granted on the
-//! whole company; nobody changes their own rights; the same role is not held
-//! twice on the same scope.
+//! whole company; nobody changes their own rights; the same role is not
+//! granted twice on the same scope; a role a group gives is not revoked
+//! here (ADR-259).
 
 use chrono::{DateTime, Utc};
 use mimorya_core::DomainError;
@@ -93,6 +94,15 @@ pub async fn revoke_role(
         return Err(DomainError::not_found("Habilitation introuvable").into());
     };
     refuse_self(access, assignment.user_id)?;
+    if assignment.scim_group_id.is_some() {
+        // It would come back with the next member added: it goes with the
+        // group's association, or the account's place in the group (ADR-259).
+        return Err(DomainError::conflict(
+            "Cette habilitation vient d’un groupe du fournisseur d’identité. Retirez le rôle \
+             du groupe, ou le compte du groupe chez le fournisseur.",
+        )
+        .into());
+    }
     delete_role_assignment(&mut tx, assignment_id).await?;
     append_audit(
         &mut tx,

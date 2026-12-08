@@ -83,6 +83,7 @@ pub mod run_leases;
 pub mod run_queue;
 pub mod runs;
 pub mod scheduled_tasks;
+pub mod scim_group_roles;
 pub mod scim_groups;
 pub mod scim_users;
 pub mod second_factor_settings;

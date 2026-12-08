@@ -4,7 +4,8 @@
 //! the company; read page by page in the order they were made, or one at a
 //! time by its identifier, its name or the provider's identifier. Members
 //! added and removed by the provider, every group an account belongs to
-//! left when the provider removes the account.
+//! left when the provider removes the account; a member added holds the
+//! roles the group gives (ADR-259), and loses them as it leaves.
 
 use chrono::{DateTime, Utc};
 use sqlx::PgConnection;
@@ -192,23 +193,33 @@ pub async fn group_member_ids(conn: &mut PgConnection, group_id: Uuid) -> sqlx::
         .await
 }
 
-/// Makes the accounts `user_ids` members of the group `group_id`.
+/// Makes the accounts `user_ids` members of the group `group_id`: each
+/// holds the roles the group gives (ADR-259). How many assignments that
+/// makes.
 pub async fn add_group_members(
     conn: &mut PgConnection,
     tenant_id: Uuid,
     group_id: Uuid,
     user_ids: &[Uuid],
-) -> sqlx::Result<()> {
-    sqlx::query(
-        "insert into scim_group_members (tenant_id, group_id, user_id) \
-         select $1, $2, unnest($3::uuid[]) on conflict do nothing",
+) -> sqlx::Result<i64> {
+    sqlx::query_scalar(
+        "with added as ( \
+           insert into scim_group_members (tenant_id, group_id, user_id) \
+           select $1, $2, unnest($3::uuid[]) on conflict do nothing returning user_id), \
+         given as ( \
+           insert into role_assignments (tenant_id, user_id, role_id, scope_type, \
+             scope_org_unit_id, include_descendants, scim_group_id, scim_group_role_id) \
+           select $1, d.user_id, a.role_id, a.scope_type, a.scope_org_unit_id, \
+             a.include_descendants, a.group_id, a.id \
+           from added d cross join scim_group_roles a where a.group_id = $2 \
+           returning 1) \
+         select count(*) from given",
     )
     .bind(tenant_id)
     .bind(group_id)
     .bind(user_ids)
-    .execute(conn)
-    .await?;
-    Ok(())
+    .fetch_one(conn)
+    .await
 }
 
 /// The accounts `user_ids` no longer members of the group `group_id`.

@@ -392,12 +392,23 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   par un administrateur et désactiver un administrateur, comme un administrateur le
   peut ; un compte de secours non assigné à l'application garde l'administration hors
   de sa portée (ADR-183). Avec le même jeton, il envoie les groupes de son annuaire et
-  leurs membres (`/scim/v2/Groups`, ADR-258) : un groupe ne donne aucun droit à cette
-  étape ; ses membres sont des comptes de l'entreprise que SCIM voit, jamais un compte
-  inconnu, retiré par SCIM ou d'une autre entreprise ; un groupe d'une autre entreprise
-  n'est pas là, à lire, changer ou supprimer ; chaque changement prend le verrou
-  d'administration et est tracé avec les comptes ajoutés et retirés, jamais le nom du
-  groupe. Un compte retiré par SCIM quitte tous ses groupes.
+  leurs membres (`/scim/v2/Groups`, ADR-258) : ses membres sont des comptes de
+  l'entreprise que SCIM voit, jamais un compte inconnu, retiré par SCIM ou d'une autre
+  entreprise ; un groupe d'une autre entreprise n'est pas là, à lire, changer ou
+  supprimer ; chaque changement prend le verrou d'administration et est tracé avec les
+  comptes ajoutés et retirés et les habilitations données et retirées, jamais le nom du
+  groupe. Un compte retiré par SCIM quitte tous ses groupes. Un groupe ne donne de droit
+  que si un administrateur qui donne les rôles sur toute l'entreprise (`role:manage`) lui
+  fait donner un rôle sur un périmètre (ADR-259) : chaque membre tient alors ce rôle tant
+  qu'il est dans le groupe, par une habilitation que les clés de la base retirent avec sa
+  place dans le groupe, l'association, le groupe, le rôle ou l'unité, et qui ne se retire
+  pas seule. Les règles d'une habilitation s'appliquent (rôle d'administration sur toute
+  l'entreprise seulement), et deux de plus, parce que l'annuaire remplit le groupe : un
+  groupe ne donne, ni n'ajoute plus tard à un rôle qu'il donne, aucune permission
+  d'administration que son administrateur ne détient pas lui-même sur toute
+  l'entreprise, relue sous le verrou ; un administrateur membre d'un groupe n'en change
+  pas les rôles. L'annuaire de l'entreprise devient une source de droits : le journal
+  d'audit dit qui a réglé chaque groupe et quand chacun y a été mis.
 - Limitation de débit sur la connexion :
   - **par compte** : 10 échecs par quart d'heure et par adresse e-mail, comptes
     inconnus compris (rien ne distingue un compte existant). Chaque tentative réserve

@@ -1,11 +1,13 @@
 //! Custom roles: creation, change and deletion by an administrator. Platform
 //! roles are fixed; nobody changes a role they hold (it would change their own
 //! rights); a role granting administration permissions stays company-wide; a
-//! role still assigned is not deleted (the cascade would silently take rights
-//! away). Holders' rights follow a change at once (cache refreshed).
+//! role still assigned, or given by a group, is not deleted (the cascade
+//! would silently take rights away); a role a group gives gains no
+//! administration permission its editor does not hold on the whole company
+//! (ADR-259). Holders' rights follow a change at once (cache refreshed).
 
 use mimorya_core::DomainError;
-use mimorya_core::administration::requires_tenant_scope;
+use mimorya_core::administration::{administration_permissions, requires_tenant_scope};
 use mimorya_core::custom_roles::{custom_role_key, normalize_role_permissions};
 use mimorya_db::repositories::audit::append_audit;
 use mimorya_db::repositories::role_assignments::holds_role;
@@ -17,7 +19,8 @@ use mimorya_db::{Database, TenantTx};
 use serde_json::json;
 use uuid::Uuid;
 
-use super::{audit_entry, begin_change};
+use super::scim_group_roles::refuse_unheld;
+use super::{audit_entry, begin_change, begin_checked_change};
 use crate::services::{AccessContext, AccessService};
 
 const PERMISSION: &str = "role:manage";
@@ -93,23 +96,24 @@ pub async fn update_role(
         .map(|p| normalize_role_permissions(&p, catalog))
         .transpose()
         .map_err(DomainError::validation)?;
-    let mut tx = begin_change(db, access, PERMISSION).await?;
+    let (mut tx, engine) = begin_checked_change(db, access, PERMISSION).await?;
     let role = editable_role(&mut tx, access, id).await?;
     if let Some(name) = &changes.name
         && role_name_taken(&mut tx, name, Some(id)).await?
     {
         return Err(DomainError::conflict(NAME_TAKEN).into());
     }
-    if let Some(permissions) = &permissions
-        && requires_tenant_scope(permissions)
-        && role.scoped_assignments > 0
-    {
-        return Err(DomainError::conflict(format!(
-            "Un rôle d’administration ne s’attribue que sur toute l’entreprise : retirez d’abord \
-             ses {} habilitation(s) limitée(s) à une unité ou à ses propres données",
-            role.scoped_assignments
-        ))
-        .into());
+    if let Some(permissions) = &permissions {
+        refuse_scoped_administration(&role, permissions)?;
+        if role.group_roles > 0 {
+            // Groups give it (ADR-259): what it gains, they give.
+            let before = administration_permissions(&role.permissions);
+            let added: Vec<&str> = administration_permissions(permissions)
+                .into_iter()
+                .filter(|p| !before.contains(p))
+                .collect();
+            refuse_unheld(&mut tx, &engine, access, &added).await?;
+        }
     }
     let metadata = json!({
         "key": role.key,
@@ -148,10 +152,10 @@ pub async fn delete_role(
     access.require_tenant_wide(PERMISSION)?;
     let mut tx = begin_change(db, access, PERMISSION).await?;
     let role = editable_role(&mut tx, access, id).await?;
-    if role.assignments > 0 {
+    if role.granted_assignments > 0 || role.group_roles > 0 {
         return Err(DomainError::conflict(format!(
-            "Rôle encore attribué : {} habilitation(s) à retirer d’abord",
-            role.assignments
+            "Rôle encore attribué : {} à retirer d’abord",
+            uses(role.granted_assignments, role.group_roles)
         ))
         .into());
     }
@@ -165,6 +169,35 @@ pub async fn delete_role(
     tx.commit().await?;
     access_service.invalidate(access.subject.tenant_id);
     Ok(())
+}
+
+/// Refuses that a role granted or given by a group on a unit or on one's
+/// own data become an administration role, which holds on the whole
+/// company only.
+fn refuse_scoped_administration(role: &RoleRow, permissions: &[String]) -> Result<(), DomainError> {
+    if requires_tenant_scope(permissions)
+        && (role.scoped_assignments > 0 || role.scoped_group_roles > 0)
+    {
+        return Err(DomainError::conflict(format!(
+            "Un rôle d’administration ne s’attribue que sur toute l’entreprise : retirez d’abord \
+             ce qui le donne sur une unité ou sur ses propres données ({})",
+            uses(role.scoped_assignments, role.scoped_group_roles)
+        )));
+    }
+    Ok(())
+}
+
+/// What gives a role: `granted` habilitations and `groups` groups, said.
+fn uses(granted: i64, groups: i64) -> String {
+    [
+        (granted, "habilitation(s)"),
+        (groups, "groupe(s) qui le donnent"),
+    ]
+    .into_iter()
+    .filter(|(count, _)| *count > 0)
+    .map(|(count, what)| format!("{count} {what}"))
+    .collect::<Vec<_>>()
+    .join(", ")
 }
 
 /// The key a name gives, or why the name is refused.

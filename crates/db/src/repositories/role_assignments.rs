@@ -1,4 +1,6 @@
-//! Role assignments: who holds which role, on which scope, until when.
+//! Role assignments: who holds which role, on which scope, until when;
+//! granted by an administrator, or given by a group of the identity
+//! provider while its member is in it (ADR-259).
 
 use chrono::{DateTime, Utc};
 use mimorya_core::authz::AssignmentScope;
@@ -17,6 +19,9 @@ pub struct RoleAssignmentRow {
     pub scope_org_unit_id: Option<Uuid>,
     pub include_descendants: bool,
     pub expires_at: Option<DateTime<Utc>>,
+    /// The group that gives it (ADR-259), when it is not granted itself.
+    pub scim_group_id: Option<Uuid>,
+    pub scim_group_name: Option<String>,
 }
 
 impl RoleAssignmentRow {
@@ -30,8 +35,10 @@ impl RoleAssignmentRow {
 }
 
 const ASSIGNMENT_SELECT: &str = "select a.id, a.user_id, a.role_id, r.name as role_name, \
-    a.scope_type, a.scope_org_unit_id, a.include_descendants, a.expires_at \
-    from role_assignments a join roles r on r.id = a.role_id";
+    a.scope_type, a.scope_org_unit_id, a.include_descendants, a.expires_at, \
+    a.scim_group_id, g.display_name::text as scim_group_name \
+    from role_assignments a join roles r on r.id = a.role_id \
+    left join scim_groups g on g.id = a.scim_group_id";
 
 pub async fn list_role_assignments(
     conn: &mut PgConnection,
@@ -62,7 +69,7 @@ pub struct NewRoleAssignment {
 }
 
 /// Stored form of a scope: `scope_type`, `scope_org_unit_id`, `include_descendants`.
-fn scope_columns(scope: &AssignmentScope) -> (&'static str, Option<Uuid>, bool) {
+pub(crate) fn scope_columns(scope: &AssignmentScope) -> (&'static str, Option<Uuid>, bool) {
     match *scope {
         AssignmentScope::Tenant => ("tenant", None, true),
         AssignmentScope::OrgUnit {
@@ -73,8 +80,9 @@ fn scope_columns(scope: &AssignmentScope) -> (&'static str, Option<Uuid>, bool) 
     }
 }
 
-/// Whether the user already holds the role on exactly this scope (an expired
-/// assignment does not count).
+/// Whether the user is already granted the role on exactly this scope (an
+/// expired assignment does not count, nor one a group gives: it goes with
+/// the group, ADR-259).
 pub async fn has_role_assignment(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -85,7 +93,8 @@ pub async fn has_role_assignment(
     sqlx::query_scalar(
         "select exists (select 1 from role_assignments where user_id = $1 and role_id = $2 \
          and scope_type = $3 and scope_org_unit_id is not distinct from $4 \
-         and include_descendants = $5 and (expires_at is null or expires_at > now()))",
+         and include_descendants = $5 and (expires_at is null or expires_at > now()) \
+         and scim_group_role_id is null)",
     )
     .bind(user_id)
     .bind(role_id)
@@ -126,7 +135,8 @@ pub async fn delete_role_assignment(conn: &mut PgConnection, id: Uuid) -> sqlx::
     Ok(result.rows_affected() > 0)
 }
 
-/// Whether the user holds the role, on any scope.
+/// Whether the user holds the role, on any scope, granted or through a
+/// group.
 pub async fn holds_role(
     conn: &mut PgConnection,
     user_id: Uuid,

@@ -67,6 +67,7 @@ mod reset_links;
 mod rest_connectors;
 mod retention;
 mod roles;
+mod scim_group_roles;
 mod second_factor_policy;
 mod second_factor_reset;
 mod skill_catalog;
@@ -170,6 +171,7 @@ pub use retention::{
     set_company_retention,
 };
 pub use roles::{RoleChanges, RoleInput, create_role, delete_role, update_role};
+pub use scim_group_roles::{associate_group_role, dissociate_group_role};
 pub use second_factor_policy::{company_second_factor_policy, set_company_second_factor_policy};
 pub use second_factor_reset::reset_second_factor;
 pub use skill_catalog::add_catalog_skill;

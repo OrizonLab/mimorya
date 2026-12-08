@@ -104,11 +104,16 @@ pub async fn list(
 }
 
 fn grant_label(access: &AccessContext, a: &RoleAssignmentRow) -> String {
-    format!(
+    let label = format!(
         "{} — {}",
         a.role_name,
         describe_scope(&a.scope(), access.org_tree())
-    )
+    );
+    // A role a group gives goes with the group (ADR-259): say which.
+    match &a.scim_group_name {
+        Some(group) => format!("{label} (groupe « {group} »)"),
+        None => label,
+    }
 }
 
 fn assignment_view(access: &AccessContext, a: &RoleAssignmentRow) -> Assignment {
@@ -119,6 +124,7 @@ fn assignment_view(access: &AccessContext, a: &RoleAssignmentRow) -> Assignment 
         scope: (&a.scope()).into(),
         label: grant_label(access, a),
         expires_at: a.expires_at.as_ref().map(iso),
+        scim_group_id: a.scim_group_id,
     }
 }
 

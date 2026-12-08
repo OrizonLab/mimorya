@@ -74,13 +74,18 @@ pub async fn update_org_unit(
 }
 
 /// What still depends on a unit. Deleting it would cascade to memberships,
-/// role assignments, team memory and knowledge shares, and its documents
+/// role assignments, the roles groups give on it, team memory and
+/// knowledge shares, and its documents
 /// forbid it: it is refused while any remains.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, sqlx::FromRow)]
 pub struct OrgUnitUsage {
     pub children: i64,
     pub members: i64,
+    /// Assignments granted on it; those a group gives go with the group's
+    /// association.
     pub assignments: i64,
+    /// Groups of the identity provider that give a role on it (ADR-259).
+    pub group_roles: i64,
     pub memories: i64,
     pub documents: i64,
     /// Shares of its knowledge, or with it (ADR-143).
@@ -97,7 +102,9 @@ pub async fn org_unit_usage(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<O
     sqlx::query_as(
         "select (select count(*) from org_units where parent_id = $1) as children, \
          (select count(*) from org_memberships where org_unit_id = $1) as members, \
-         (select count(*) from role_assignments where scope_org_unit_id = $1) as assignments, \
+         (select count(*) from role_assignments where scope_org_unit_id = $1 \
+          and scim_group_role_id is null) as assignments, \
+         (select count(*) from scim_group_roles where scope_org_unit_id = $1) as group_roles, \
          (select count(*) from memory_items where org_unit_id = $1) as memories, \
          (select count(*) from documents where org_unit_id = $1) as documents, \
          (select count(*) from knowledge_shares \
@@ -109,8 +116,8 @@ pub async fn org_unit_usage(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<O
 }
 
 /// Locks the unit's row until the end of the transaction: rows that would
-/// reference it (memberships, assignments, memory, documents, knowledge
-/// shares) wait, then see it gone.
+/// reference it (memberships, assignments, groups' roles, memory,
+/// documents, knowledge shares) wait, then see it gone.
 /// Returns whether the unit exists.
 pub async fn lock_org_unit(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<bool> {
     let found: Option<Uuid> =

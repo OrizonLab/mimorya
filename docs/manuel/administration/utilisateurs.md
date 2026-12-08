@@ -340,9 +340,14 @@ a pu être divulgué.
   l'application : gardez un compte d'administrateur qu'ils ne gèrent pas.
 - Il peut aussi envoyer les groupes de son annuaire et leurs membres, si vous l'activez
   chez lui (dans les mappages de l'approvisionnement de Microsoft Entra ID, par « Push
-  Groups » dans Okta). La plateforme les garde, mais ils ne donnent encore aucun droit : un membre d'un
-  groupe n'a que les rôles que vous lui donnez dans l'administration. Un membre doit être
-  un compte que le fournisseur voit ; un compte qu'il retire quitte tous ses groupes.
+  Groups » dans Okta). Un groupe ne donne aucun droit tant qu'un administrateur ne lui
+  fait pas donner un rôle sur un périmètre ; ses membres tiennent alors ce rôle tant
+  qu'ils y sont, et le perdent quand le fournisseur les en retire. Dans la liste, un rôle
+  donné par un groupe porte le nom du groupe entre parenthèses : il ne se retire pas
+  seul, il part avec le groupe. Personne ne fait donner par un groupe des droits
+  d'administration qu'il ne détient pas lui-même, ni ne change les rôles d'un groupe dont
+  il est membre. Un membre doit être un compte que le fournisseur voit ; un compte qu'il
+  retire quitte tous ses groupes.
 
 ## Bon à savoir
 
@@ -391,7 +396,7 @@ détenez pas `user:erase` : gérer les comptes ne suffit pas.
 - ADR-021 (mot de passe provisoire à remplacer), ADR-023 (attributs), ADR-027
   (invitations), ADR-029 (lien de réinitialisation envoyé par l'administrateur), ADR-035
   (droits relus à chaque étape), ADR-078 et ADR-079 (absence d'un collaborateur empêché),
-  ADR-183, ADR-184 et ADR-258 (SCIM), ADR-189 et ADR-190 (effacement), ADR-202 et ADR-204 (second
+  ADR-183, ADR-184, ADR-258 et ADR-259 (SCIM), ADR-189 et ADR-190 (effacement), ADR-202 et ADR-204 (second
   facteur réinitialisé).
 - `apps/web/components/admin/users/`, `apps/web/components/admin/bearer-tokens/`,
   `crates/api/src/routes/admin/users.rs`, `crates/api/src/routes/admin/absences.rs`,

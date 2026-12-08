@@ -229,6 +229,7 @@ pub fn typescript() -> String {
     declarations.add::<admin::AuditExportTokens>();
     declarations.add::<admin::BearerTokenCreated>();
     declarations.add::<admin::ScimTokens>();
+    declarations.add::<admin::ScimGroups>();
     declarations.add::<AuditExport>();
     declarations.add::<ScimUser>();
     declarations.add::<ScimUserList>();
@@ -284,6 +285,7 @@ macro_rules! request_bodies {
             admin::AccountUpdate,
             admin::AccountErasure,
             admin::RoleGrant,
+            admin::GroupRoleGrant,
             admin::NewOrgUnit,
             admin::OrgUnitUpdate,
             admin::NewRole,

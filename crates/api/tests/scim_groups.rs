@@ -122,7 +122,8 @@ async fn the_provider_keeps_a_group_and_its_members() {
     assert_eq!(
         audited["metadata"],
         json!({ "via": "scim", "scimToken": token_id, "changed": ["displayName", "members"],
-                "added": [user::LUCAS], "removed": [user::MARC] })
+                "added": [user::LUCAS], "removed": [user::MARC],
+                "assignmentsGiven": 0, "assignmentsTaken": 0 })
     );
 
     // What the group already is: as it was, nothing audited.
@@ -152,7 +153,8 @@ async fn the_provider_keeps_a_group_and_its_members() {
     assert_eq!(
         audited["metadata"],
         json!({ "via": "scim", "scimToken": token_id, "changed": ["members"],
-                "added": [user::MARC], "removed": [user::LUCAS] })
+                "added": [user::MARC], "removed": [user::LUCAS],
+                "assignmentsGiven": 0, "assignmentsTaken": 0 })
     );
 
     // Okta takes a member away by its filter and renames without a path.
@@ -190,7 +192,8 @@ async fn the_provider_keeps_a_group_and_its_members() {
     let audited = last_entry(&paul, "scim_group.deleted", &id).await;
     assert_eq!(
         audited["metadata"],
-        json!({ "via": "scim", "scimToken": token_id, "removed": [user::LEA] })
+        json!({ "via": "scim", "scimToken": token_id, "removed": [user::LEA],
+                "assignmentsTaken": 0 })
     );
     let found = get(
         &api,
