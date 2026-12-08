@@ -10,9 +10,10 @@
 //! awaiting their own validation is validated or refused there with its
 //! buttons (`choices`, ADR-129). The answer to a request that came to its
 //! end asks whether it saved the person time, answered with buttons in
-//! Slack and Telegram (`time_saved`, ADR-251). A manager, or whom they named to stand in
-//! for them, linked there is told in Slack of the requests awaiting them
-//! and decides them with the same buttons (`approver_notices`, ADR-130).
+//! Slack, Telegram and Teams (`time_saved`, ADR-251). A manager, or whom
+//! they named to stand in for them, linked there is told in Slack of the
+//! requests awaiting them and decides them with the same buttons
+//! (`approver_notices`, ADR-130).
 //! Whatever comes from a person, Slack is first asked whether it comes from
 //! their own direct conversation with the application (`direct`, ADR-131).
 //! A company's Telegram bot receives its updates, proven by its webhook's
@@ -80,7 +81,7 @@ pub use telegram::{
     ChatMessage, PendingLink, TelegramChoice, TelegramLinkCode, TelegramTimeSaved, UpdateOutcome,
     answer_in_telegram, converse_in_telegram, decide_in_telegram,
 };
-pub use time_saved::{SlackTimeSaved, answer_in_slack};
+pub use time_saved::{SlackTimeSaved, TeamsTimeSaved, answer_in_slack, answer_in_teams};
 
 /// Where Slack sends a gateway's events, under the API's address: with the
 /// SAML reception, the inbound hooks' and a Telegram bot's updates, the

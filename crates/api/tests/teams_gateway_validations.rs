@@ -21,7 +21,7 @@ use support::refusals::{entries_since, latest_entry};
 use support::slack_conversations::answer;
 use support::sso::SSO_DEPLOYMENT;
 use support::teams::{MARC_TEAMS, link_code};
-use support::teams_conversations::{last_said, linked_teams};
+use support::teams_conversations::{TIME_SAVED, last_said, linked_teams, said_to};
 use support::teams_validations::{asked, buttons, card_text, choice, latest_card, message, press};
 
 #[tokio::test]
@@ -99,9 +99,19 @@ async fn an_action_awaiting_its_author_is_validated_on_its_card() {
     assert!(audited.contains("approval.approved"), "{audited}");
     assert!(audited.contains(r#""gateway":"teams""#), "{audited}");
 
-    // The request went on: its end written in his conversation.
+    // The request went on: its end written in his conversation, then
+    // whether it saved him time asked (ADR-251).
     assert_eq!(answer(&api).await, 1);
-    assert!(last_said(&teams, MARC_TEAMS.0).starts_with("Planning de INT\\-2052 appliqué\\."));
+    let said = said_to(&teams, MARC_TEAMS.0);
+    let [.., end, question] = said.as_slice() else {
+        panic!("{said:?}")
+    };
+    assert!(
+        end.text.starts_with("Planning de INT\\-2052 appliqué\\."),
+        "{}",
+        end.text
+    );
+    assert_eq!(question.text, TIME_SAVED);
 
     // Its button pressed again, as an old display may: nothing more decided.
     press(

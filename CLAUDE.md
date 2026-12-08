@@ -83,7 +83,10 @@ Repères à l'intérieur des crates :
   Bot Framework vérifié (`token.rs`), activité lue, services Teams de Microsoft, preuve
   d'une personne, texte en Markdown, `teams/`, ADR-138 ; réponse de l'agent écrite dans
   le Markdown de Teams, `teams/markdown.rs`, ADR-140 ; carte des actions à valider, en
-  texte simple, et bouton pressé lu, `teams/card.rs`, ADR-141).
+  texte simple, et bouton pressé lu, `teams/card.rs`, ADR-141 ; carte de la question du
+  temps gagné et ses cinq boutons, `teams/time_saved.rs`, réponse et demande d'un bouton
+  du temps gagné lues comme la plateforme les écrit, communes à Telegram et Teams,
+  `time_saved.rs`, ADR-251).
 - `db/migrations/` (SQL numéroté, source de vérité du schéma),
   `db/src/repositories/` (un fichier par entité ; connecteurs ajoutés du catalogue d'applications, marqués de leur application : `catalog_connectors.rs`, ADR-248 ; résumé d'une conversation et messages
   qu'il ne couvre pas : `conversation_summaries.rs`, ADR-145 ; la mémoire : `memory.rs`, recherche
@@ -120,8 +123,9 @@ Repères à l'intérieur des crates :
   événements pris : `gateways.rs`, identités reliées et conversation Teams où le bot a
   vu chacun en dernier : `gateway_identities.rs`, ADR-125, ADR-142 ; fils Slack des conversations, et conversation privée avec le bot Telegram
   ou personnelle avec le bot Teams, une ouverte à la fois, comptés pour le registre d’une passerelle désactivée (ADR-242) : `gateway_threads.rs`,
-  réponses écrites, et si la demande prend la question du temps gagné :
-  `gateway_replies.rs`, ADR-127, ADR-135, ADR-140, ADR-251 ; cartes écrites
+  réponses écrites, si la demande prend la question du temps gagné, et la carte Teams
+  de cette question, lue pour la demande qu'elle pose : `gateway_replies.rs`, ADR-127,
+  ADR-135, ADR-140, ADR-251 ; cartes écrites
   dans Teams, d'une pause ou d'un avis au responsable, et les demandes qu'elles montrent,
   et de même les messages Telegram à boutons : `gateway_cards.rs`, ADR-141, ADR-142,
   ADR-148 ; demandes annoncées au responsable, une fois
@@ -252,8 +256,8 @@ Repères à l'intérieur des crates :
   réponse pose la question du temps gagné (`replies/time_saved.rs`), ADR-251 ; action validée ou refusée par
   son bouton dans le fil (`choices.rs`), qui peut agir, pour un message comme pour un
   bouton (`person.rs`), ADR-129 ; réponse au temps gagné enregistrée comme celle de la
-  personne, commune aux services, et donnée dans Slack par son bouton sous la réponse
-  (`time_saved/`), ADR-251 ; demandes qui attendent un responsable annoncées par
+  personne, commune aux services, et donnée dans Slack par son bouton sous la réponse,
+  ou dans Teams sur la carte de la question de cette demande (`time_saved/`), ADR-251 ; demandes qui attendent un responsable annoncées par
   message direct (`approver_notices/`, un module par service, mots communs aux
   services : `approver_text.rs`), ADR-130 ; dans Teams sur une carte, à la
   conversation où le bot l'a vu en dernier (`approver_notices/teams.rs`,
@@ -280,7 +284,8 @@ Repères à l'intérieur des crates :
   réponse écrite là en Markdown de Teams (`teams/reply_text.rs`, `replies/teams.rs`),
   au dernier service Teams d'où elle a écrit (`teams/activities.rs`), ADR-140 ; action
   validée ou refusée par le bouton de sa carte, seule une carte gardée du bot décidant
-  (`teams/choices.rs`), ADR-141 ;
+  (`teams/choices.rs`), ADR-141 ; question du temps gagné posée sous la réponse sur
+  une carte, son activité gardée (`replies/teams.rs`), ADR-251 ;
   conversation tenue dans la conversation privée avec un bot, Telegram ou Teams, une
   à la fois (`private_chats.rs`), ADR-135, ADR-140 ;
   déclarées par

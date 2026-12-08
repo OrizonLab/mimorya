@@ -15,10 +15,12 @@
 //! linked person, as their message asks (`answers`, ADR-140): a command
 //! answered by the bot, their words passed on to the agent
 //! (`conversations`), a card's button pressed decided (`choices`,
-//! ADR-141), the answers of their personal conversation's threads, and the
-//! notices of the requests awaiting them as a manager (ADR-142), written
-//! from then on in that conversation, at the service it came from. What a
-//! message says is never logged nor audited.
+//! ADR-141), an answer to whether a request saved them time pressed on its
+//! question's card recorded (`time_saved`, ADR-251); the answers of their
+//! personal conversation's threads, and the notices of the requests
+//! awaiting them as a manager (ADR-142), written from then on in that
+//! conversation, at the service it came from. What a message says is never
+//! logged nor audited.
 
 use chrono::{DateTime, Utc};
 use mimorya_core::gateways::GatewayKind;
@@ -32,6 +34,7 @@ use uuid::Uuid;
 
 use super::answers::{Answer, answer_to};
 use super::{TeamsChoice, TeamsMessage};
+use crate::services::gateways::time_saved::TeamsTimeSaved;
 use crate::services::gateways::{GatewayService, client_secret_name};
 
 /// What became of an activity the Bot Framework sent.
@@ -46,6 +49,9 @@ pub enum ActivityOutcome {
     Message(Box<TeamsMessage>),
     /// Taken: a linked person's press of a card's button, to decide.
     Choice(Box<TeamsChoice>),
+    /// Taken: a linked person's answer to whether a request saved them
+    /// time, to record (ADR-251).
+    TimeSaved(Box<TeamsTimeSaved>),
 }
 
 impl GatewayService {
@@ -115,7 +121,7 @@ impl GatewayService {
                 let met = (message.service_url.as_str(), chat.as_str());
                 move_teams_identity(&mut tx, (gateway_id, person), met).await?;
                 let assistant = &self.assistant_name;
-                let asked = (message.text.as_str(), message.choice);
+                let asked = (message.text.as_str(), message.choice, message.time_saved);
                 Some(answer_to(&mut tx, to, chat, asked, assistant).await?)
             }
             None => None,
@@ -150,6 +156,15 @@ impl GatewayService {
             }
             Some(Answer::Choose(choice)) => {
                 return Ok(ActivityOutcome::Choice(Box::new(TeamsChoice {
+                    tenant_id,
+                    gateway_id,
+                    app,
+                    message,
+                    choice,
+                })));
+            }
+            Some(Answer::TimeSaved(choice)) => {
+                return Ok(ActivityOutcome::TimeSaved(Box::new(TeamsTimeSaved {
                     tenant_id,
                     gateway_id,
                     app,

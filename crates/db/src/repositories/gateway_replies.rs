@@ -1,8 +1,11 @@
-//! The answers in Slack, or in Telegram (ADR-135), to the runs a person
-//! started there (ADR-127): each end or pause of such a run (its
-//! `run_finished` event) is answered once, where its conversation is held,
-//! by the periodic pass, within a while of it. What became of each is kept, never what was written:
-//! that is in the conversation.
+//! The answers in Slack, in Telegram (ADR-135) or in Teams (ADR-140), to
+//! the runs a person started there (ADR-127): each end or pause of such a
+//! run (its `run_finished` event) is answered once, where its conversation
+//! is held, by the periodic pass, within a while of it. What became of each
+//! is kept, never what was written: that is in the conversation. In Teams,
+//! the activity of the question whether the request saved time asked under
+//! an answer is kept with it, so that only a button of that question's card
+//! records an answer to its request (ADR-251).
 
 use chrono::{DateTime, Utc};
 use sqlx::{PgConnection, PgPool};
@@ -147,4 +150,41 @@ pub async fn record_gateway_reply(
         .execute(conn)
         .await?;
     Ok(())
+}
+
+/// Keeps that the question whether the request saved time asked under the
+/// answer `event_id` is the Teams bot's activity `activity_id` (ADR-251).
+pub async fn record_time_saved_question(
+    conn: &mut PgConnection,
+    event_id: i64,
+    activity_id: &str,
+) -> sqlx::Result<()> {
+    sqlx::query("update gateway_replies set question_activity_id = $2 where event_id = $1")
+        .bind(event_id)
+        .bind(activity_id)
+        .execute(conn)
+        .await?;
+    Ok(())
+}
+
+/// The request whose question is the activity `activity_id` of the Teams
+/// bot `gateway_id` in its conversation `chat`, if it is one (ADR-251).
+pub async fn time_saved_question_run(
+    conn: &mut PgConnection,
+    gateway_id: Uuid,
+    chat: &str,
+    activity_id: &str,
+) -> sqlx::Result<Option<Uuid>> {
+    sqlx::query_scalar(
+        "select e.run_id from gateway_replies rep \
+         join gateway_threads t on t.id = rep.thread_id \
+         join run_events e on e.id = rep.event_id \
+         where t.gateway_id = $1 and t.channel_id = $2 and rep.question_activity_id = $3 \
+         limit 1",
+    )
+    .bind(gateway_id)
+    .bind(chat)
+    .bind(activity_id)
+    .fetch_optional(conn)
+    .await
 }

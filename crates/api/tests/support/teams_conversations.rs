@@ -2,7 +2,8 @@
 //! Teams identity linked to their account from the bot's link, what they
 //! write to the bot as the Bot Framework sends it, the conversations their
 //! personal conversation with the bot holds, and the answers the pass
-//! writes back there.
+//! writes back there, a request's end followed by whether it saved them
+//! time (ADR-251).
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeTeams, TEAMS_APP, TeamsSent, conversation_of};
@@ -75,6 +76,19 @@ pub fn said_to(teams: &FakeTeams, person: &str) -> Vec<TeamsSent> {
 /// What the bots last wrote to `person`.
 pub fn last_said(teams: &FakeTeams, person: &str) -> String {
     said_to(teams, person).pop().expect("a message").text
+}
+
+/// The question asked under the answer to a request that came to its end
+/// (ADR-251), in Teams' Markdown.
+pub const TIME_SAVED: &str = "Cette réponse vous a\\-t\\-elle fait gagner du temps ?";
+
+/// What the bots last wrote to `person` in answer to a request that came
+/// to its end: the message right before the question asked under it.
+pub fn last_answered(teams: &FakeTeams, person: &str) -> String {
+    let mut said = said_to(teams, person);
+    let question = said.pop().expect("the question");
+    assert_eq!(question.text, TIME_SAVED, "{said:?}");
+    said.pop().expect("the answer").text
 }
 
 /// The conversation of the account `user_id` open in the personal

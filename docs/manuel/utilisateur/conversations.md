@@ -162,8 +162,8 @@ vous a-t-elle fait gagner du temps ? », avec « Non », « ~5 min », « ~15 mi
   notée ; vous pouvez la changer. » s'affiche. Pressez-en une autre pour la changer : une
   demande garde une seule réponse.
 - Seule la personne pour qui la demande a été faite y répond.
-- Une demande faite dans Slack ou dans Telegram pose aussi la question sous sa réponse,
-  avec les mêmes boutons : une réponse donnée là est relue ici (voir
+- Une demande faite dans Slack, Telegram ou Teams pose aussi la question sous sa
+  réponse, avec les mêmes boutons : une réponse donnée là est relue ici (voir
   [Messageries instantanées](messageries-instantanees.md#dire-le-temps-gagné-dans-slack)).
 - La question n'est pas posée sous une demande qui a échoué, qui a été arrêtée, ou dont une
   action a été refusée : elle ne compte aucun temps gagné.
@@ -176,8 +176,6 @@ vous a-t-elle fait gagner du temps ? », avec « Non », « ~5 min », « ~15 mi
 - Vos réponses comptent dans votre bilan, que vous seul lisez (« Mon bilan », dans
   [Mon compte](mon-compte.md#mon-bilan)), et dans celui de l'entreprise, par unité de
   cinq personnes au moins, jamais à votre nom (voir [Bilan](bilan.md)).
-- Dans Slack, Telegram ou Teams, la question n'est pas encore posée : ouvrez la
-  conversation dans l'application pour y répondre.
 
 ## Poser une question sur la plateforme
 
@@ -336,4 +334,4 @@ La dernière, celle de la mémoire, reste toujours en dernier.
   personne), ADR-186 (conservation des conversations), ADR-195 (durées de rétention),
   ADR-208 (fourniture du modèle), ADR-227 (accueil et saisie sans modèle), ADR-241
   (manuel lu par l'assistant), ADR-245 (temps gagné), ADR-251 (temps gagné dit dans
-  Slack et Telegram).
+  Slack, Telegram et Teams).

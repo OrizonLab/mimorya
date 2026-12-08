@@ -259,6 +259,25 @@ Le bot dit l'issue dans la conversation (« Validée par vous dans Teams. La dem
 dit « Validée. », « Refusée. » ou « N’attend plus de décision. ». Un bouton qui ne vaut
 plus répond « Ce bouton n’est plus valable : rien n’a été décidé. »
 
+### Dire le temps gagné dans Teams
+
+Sous la réponse d'une demande terminée sans action refusée, un second message demande
+« Cette réponse vous a-t-elle fait gagner du temps ? », avec une carte aux boutons
+« Non », « ~5 min », « ~15 min », « ~30 min » et « 1 h ou plus ». Répondre est
+facultatif, comme dans l'application (voir
+[Conversations](conversations.md#dire-le-temps-gagné)).
+
+- Cliquez sur la réponse qui convient : la carte est réécrite, la réponse marquée d'un
+  « ✓ ». Cliquez sur une autre pour la changer.
+- Votre réponse est la même que dans l'application : donnée ici, elle y est relue ;
+  donnée dans l'application avant que la réponse arrive ici, elle est déjà marquée.
+- Seule la personne pour qui la demande a été faite y répond, sur la carte de cette
+  demande. Sinon, le bot dit pourquoi rien n'a été enregistré, par exemple « Cette
+  demande n’attend pas de réponse de votre compte : rien n’a été enregistré. » ou « Ce
+  bouton n’est plus valable : rien n’a été enregistré. »
+- La question n'est pas posée sous une pause, ni sous une demande échouée, arrêtée ou
+  dont une action a été refusée. Si Teams refuse sa carte, elle n'est pas reposée.
+
 ## Quelles actions se valident depuis une messagerie
 
 Une action se valide hors de l'application seulement si toutes ces conditions sont
@@ -352,4 +371,4 @@ personnelle avec lui, pas dans un canal ni dans une conversation de groupe.
 - ADR-125 à ADR-132 (Slack : liaison, conversations, validations, responsable prévenu,
   conversation directe, permissions), ADR-133 à ADR-137 (Telegram), ADR-138 à ADR-142
   (Teams), ADR-147 et ADR-148 (action réglée dite telle quelle), ADR-251 (temps gagné
-  dit dans Slack et Telegram).
+  dit dans Slack, Telegram et Teams).

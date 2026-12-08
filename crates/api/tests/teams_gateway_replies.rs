@@ -18,7 +18,7 @@ use support::slack_conversations::answer;
 use support::sso::SSO_DEPLOYMENT;
 use support::teams::MARC_TEAMS;
 use support::teams_conversations::{
-    last_said, linked_teams, retry_teams_now, said_to, talk, teams_replies,
+    last_answered, linked_teams, retry_teams_now, said_to, talk, teams_replies,
 };
 
 #[tokio::test]
@@ -76,7 +76,7 @@ async fn microsoft_unreachable_is_tried_again_and_a_blocked_bot_never() {
     assert_eq!(answer(&api).await, 0);
     retry_teams_now(&api, MARC_TEAMS.0).await;
     assert_eq!(answer(&api).await, 1);
-    assert!(last_said(&teams, MARC_TEAMS.0).starts_with("Réponse A\\."));
+    assert!(last_answered(&teams, MARC_TEAMS.0).starts_with("Réponse A\\."));
     assert_eq!(
         teams_replies(&api, MARC_TEAMS.0).await,
         [(Some("sent".into()), 2)]

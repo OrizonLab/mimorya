@@ -15,11 +15,11 @@
 //! service refuses is recorded and not tried again; the service
 //! unreachable, tried again a few times, then given up. An answer is
 //! written twice when the service took it but answered too late, or the
-//! service stopped between the message sent and its record. In Slack, the
-//! question whether a request saved time follows its answer once that is
-//! recorded (ADR-251): lost if the service stops in between, never the
-//! answer written again for it. Nothing written is logged nor recorded: it
-//! is in the conversation.
+//! service stopped between the message sent and its record. In Slack and
+//! Teams, the question whether a request saved time follows its answer
+//! once that is recorded (ADR-251): lost if the service stops in between,
+//! never the answer written again for it. Nothing written is logged nor
+//! recorded: it is in the conversation.
 
 mod slack;
 mod teams;
@@ -173,10 +173,16 @@ async fn reply(
         held.remove(&thread_id);
     }
     let sent = record == ReplyRecord::Done("sent");
-    // In Slack, whether it saved time asked apart, once the answer is
-    // recorded (ADR-251).
-    if let (true, Some(token), Some(GatewayKind::Slack)) = (sent, token.as_deref(), kind) {
-        slack::ask_time_saved(gateways, &target, token).await;
+    // In Slack and Teams, whether it saved time asked apart, once the
+    // answer is recorded (ADR-251).
+    match (sent, token.as_deref(), kind) {
+        (true, Some(token), Some(GatewayKind::Slack)) => {
+            slack::ask_time_saved(gateways, &target, token).await;
+        }
+        (true, Some(secret), Some(GatewayKind::Teams)) => {
+            teams::ask_time_saved(gateways, (tenant_id, &target), secret).await;
+        }
+        _ => {}
     }
     Ok(sent)
 }

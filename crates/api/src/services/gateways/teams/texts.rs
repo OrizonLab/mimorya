@@ -24,5 +24,6 @@ pub(super) const NEW_CONVERSATION_NEXT: &str =
     "C’est noté : votre prochain message ouvrira une nouvelle conversation.";
 
 /// To someone whose Teams account was unlinked since they wrote.
-pub(super) const UNLINKED: &str = "Votre compte Teams n’est plus relié à un compte de \
-     l’application : écrivez de nouveau au bot pour recevoir un lien de liaison.";
+pub(in crate::services::gateways) const UNLINKED: &str = "Votre compte Teams n’est plus \
+     relié à un compte de l’application : écrivez de nouveau au bot pour recevoir un lien \
+     de liaison.";

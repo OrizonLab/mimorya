@@ -23,7 +23,7 @@ use support::slack_conversations::{answer, settle};
 use support::sso::SSO_DEPLOYMENT;
 use support::teams::MARC_TEAMS;
 use support::teams_conversations::{
-    last_said, linked_teams, open_teams_conversation, said_to, talk, teams_runs,
+    last_answered, last_said, linked_teams, open_teams_conversation, said_to, talk, teams_runs,
 };
 use support::{TestApi, WEB_ORIGIN};
 
@@ -43,6 +43,7 @@ async fn a_linked_person_talks_with_the_agent_in_their_personal_conversation() {
     let since = latest_entry(&api).await;
     let open = || open_teams_conversation(&api, id, MARC_TEAMS.0, user::MARC);
     let said = || last_said(&teams, MARC_TEAMS.0);
+    let answered = || last_answered(&teams, MARC_TEAMS.0);
 
     // His words: a new conversation, held in his personal conversation.
     api.script(vec![ScriptedStep::text("**Trois** visites demain à Lyon.")]);
@@ -66,14 +67,18 @@ async fn a_linked_person_talks_with_the_agent_in_their_personal_conversation() {
         teams.service_url()
     );
 
-    // Its end, written there in Teams' Markdown, once.
+    // Its end, written there in Teams' Markdown, once, then whether it
+    // saved him time asked (ADR-251).
     assert_eq!(answer(&api).await, 1);
     let link = format!("[ouvrir la conversation]({WEB_ORIGIN}/chat/{conversation})");
     assert_eq!(
-        said(),
+        answered(),
         format!("**Trois** visites demain à Lyon\\.\n\n*Dans l’application : {link}\\.*")
     );
-    let written = said_to(&teams, MARC_TEAMS.0).pop().unwrap();
+    let said_there = said_to(&teams, MARC_TEAMS.0);
+    let [.., written, _] = said_there.as_slice() else {
+        panic!("{said_there:?}")
+    };
     assert_eq!(written.text_format.as_deref(), Some("markdown"));
     assert_eq!(answer(&api).await, 0);
 
@@ -91,7 +96,11 @@ async fn a_linked_person_talks_with_the_agent_in_their_personal_conversation() {
         .json();
     assert_eq!(shown["messages"].as_array().unwrap().len(), 4, "{shown}");
     assert_eq!(answer(&api).await, 1);
-    assert!(said().starts_with("Villeurbanne ajoutée\\."), "{}", said());
+    assert!(
+        answered().starts_with("Villeurbanne ajoutée\\."),
+        "{}",
+        said()
+    );
 
     // `/nouvelle` closes it: his next words open another.
     talk(&api, &teams, id, "a-12", MARC_TEAMS, "/nouvelle").await;
@@ -105,7 +114,7 @@ async fn a_linked_person_talks_with_the_agent_in_their_personal_conversation() {
     let second = open().await.expect("another conversation");
     assert_ne!(second, conversation);
     assert_eq!(answer(&api).await, 1);
-    assert!(said().starts_with("Bonjour Marc\\."), "{}", said());
+    assert!(answered().starts_with("Bonjour Marc\\."), "{}", said());
 
     // With words after it, `/nouvelle` opens the next one with them.
     api.script(vec![ScriptedStep::text("Deux visites.")]);
@@ -233,7 +242,7 @@ async fn a_pause_for_validation_is_said_then_the_answer_follows() {
     settle(&api).await;
     assert_eq!(answer(&api).await, 1);
     assert!(
-        said().starts_with("Planning de INT\\-2052 appliqué\\."),
+        last_answered(&teams, MARC_TEAMS.0).starts_with("Planning de INT\\-2052 appliqué\\."),
         "{}",
         said()
     );

@@ -11,8 +11,10 @@
 //! (`choices`, ADR-141); a manager, or whom they named to stand in for
 //! them, told there of the requests awaiting them, those that may be
 //! validated there on a card too (`approver_text`, by `approver_notices`,
-//! ADR-142). What the bot says of itself (`texts`) is written in the
-//! conversation the activity came from, in the background.
+//! ADR-142); an answer to whether a request saved the person time, pressed
+//! on its question's card, recorded by `time_saved` (ADR-251). What the bot
+//! says of itself (`texts`) is written in the conversation the activity
+//! came from, in the background.
 
 mod activities;
 mod answers;
@@ -31,6 +33,7 @@ pub(super) use approver_text::approver_notice as teams_approver_notice;
 pub use choices::{TeamsChoice, decide_in_teams};
 pub use conversations::{TeamsMessage, converse_in_teams};
 pub(super) use reply_text::{Pause as TeamsPause, reply_text as teams_reply_text};
+pub(super) use texts::UNLINKED as TEAMS_UNLINKED;
 pub(super) use written::{after_failure as teams_after_failure, keep_card as keep_teams_card};
 
 use super::GatewayService;

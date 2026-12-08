@@ -29,6 +29,7 @@ interface Written {
   conversation: string;
   text: string;
   textFormat: string | null;
+  card: unknown;
 }
 
 interface Signed {
@@ -68,8 +69,10 @@ export async function sendActivity(
 
 /**
  * What the bot answers `person` writing `text`, once it took the activity:
- * within `timeout`, which an answer of the agent's, written by the pass of
- * every few seconds (ADR-140), needs longer. Always in Teams' Markdown.
+ * the first message it then writes, within `timeout`, which an answer of
+ * the agent's, written by the pass of every few seconds (ADR-140), needs
+ * longer; whether it saved them time may be asked right after (ADR-251).
+ * Always in Teams' Markdown.
  */
 export async function botAnswer(
   outside: APIRequestContext,
@@ -91,13 +94,37 @@ export async function botAnswer(
       { timeout },
     )
     .toBeGreaterThan(before);
-  const answer = messages[messages.length - 1];
+  const answer = messages[before];
   expect(answer).toMatchObject({
     app: TEAMS_APP,
     conversation: `a:conversation-${person.aad}`,
     textFormat: 'markdown',
   });
   return answer?.text ?? '';
+}
+
+/**
+ * The last message the bots wrote to `person`, once it is `text`, within
+ * `timeout`: its card, if it holds one.
+ */
+export async function lastWritten(
+  outside: APIRequestContext,
+  person: { aad: string },
+  text: string,
+  timeout = 10_000,
+): Promise<unknown> {
+  const conversation = `a:conversation-${person.aad}`;
+  let last: Written | undefined;
+  await expect
+    .poll(
+      async () => {
+        last = (await written(outside)).filter((m) => m.conversation === conversation).at(-1);
+        return last?.text;
+      },
+      { timeout },
+    )
+    .toBe(text);
+  return last?.card ?? null;
 }
 
 /** The link to the person's page an answer of the bot offers, in Markdown. */

@@ -115,10 +115,14 @@ pub(super) async fn send(
     Json(activity): Json<Value>,
 ) -> Response {
     let mut shared = shared.lock().expect("lock");
+    shared.send_attempts += 1;
     let (app, written) = match written(&shared, (&conversation, &headers), &activity) {
         Ok(written) => written,
         Err(refused) => return *refused,
     };
+    if shared.cards_refused && written.2.is_some() {
+        return error(StatusCode::BAD_REQUEST, "BadArgument");
+    }
     // The service written to: the path before `v3/`.
     let region = uri.path().split("v3/").next().unwrap_or_default();
     let id = format!("envoi-{}", shared.sent.len() + 1);
