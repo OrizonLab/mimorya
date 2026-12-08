@@ -2,7 +2,13 @@
 
 import type { FormEvent } from 'react';
 import { Button, Card, ErrorNote } from '@/components/ui';
-import { api, useAction, type RetentionUpdate, type RetentionView } from '@/lib/api';
+import {
+  api,
+  useAction,
+  type RetentionDurationView,
+  type RetentionUpdate,
+  type RetentionView,
+} from '@/lib/api';
 import { useSyncedState } from '@/lib/use-synced-state';
 import { DurationField, inUnit } from './duration-field';
 
@@ -18,17 +24,27 @@ function draftOf(data: RetentionView): Draft {
 }
 
 /**
- * The durations changed to shorter than what the purge applies now, said:
- * one asked as it already is changes nothing, a shortening that waits
+ * The durations changed to shorter than what the purge applies now: one
+ * asked as it already is changes nothing, a shortening that waits
  * included, as the API leaves it.
  */
-function shortenings(data: RetentionView, draft: Draft): string[] {
-  return data.durations
-    .filter((duration) => {
-      const asked = Number(draft[duration.kind]);
-      return asked !== duration.duration && asked < duration.inEffect;
-    })
-    .map((duration) => `${duration.label} : ${inUnit(duration, Number(draft[duration.kind]))}`);
+function shortenings(data: RetentionView, draft: Draft): RetentionDurationView[] {
+  return data.durations.filter((duration) => {
+    const asked = Number(draft[duration.kind]);
+    return asked !== duration.duration && asked < duration.inEffect;
+  });
+}
+
+/** The question a shortening asks first: what it shortens, and what goes. */
+function question(data: RetentionView, draft: Draft, shorter: RetentionDurationView[]): string {
+  const asked = shorter.map(
+    (duration) => `${duration.label} : ${inUnit(duration, Number(draft[duration.kind]))}`,
+  );
+  return (
+    `Raccourcir ${asked.join(', ')} ? Dans ${data.shorteningDelayDays} jours, la purge ` +
+    `supprimera ce qui n’est plus gardé, sans retour possible. ` +
+    shorter.map((duration) => duration.effect).join(' ')
+  );
 }
 
 export function RetentionForm({ data, onSaved }: { data: RetentionView; onSaved: () => void }) {
@@ -43,15 +59,7 @@ export function RetentionForm({ data, onSaved }: { data: RetentionView; onSaved:
   async function submit(event: FormEvent) {
     event.preventDefault();
     const shorter = shortenings(data, draft);
-    if (
-      shorter.length > 0 &&
-      !window.confirm(
-        `Raccourcir ${shorter.join(', ')} ? Dans ${data.shorteningDelayDays} jours, la purge ` +
-          'supprimera ce qui n’est plus gardé, sans retour possible.',
-      )
-    ) {
-      return;
-    }
+    if (shorter.length > 0 && !window.confirm(question(data, draft, shorter))) return;
     const body = {
       conversationMonths: Number(draft.conversations),
       episodeMonths: Number(draft.episodes),

@@ -32,17 +32,18 @@ export function HistorySummaryNote({
       : lagging === 1
         ? ' Le message suivant n’est pas encore résumé, et l’assistant ne le relit pas : il le sera après sa prochaine réponse.'
         : '';
-  const retention = 'selon la durée de conservation fixée par votre entreprise';
+  const retention =
+    'avec les messages plus anciens, selon la durée de conservation fixée par votre entreprise';
   let said: string;
   if (text === null) {
     said =
       covered > 1
-        ? `${which(covered, shown)} ne sont plus relus par l’assistant : leur résumé a été effacé avec les messages plus anciens, supprimés ${retention}.`
-        : `${which(covered, shown)} n’est plus relu par l’assistant : son résumé a été effacé avec les messages plus anciens, supprimés ${retention}.`;
+        ? `${which(covered, shown)} ne sont plus relus par l’assistant. La plateforme a effacé leur résumé ${retention}.`
+        : `${which(covered, shown)} n’est plus relu par l’assistant. La plateforme a effacé son résumé ${retention}.`;
   } else if (erased > 0) {
     const last = reflected > 1 ? `les ${reflected} derniers d’entre eux` : 'le dernier d’entre eux';
     const first = erased > 1 ? `des ${erased} premiers` : 'du premier';
-    said = `${which(covered, shown)} ne sont plus relus mot pour mot par l’assistant : il relit ${last} à travers un résumé, établi par la plateforme ; le résumé ${first} a été effacé avec les messages plus anciens, supprimés ${retention}.`;
+    said = `${which(covered, shown)} ne sont plus relus mot pour mot par l’assistant : il relit ${last} à travers un résumé, établi par la plateforme. Elle a effacé le résumé ${first} ${retention}.`;
   } else {
     said = `${which(covered, shown)} ${covered > 1 ? 'sont résumés' : 'est résumé'} pour l’assistant : il ne ${covered > 1 ? 'les' : 'le'} relit plus mot pour mot, mais à travers ce résumé, établi par la plateforme.`;
   }

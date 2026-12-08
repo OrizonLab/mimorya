@@ -51,6 +51,8 @@ pub struct RetentionDurationView {
     pub kind: RetentionKindName,
     /// What it is, in French.
     pub label: String,
+    /// What the purge deletes under it, in French (ADR-256).
+    pub effect: String,
     pub unit: RetentionUnitName,
     /// The company's choice, or the platform's without one.
     pub duration: i32,

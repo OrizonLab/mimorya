@@ -24,8 +24,8 @@ fn answer(n: usize) -> ScriptedStep {
     ScriptedStep::text(format!("Réponse {n}"))
 }
 
-/// The messages `texts` of `conversation`, and the first its summary
-/// reflects, written `months` earlier than they were.
+/// The messages `texts` of `conversation`, the first its summary reflects
+/// and the conversation itself, written `months` earlier than they were.
 async fn written_earlier(conversation: Uuid, texts: &[&str], months: i32) {
     let owner = owner().await;
     sqlx::query(
@@ -38,16 +38,20 @@ async fn written_earlier(conversation: Uuid, texts: &[&str], months: i32) {
     .execute(&owner)
     .await
     .unwrap();
-    sqlx::query(
+    for statement in [
         "update conversation_summaries \
          set reflects_since = reflects_since - make_interval(months => $2) \
          where conversation_id = $1",
-    )
-    .bind(conversation)
-    .bind(months)
-    .execute(&owner)
-    .await
-    .unwrap();
+        "update conversations set created_at = created_at - make_interval(months => $2) \
+         where id = $1",
+    ] {
+        sqlx::query(statement)
+            .bind(conversation)
+            .bind(months)
+            .execute(&owner)
+            .await
+            .unwrap();
+    }
     owner.close().await;
 }
 

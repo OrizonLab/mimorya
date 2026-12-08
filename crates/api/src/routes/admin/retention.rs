@@ -42,6 +42,7 @@ fn view(duration: RetentionDuration) -> RetentionDurationView {
     RetentionDurationView {
         kind: kind.into(),
         label: kind.label().to_string(),
+        effect: kind.effect().to_string(),
         unit: kind.unit().into(),
         duration: duration.duration,
         in_effect: duration.in_effect,

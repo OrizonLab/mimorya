@@ -30,10 +30,6 @@ ALTER TABLE conversation_summaries
 -- `updated_at` as it was.
 ALTER TABLE conversations ADD COLUMN messages_purged_before timestamptz;
 
--- A conversation's missions, found without reading the company's: by the
--- purge below, and by the cascade that deletes them with it.
-CREATE INDEX missions_conversation ON missions (tenant_id, conversation_id);
-
 -- What the conversations still active hold from before their company's
 -- horizon (ADR-256), `p_batch` conversations at most (the database keeps
 -- it from 1 to 500), the least recently active first: one a run still
@@ -61,6 +57,8 @@ AS $$
           FROM conversations c
          WHERE c.tenant_id = h.tenant_id
            AND c.updated_at >= h.conversations_before
+           -- One begun since holds nothing from before.
+           AND c.created_at < h.conversations_before
            AND (EXISTS (
                   SELECT 1 FROM messages m
                    WHERE m.conversation_id = c.id
@@ -95,10 +93,11 @@ AS $$
      ORDER BY picked.updated_at
      LIMIT least(greatest(p_batch, 1), 500)
   ),
-  -- Those alone locked, as they were chosen: a conversation a turn holds
-  -- is skipped, and a run started meanwhile is read as the statement
-  -- began. One skipped or left is not replaced: the batch comes back
-  -- short, and the next pass takes what remains.
+  -- Those alone locked, as they were chosen, as a turn locks its own (its
+  -- keys unchanged, what is written to it unblocked): a conversation a
+  -- turn holds is skipped, and a run started meanwhile is read as the
+  -- statement began. One skipped or left is not replaced: the batch comes
+  -- back short, and the next pass takes what remains.
   chosen AS (
     SELECT c.tenant_id, c.id, h.conversations_before AS before
       FROM conversations c
@@ -109,7 +108,7 @@ AS $$
           WHERE r.tenant_id = c.tenant_id
             AND r.conversation_id = c.id
             AND r.status IN ('queued', 'running', 'awaiting_approval'))
-     FOR UPDATE OF c SKIP LOCKED
+     FOR NO KEY UPDATE OF c SKIP LOCKED
   ),
   -- The requests ended before the horizon, with their sub-agents' runs,
   -- events, tool calls and approvals (their keys cascade).

@@ -14,7 +14,8 @@ export function inUnit(duration: RetentionDurationView, value: number): string {
 
 /** One kind's duration: its field within its bounds, whose it is, and,
  * while a shortening waits, when the purge applies it and what it keeps
- * meanwhile, each said to who reaches the field. */
+ * meanwhile, then what the purge deletes under it (ADR-256), each said to
+ * who reaches the field. */
 export function DurationField({
   duration,
   value,
@@ -25,8 +26,15 @@ export function DurationField({
   onChange: (value: string) => void;
 }) {
   const help = useId();
-  const [whose, bounds, waiting] = [`${help}-whose`, `${help}-bounds`, `${help}-waiting`];
-  const said = duration.shorteningAppliesAt ? [whose, bounds, waiting] : [whose, bounds];
+  const [whose, bounds, waiting, effect] = [
+    `${help}-whose`,
+    `${help}-bounds`,
+    `${help}-waiting`,
+    `${help}-effect`,
+  ];
+  const said = duration.shorteningAppliesAt
+    ? [whose, bounds, waiting, effect]
+    : [whose, bounds, effect];
   return (
     <div className="flex flex-col gap-1">
       <Field label={`${duration.label} (${RETENTION_UNITS[duration.unit].many})`}>
@@ -57,6 +65,9 @@ export function DurationField({
           {inUnit(duration, duration.inEffect)}.
         </p>
       )}
+      <p id={effect} className="text-xs text-muted">
+        {duration.effect}
+      </p>
     </div>
   );
 }

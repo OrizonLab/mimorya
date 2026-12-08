@@ -19609,9 +19609,10 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - **la personne le sait** :
     - `messages_purged_before` (nouveau, écrit par la purge seule) garde l'horizon de la
       dernière suppression ; la conversation garde sa dernière activité ;
-    - la conversation ouverte le dit en tête : « Les messages de cette conversation
-      antérieurs au … ont été supprimés, avec les demandes qu'ils avaient lancées, selon
-      la durée de conservation fixée par votre entreprise. » ;
+    - la conversation ouverte le dit en tête : « La plateforme a supprimé les messages de
+      cette conversation antérieurs au …, avec les demandes qu'ils avaient lancées, selon
+      la durée de conservation fixée par votre entreprise. », l'instant donné avec son
+      heure ;
     - la note du résumé dit combien de messages au-dessus ne sont plus relus, ou ne le
       sont qu'en partie, parce que leur résumé a été effacé (`notReflected`) ;
   - **l'entreprise le trouve dans son journal** : `conversation.messages_purged`, une
@@ -19620,9 +19621,16 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     touché : depuis ADR-186, une entrée qui nomme un run supprimé le garde ;
   - **par lots** : `system_purge_old_messages(p_batch)` (SECURITY DEFINER), 200
     conversations au plus par instruction, 25 instructions par passe, les moins
-    récemment actives d'abord, chacune verrouillée sans attendre (`SKIP LOCKED`) ; ce
-    qui reste part à la passe suivante. Elle ne prend que les conversations actives, la
-    purge d'ADR-186 que les inactives : les deux ne se recouvrent jamais ;
+    récemment actives d'abord. Chacune est verrouillée sans attendre, comme un tour
+    verrouille la sienne (`FOR NO KEY UPDATE … SKIP LOCKED`) : celle qu'un tour tient
+    est sautée, et ce qui s'écrit dans les autres n'attend pas. Ce qui reste part à la
+    passe suivante. Une conversation commencée depuis l'horizon n'est pas lue : elle ne
+    tient rien d'avant lui. Elle ne prend que les conversations actives, la purge
+    d'ADR-186 que les inactives : les deux ne se recouvrent jamais ;
+  - **l'écran de la durée le dit** : la durée s'appelle désormais « Conversations »
+    (non plus « Conversations inactives »). Sous chaque durée, l'écran dit ce que la
+    purge supprime (`RetentionKind::effect`), et la confirmation d'un raccourcissement le
+    répète ;
   - **l'export de chacun** (ADR-187) laisse de côté un résumé dont le texte a été
     effacé ; le registre des traitements dit ce qui part d'une conversation active.
 - **Ce qui ne change pas** : la durée, ses bornes et son délai d'une semaine pour un
@@ -19643,8 +19651,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     elle reste listée, avec la note qui le dit ;
   - une fois par durée, l'assistant perd le contexte entre l'horizon et la place du
     résumé, jusqu'au prochain texte écrit ;
-  - l'index `missions_conversation` sert aussi la cascade qui supprime les missions
-    d'une conversation.
+  - une conversation tient une mission au plus (`missions_conversation_idx`), que la
+    purge et la cascade trouvent par cet index.
 - **Tests** :
   - `crates/api/tests/retention_messages.rs` (PostgreSQL) :
     - une conversation active perd ses messages, sa demande et sa mission d'avant
@@ -19656,6 +19664,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
       par l'autre purge seulement ;
     - chaque entreprise ses nombres dans son journal, dont la chaîne scellée reste
       intacte ; une seconde passe ne prend rien ;
+    - la durée de chaque entreprise, la sienne seulement, un raccourcissement après
+      sa semaine ;
     - les lots, de 1 à 500, les moins récemment actives d'abord ;
   - `crates/api/tests/conversation_summary_erased.rs` (PostgreSQL) : le texte effacé
     n'est plus relu ni exporté, la note le compte, et le tour suivant reprend après sa
@@ -19664,6 +19674,9 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - `crates/db/tests/conversation_summaries.rs` : un repli fait sur un texte effacé
     entre-temps est refusé ; un texte sans date est refusé par la base ;
   - `crates/db/tests/definer_functions.rs` : la fonction est listée ;
+  - `crates/api/tests/retention_durations.rs` : le libellé « Conversations » et ce que
+    la purge supprime sous lui ; `apps/web/e2e/retention.spec.ts` : ce qu'elle supprime,
+    dit sous chaque durée et dans la confirmation ;
   - `apps/web/e2e/conversation-summary.spec.ts` : deux conversations du serveur des
     tests (`e2e_server/summaries.rs`, Rivage et Falaise) disent en tête que leurs
     messages anciens ont été supprimés, et leur note ce que leur résumé ne reflète plus.

@@ -8,14 +8,19 @@
 //! still awaiting a validation is left until it ends; a recent one has
 //! nothing taken; an idle one goes whole, by the other purge. Each company
 //! finds it in its own audit log, counted, never read, and its sealed chain
-//! holds. They go a batch at a time, the least recently active first.
+//! holds. Each company's own duration applies, a shortening once its week
+//! has passed. They go a batch at a time, the least recently active first.
 
 mod support;
 
-use mimorya_api::plugins::retention::apply_retention;
+use mimorya_api::plugins::retention::{Retained, apply_retention};
 use mimorya_api::services::audit_chain::SealedHeads;
+use mimorya_api::services::provisioning::CreatedCompany;
 use mimorya_core::demo::{tenant, user};
+use mimorya_core::retention::RetentionKind;
+use mimorya_db::Database;
 use mimorya_db::repositories::retention::{PurgedMessages, purge_old_messages};
+use mimorya_db::repositories::retention_durations::set_retention_duration;
 use serde_json::json;
 use support::audit_chain::{chain, intact, seal, verify};
 use support::idle_conversations::{audited_run, conversation, left_of_run, named_run, run};
@@ -24,7 +29,7 @@ use support::old_messages::{
     written_by,
 };
 use support::queue::API;
-use support::retention::{owner, purged_entries};
+use support::retention::{owner, purged_entries, retention_changed_days_ago};
 use support::{TestApi, companies};
 use uuid::Uuid;
 
@@ -39,6 +44,13 @@ fn lost(tenant_id: Uuid, counts: [i32; 4]) -> PurgedMessages {
         runs,
         missions,
     }
+}
+
+/// What the company `tenant_id` lost of its active conversations.
+fn lost_by(retained: &Retained, tenant_id: Uuid) -> Option<PurgedMessages> {
+    (retained.messages.iter())
+        .find(|lost| lost.tenant_id == tenant_id)
+        .cloned()
 }
 
 #[tokio::test]
@@ -64,7 +76,6 @@ async fn what_active_conversations_hold_from_before_goes_each_company_told() {
     let recent_run = run(neo, active, user::MARC, "completed").await;
     aged_run(recent_run, 1).await;
     mission(active, user::MARC, "done", 26).await;
-    mission(active, user::MARC, "done", 1).await;
     let (_, _, active_since, _) = left_of(active).await;
 
     // A summary stopping at a message that goes: gone with it.
@@ -78,9 +89,11 @@ async fn what_active_conversations_hold_from_before_goes_each_company_told() {
     message(living, "message ancien", 26).await;
     let living_run = run(neo, living, user::MARC, "awaiting_approval").await;
 
-    // Recent only: nothing taken. Idle: the other purge's, whole.
+    // Recent only: nothing taken (a conversation holds one mission at
+    // most). Idle: the other purge's, whole.
     let recent = active_conversation(neo, user::MARC, "rétention messages récente").await;
     message(recent, "message de 23 mois", 23).await;
+    mission(recent, user::MARC, "done", 1).await;
     conversation(neo, user::MARC, "rétention messages inactive", 25).await;
 
     let acme = companies::create(&api, "acme-messages", "admin@acme-messages.example").await;
@@ -98,15 +111,9 @@ async fn what_active_conversations_hold_from_before_goes_each_company_told() {
     let before = horizon(24).await;
     let retained = apply_retention(db, None).await.unwrap().unwrap();
     let after = horizon(24).await;
-    let of = |tenant_id: Uuid| {
-        retained
-            .messages
-            .iter()
-            .find(|lost| lost.tenant_id == tenant_id)
-            .cloned()
-    };
-    assert_eq!(of(neo), Some(lost(neo, [2, 3, 1, 1])));
-    assert_eq!(of(acme.tenant_id), Some(lost(acme.tenant_id, [1, 1, 0, 0])));
+    assert_eq!(lost_by(&retained, neo), Some(lost(neo, [2, 3, 1, 1])));
+    let acme_lost = lost(acme.tenant_id, [1, 1, 0, 0]);
+    assert_eq!(lost_by(&retained, acme.tenant_id), Some(acme_lost));
     // The idle one went whole, by the other purge, and only there.
     let idle: Vec<_> = retained.conversations.iter().map(|l| l.tenant_id).collect();
     assert_eq!(idle, [neo]);
@@ -118,7 +125,7 @@ async fn what_active_conversations_hold_from_before_goes_each_company_told() {
         messages,
         ["question récente", "réponse récente", "question du jour"]
     );
-    assert_eq!(missions, 1);
+    assert_eq!(missions, 0);
     assert_eq!(updated_at, active_since);
     let purged_before = purged_before.expect("told up to when");
     assert!(before <= purged_before && purged_before <= after);
@@ -137,10 +144,10 @@ async fn what_active_conversations_hold_from_before_goes_each_company_told() {
         (vec!["message ancien".to_owned()], None)
     );
     assert_eq!(left_of_run(living_run).await, 5);
-    let (messages, _, _, purged_before) = left_of(recent).await;
+    let (messages, missions, _, purged_before) = left_of(recent).await;
     assert_eq!(
-        (messages, purged_before),
-        (vec!["message de 23 mois".to_owned()], None)
+        (messages, missions, purged_before),
+        (vec!["message de 23 mois".to_owned()], 1, None)
     );
     assert_eq!(left_of(acme_active).await.0, ["message récent"]);
 
@@ -176,6 +183,63 @@ async fn what_active_conversations_hold_from_before_goes_each_company_told() {
     assert_eq!(later.messages, [lost(neo, [1, 1, 0, 0])]);
     assert!(left_of(living).await.0.is_empty());
     assert_eq!(left_of_run(living_run).await, 5);
+}
+
+/// The company's conversations kept `months`, as its administrator sets it.
+async fn keep(db: &Database, company: &CreatedCompany, months: i32) {
+    let mut tx = db.begin(company.tenant_id).await.unwrap();
+    let kind = RetentionKind::Conversations.key();
+    set_retention_duration(&mut tx, company.tenant_id, kind, months, company.admin_id)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn each_company_s_own_duration_applies_a_shortening_once_its_week_has_passed() {
+    let api = TestApi::start_with(API).await;
+    let db = &api.app.services.db;
+    let long = companies::create(&api, "longue-messages", "admin@longue-messages.example").await;
+    let short = companies::create(&api, "courte-messages", "admin@courte-messages.example").await;
+    let mut held = Vec::new();
+    for company in [&long, &short] {
+        let c =
+            active_conversation(company.tenant_id, company.admin_id, "durée des messages").await;
+        message(c, "message de 30 mois", 30).await;
+        message(c, "message de 8 mois", 8).await;
+        message(c, "message du jour", 0).await;
+        held.push(c);
+    }
+    let all = ["message de 30 mois", "message de 8 mois", "message du jour"];
+
+    // Kept 60 months by one, at once; 24 by the other, the platform's.
+    keep(db, &long, 60).await;
+    let retained = apply_retention(db, None).await.unwrap().unwrap();
+    assert_eq!(lost_by(&retained, long.tenant_id), None);
+    assert_eq!(
+        lost_by(&retained, short.tenant_id),
+        Some(lost(short.tenant_id, [1, 1, 0, 0]))
+    );
+    assert_eq!(left_of(held[0]).await.0, all);
+    assert_eq!(left_of(held[1]).await.0, &all[1..]);
+
+    // Shortened to 6 months: the longer still applies for a week.
+    keep(db, &short, 6).await;
+    let retained = apply_retention(db, None).await.unwrap().unwrap();
+    assert_eq!(lost_by(&retained, short.tenant_id), None);
+    assert_eq!(left_of(held[1]).await.0, &all[1..]);
+
+    // Its week passed, the shorter, to that company's alone.
+    retention_changed_days_ago(short.tenant_id, "conversations", 8).await;
+    let retained = apply_retention(db, None).await.unwrap().unwrap();
+    assert_eq!(
+        lost_by(&retained, short.tenant_id),
+        Some(lost(short.tenant_id, [1, 1, 0, 0]))
+    );
+    assert_eq!(lost_by(&retained, long.tenant_id), None);
+    assert_eq!(left_of(held[1]).await.0, ["message du jour"]);
+    assert_eq!(left_of(held[0]).await.0, all);
 }
 
 #[tokio::test]

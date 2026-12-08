@@ -221,12 +221,12 @@ mot, mais à travers un résumé que la plateforme tient à jour.
 - Un résumé en retard le dit : « Les … messages suivants ne sont pas encore résumés, et
   l’assistant ne les relit pas : ils le seront après ses prochaines réponses. »
 
-Vos messages ne sont ni modifiés ni supprimés : seul ce que l'assistant relit change.
+Le résumé ne modifie ni ne supprime vos messages : seul ce que l'assistant relit change.
 
 Quand la durée de conservation de votre entreprise a fait supprimer des messages que le
 résumé reflétait, son texte est effacé avec eux. La note le dit : « Les … messages
-ci-dessus ne sont plus relus par l’assistant : leur résumé a été effacé avec les messages
-plus anciens, supprimés selon la durée de conservation fixée par votre entreprise. », sans
+ci-dessus ne sont plus relus par l’assistant. La plateforme a effacé leur résumé avec les
+messages plus anciens, selon la durée de conservation fixée par votre entreprise. », sans
 « Voir le résumé ». Quand la conversation grandit à nouveau, un nouveau résumé est écrit à
 partir des messages qui suivent ; la note dit alors combien de messages il reflète, et
 combien ne le sont plus.
@@ -290,9 +290,9 @@ validation dans leur conversation, comme dans « Validations ».
   supprimée entière, avec ses demandes et leurs étapes, qu'elle soit archivée ou non.
   Une conversation encore active perd, elle, ses messages, ses demandes et ses missions
   terminées plus anciens que cette durée ; en tête de ce qu'il en reste, une note le
-  dit : « Les messages de cette conversation antérieurs au … ont été supprimés, avec les
-  demandes qu’ils avaient lancées, selon la durée de conservation fixée par votre
-  entreprise. » L'écran ne propose pas de supprimer une conversation.
+  dit : « La plateforme a supprimé les messages de cette conversation antérieurs au …,
+  avec les demandes qu’ils avaient lancées, selon la durée de conservation fixée par
+  votre entreprise. » L'écran ne propose pas de supprimer une conversation.
 - **Suivi détaillé** : chaque demande se retrouve, étape par étape, avec son coût, dans
   [Historique](historique.md).
 

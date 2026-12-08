@@ -127,14 +127,14 @@ test('messages deleted by the retention, and their summary, are said so', async 
   const erased = await open(
     page,
     'Rivage',
-    'Les 6 messages ci-dessus ne sont plus relus par l’assistant : leur résumé a été effacé avec les messages plus anciens, supprimés selon la durée de conservation fixée par votre entreprise.',
+    'Les 6 messages ci-dessus ne sont plus relus par l’assistant. La plateforme a effacé leur résumé avec les messages plus anciens, selon la durée de conservation fixée par votre entreprise.',
   );
   await expect(erased.getByText('Voir le résumé')).toHaveCount(0);
-  const purged = page
-    .getByRole('note')
-    .filter({ hasText: 'Les messages de cette conversation antérieurs au' });
+  const purged = page.getByRole('note').filter({
+    hasText: 'La plateforme a supprimé les messages de cette conversation antérieurs au',
+  });
   await expect(purged).toContainText(
-    /antérieurs au \d{2}\/\d{2}\/\d{4} \d{2}:\d{2} ont été supprimés, avec les demandes qu’ils avaient lancées, selon la durée de conservation fixée par votre entreprise\./,
+    /antérieurs au \d{2}\/\d{2}\/\d{4},?\s\d{2}:\d{2}, avec les demandes qu’ils avaient lancées, selon la durée de conservation fixée par votre entreprise\./,
   );
   // Said first, before the first message left.
   const opening = await inOrder(purged, message(page, 'Question 1', 'Rivage'));
@@ -145,12 +145,12 @@ test('messages deleted by the retention, and their summary, are said so', async 
   const afresh = await open(
     page,
     'Falaise',
-    'Les 6 messages ci-dessus ne sont plus relus mot pour mot par l’assistant : il relit les 4 derniers d’entre eux à travers un résumé, établi par la plateforme ; le résumé des 2 premiers a été effacé avec les messages plus anciens, supprimés selon la durée de conservation fixée par votre entreprise.',
+    'Les 6 messages ci-dessus ne sont plus relus mot pour mot par l’assistant : il relit les 4 derniers d’entre eux à travers un résumé, établi par la plateforme. Elle a effacé le résumé des 2 premiers avec les messages plus anciens, selon la durée de conservation fixée par votre entreprise.',
   );
   await afresh.getByText('Voir le résumé').click();
   await expect(afresh.getByText('levée des réserves jeudi')).toBeVisible();
   await expect(
-    page.getByRole('note').filter({ hasText: 'Les messages de cette conversation antérieurs au' }),
+    page.getByRole('note').filter({ hasText: 'La plateforme a supprimé les messages' }),
   ).toBeVisible();
   await noError(page);
 });

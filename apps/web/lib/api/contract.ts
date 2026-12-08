@@ -841,8 +841,8 @@ messagesLeftOut: number, runs: Array<RunRef>,
  */
 historySummary: HistorySummary | null,
 /**
- * The day before which its messages were deleted by the retention,
- * once some were (ADR-256).
+ * The instant before which the retention deleted its messages, once it
+ * deleted some (ADR-256).
  */
 messagesPurgedBefore: string | null,
 /**
@@ -3499,7 +3499,11 @@ export type RetentionDurationView = { kind: RetentionKindName,
 /**
  * What it is, in French.
  */
-label: string, unit: RetentionUnitName,
+label: string,
+/**
+ * What the purge deletes under it, in French (ADR-256).
+ */
+effect: string, unit: RetentionUnitName,
 /**
  * The company's choice, or the platform's without one.
  */

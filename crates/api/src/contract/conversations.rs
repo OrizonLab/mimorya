@@ -217,8 +217,8 @@ pub struct ConversationDetail {
     pub runs: Vec<RunRef>,
     /// The summary of its earlier messages, once there is one (ADR-145).
     pub history_summary: Option<HistorySummary>,
-    /// The day before which its messages were deleted by the retention,
-    /// once some were (ADR-256).
+    /// The instant before which the retention deleted its messages, once it
+    /// deleted some (ADR-256).
     pub messages_purged_before: Option<String>,
     /// Its requests listed that came to their end, which the person may
     /// say saved them time, with their answer (ADR-245).

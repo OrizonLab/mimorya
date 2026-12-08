@@ -2,7 +2,7 @@
 
 L'onglet « Conservation des données » de l'administration règle combien de temps votre
 entreprise garde trois sortes de données avant que la plateforme ne les supprime : les
-conversations inactives, les mémoires épisodiques et les mémoires personnelles des comptes
+conversations, les mémoires épisodiques et les mémoires personnelles des comptes
 désactivés. Chaque entreprise, responsable de ses traitements, choisit ces durées dans les
 bornes de la plateforme. Un raccourcissement attend une semaine avant de s'appliquer, pour
 laisser le temps de revenir en arrière.
@@ -23,7 +23,7 @@ durée supprime des données. Sans cette permission, l'onglet n'apparaît pas.
 
 La carte « Durées de conservation » présente trois champs :
 
-- **« Conversations inactives (mois) »** : une conversation sans activité depuis cette durée
+- **« Conversations (mois) »** : une conversation sans activité depuis cette durée
   est supprimée entière, avec ses messages, ses demandes et leurs étapes, ses validations, ses
   missions, son résumé et son fil dans une messagerie. Un message, un renommage ou un
   archivage compte comme une activité. Une conversation encore active perd, elle, ce
@@ -38,7 +38,8 @@ La carte « Durées de conservation » présente trois champs :
 
 Sous chaque champ, l'écran dit si la durée est « Durée choisie par votre entreprise. » ou
 « Durée de la plateforme, faute d’un choix de votre entreprise. », puis ses bornes et la durée
-de la plateforme.
+de la plateforme, enfin ce que la purge supprime sous cette durée, par exemple « La purge
+supprime les mémoires épisodiques enregistrées depuis plus longtemps. ».
 
 ## Changer une durée
 
@@ -46,7 +47,8 @@ de la plateforme.
 2. Cliquez sur « Enregistrer » (actif seulement si une durée a changé).
 3. Si une durée devient plus courte que celle que la purge applique, confirmez le message
    « Raccourcir … ? Dans 7 jours, la purge supprimera ce qui n’est plus gardé, sans retour
-   possible. ». Refusé, rien n'est envoyé.
+   possible. », suivi de ce que la purge supprime sous chaque durée raccourcie. Refusé, rien
+   n'est envoyé.
 
 Un allongement s'applique aussitôt. Un raccourcissement s'applique sept jours plus tard :
 d'ici là, la purge garde la durée précédente, et l'écran le dit sous le champ (« Raccourcie à
@@ -72,7 +74,7 @@ des nombres seulement, jamais un contenu ni un titre.
 ### Conversation encore active
 
 Une conversation toujours utilisée n'est jamais supprimée entière, mais la durée
-« Conversations inactives » s'applique aussi à ce qu'elle contient. À chaque passage, la
+« Conversations » s'applique aussi à ce qu'elle contient. À chaque passage, la
 purge en retire :
 
 - les messages écrits avant la durée ;
@@ -80,9 +82,9 @@ purge en retire :
 - les missions terminées avant la durée.
 
 La conversation garde sa date de dernière activité et sa place dans la liste. En tête de ce
-qu'il en reste, son propriétaire lit « Les messages de cette conversation antérieurs au …
-ont été supprimés, avec les demandes qu’ils avaient lancées, selon la durée de conservation
-fixée par votre entreprise. ». Si le résumé de ses premiers messages en reflétait un qui a
+qu'il en reste, son propriétaire lit « La plateforme a supprimé les messages de cette
+conversation antérieurs au …, avec les demandes qu’ils avaient lancées, selon la durée de
+conservation fixée par votre entreprise. ». Si le résumé de ses premiers messages en reflétait un qui a
 été supprimé, ce résumé est effacé : l'assistant ne relit plus les messages qu'il couvrait,
 et la conversation le dit (voir
 [Conversations](../utilisateur/conversations.md)). Un nouveau résumé est écrit quand la
@@ -111,7 +113,7 @@ règle pas :
   l’ouverture de cette page : rechargez-la pour voir les durées actuelles »). Rechargez la page
   et recommencez : la confirmation nommera alors les bons raccourcissements.
 - **Hors bornes** : une durée hors de ses bornes est refusée en les disant, par exemple
-  « Conversations inactives : de 1 à 60 mois ».
+  « Conversations : de 1 à 60 mois ».
 - **Sauvegardes** : une donnée supprimée reste dans les sauvegardes de la base jusqu'à leur
   retrait, selon la conservation que fixe l'exploitant.
 - **Données exportées** : ce que l'entreprise exporte (journal d'audit dans son SIEM, exports
