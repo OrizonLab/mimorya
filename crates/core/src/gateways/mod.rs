@@ -9,17 +9,21 @@
 //! ADR-138): its Azure bot, the Bot Framework token its activities prove
 //! themselves by, and when Teams proves a person. What a person's message
 //! to a bot asks, a command or words for the agent, is read alike in
-//! Telegram and in Teams (`command`, ADR-140).
+//! Telegram and in Teams (`command`, ADR-140). An answer to whether a
+//! request saved the person time, pressed in Telegram or Teams, is read
+//! alike (`time_saved`, ADR-251).
 
 mod command;
 mod markdown;
 pub mod slack;
 pub mod teams;
 pub mod telegram;
+mod time_saved;
 mod validation;
 
 pub use command::{HELP, NEW_CONVERSATION, command, new_conversation};
 pub use markdown::bounded;
+pub use time_saved::TimeSavedChoice;
 pub use validation::{
     ActionState, MAX_ACTION_CHARS, MAX_PARAMETERS_CHARS, ShownAction, exact_parameters, risk_label,
     to_write_again, validated_in_gateway,

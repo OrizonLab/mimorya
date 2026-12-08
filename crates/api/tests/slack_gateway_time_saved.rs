@@ -25,23 +25,13 @@ use support::slack_conversations::{
 };
 use support::slack_validations::{ASKED_IN, asked, moved_to, posts_in, press, pressed_by};
 use support::sso::SSO_DEPLOYMENT;
-use support::{Client, TestApi, email};
+use support::time_saved::feedback;
+use support::{TestApi, email};
 use uuid::Uuid;
 
 const QUESTION: &str = "Cette réponse vous a-t-elle fait gagner du temps ?";
 const LEA_SLACK: &str = "U0LEAFONT";
 const TEMPORARY: &str = "update users set must_change_password = true where id = $1";
-
-/// The answer on the request `run`, as the application shows it to
-/// `client`; null when none, or when the request takes none.
-async fn feedback(client: &Client<'_>, conversation: Uuid, run: Uuid) -> Value {
-    let shown = client.get(&format!("/conversations/{conversation}")).await;
-    assert_eq!(shown.status, StatusCode::OK, "{}", shown.text());
-    let shown = shown.json();
-    (shown["feedback"].as_array().expect("its answers").iter())
-        .find(|f| f["runId"] == run.to_string())
-        .map_or(Value::Null, |f| f["minutes"].clone())
-}
 
 /// What the buttons of the question's message `post` say.
 fn labels(post: &SlackPost) -> Vec<String> {

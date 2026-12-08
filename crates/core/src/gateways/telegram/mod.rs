@@ -38,7 +38,7 @@ pub use link::{
 };
 pub use press::{ButtonPress, KeyboardButton};
 pub use shown::{MAX_SHOWN_ACTIONS, shown_actions, shown_in_message, stated_actions};
-pub use time_saved::{TimeSavedChoice, time_saved_choice, time_saved_keyboard};
+pub use time_saved::{time_saved_choice, time_saved_keyboard};
 pub use update::{
     MAX_MESSAGE_CHARS, PrivateMessage, ReceivedUpdate, TelegramUser, Update, is_user_id,
     read_update,

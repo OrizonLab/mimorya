@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 
 use super::*;
+use crate::time_saved::TimeSavedAnswer;
 
 const APP: &str = "6f1c2b7a-0d3e-4c5b-9a8f-7e6d5c4b3a21";
 const DIRECTORY: &str = "0b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9";
@@ -158,4 +159,27 @@ fn a_button_pressed_on_a_card_is_read_with_the_card_it_answers() {
     assert_eq!((written.choice, written.reply_to_id), (None, None));
     pressed["value"] = json!({ "action": "submit" });
     assert_eq!(message(&pressed).unwrap().choice, None);
+}
+
+#[test]
+fn an_answer_pressed_on_a_question_s_card_is_read_with_the_card_it_answers() {
+    let run = "6f1c2f6e-3b1a-4c55-9a0e-2b8f7d1e4a90";
+    let mut pressed = activity();
+    pressed["text"] = Value::Null;
+    pressed["value"] = json!({ "mimorya": "t", "minutes": "15", "run": run });
+    pressed["replyToId"] = json!("1:question-7");
+    let read = message(&pressed).expect("a personal message");
+    assert_eq!(read.reply_to_id.as_deref(), Some("1:question-7"));
+    assert_eq!(read.choice, None);
+    assert_eq!(
+        read.time_saved,
+        Some(TimeSavedChoice {
+            run_id: run.parse().unwrap(),
+            answer: TimeSavedAnswer::FifteenMinutes,
+        })
+    );
+    // Neither words written nor a validation's button.
+    assert_eq!(message(&activity()).unwrap().time_saved, None);
+    pressed["value"] = json!({ "mimorya": "v", "approval": run });
+    assert_eq!(message(&pressed).unwrap().time_saved, None);
 }

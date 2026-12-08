@@ -6,7 +6,9 @@
 //! activity for another bot) is taken and ignored. The service the activity
 //! names is read first: its token must name it too (`token`). A button of
 //! one of the bot's cards, pressed, comes as such a message, carrying the
-//! button's value and naming the card it was pressed on (ADR-141).
+//! button's value and naming the card it was pressed on: a validation's
+//! (ADR-141), or an answer to whether a request saved the person time
+//! (ADR-251).
 
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -14,6 +16,8 @@ use uuid::Uuid;
 
 use super::CHANNEL;
 use super::card::{CardChoice, card_choice};
+use super::time_saved::time_saved_choice;
+use crate::gateways::TimeSavedChoice;
 
 /// The longest message read: Teams takes about 28 kibibytes a message.
 pub const MAX_MESSAGE_CHARS: usize = 4_000;
@@ -100,6 +104,9 @@ pub struct PersonalMessage {
     pub reply_to_id: Option<String>,
     /// The choice of a card's button pressed, if the message is one.
     pub choice: Option<CardChoice>,
+    /// The answer to whether a request saved time a button of its
+    /// question's card carries, if the message is one (ADR-251).
+    pub time_saved: Option<TimeSavedChoice>,
 }
 
 impl PersonalMessage {
@@ -174,6 +181,7 @@ impl ReceivedActivity {
                 .filter(|id| bounded_id(id, MAX_ID_CHARS))
                 .map(str::to_owned),
             choice: raw.value.as_ref().and_then(card_choice),
+            time_saved: raw.value.as_ref().and_then(time_saved_choice),
         })
     }
 }

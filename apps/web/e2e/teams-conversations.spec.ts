@@ -2,7 +2,8 @@
 // (ADR-140): Léa, her Teams account linked to hers from the bot's link,
 // asks the bot a question in her personal conversation with it, as the
 // test Bot Framework sends it; the answer is written there, in Teams'
-// Markdown, with the link to its conversation. Opened there, the
+// Markdown, with the link to its conversation, then whether it saved her
+// time is asked under it, on a card of its own (ADR-251). Opened there, the
 // conversation is listed as held in Teams, her message marked as written
 // there, and a note says what is answered where. She follows up: answered
 // there again, and in the conversation. `/nouvelle` then leaves it, held
@@ -18,7 +19,13 @@ import type {
 } from '../lib/api/contract';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 import { deleteGateways } from './support/slack';
-import { LEA_TEAMS, botAnswer, declareTeamsBot, linkThroughBot } from './support/teams';
+import {
+  LEA_TEAMS,
+  botAnswer,
+  declareTeamsBot,
+  lastWritten,
+  linkThroughBot,
+} from './support/teams';
 
 const WRITE = { 'X-Mimorya-Request': '1' };
 /** What the end-to-end model answers (`e2e_server/teams.rs`). */
@@ -27,6 +34,10 @@ const FOLLOW_UP = 'Laquelle commence en premier ?';
 const FOLLOW_UP_ANSWER = 'Le contrôle de l’ascenseur, à 8 h 30.';
 const NEXT = 'Et vendredi à Vénissieux ?';
 const NEXT_ANSWER = 'Rien n’est encore prévu vendredi à Vénissieux.';
+/** Asked under the answer to a request that came to its end (ADR-251), in Teams' Markdown. */
+const TIME_SAVED = 'Cette réponse vous a\\-t\\-elle fait gagner du temps ?';
+/** Its answers, the buttons of its card. */
+const TIME_SAVED_ANSWERS = ['Non', '~5 min', '~15 min', '~30 min', '1 h ou plus'];
 /** How long an answer of the agent's takes to be written in Teams. */
 const ANSWERED_WITHIN = 30_000;
 
@@ -65,6 +76,12 @@ function addressIn(answer: string): string {
   return address;
 }
 
+/** The titles of the buttons of `card`, an Adaptive Card. */
+function titles(card: unknown): string[] {
+  const body = (card as { body?: { actions?: { title: string }[] }[] } | null)?.body ?? [];
+  return body.flatMap((block) => block.actions ?? []).map((button) => button.title);
+}
+
 /** `text` as Teams' Markdown writes it: its full stops escaped. */
 function written(text: string): string {
   return text.replaceAll('.', '\\.');
@@ -84,10 +101,12 @@ test('a question asked in Teams is answered in her conversation with the bot, it
   await linkThroughBot(lea, endpoint, LEA_TEAMS);
 
   // She asks the bot: answered in her conversation with it, in Markdown,
-  // with the link to its conversation.
+  // with the link to its conversation, then asked whether it saved her
+  // time, its answers the buttons of a card.
   const answer = await botAnswer(request, endpoint, LEA_TEAMS, ASKED, ANSWERED_WITHIN);
   expect(answer).toContain('**Deux visites** sont prévues jeudi à Vénissieux');
   expect(answer).toContain('*Dans l’application : [ouvrir la conversation](');
+  expect(titles(await lastWritten(request, LEA_TEAMS, TIME_SAVED))).toEqual(TIME_SAVED_ANSWERS);
   const address = addressIn(answer);
   const conversation = address.slice(address.lastIndexOf('/') + 1);
 
@@ -115,6 +134,7 @@ test('a question asked in Teams is answered in her conversation with the bot, it
   const followed = await botAnswer(request, endpoint, LEA_TEAMS, FOLLOW_UP, ANSWERED_WITHIN);
   expect(followed).toContain(written(FOLLOW_UP_ANSWER));
   expect(addressIn(followed)).toBe(address);
+  await lastWritten(request, LEA_TEAMS, TIME_SAVED);
   await lea.reload();
   await expect(lea.getByText(FOLLOW_UP_ANSWER)).toBeVisible();
   await expect(lea.getByText('Écrit dans Teams', { exact: true })).toHaveCount(2);
@@ -131,6 +151,7 @@ test('a question asked in Teams is answered in her conversation with the bot, it
   expect(left).toContain('votre prochain message ouvrira une nouvelle conversation');
   const next = await botAnswer(request, endpoint, LEA_TEAMS, NEXT, ANSWERED_WITHIN);
   expect(next).toContain(written(NEXT_ANSWER));
+  await lastWritten(request, LEA_TEAMS, TIME_SAVED);
   const other = addressIn(next);
   expect(other).not.toBe(address);
   const opened = await stored(other.slice(other.lastIndexOf('/') + 1));

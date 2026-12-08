@@ -23,24 +23,13 @@ use support::telegram_conversations::{
     telegram_runs,
 };
 use support::telegram_validations::asked;
-use support::{Client, TestApi, owner_url};
+use support::time_saved::feedback;
+use support::{TestApi, owner_url};
 use uuid::Uuid;
 
 const MARC: (i64, &str) = (MARC_TELEGRAM, MARC_USERNAME);
 const LEA: (i64, &str) = (LEA_TELEGRAM, LEA_USERNAME);
 const QUESTION: &str = "Cette réponse vous a-t-elle fait gagner du temps ?";
-
-/// The answer on the request `run` of the conversation `conversation`, as
-/// the application shows it to `client`; null when none, or when the
-/// request takes none.
-async fn feedback(client: &Client<'_>, conversation: Uuid, run: Uuid) -> Value {
-    let shown = client.get(&format!("/conversations/{conversation}")).await;
-    assert_eq!(shown.status, StatusCode::OK, "{}", shown.text());
-    let shown = shown.json();
-    (shown["feedback"].as_array().expect("its answers").iter())
-        .find(|f| f["runId"] == run.to_string())
-        .map_or(Value::Null, |f| f["minutes"].clone())
-}
 
 /// Runs `sql` on `id` and `value` as the database's owner.
 async fn owned(sql: &str, id: Uuid, value: bool) {

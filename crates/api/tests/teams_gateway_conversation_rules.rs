@@ -23,7 +23,7 @@ use support::slack_conversations::{answer, settle};
 use support::sso::SSO_DEPLOYMENT;
 use support::teams::{MARC_TEAMS, link_code};
 use support::teams_conversations::{
-    last_said, linked_teams, open_teams_conversation, said_to, talk, talk_from, teams_replies,
+    last_answered, linked_teams, open_teams_conversation, said_to, talk, talk_from, teams_replies,
     teams_runs, teams_services,
 };
 use support::{TestApi, email};
@@ -68,7 +68,7 @@ async fn answers_go_to_the_teams_service_the_person_last_wrote_from() {
     );
     assert_eq!(answer(&api).await, 1);
     assert_eq!(last_service(), elsewhere);
-    assert!(last_said(&teams, MARC_TEAMS.0).starts_with("Réponse B\\."));
+    assert!(last_answered(&teams, MARC_TEAMS.0).starts_with("Réponse B\\."));
 
     // A run paused there, its conversation closed since from the usual
     // service: its end follows him there.
@@ -100,7 +100,7 @@ async fn answers_go_to_the_teams_service_the_person_last_wrote_from() {
     settle(&api).await;
     assert_eq!(answer(&api).await, 1);
     assert_eq!(last_service(), usual);
-    let said = last_said(&teams, MARC_TEAMS.0);
+    let said = last_answered(&teams, MARC_TEAMS.0);
     assert!(
         said.starts_with("Planning de INT\\-2052 appliqué\\."),
         "{said}"
@@ -158,7 +158,7 @@ async fn a_teams_identity_linked_since_to_someone_else_follows_them() {
     let kept = marc.get(&format!("/conversations/{his}")).await.json();
     assert_eq!(kept["messages"].as_array().unwrap().len(), 2, "{kept}");
     assert_eq!(answer(&api).await, 1);
-    let said = last_said(&teams, MARC_TEAMS.0);
+    let said = last_answered(&teams, MARC_TEAMS.0);
     assert!(said.starts_with("Réponse pour Léa\\."), "{said}");
 }
 

@@ -11,11 +11,12 @@
 //! an address no bot may trust (`untrusted_url`). It writes an
 //! activity as the Bot Framework sends it (`activity`), with its token
 //! (`signing`). A test may make it unavailable (503), slow to say where its
-//! keys are, or change what it says of a member. For the end-to-end tests
-//! (ADR-139), it lists the messages the bots wrote at `GET /test/messages` and
-//! writes, at `POST /test/activity`, the activity a person's message would be
-//! with its token (`outside`): whoever reaches the test Microsoft can send the
-//! bots what the Bot Framework would.
+//! keys are, change what it says of a member, refuse the new messages that
+//! hold a card, or take new messages without numbering them (ADR-251). For
+//! the end-to-end tests (ADR-139), it lists the messages the bots wrote at
+//! `GET /test/messages` and writes, at `POST /test/activity`, the activity a
+//! person's message would be with its token (`outside`): whoever reaches the
+//! test Microsoft can send the bots what the Bot Framework would.
 
 mod activity;
 mod outside;
@@ -77,6 +78,12 @@ struct Shared {
     members: HashMap<String, Value>,
     /// The members whose conversations refuse the bot.
     blocked: HashSet<String>,
+    /// Whether a new message holding a card is refused (ADR-251).
+    cards_refused: bool,
+    /// Whether a new message is taken without saying how Teams numbered it.
+    unnumbered: bool,
+    /// How many new messages the bots tried to write, taken or not.
+    send_attempts: usize,
     sent: Vec<TeamsSent>,
 }
 
@@ -201,6 +208,23 @@ impl FakeTeams {
     /// The person `aad`'s conversation refuses the bot from now on.
     pub fn block(&self, aad: &str) {
         self.lock().blocked.insert(member_id(aad));
+    }
+
+    /// Whether a new message holding a card is refused from now on, as a
+    /// card Teams cannot read is (400).
+    pub fn refuse_cards(&self, refused: bool) {
+        self.lock().cards_refused = refused;
+    }
+
+    /// Whether a new message is taken from now on without saying the
+    /// activity Teams numbered it with.
+    pub fn leave_unnumbered(&self, unnumbered: bool) {
+        self.lock().unnumbered = unnumbered;
+    }
+
+    /// How many new messages the bots tried to write, taken or not.
+    pub fn send_attempts(&self) -> usize {
+        self.lock().send_attempts
     }
 
     /// The messages the bots wrote, oldest first.

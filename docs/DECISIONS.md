@@ -19118,8 +19118,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
 
 ## ADR-251 — Le temps gagné dit dans les messageries : la question sous la réponse
 
-- **Statut** : accepté (2026-12-08) · étape 1, Telegram ; étape 2, Slack ; Teams suivra ·
-  complète ADR-245, ADR-127 et ADR-135
+- **Statut** : accepté (2026-12-08) · étape 1, Telegram ; étape 2, Slack ; étape 3, Teams ·
+  complète ADR-245, ADR-127, ADR-135 et ADR-140
 - **Contexte** : sous la dernière réponse d'une demande terminée sans action refusée,
   l'application demande « Cette réponse vous a-t-elle fait gagner du temps ? » (ADR-245).
   Une demande faite dans Slack, Telegram ou Teams reçoit sa réponse là où elle a été
@@ -19182,15 +19182,40 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     service entre les deux la perd, jamais il ne fait réécrire la réponse. Un message de
     la question que Slack refuse n'est pas réessayé : la réponse serait écrite deux fois ;
     il est noté dans le journal du processus, sans son contenu ;
-  - **Teams** : la question y sera posée de même, à une étape suivante, avec ses propres
-    boutons ; elle reste notée 🔜 dans `ROADMAP.md`.
+  - **Teams** (étape 3) : la question est, comme dans Slack, un second message de la
+    conversation personnelle avec le bot, juste sous la réponse : la question pour texte,
+    ses cinq réponses en boutons d'une carte adaptative. La réponse reste écrite dans le
+    Markdown de Teams, telle quelle. Chaque bouton porte sa réponse et la demande
+    (`mimorya: "t"`, ses minutes, l'identifiant du run), écrits par la plateforme et relus
+    tels quels seulement (`crates/core/src/gateways/teams/time_saved.rs`) ; le run et la
+    réponse sont lus de même dans Telegram (`crates/core/src/gateways/time_saved.rs`).
+    Teams renvoie ce que porte le bouton pressé et l'activité de la carte où il l'a été,
+    jamais ce que la carte montrait : l'activité de la carte de chaque question est gardée
+    avec la réponse écrite (`gateway_replies.question_activity_id`, migration 0112), et une
+    pression ne compte que sur la carte de la question de la demande qu'elle nomme, dans la
+    conversation où elle a été écrite. Toute autre pression, une autre demande nommée sur
+    la carte, le bouton pressé sur un autre message du bot ou dans la conversation d'un
+    autre, est dite plus valable (« Ce bouton n’est plus valable : rien n’a été
+    enregistré. »). La pression passe par les mêmes contrôles qu'une validation (ADR-138,
+    ADR-141) : l'activité prouvée par le jeton que signe le Bot Framework, d'une passerelle
+    active, de la conversation personnelle de qui presse, son identité Teams reliée, son mot
+    de passe provisoire remplacé, son entreprise active ; une personne qui n'est pas reliée
+    se voit offrir le lien. Enregistrée, la carte est réécrite, la réponse marquée d'un
+    « ✓ », sans autre message ; sinon, la conversation dit pourquoi rien n'a été
+    enregistré. Comme dans Slack, la question n'est posée qu'une fois la réponse
+    enregistrée comme écrite, et une carte que Teams refuse n'est pas réessayée ; une carte
+    que Teams prend sans la numéroter ne peut rien enregistrer, ce qui est noté dans le
+    journal du processus.
 
 - **Conséquences** :
-  - aucune donnée nouvelle : la réponse est celle de l'application, gardée, exportée et
-    supprimée avec l'issue de la demande (ADR-245) ; le registre des traitements n'a rien
-    à ajouter ;
+  - aucune donnée personnelle nouvelle : la réponse est celle de l'application, gardée,
+    exportée et supprimée avec l'issue de la demande (ADR-245) ; le registre des
+    traitements n'a rien à ajouter. Seul s'ajoute, pour Teams, l'identifiant de l'activité
+    de la carte, qui ne dit rien de ce qui a été écrit : il suit la réponse écrite, supprimé
+    avec les événements de son run, son fil ou son entreprise ;
   - une réponse écrite dans Telegram finit désormais par la question, et une réponse écrite
-    dans Slack est suivie de son message : les tests qui les lisent en entier le disent ;
+    dans Slack ou dans Teams est suivie de son message : les tests qui les lisent en entier
+    le disent ;
   - deux pressions très rapprochées enregistrent la dernière reçue ; le « ✓ » peut alors
     marquer l'autre jusqu'à la pression suivante. L'application relit toujours la réponse
     enregistrée ;
@@ -19230,4 +19255,26 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
       - une demande que le message ne montre pas, un autre espace de travail, une pression
         non signée ou une passerelle désactivée n'enregistrent rien, sans un mot ; un mot
         de passe provisoire, Léa dans la conversation de Marc (rien dit, ADR-131) ou dans la
-        sienne, et un compte Slack non relié n'enregistrent rien, et le fil dit pourquoi.
+        sienne, et un compte Slack non relié n'enregistrent rien, et le fil dit pourquoi ;
+    - `crates/core/src/gateways/teams/time_saved.rs` : la carte et chaque réponse en
+      bouton qui nomme sa demande, relu comme la réponse qu'il offre, jamais comme une
+      validation ; la réponse donnée marquée ; tout autre contenu de bouton refusé ;
+      `crates/core/src/gateways/teams/activity_tests.rs` : une pression lue avec la carte
+      à laquelle elle répond ; `crates/core/src/gateways/time_saved.rs` : seuls une
+      réponse offerte et un run écrits comme la plateforme les écrit sont lus ;
+    - `crates/api/tests/teams_gateway_time_saved.rs` :
+      - la réponse, puis la question dans un message à part, sa carte et ses cinq
+        boutons ; pressé, un bouton enregistre la réponse de Marc, relue dans
+        l'application, et la carte est réécrite, la réponse marquée ; un autre la change ;
+        rien d'autre n'est écrit ;
+      - une réponse donnée dans l'application avant est déjà marquée ;
+      - une carte que Teams refuse laisse la réponse écrite une fois, enregistrée, et n'est
+        pas réessayée, ni la réponse avec elle ; une carte qu'il prend sans la numéroter
+        n'enregistre rien (« plus valable ») ;
+      - ni la pause ni la réponse d'une demande dont l'action a été refusée ne posent la
+        question ;
+      - une autre demande nommée sur la carte, le bouton pressé sur la réponse ou par Léa
+        dans sa conversation (« plus valable »), une passerelle désactivée (sans un mot),
+        un mot de passe provisoire, une personne Teams non reliée (le lien offert) et
+        l'identité Teams de Marc reliée depuis au compte de Léa n'enregistrent rien, et la
+        carte reste telle quelle.

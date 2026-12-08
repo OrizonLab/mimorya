@@ -1,9 +1,11 @@
 //! Requests as the ledger of the time saved records them (ADR-245): runs
 //! ended as their engine ends them, with the skills they loaded and the
-//! actions they had validated, written straight to the database.
+//! actions they had validated, written straight to the database; and the
+//! answer a request has, as the application shows it.
 
+use axum::http::StatusCode;
 use mimorya_db::repositories::request_outcomes::{RequestOutcomeRow, request_outcome};
-use serde_json::json;
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::recovery::stopped_run;
@@ -144,4 +146,16 @@ pub async fn answer(client: &Client<'_>, run: Uuid, minutes: i32) -> super::Test
             json!({ "minutes": minutes }),
         )
         .await
+}
+
+/// The answer on the request `run` of the conversation `conversation`, as
+/// the application shows it to `client`; null when none, or when the
+/// request takes none.
+pub async fn feedback(client: &Client<'_>, conversation: Uuid, run: Uuid) -> Value {
+    let shown = client.get(&format!("/conversations/{conversation}")).await;
+    assert_eq!(shown.status, StatusCode::OK, "{}", shown.text());
+    let shown = shown.json();
+    (shown["feedback"].as_array().expect("its answers").iter())
+        .find(|f| f["runId"] == run.to_string())
+        .map_or(Value::Null, |f| f["minutes"].clone())
 }

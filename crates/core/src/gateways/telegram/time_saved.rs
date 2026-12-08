@@ -8,6 +8,7 @@
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+use crate::gateways::TimeSavedChoice;
 use crate::time_saved::TimeSavedAnswer;
 
 /// What an answer's button carries before its minutes.
@@ -15,23 +16,11 @@ const PREFIX: &str = "t:";
 /// What marks the answer given.
 const GIVEN: &str = "✓ ";
 
-/// A person's answer to the question, as the button they pressed carries it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct TimeSavedChoice {
-    pub run_id: Uuid,
-    pub answer: TimeSavedAnswer,
-}
-
 /// The answer what a button carries tells, if it is one of the question's,
 /// as the platform writes them.
 pub fn time_saved_choice(data: &str) -> Option<TimeSavedChoice> {
     let (minutes, run) = data.strip_prefix(PREFIX)?.split_once(':')?;
-    let answer = TimeSavedAnswer::of_minutes(minutes.parse().ok()?)?;
-    let run_id = Uuid::parse_str(run).ok()?;
-    // As the platform writes them, nothing else: no sign, no leading zero,
-    // the identifier hyphenated and lowercase.
-    let written = answer.minutes().to_string() == minutes && run_id.to_string() == run;
-    written.then_some(TimeSavedChoice { run_id, answer })
+    TimeSavedChoice::written(minutes, run)
 }
 
 /// The buttons under the answer to the request `run_id`, in the order

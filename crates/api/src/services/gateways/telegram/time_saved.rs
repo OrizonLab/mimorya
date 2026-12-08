@@ -8,7 +8,8 @@
 //! The press is answered briefly, and the answer given marked on its
 //! button; why nothing was recorded is said in answer to the message.
 
-use mimorya_core::gateways::telegram::{ButtonPress, TimeSavedChoice, time_saved_keyboard};
+use mimorya_core::gateways::TimeSavedChoice;
+use mimorya_core::gateways::telegram::{ButtonPress, time_saved_keyboard};
 use mimorya_db::repositories::gateway_identities::linked_account;
 use uuid::Uuid;
 

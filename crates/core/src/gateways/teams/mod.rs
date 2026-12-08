@@ -5,8 +5,9 @@
 //! channel (`token`), which activities reach the platform (`activity`),
 //! where the bot writes back (`service_url`), when Teams proves a Teams user
 //! is a person (`identity`), and how the bot's text is written there
-//! (`text`), its answers (`markdown`, ADR-140) and the card of a pause's
-//! actions to validate (`card`, ADR-141).
+//! (`text`), its answers (`markdown`, ADR-140), the card of a pause's
+//! actions to validate (`card`, ADR-141) and the card of the answers to
+//! whether a request saved the person time (`time_saved`, ADR-251).
 
 mod activity;
 mod card;
@@ -14,6 +15,7 @@ mod identity;
 mod markdown;
 mod service_url;
 mod text;
+mod time_saved;
 mod token;
 
 pub use activity::{
@@ -26,6 +28,7 @@ pub use identity::{IdentityRefusal, TeamsMember, identity_refusal};
 pub use markdown::from_markdown;
 pub use service_url::ServiceUrls;
 pub use text::{escaped, link};
+pub use time_saved::{time_saved_card, time_saved_choice};
 pub use token::{BotKey, Expected, MAX_SKEW_SECONDS, TokenProblem, bearer, key_id, verify_token};
 
 /// The channel Teams' activities come from, which the Bot Framework's keys

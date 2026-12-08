@@ -25,7 +25,7 @@ pub const MAX_CARD_ACTIONS: usize = 5;
 /// takes about 28 kibibytes a message, card included.
 const MAX_CARD_CHARS: usize = 3_400;
 /// The key of what a button carries, among what Teams adds to it.
-const KEY: &str = "mimorya";
+pub(super) const KEY: &str = "mimorya";
 
 /// An action on a card, and where it stands.
 #[derive(Debug, Clone, Copy)]
