@@ -45,37 +45,6 @@ fn type_name(kind: Option<DocumentType>) -> Option<&'static str> {
     kind.map(DocumentType::as_str)
 }
 
-/// A type a search is kept to, named as stored (ADR-213, D4).
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum SearchedType {
-    Contract,
-    Invoice,
-    Quote,
-    Procedure,
-    Minutes,
-    Report,
-    Letter,
-    TechnicalSheet,
-    Other,
-}
-
-impl From<SearchedType> for DocumentType {
-    fn from(kind: SearchedType) -> Self {
-        match kind {
-            SearchedType::Contract => Self::Contract,
-            SearchedType::Invoice => Self::Invoice,
-            SearchedType::Quote => Self::Quote,
-            SearchedType::Procedure => Self::Procedure,
-            SearchedType::Minutes => Self::Minutes,
-            SearchedType::Report => Self::Report,
-            SearchedType::Letter => Self::Letter,
-            SearchedType::TechnicalSheet => Self::TechnicalSheet,
-            SearchedType::Other => Self::Other,
-        }
-    }
-}
-
 pub struct DocumentSearch {
     pub documents: Arc<dyn DocumentStore>,
 }
@@ -92,7 +61,7 @@ pub struct DocumentSearchInput {
     /// (fiche technique), other (autre). Seuls les documents dont une
     /// personne a réglé le type sont alors cherchés ; sans ce champ, tous
     #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
-    kind: Option<SearchedType>,
+    kind: Option<DocumentType>,
     #[validate(range(min = 1, max = 10))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     limit: Option<u32>,
@@ -119,9 +88,8 @@ impl TypedTool for DocumentSearch {
     ) -> anyhow::Result<ToolResult> {
         let filter = ctx.authz.document_read_filter();
         let limit = input.limit.unwrap_or(DEFAULT_SEARCH_LIMIT);
-        let kind = input.kind.map(DocumentType::from);
         let hits = (self.documents)
-            .search(&filter, &input.query, kind, limit)
+            .search(&filter, &input.query, input.kind, limit)
             .await?;
         let content: Vec<Value> = hits
             .iter()

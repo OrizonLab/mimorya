@@ -2,12 +2,14 @@
 //! (ADR-254): `document_search` says each passage's document type and,
 //! kept to a type, finds the documents set to it only, never one out of its
 //! user's reach however it is typed; `document_read` says it too. Set by
-//! the labels route, as a person sets it.
+//! the labels route, as a person sets it; a type its classification only
+//! proposed counts for nothing.
 
 mod support;
 
 use axum::http::StatusCode;
-use mimorya_core::demo::{unit, user};
+use mimorya_core::demo::{tenant, unit, user};
+use mimorya_db::repositories::document_labels::{LabelProposal, put_label_proposal};
 use serde_json::{Value, json};
 use support::document_search::{payload, tool_answer};
 use support::documents::{Target, deposited};
@@ -71,6 +73,20 @@ async fn a_search_kept_to_a_type_finds_only_the_documents_set_to_it_within_reach
     typed(&julien, quote, "quote", "internal").await;
     typed(&nadia, south, "contract", "internal").await;
     typed(&marc, priced, "contract", "confidential").await;
+    // The notes only proposed as a contract, as their classification would.
+    let mut tx = api.app.services.db.begin(tenant::ID).await.unwrap();
+    let proposal = LabelProposal {
+        document_id: notes,
+        version: 1,
+        document_type: Some("contract".into()),
+        sensitivity: None,
+        raised_from: None,
+        engine: "jev".into(),
+    };
+    put_label_proposal(&mut tx, tenant::ID, &proposal)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
 
     // Without a type, each passage says its document's, or none.
     let all = json!({ "query": "Orvalis", "limit": 10 });
@@ -82,7 +98,8 @@ async fn a_search_kept_to_a_type_finds_only_the_documents_set_to_it_within_reach
             (notes, Value::Null),
         ])
     );
-    // Kept to contracts: his team's only, never those out of his reach.
+    // Kept to contracts: his team's only, never those out of his reach,
+    // nor the notes only proposed as one.
     let contracts = json!({ "query": "Orvalis", "type": "contract", "limit": 10 });
     assert_eq!(
         found(&api, &lucas, contracts.clone()).await,
@@ -101,7 +118,7 @@ async fn a_search_kept_to_a_type_finds_only_the_documents_set_to_it_within_reach
     let letters = json!({ "query": "Orvalis", "type": "letter" });
     assert_eq!(found(&api, &lucas, letters).await, []);
 
-    // A document read says its type.
+    // A document read says its type, not one only proposed.
     let read = json!({ "document": quote });
     let (answer, _) = tool_answer(&api, &lucas, "document_read", read).await;
     assert_eq!(payload(&answer)["type"], "quote", "{answer}");
