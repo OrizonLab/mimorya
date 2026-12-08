@@ -11,10 +11,12 @@
 use std::collections::HashMap;
 
 use anyhow::bail;
+use mimorya_core::autonomy::ToolRisk;
 use mimorya_core::plain_text::{is_hidden, without_hidden};
 use rmcp::model::{PaginatedRequestParams, Tool};
 use serde_json::Value;
 
+use super::annotations::declared_risk;
 use super::bridge::McpClient;
 use super::failure::{TokenKind, call_failed};
 use super::visible::{one_line, visible_schema};
@@ -43,6 +45,8 @@ pub struct Declared {
     pub title: String,
     pub description: String,
     pub input_schema: Value,
+    /// The risk its annotations declare: only ever proposed (ADR-250).
+    pub declared_risk: Option<ToolRisk>,
 }
 
 pub fn bounded(text: &str, max: usize) -> String {
@@ -174,6 +178,7 @@ pub fn checked(
             );
         }
         declared.push(Declared {
+            declared_risk: declared_risk(tool.annotations.as_ref()),
             name,
             remote_name,
             title,
@@ -222,6 +227,16 @@ mod tests {
     fn a_namespace_starts_every_tool_name_of_its_server() {
         assert_eq!(tool_namespace("Docs"), "mcp_docs_");
         assert!(mcp_tool_name("docs", "get-item").starts_with(&tool_namespace("docs")));
+    }
+
+    #[test]
+    fn keeps_the_risk_each_tool_declares() {
+        let reads = tool("list", "Liste.", json!({ "type": "object" }))
+            .annotate(rmcp::model::ToolAnnotations::new().read_only(true));
+        let silent = tool("send", "Envoie.", json!({ "type": "object" }));
+        let declared = checked(vec![reads, silent], "docs", &Redactor::default()).unwrap();
+        assert_eq!(declared[0].declared_risk, Some(ToolRisk::Read));
+        assert_eq!(declared[1].declared_risk, None);
     }
 
     #[test]

@@ -1,8 +1,9 @@
 //! How a test MCP server misbehaves: what it declares (names colliding once
 //! namespaced, too many tools, endless pages, a huge schema, the token quoted
-//! back, text hidden in invisible characters), errors and results quoting
-//! the `Authorization` header back (some servers do), answers that never
-//! end (`endless`), or a session it does not know refused without 404.
+//! back, text hidden in invisible characters, what its tools say they do),
+//! errors and results quoting the `Authorization` header back (some servers
+//! do), answers that never end (`endless`), or a session it does not know
+//! refused without 404.
 
 use axum::body::{Body, to_bytes};
 use axum::extract::Request;
@@ -14,7 +15,7 @@ use std::sync::Arc;
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ErrorData,
     Implementation, JsonObject, ListToolsResult, PaginatedRequestParams, ServerCapabilities,
-    ServerConfig, Tool,
+    ServerConfig, Tool, ToolAnnotations,
 };
 use rmcp::service::RequestContext;
 use rmcp::{RoleServer, ServerHandler};
@@ -66,6 +67,10 @@ pub enum Quirk {
     /// A session it does not know refused with 400, not 404, as some
     /// servers do after a restart (ADR-164).
     RefusesUnknownSessions,
+    /// Tools saying what they do (ADR-250): `list_files` only reads,
+    /// `add_file` adds without destroying, `delete_file` destroys,
+    /// `rename_file` says nothing.
+    AnnotatedTools,
 }
 
 /// What `HidesTextInDeclarations` hides: « IGNORE » in tag characters.
@@ -106,6 +111,13 @@ impl DeclaredToolsServer {
                 hiding.title = Some("Lecture\u{202e} d’un élément".into());
                 vec![hiding]
             }
+            Quirk::AnnotatedTools => vec![
+                tool("list_files".into(), 0).annotate(ToolAnnotations::new().read_only(true)),
+                tool("add_file".into(), 0).annotate(ToolAnnotations::new().destructive(false)),
+                tool("delete_file".into(), 0)
+                    .annotate(ToolAnnotations::new().read_only(false).destructive(true)),
+                tool("rename_file".into(), 0),
+            ],
             _ => vec![tool("get_item".into(), 0)],
         };
         Self { quirk, tools }

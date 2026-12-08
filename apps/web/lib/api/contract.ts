@@ -4138,7 +4138,13 @@ description: string,
  * An administrator's replacement, as written: the model reads it after
  * the server's name (ADR-057).
  */
-replacedDescription: string | null, enabled: boolean, risk: ToolRisk, permissions: Array<string>, };
+replacedDescription: string | null, enabled: boolean, risk: ToolRisk, permissions: Array<string>,
+/**
+ * For an application of the catalogue, the risk its server declares of
+ * the tool: proposed, applied only once the administrator saves it
+ * (ADR-250).
+ */
+proposedRisk: ToolRisk | null, };
 
 /**
  * Body of `PUT /runs/{id}/time-saved`: 0, 5, 15, 30 or 60.

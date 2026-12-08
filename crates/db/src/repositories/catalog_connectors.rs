@@ -36,3 +36,12 @@ pub async fn catalog_connectors(conn: &mut PgConnection) -> sqlx::Result<Vec<Cat
     .fetch_all(conn)
     .await
 }
+
+/// The application the connector `id` was added from, if it was.
+pub async fn catalog_key_of(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<String>> {
+    sqlx::query_scalar("select catalog_key from connector_instances where id = $1")
+        .bind(id)
+        .fetch_optional(conn)
+        .await
+        .map(Option::flatten)
+}

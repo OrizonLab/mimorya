@@ -266,7 +266,9 @@ pub async fn test(
 ) -> ApiResult<Json<ConnectorTest>> {
     let access = state.access.context(identity).await?;
     let (store, catalog) = (state.secret_store(), permission_catalog());
-    let outcome = test_connector(&admin(&state, &store, &catalog), &access, id).await?;
+    let applications = &state.connector_catalog;
+    let outcome =
+        test_connector(&admin(&state, &store, &catalog), &access, id, applications).await?;
     Ok(Json((&outcome).into()))
 }
 

@@ -164,6 +164,7 @@ test('tool policies start again from each connection test', async ({ page }) => 
     enabled: true,
     risk,
     permissions: ['connector:use'],
+    proposedRisk: null,
   });
   // The server is never reached: each test gets the answer given here.
   const answers: ConnectorTest[] = [

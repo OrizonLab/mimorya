@@ -3,7 +3,8 @@
 //! MCP servers know nothing about our users, so the bridge is conservative:
 //! every MCP tool defaults to risk `write` (human validation required) and to
 //! the `connector:use` permission, until an administrator maps it explicitly
-//! (connector `tool_policies`). Results are untrusted data like any tool output.
+//! (connector `tool_policies`); the risk a server declares is only proposed
+//! to them (ADR-250). Results are untrusted data like any tool output.
 //!
 //! What a server declares is read and checked by `declarations`; what its
 //! tools return has the token masked. A call, its `input_required` rounds
@@ -72,6 +73,7 @@ struct McpTool {
     token: TokenKind,
     call_timeout: Duration,
     liveness: Arc<Liveness>,
+    declared_risk: Option<ToolRisk>,
 }
 
 #[async_trait]
@@ -98,6 +100,10 @@ impl Tool for McpTool {
             "Appeler l’outil MCP « {} » ({}) avec {input}",
             self.remote_name, self.prefix
         ))
+    }
+
+    fn declared_risk(&self) -> Option<ToolRisk> {
+        self.declared_risk
     }
 
     async fn execute(&self, input: Value, _ctx: &ToolContext) -> anyhow::Result<ToolResult> {
@@ -195,6 +201,7 @@ pub async fn create_mcp_toolset(
             token: options.token,
             call_timeout: options.call_timeout,
             liveness: options.liveness.clone(),
+            declared_risk: tool.declared_risk,
         }));
     }
     Ok(result)
