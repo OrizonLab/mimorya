@@ -101,7 +101,7 @@ async fn a_company_sets_its_retention_within_the_platform_s_bounds() {
         .as_str()
         .unwrap_or_default();
     assert!(
-        effect.contains("D’une conversation encore active"),
+        effect.contains("Dans une conversation encore active"),
         "{effect}"
     );
     assert_eq!(

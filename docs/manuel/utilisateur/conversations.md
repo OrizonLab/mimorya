@@ -224,9 +224,9 @@ mot, mais à travers un résumé que la plateforme tient à jour.
 Le résumé ne modifie ni ne supprime vos messages : seul ce que l'assistant relit change.
 
 Quand la durée de conservation de votre entreprise a fait supprimer des messages que le
-résumé reflétait, son texte est effacé avec eux. La note le dit : « Les … messages
-ci-dessus ne sont plus relus par l’assistant. La plateforme a effacé leur résumé avec les
-messages plus anciens, selon la durée de conservation fixée par votre entreprise. », sans
+résumé reflétait, son texte est effacé avec eux. La note le dit : « L’assistant ne relit
+plus les … messages ci-dessus. La plateforme a effacé leur résumé avec les messages plus
+anciens, selon la durée de conservation fixée par votre entreprise. », sans
 « Voir le résumé ». Quand la conversation grandit à nouveau, un nouveau résumé est écrit à
 partir des messages qui suivent ; la note dit alors combien de messages il reflète, et
 combien ne le sont plus.

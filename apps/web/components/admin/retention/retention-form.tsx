@@ -35,16 +35,20 @@ function shortenings(data: RetentionView, draft: Draft): RetentionDurationView[]
   });
 }
 
-/** The question a shortening asks first: what it shortens, and what goes. */
+/**
+ * The question a shortening asks first: what goes, each duration said
+ * before what the purge deletes under it, then the question itself.
+ */
 function question(data: RetentionView, draft: Draft, shorter: RetentionDurationView[]): string {
-  const asked = shorter.map(
-    (duration) => `${duration.label} : ${inUnit(duration, Number(draft[duration.kind]))}`,
+  const lost = shorter.map(
+    (duration) =>
+      `${duration.label} : ${inUnit(duration, Number(draft[duration.kind]))}. ${duration.effect}`,
   );
-  return (
-    `Raccourcir ${asked.join(', ')} ? Dans ${data.shorteningDelayDays} jours, la purge ` +
-    `supprimera ce qui n’est plus gardé, sans retour possible. ` +
-    shorter.map((duration) => duration.effect).join(' ')
-  );
+  return [
+    `Dans ${data.shorteningDelayDays} jours, la purge supprimera ce qui n’est plus gardé, sans retour possible.`,
+    ...lost,
+    shorter.length > 1 ? 'Raccourcir ces durées ?' : 'Raccourcir cette durée ?',
+  ].join('\n\n');
 }
 
 export function RetentionForm({ data, onSaved }: { data: RetentionView; onSaved: () => void }) {

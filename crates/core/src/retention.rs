@@ -94,9 +94,9 @@ impl RetentionKind {
     pub fn effect(self) -> &'static str {
         match self {
             Self::Conversations => {
-                "La purge supprime entière une conversation sans activité depuis cette durée. \
-                 D’une conversation encore active, elle retire les messages, les demandes et \
-                 les missions terminées plus anciens."
+                "La purge supprime une conversation entière, sans activité depuis plus \
+                 longtemps. Dans une conversation encore active, elle supprime ce qui date \
+                 de plus longtemps : messages, demandes et missions terminées."
             }
             Self::Episodes => {
                 "La purge supprime les mémoires épisodiques enregistrées depuis plus longtemps."

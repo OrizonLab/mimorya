@@ -127,7 +127,7 @@ test('messages deleted by the retention, and their summary, are said so', async 
   const erased = await open(
     page,
     'Rivage',
-    'Les 6 messages ci-dessus ne sont plus relus par l’assistant. La plateforme a effacé leur résumé avec les messages plus anciens, selon la durée de conservation fixée par votre entreprise.',
+    'L’assistant ne relit plus les 6 messages ci-dessus. La plateforme a effacé leur résumé avec les messages plus anciens, selon la durée de conservation fixée par votre entreprise.',
   );
   await expect(erased.getByText('Voir le résumé')).toHaveCount(0);
   const purged = page.getByRole('note').filter({
@@ -145,7 +145,7 @@ test('messages deleted by the retention, and their summary, are said so', async 
   const afresh = await open(
     page,
     'Falaise',
-    'Les 6 messages ci-dessus ne sont plus relus mot pour mot par l’assistant : il relit les 4 derniers d’entre eux à travers un résumé, établi par la plateforme. Elle a effacé le résumé des 2 premiers avec les messages plus anciens, selon la durée de conservation fixée par votre entreprise.',
+    'L’assistant ne relit plus mot pour mot les 6 messages ci-dessus : il relit les 4 derniers d’entre eux à travers un résumé, établi par la plateforme. Elle a effacé le résumé des 2 premiers avec les messages plus anciens, selon la durée de conservation fixée par votre entreprise.',
   );
   await afresh.getByText('Voir le résumé').click();
   await expect(afresh.getByText('levée des réserves jeudi')).toBeVisible();

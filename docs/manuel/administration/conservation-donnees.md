@@ -45,10 +45,11 @@ supprime les mémoires épisodiques enregistrées depuis plus longtemps. ».
 
 1. Saisissez la nouvelle durée dans son champ.
 2. Cliquez sur « Enregistrer » (actif seulement si une durée a changé).
-3. Si une durée devient plus courte que celle que la purge applique, confirmez le message
-   « Raccourcir … ? Dans 7 jours, la purge supprimera ce qui n’est plus gardé, sans retour
-   possible. », suivi de ce que la purge supprime sous chaque durée raccourcie. Refusé, rien
-   n'est envoyé.
+3. Si une durée devient plus courte que celle que la purge applique, confirmez le message.
+   Il commence par « Dans 7 jours, la purge supprimera ce qui n’est plus gardé, sans retour
+   possible. », dit chaque durée raccourcie et ce que la purge supprime sous elle, puis
+   demande « Raccourcir cette durée ? » (« Raccourcir ces durées ? » s'il y en a plusieurs).
+   Refusé, rien n'est envoyé.
 
 Un allongement s'applique aussitôt. Un raccourcissement s'applique sept jours plus tard :
 d'ici là, la purge garde la durée précédente, et l'écran le dit sous le champ (« Raccourcie à

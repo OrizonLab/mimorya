@@ -19623,7 +19623,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     conversations au plus par instruction, 25 instructions par passe, les moins
     récemment actives d'abord. Chacune est verrouillée sans attendre, comme un tour
     verrouille la sienne (`FOR NO KEY UPDATE … SKIP LOCKED`) : celle qu'un tour tient
-    est sautée, et ce qui s'écrit dans les autres n'attend pas. Ce qui reste part à la
+    est sautée ; dans les autres, une ligne qui ne fait que la nommer s'insère sans
+    attendre, un message ou un tour attend la fin de l'instruction. Ce qui reste part à la
     passe suivante. Une conversation commencée depuis l'horizon n'est pas lue : elle ne
     tient rien d'avant lui. Elle ne prend que les conversations actives, la purge
     d'ADR-186 que les inactives : les deux ne se recouvrent jamais ;

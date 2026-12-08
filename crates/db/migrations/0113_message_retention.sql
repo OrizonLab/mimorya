@@ -94,7 +94,8 @@ AS $$
      LIMIT least(greatest(p_batch, 1), 500)
   ),
   -- Those alone locked, as they were chosen, as a turn locks its own (its
-  -- keys unchanged, what is written to it unblocked): a conversation a
+  -- keys unchanged: a row that only names it is inserted without waiting,
+  -- a message or a turn waits for the statement's end): a conversation a
   -- turn holds is skipped, and a run started meanwhile is read as the
   -- statement began. One skipped or left is not replaced: the batch comes
   -- back short, and the next pass takes what remains.

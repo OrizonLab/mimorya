@@ -160,7 +160,7 @@ test('a shortening is asked first, then waits its week', async ({ page }) => {
   expect(asked[1]).toContain('Conversations : 12 mois');
   // What goes said, the active conversations' older messages included.
   expect(asked[1]).toContain(
-    'D’une conversation encore active, elle retire les messages, les demandes et les missions terminées plus anciens.',
+    'Conversations : 12 mois. La purge supprime une conversation entière, sans activité depuis plus longtemps. Dans une conversation encore active, elle supprime ce qui date de plus longtemps : messages, demandes et missions terminées.',
   );
   expect(asked[1]).not.toContain('Mémoires épisodiques');
   await page.reload();

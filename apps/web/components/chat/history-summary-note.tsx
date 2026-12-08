@@ -36,16 +36,14 @@ export function HistorySummaryNote({
     'avec les messages plus anciens, selon la durée de conservation fixée par votre entreprise';
   let said: string;
   if (text === null) {
-    said =
-      covered > 1
-        ? `${which(covered, shown)} ne sont plus relus par l’assistant. La plateforme a effacé leur résumé ${retention}.`
-        : `${which(covered, shown)} n’est plus relu par l’assistant. La plateforme a effacé son résumé ${retention}.`;
+    const its = covered > 1 ? 'leur' : 'son';
+    said = `L’assistant ne relit plus ${which(covered, shown)}. La plateforme a effacé ${its} résumé ${retention}.`;
   } else if (erased > 0) {
     const last = reflected > 1 ? `les ${reflected} derniers d’entre eux` : 'le dernier d’entre eux';
     const first = erased > 1 ? `des ${erased} premiers` : 'du premier';
-    said = `${which(covered, shown)} ne sont plus relus mot pour mot par l’assistant : il relit ${last} à travers un résumé, établi par la plateforme. Elle a effacé le résumé ${first} ${retention}.`;
+    said = `L’assistant ne relit plus mot pour mot ${which(covered, shown)} : il relit ${last} à travers un résumé, établi par la plateforme. Elle a effacé le résumé ${first} ${retention}.`;
   } else {
-    said = `${which(covered, shown)} ${covered > 1 ? 'sont résumés' : 'est résumé'} pour l’assistant : il ne ${covered > 1 ? 'les' : 'le'} relit plus mot pour mot, mais à travers ce résumé, établi par la plateforme.`;
+    said = `${subject(covered, shown)} ${covered > 1 ? 'sont résumés' : 'est résumé'} pour l’assistant : il ne ${covered > 1 ? 'les' : 'le'} relit plus mot pour mot, mais à travers ce résumé, établi par la plateforme.`;
   }
   return (
     <div
@@ -73,9 +71,16 @@ export function HistorySummaryNote({
 function which(count: number, shown: number | null): string {
   if (shown === null) {
     return count > 1
-      ? `Les ${count} premiers messages de cette conversation`
-      : 'Le premier message de cette conversation';
+      ? `les ${count} premiers messages de cette conversation`
+      : 'le premier message de cette conversation';
   }
-  if (shown >= count) return count > 1 ? `Les ${count} messages ci-dessus` : 'Le message ci-dessus';
-  return `Les ${count} premiers messages de cette conversation, jusqu’au message ci-dessus,`;
+  if (shown >= count) return count > 1 ? `les ${count} messages ci-dessus` : 'le message ci-dessus';
+  return `les ${count} premiers messages de cette conversation, jusqu’au message ci-dessus`;
+}
+
+/** The same, opening a sentence; an apposition closed before its verb. */
+function subject(count: number, shown: number | null): string {
+  const words = which(count, shown);
+  const opened = words.charAt(0).toUpperCase() + words.slice(1);
+  return shown !== null && shown < count ? `${opened},` : opened;
 }
