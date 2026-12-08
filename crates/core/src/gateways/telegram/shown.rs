@@ -1,13 +1,13 @@
 //! The actions a message of the bot shows with their buttons (ADR-136,
 //! ADR-137): those that may be validated outside the application
 //! (`validated_in_gateway`), each with its description, why it awaits a
-//! validation (ADR-252), its risk and its exact parameters, whole, as many
-//! as one message holds; the others are
-//! validated in the application, which shows them whole. Alike in the pause
-//! written to whom the agent acts for and in the notice written to whom a
-//! request awaits. Written again once some are settled, each as it stands
-//! (ADR-148): a settled one no longer « à valider », its parameters no
-//! longer those « qui seront exécutés », followed by what became of it.
+//! validation (ADR-252), its risk and its exact parameters, whole, as many as
+//! one message holds; the others are validated in the application, which shows
+//! them whole. Alike in the pause written to whom the agent acts for and in the
+//! notice written to whom a request awaits. Written again once some are
+//! settled, each as it stands (ADR-148): a settled one no longer « à valider »,
+//! its parameters no longer those « qui seront exécutés », followed by what
+//! became of it.
 
 use super::html::escaped;
 use crate::gateways::{

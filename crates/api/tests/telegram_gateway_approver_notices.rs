@@ -1,15 +1,14 @@
-//! Requests awaiting a manager told in Telegram (ADR-137): the manager
-//! linked to the company's bot is written, in their private chat with it, a
-//! paused run's requests awaiting them, once, the actions that may be
-//! validated there with why they await (ADR-252), their exact parameters
-//! and buttons; pressed, the
-//! request is decided as that manager, audited so, the press answered, the
-//! notice written again with the action said as settled and without its
-//! buttons (ADR-148), the outcome said in answer. While the manager is
-//! away, whom they named to stand in for them is told instead, and decides.
-//! An action sent outside the company is told without buttons, and no press
-//! decides it; nor does another linked person's press. A manager who lost
-//! the right to decide is written nothing.
+//! Requests awaiting a manager told in Telegram (ADR-137): the manager linked
+//! to the company's bot is written, in their private chat with it, a paused
+//! run's requests awaiting them, once, the actions that may be validated there
+//! with why they await (ADR-252), their exact parameters and buttons; pressed,
+//! the request is decided as that manager, audited so, the press answered, the
+//! notice written again with the action said as settled and without its buttons
+//! (ADR-148), the outcome said in answer. While the manager is away, whom they
+//! named to stand in for them is told instead, and decides. An action sent
+//! outside the company is told without buttons, and no press decides it; nor
+//! does another linked person's press. A manager who lost the right to decide
+//! is written nothing.
 
 mod support;
 

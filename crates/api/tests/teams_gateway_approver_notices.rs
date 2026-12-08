@@ -1,14 +1,13 @@
-//! Requests awaiting a manager told in Teams (ADR-142): the manager linked
-//! to the company's Teams bot is written, in their personal conversation
-//! with it, a paused run's requests awaiting them, once, the actions that
-//! may be validated there on a card with why they await (ADR-252), their
-//! exact parameters and buttons; pressed, the request is decided as that manager, audited so,
-//! the card written again without its buttons and the outcome said there.
-//! While the manager is away, whom they named to stand in for them is told
-//! instead, and decides. An action sent outside the company is told on no
-//! card, and no press decides it; nor does another linked person's press
-//! on a manager's card. A manager who lost the right to decide is written
-//! nothing.
+//! Requests awaiting a manager told in Teams (ADR-142): the manager linked to
+//! the company's Teams bot is written, in their personal conversation with it,
+//! a paused run's requests awaiting them, once, the actions that may be
+//! validated there on a card with why they await (ADR-252), their exact
+//! parameters and buttons; pressed, the request is decided as that manager,
+//! audited so, the card written again without its buttons and the outcome said
+//! there. While the manager is away, whom they named to stand in for them is
+//! told instead, and decides. An action sent outside the company is told on no
+//! card, and no press decides it; nor does another linked person's press on a
+//! manager's card. A manager who lost the right to decide is written nothing.
 
 mod support;
 

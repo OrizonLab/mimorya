@@ -19298,7 +19298,7 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     elle attend une validation, sous sa description, avant son risque :
     « Pourquoi : » puis la raison enregistrée de la demande, telle quelle, sur une ligne,
     300 caractères au plus (la plus longue que la plateforme puisse écrire, tous les signaux
-    comptés, en compte moins de 280, ce que vérifie un test de l'agent) ; une raison vide n'ajoute
+    comptés, en compte 278 ; un test de l'agent vérifie qu'elle tient dans ces 300) ; une raison vide n'ajoute
     rien. Cela vaut pour la pause écrite à qui la demande sert comme pour l'avis écrit au
     responsable, et une fois l'action réglée, le message réécrit garde la raison ;
   - chaque service l'écrit comme le reste de l'action : échappée dans le balisage de
@@ -19331,7 +19331,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     - `crates/agent/src/runtime/action_guard_tests.rs` : la raison la plus longue que la
       plateforme écrit, chaque raison de la politique d'autonomie, puis un contenu suspect
       lu (D6), puis tous les signaux du garde-fou (D5), dans l'ordre où un appel les
-      rencontre, tient entière dans la borne ;
+      rencontre, ou celle d'un garde-fou qui n'a pas pu se prononcer, tient entière dans la
+      borne ;
     - `crates/core/src/gateways/slack/interactions.rs`,
       `crates/core/src/gateways/telegram/shown.rs`,
       `crates/core/src/gateways/teams/card_tests.rs` : la raison sous la description et

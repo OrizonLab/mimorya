@@ -1,14 +1,14 @@
 //! The longest reason the platform can give an action awaiting a validation
 //! is shown whole in a messaging service (ADR-252): every reason of the
 //! autonomy policy, then a suspect content read (D6), then every signal of
-//! the guard (D5), in the order a call meets them.
+//! the guard (D5), in the order a call meets them, or the guard unread.
 
 use mimorya_core::autonomy::{
     AutonomyLevel, AutonomyPolicy, ExecutionDecision, ToolRisk, ToolRiskProfile, decide_execution,
 };
 use mimorya_core::gateways::{MAX_REASON_CHARS, shown_reason};
 
-use super::signalled_reason;
+use super::{UNREAD_REASON, signalled_reason};
 use crate::decision::every_signal;
 use crate::runtime::content_screen::suspect_reason;
 
@@ -46,7 +46,7 @@ fn the_longest_reason_the_platform_writes_is_shown_whole() {
     let signals = every_signal();
     let mut first: Vec<Option<&str>> = vec![None];
     first.extend(policy.iter().map(|reason| Some(reason.as_str())));
-    let mut longest = String::new();
+    let mut longest = UNREAD_REASON.to_owned();
     for reason in first {
         for suspect in [false, true] {
             let read = suspect.then(|| suspect_reason(reason));

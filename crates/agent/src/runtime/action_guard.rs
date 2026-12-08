@@ -99,8 +99,7 @@ pub(super) fn guarded_evaluation(
             ToolCallEvaluation::RequireApproval {
                 tool,
                 input,
-                reason: "Validation demandée : le service de décision n’a pas pu se prononcer"
-                    .into(),
+                reason: UNREAD_REASON.into(),
             }
         }
         (
@@ -118,6 +117,11 @@ pub(super) fn guarded_evaluation(
         (evaluation, _) => evaluation,
     }
 }
+
+/// Why an action allowed alone awaits a validation once the guard could
+/// not read it.
+pub(super) const UNREAD_REASON: &str =
+    "Validation demandée : le service de décision n’a pas pu se prononcer";
 
 /// Why an action awaits a validation once the guard said `signals` of it:
 /// after `reason`, if it already awaited one.

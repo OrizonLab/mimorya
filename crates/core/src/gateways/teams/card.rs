@@ -1,16 +1,15 @@
-//! The card the Teams bot shows a pause's actions on (ADR-141): those that
-//! may be validated outside the application (`validated_in_gateway`), as
-//! many as one card holds, each with its description, why it awaits a
-//! validation (ADR-252), its risk and its exact parameters, whole, then its
-//! « Valider » and « Refuser » buttons;
-//! once validated, refused, or awaiting nothing more (expired, its request
-//! stopped), an action stays shown, without buttons, no longer as one to
-//! validate, saying what became of it (ADR-147). Every text the
-//! card shows is a run of plain text (`TextRun`), which Teams never reads
-//! as Markdown: nothing the agent wrote reads as markup there. A button
-//! carries its choice and its approval; pressed, Teams sends it back as a
-//! message whose value it is (`card_choice`), with the card it was pressed
-//! on, which the platform keeps.
+//! The card the Teams bot shows a pause's actions on (ADR-141): those that may
+//! be validated outside the application (`validated_in_gateway`), as many as
+//! one card holds, each with its description, why it awaits a validation
+//! (ADR-252), its risk and its exact parameters, whole, then its « Valider »
+//! and « Refuser » buttons; once validated, refused, or awaiting nothing more
+//! (expired, its request stopped), an action stays shown, without buttons, no
+//! longer as one to validate, saying what became of it (ADR-147). Every text
+//! the card shows is a run of plain text (`TextRun`), which Teams never reads
+//! as Markdown: nothing the agent wrote reads as markup there. A button carries
+//! its choice and its approval; pressed, Teams sends it back as a message whose
+//! value it is (`card_choice`), with the card it was pressed on, which the
+//! platform keeps.
 
 use serde_json::{Value, json};
 use uuid::Uuid;
