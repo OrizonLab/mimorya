@@ -120,6 +120,25 @@ fn reads_a_principal_s_inbox_and_the_agenda_it_names_for_new_events() {
 }
 
 #[test]
+fn reads_the_principal_owning_an_agenda() {
+    let xml = r#"<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
+        <d:response><d:href>/cal/paul/</d:href><d:propstat><d:prop>
+        <d:owner><d:href> /principals/paul/ </d:href></d:owner>
+        </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+        <d:response><d:href>/cal/equipe/</d:href><d:propstat><d:prop><d:owner/></d:prop>
+        <d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+        <d:response><d:href>/cal/autre/</d:href><d:propstat><d:prop>
+        <d:owner><d:href>/principals/lea/</d:href></d:owner></d:prop>
+        <d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response>
+        </d:multistatus>"#;
+    let read = multistatus(xml).unwrap();
+    assert_eq!(read[0].owner.as_deref(), Some("/principals/paul/"));
+    // Said to have none, or not saying: no owner read.
+    assert_eq!(read[1].owner, None);
+    assert_eq!(read[2].owner, None);
+}
+
+#[test]
 fn what_is_not_a_multistatus_is_refused() {
     assert_eq!(multistatus("<html><body>Bienvenue</body></html>"), None);
     assert_eq!(multistatus("<multistatus><response>"), None);

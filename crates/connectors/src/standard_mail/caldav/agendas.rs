@@ -3,7 +3,8 @@
 //! home, named by the address or by their principal (RFC 5397, RFC 4791,
 //! 6.2.1), or the declared address itself when neither names one, and the
 //! calendars of events it holds, ten at most, each said to take new events
-//! or not (RFC 3744). A home on another server, or a principal elsewhere
+//! or not, with the principal owning it on the declared server, if it says
+//! (RFC 3744). A home on another server, or a principal elsewhere
 //! that must name it, stops the search; any other principal elsewhere is
 //! left out. Nothing is sent there. A calendar on another server is left
 //! out.
@@ -31,16 +32,18 @@ const HOME: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 const LISTING: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 <d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop>
 <d:resourcetype/><d:displayname/><c:supported-calendar-component-set/>
-<d:current-user-privilege-set/>
+<d:current-user-privilege-set/><d:owner/>
 </d:prop></d:propfind>"#;
 
 /// An agenda: where it is, its name, whether the account may add an event
-/// there (or the server does not say).
+/// there (or the server does not say), the principal owning it, when the
+/// server says and names it on the declared server.
 #[derive(Debug, Clone)]
 pub struct Agenda {
     pub url: Url,
     pub name: Option<String>,
     pub takes_events: bool,
+    pub owner: Option<Url>,
 }
 
 /// What the search found: the agendas, and the person's principal on the
@@ -71,6 +74,8 @@ pub async fn discover(dav: &CalDav<'_>) -> Result<Discovered, Cause> {
             url: base,
             takes_events: itself.takes_events(),
             name: itself.name,
+            // The only agenda: whose it is decides nothing.
+            owner: None,
         };
         return Ok(Discovered {
             agendas: vec![agenda],
@@ -101,6 +106,7 @@ pub async fn discover(dav: &CalDav<'_>) -> Result<Discovered, Cause> {
             Some(Agenda {
                 url: dav.within(&found.href)?,
                 takes_events: found.takes_events(),
+                owner: found.owner.as_deref().and_then(|href| dav.within(href)),
                 name: found.name,
             })
         })

@@ -14361,11 +14361,11 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
     `connector:use`, et chaque rendez-vous est validé, quelles que soient les politiques,
     puis exécuté une fois tel que validé. Son entrée et sa description sont celles de
     Google et de Microsoft 365 (`NewEvent`) :
-    - le rendez-vous va dans l'agenda que le serveur désigne pour les rendez-vous nouveaux (RFC 6638 : `schedule-default-calendar-URL` de la boîte de réception de planification que nomme le principal, `schedule-inbox-URL`), s'il est listé parmi ceux qui en prennent ; sinon dans le premier agenda de la personne qui prend un rendez-vous nouveau (lot 69h). Ce défaut n'est demandé que là où plusieurs agendas en prennent, et jamais à un autre serveur : une boîte de réception ou un agenda par défaut nommés ailleurs, un agenda par défaut en lecture seule ou non listé, ou un serveur qui refuse de le dire ou ne le dit pas dans le quart du délai de l'appel, ni dans la moitié du temps qui reste à l'appel quand la découverte a été lente, laissent le premier : le reste du délai est gardé pour inviter et créer (lot 69h2). Seuls deux chiffres hexadécimaux après `%` forment un encodage. Un même agenda est reconnu avec ou sans `/` final, un caractère non réservé écrit tel quel ou encodé (`%61`, RFC 3986, 6.2.2). Le défaut est une préférence, jamais un moyen de passer outre les droits. Il est lu dans les droits que le serveur dit d'elle
+    - le rendez-vous va dans l'agenda que le serveur désigne pour les rendez-vous nouveaux (RFC 6638 : `schedule-default-calendar-URL` de la boîte de réception de planification que nomme le principal, `schedule-inbox-URL`), s'il est listé parmi ceux qui en prennent ; sinon dans le premier de ceux qui en prennent que possède son principal (`owner`, RFC 3744 : un agenda qu'un autre partage avec elle, en écriture, n'est plus pris parce que le serveur le liste en premier ; un propriétaire nommé sur un autre serveur n'est celui de personne, un même principal est reconnu comme un même agenda, lot 69h3) ; sinon dans le premier agenda de la personne qui prend un rendez-vous nouveau (lot 69h). Ce défaut n'est demandé que là où plusieurs agendas en prennent, et jamais à un autre serveur : une boîte de réception ou un agenda par défaut nommés ailleurs, un agenda par défaut en lecture seule ou non listé, ou un serveur qui refuse de le dire ou ne le dit pas dans le quart du délai de l'appel, ni dans la moitié du temps qui reste à l'appel quand la découverte a été lente, laissent le premier : le reste du délai est gardé pour inviter et créer (lot 69h2). Seuls deux chiffres hexadécimaux après `%` forment un encodage. Un même agenda est reconnu avec ou sans `/` final, un caractère non réservé écrit tel quel ou encodé (`%61`, RFC 3986, 6.2.2). Le défaut est une préférence, jamais un moyen de passer outre les droits. Il est lu dans les droits que le serveur dit d'elle
       (`current-user-privilege-set`, RFC 3744 : `bind`, `write` ou `all`). Un agenda
       dont le serveur ne dit pas les droits est essayé, et sa réponse décide. Un agenda
       que le serveur dit en lecture seule (anniversaires, agendas partagés en lecture
-      seule) n'est jamais écrit. Sans agenda par défaut, un agenda d'un autre partagé en écriture et listé en premier le serait : préférer celui dont le principal est le propriétaire viendra plus tard ;
+      seule) n'est jamais écrit ;
     - l'iCalendar est écrit par la plateforme. Chaque valeur texte est échappée
       (`\`, `;`, `,`, retour à la ligne), si bien que rien de ce que le modèle écrit
       n'ajoute une propriété, un participant ni un rendez-vous. Le début et la fin sont
@@ -14380,6 +14380,12 @@ NULL`. Supprimer un run réécrivait donc des entrées que le journal chaîné s
       dans l'en-tête `DAV` de l'agenda). Elle prend l'organisateur parmi les adresses
       que le serveur connaît au compte (`calendar-user-address-set` de son principal) :
       l'adresse de la boîte reliée si elle en est, sinon la première. Le principal
+      n'est interrogé qu'une fois (lot 69h3) : quand il y a un agenda à choisir et des
+      participants à inviter, sa boîte de réception et ses adresses le sont dans la même
+      requête, dont la réponse est attendue entière, puisque les participants
+      l'exigent ; le délai du défaut ne porte alors que sur la boîte de réception. Le
+      serveur CalDAV simulé ne dit du principal que ce qui lui est demandé, si bien
+      qu'une requête qui oublierait l'un des deux échouerait aux tests. Le principal
       n'est interrogé que sur le serveur déclaré : nommé sur un autre, il n'entend rien
       du compte, et le rendez-vous est traité comme sans adresse. Un serveur qui
       n'invite pas, ou ne connaît au compte aucune adresse, est dit au modèle, et rien

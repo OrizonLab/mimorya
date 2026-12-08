@@ -4,14 +4,15 @@
 //! and one of tasks, the events a test gives answered to any `REPORT`
 //! whatever the period (a client keeps those it asked for). It notes each
 //! request (method, path, whether it asked to expand occurrences), never a
-//! credential. It may also be an agenda at its root, name its calendar home
+//! credential; its principal says only what it is asked. It may also be an agenda at its root, name its calendar home
 //! there, name neither a principal nor a home (or a principal naming no
 //! home), its root then listing the agendas, name a principal or a
 //! calendar home on another server, list agendas on other servers beside
 //! its own, eleven agendas or none of events, list a read-only agenda first
 //! or only read-only ones, list two agendas taking events and name, by
 //! the principal's scheduling Inbox, one of them as the agenda for new
-//! events, redirect, refuse with a status, answer at a length past what a
+//! events, list an agenda another principal owns before the account's
+//! own, each naming its owner, redirect, refuse with a status, answer at a length past what a
 //! client reads, or never answer. What it answers is written by
 //! `answers`; the events created there are kept by `objects`, which says
 //! whether the server invites attendees itself and whom it knows the
@@ -30,10 +31,10 @@ use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
-pub use self::answers::{INBOX_PATH, READ_ONLY_PATH, SILENT_INBOX_PATH, WORK_PATH};
-use self::answers::{Rights, agenda, events, listing, multistatus, response};
+pub use self::answers::{INBOX_PATH, READ_ONLY_PATH, SHARED_PATH, SILENT_INBOX_PATH, WORK_PATH};
+use self::answers::{PRINCIPAL_PATH, Rights, agenda, events, listing, multistatus, response};
 pub use self::objects::{Created, CreatedObject};
-use self::objects::{options, principal_addresses, put, scheduling_inbox};
+use self::objects::{options, principal_properties, put};
 use super::{Accounts, Heard, accepts};
 use crate::testing::TestAuthority;
 use crate::testing::https::serve_https_on;
@@ -89,6 +90,9 @@ pub enum CalDavBehaviour {
     /// address, which names the second as the agenda for new events (RFC
     /// 6638). At `SILENT_INBOX_PATH`, the Inbox never answers.
     DefaultAgenda(&'static str, &'static str),
+    /// Lists « Équipe », taking events and owned by this principal, before
+    /// « Personnel », owned by the account's (RFC 3744); names no default.
+    SharedFirst(&'static str),
     /// Names, at its root, a calendar home of its own and, as the
     /// principal, this address on another server.
     HomeBesidePrincipalElsewhere(&'static str),
@@ -190,7 +194,7 @@ async fn answer(
         CalDavBehaviour::PrincipalElsewhere(elsewhere)
         | CalDavBehaviour::HomeBesidePrincipalElsewhere(elsewhere)
         | CalDavBehaviour::AgendaWithPrincipalElsewhere(elsewhere) => elsewhere,
-        _ => "/dav/principals/paul/",
+        _ => PRINCIPAL_PATH,
     };
     let home = match served.behaviour {
         CalDavBehaviour::HomeElsewhere(elsewhere) => elsewhere,
@@ -255,13 +259,9 @@ async fn answer(
             "/dav/",
             &format!("{names_principal}<d:resourcetype><d:collection/></d:resourcetype>"),
         )),
-        ("PROPFIND", "/dav/principals/paul/", behaviour) => multistatus(&response(
-            "/dav/principals/paul/",
-            &format!(
-                "<c:calendar-home-set><d:href>{home}</d:href></c:calendar-home-set>{}{}",
-                principal_addresses(behaviour, &username),
-                scheduling_inbox(behaviour),
-            ),
+        ("PROPFIND", PRINCIPAL_PATH, behaviour) => multistatus(&response(
+            PRINCIPAL_PATH,
+            &principal_properties(behaviour, &username, home, &body),
         )),
         ("PROPFIND", SILENT_INBOX_PATH, CalDavBehaviour::DefaultAgenda(..)) => {
             tokio::time::sleep(std::time::Duration::from_secs(3600)).await;

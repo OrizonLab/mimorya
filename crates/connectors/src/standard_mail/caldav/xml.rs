@@ -2,7 +2,8 @@
 //! read for what the agenda tool asks (ADR-205): each response's address
 //! and, from its properties found (`200`), the principal and calendar home
 //! it names, whether it is a calendar and of which components, its name,
-//! what the account may do there (RFC 3744), the addresses of a principal,
+//! what the account may do there and the principal owning it (RFC 3744),
+//! the addresses of a principal,
 //! its scheduling Inbox and the agenda that Inbox names for new events
 //! (RFC 6638) and the iCalendar text of an event. Nothing is fetched or expanded: no
 //! entity but XML's own and character references, no DTD. Elements are
@@ -32,6 +33,8 @@ pub struct Found {
     /// What the account may do there, when it says
     /// (`current-user-privilege-set`): each privilege's local name.
     pub privileges: Option<Vec<String>>,
+    /// The principal owning it (`owner`).
+    pub owner: Option<String>,
     /// The addresses of a principal (`calendar-user-address-set`).
     pub addresses: Vec<String>,
     /// A principal's scheduling Inbox (`schedule-inbox-URL`).
@@ -217,6 +220,9 @@ fn closing(
                 ("href", Some("calendar-home-set")) if found.home.is_none() => {
                     found.home = Some(trimmed(text));
                 }
+                ("href", Some("owner")) if found.owner.is_none() => {
+                    found.owner = Some(trimmed(text));
+                }
                 ("href", Some("calendar-user-address-set")) => found.addresses.push(trimmed(text)),
                 ("href", Some("schedule-inbox-url")) if found.inbox.is_none() => {
                     found.inbox = Some(trimmed(text));
@@ -251,6 +257,7 @@ fn merge(into: &mut Found, from: Found) {
     into.components = into.components.take().or(from.components);
     into.name = into.name.take().or(from.name);
     into.privileges = into.privileges.take().or(from.privileges);
+    into.owner = into.owner.take().or(from.owner);
     into.addresses.extend(from.addresses);
     into.inbox = into.inbox.take().or(from.inbox);
     into.default_agenda = into.default_agenda.take().or(from.default_agenda);

@@ -1,7 +1,8 @@
 //! What creating an event in a person's agenda asks of their company's
 //! CalDAV server (ADR-205): whether it sends invitations itself (RFC 6638,
 //! `calendar-auto-schedule` in its `DAV` header), the address it knows the
-//! person by that invites (`calendar-user-address-set`), and the event put
+//! person by that invites (among the addresses of their principal,
+//! `calendar-user-address-set`, read by `principal`), and the event put
 //! there as a new object (`If-None-Match: *`), never over another. A
 //! failure says whether the event is surely not created, or perhaps.
 
@@ -22,12 +23,6 @@ pub const NO_ORGANIZER: &str =
 pub const EVENT_REFUSED: &str = "Le serveur d’agenda refuse ce rendez-vous";
 /// What a server failing while it took the event is told.
 pub const EVENT_UNSURE: &str = "Le serveur d’agenda a échoué en traitant le rendez-vous";
-/// What the server may send of the person's addresses.
-const ADDRESS_LIMIT: usize = 64 * 1024;
-
-const ADDRESSES: &str = r#"<?xml version="1.0" encoding="utf-8"?>
-<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop>
-<c:calendar-user-address-set/></d:prop></d:propfind>"#;
 
 /// Why an event is not known to be created: surely not, or perhaps.
 #[derive(Debug)]
@@ -57,22 +52,12 @@ pub async fn schedules(dav: &CalDav<'_>, agenda: &Url) -> Result<bool, Cause> {
     Ok(announced)
 }
 
-/// The address the person invites from: among those the server knows
-/// their principal by, `sender` if it is one, or else the first; each a
-/// `mailto:` address written as it is. None if the server names none.
-pub async fn organizer(
-    dav: &CalDav<'_>,
-    principal: &Url,
-    sender: Option<&str>,
-) -> Result<Option<String>, Cause> {
-    let found = dav
-        .ask("PROPFIND", principal, "0", ADDRESSES.into(), ADDRESS_LIMIT)
-        .await?;
-    let addresses: Vec<String> = found
-        .into_iter()
-        .next()
-        .map(|found| found.addresses)
-        .unwrap_or_default()
+/// The address the person invites from: among `addresses`, those the
+/// server knows their principal by, `sender` if it is one, or else the
+/// first; each a `mailto:` address written as it is. None if the server
+/// names none.
+pub fn organizer(addresses: &[String], sender: Option<&str>) -> Option<String> {
+    let addresses: Vec<String> = addresses
         .iter()
         .filter_map(|href| mailto(href))
         .filter(|address| written_as_is(address))
@@ -84,7 +69,7 @@ pub async fn organizer(
                 .find(|address| address.eq_ignore_ascii_case(sender))
         })
         .or(addresses.first());
-    Ok(chosen.cloned())
+    chosen.cloned()
 }
 
 /// The address of a `mailto:` URI.
@@ -203,5 +188,26 @@ mod tests {
         assert_eq!(mailto("/principals/paul/"), None);
         assert_eq!(mailto("urn:uuid:0d2c"), None);
         assert_eq!(mailto("mailé"), None);
+    }
+
+    #[test]
+    fn the_organizer_is_the_sender_if_the_server_knows_it_else_its_first_address() {
+        let addresses = [
+            "/principals/paul/".to_string(),
+            "mailto:p?x=1@exemple.fr".into(),
+            "mailto:paul@exemple.fr".into(),
+            "MAILTO:Paul.Martin@exemple.fr".into(),
+        ];
+        let from = |sender| organizer(&addresses, sender);
+        assert_eq!(
+            from(Some("paul.martin@exemple.fr")).as_deref(),
+            Some("Paul.Martin@exemple.fr")
+        );
+        assert_eq!(
+            from(Some("autre@exemple.fr")).as_deref(),
+            Some("paul@exemple.fr")
+        );
+        assert_eq!(from(None).as_deref(), Some("paul@exemple.fr"));
+        assert_eq!(organizer(&addresses[..2], None), None);
     }
 }
