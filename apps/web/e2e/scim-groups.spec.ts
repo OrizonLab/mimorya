@@ -1,14 +1,15 @@
 // The groups of the identity provider in the « Utilisateurs » tab (ADR-258,
 // ADR-259, ADR-260):
 // - Paul, who grants roles on the whole company, sees a group the provider
-//   sent and its members before any association. Hugo, who manages the
-//   accounts and does not grant roles, put Lucas there with his token;
-//   Paul's token put Léa there. Paul makes the group give a role: Léa
-//   receives it, Lucas is said to be left out, read again after reloading.
-//   Léa's habilitation names the group and is withdrawn only with it; the role says a group gives it and cannot be deleted. Paul
-//   withdraws the association: nobody holds the role through the group;
-//   a group Paul is in is only read, its roles set by another administrator;
-//   Hugo sees the SCIM tokens, not the groups.
+//   sent and its member before any association: Lucas, whom Hugo, who
+//   manages the accounts and does not grant roles, put there with his
+//   token. Paul makes the group give a role: Lucas is said to be left out;
+//   held by nobody, the role says a group gives it and cannot be deleted.
+//   Paul's token then puts Léa there: she receives it, read again after
+//   reloading, her habilitation naming the group and withdrawn only with
+//   it. A group Paul is in is only read, its roles set by another
+//   administrator. Paul withdraws the association: Léa's habilitation goes
+//   with it. Hugo sees the SCIM tokens, not the groups.
 // Every group and token a test makes carries `MARK`, removed even when it
 // fails, groups first (what they give keeps their role); the account a test
 // makes keeps no role and is erased (`support/accounts.ts`). The rules
@@ -123,6 +124,13 @@ async function manageLea(page: Page) {
     .click();
 }
 
+/** The « Habilitations » section of the account panel opened. */
+function habilitations(page: Page) {
+  return page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Habilitations', exact: true }) });
+}
+
 /** The row of the member at `email` among the members `card` shows. */
 function memberRow(card: Locator, email: string) {
   return card.getByRole('row').filter({ has: card.page().getByText(email, { exact: true }) });
@@ -225,7 +233,7 @@ test('a group gives a role to the members a token could give it to', async ({
   // Léa's habilitation says the group gives it, and is not withdrawn alone.
   const habilitation = `${label} (groupe « ${GROUP} »)`;
   await manageLea(page);
-  const held = page
+  const held = habilitations(page)
     .getByRole('listitem')
     .filter({ hasText: '— se retire dans « Groupes du fournisseur d’identité »' });
   await expect(held).toContainText(habilitation);
@@ -246,13 +254,14 @@ test('a group gives a role to the members a token could give it to', async ({
   await openTab(page);
   await expect(card.getByText('Ce groupe ne donne aucun rôle.')).toBeVisible();
   await manageLea(page);
+  const panel = habilitations(page);
   await expect(
-    page
+    panel
       .getByRole('listitem')
       .filter({ hasText: /^Collaborateur/ })
       .first(),
   ).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: habilitation })).toHaveCount(0);
+  await expect(panel.getByRole('listitem').filter({ hasText: habilitation })).toHaveCount(0);
   await noError(page);
 
   // Hugo, who does not grant roles, sees the tokens, not the groups.

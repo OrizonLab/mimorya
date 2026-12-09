@@ -20070,7 +20070,7 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - `crates/api/tests/scim_group_role_refusals.rs` (PostgreSQL) : sans `role:manage` sur
     toute l'entreprise, les membres ne sont pas lus ; ceux d'un groupe inconnu ou d'une
     autre entreprise ne sont pas là ;
-  - `apps/web/e2e/scim-groups.spec.ts` : un groupe rempli par deux jetons, ses membres vus
+  - `apps/web/e2e/scim-groups.spec.ts` : un groupe rempli par deux jetons, son membre vu
     avant l'association ; le rôle associé refusé au membre qu'a mis le jeton d'un
     gestionnaire des comptes, le rôle tenu par personne disant son groupe sans se
     supprimer ; reçu par le membre qu'ajoute ensuite le jeton de l'administrateur, relu
