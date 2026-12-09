@@ -407,11 +407,13 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   groupe ne donne, ni n'ajoute plus tard à un rôle qu'il donne, aucune permission
   d'administration que son administrateur ne détient pas lui-même sur toute
   l'entreprise, relue sous le verrou ; un administrateur membre d'un groupe n'en change
-  pas les rôles. Et parce qu'un jeton SCIM se crée avec la seule gestion des comptes, un
-  jeton ne met des comptes dans un groupe qui donne des rôles que si son auteur détient à
-  ce moment, sur toute l'entreprise, `role:manage` et chaque permission d'administration
-  de ces rôles, et n'y met jamais son auteur : sinon refus SCIM 403, tracé (`denied`)
-  avec le jeton. Chaque membre garde l'auteur du jeton qui l'a ajouté : un rôle associé
+  pas les rôles. Et parce qu'un jeton SCIM se crée avec la seule gestion des comptes, les
+  comptes qu'un jeton met dans un groupe qui donne des rôles ne les reçoivent que si son
+  auteur détient à ce moment, sur toute l'entreprise, `role:manage` et chaque permission
+  d'administration de ces rôles, et jamais son auteur lui-même : les autres sont membres
+  sans ces rôles, comme l'annuaire le dit, le fournisseur jamais refusé, et l'entrée
+  d'audit de la modification les nomme avec la raison (ADR-261). Chaque membre garde
+  l'auteur du jeton qui l'a ajouté : un rôle associé
   plus tard à un groupe ne va qu'aux membres qu'un jeton aurait pu y mettre à ce moment,
   par la même règle ; les autres, auteur inconnu compris, restent membres sans le rôle.
   L'annuaire de l'entreprise devient une source de droits : le journal d'audit dit qui

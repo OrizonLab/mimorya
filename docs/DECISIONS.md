@@ -19865,7 +19865,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
 ## ADR-259 — Un groupe du fournisseur d'identité donne un rôle à ses membres (étape 2)
 
 - **Statut** : accepté (2026-12-08) · étape 2 d'ADR-258 ; s'appuie sur les rôles et habilitations
-  (`role_assignments`, ADR-021) et le verrou d'administration (ADR-020)
+  (`role_assignments`, ADR-021) et le verrou d'administration (ADR-020) ; son refus SCIM 403
+  d'un ajout est remplacé par une adhésion sans les rôles (ADR-261)
 - **Contexte** : depuis ADR-258, le fournisseur d'identité envoie les groupes de son
   annuaire et leurs membres, sans effet. Une entreprise veut que « Techniciens Lyon »
   donne le rôle de technicien sur l'unité de Lyon, sans habiliter chacun à la main ni
@@ -20078,3 +20079,65 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     groupe dont l'administrateur est membre est seulement lu ; le rôle retiré,
     l'habilitation du membre partie ; qui gère seulement les comptes voit les jetons, pas
     les groupes.
+
+## ADR-261 — Le membre qu'un jeton ne peut pas faire tenir un rôle est accepté sans lui
+
+- **Statut** : accepté (2026-12-09) · modifie ADR-259 (un jeton ne donne pas plus que son
+  auteur), dont il remplace le refus SCIM 403 ; s'appuie sur l'écran d'ADR-260, qui montre
+  les membres laissés de côté
+- **Contexte** : depuis ADR-259, le jeton SCIM d'un gestionnaire des comptes qui ne peut
+  pas faire donner les rôles d'un groupe, ou le jeton d'un administrateur qui se met
+  lui-même dans un groupe qui donne des rôles, reçoit un refus SCIM 403 : rien de la
+  requête n'est appliqué. Le fournisseur d'identité inscrit ce refus dans son journal
+  d'approvisionnement et le reprend à chaque cycle ; le groupe tenu par la plateforme
+  diverge de son annuaire, et un administrateur présent dans un groupe qu'il a fait donner
+  des rôles fait refuser chaque envoi de ce groupe par son propre jeton. Or un membre
+  laissé de côté existe déjà : celui qu'un tel jeton a mis dans un groupe avant qu'un rôle
+  lui soit associé reste membre sans ce rôle, et l'écran d'ADR-260 le montre (« Ne reçoit
+  pas : … »).
+- **Décision** :
+  - **le fournisseur n'est plus refusé** : les comptes qu'un jeton ajoute à un groupe qui
+    donne des rôles en deviennent membres, comme son annuaire le dit. Ne reçoivent ces
+    rôles que ceux qu'ADR-259 permettait d'ajouter : l'auteur du jeton détient à ce moment,
+    sur toute l'entreprise, `role:manage` et chaque permission d'administration des rôles
+    du groupe, et le compte ajouté n'est pas l'auteur du jeton. Les autres sont membres
+    sans les rôles, comme ceux mis avant une association (`token_given_members`, une seule
+    règle pour les deux moments) ; l'auteur du jeton, membre par son propre jeton, ne lit
+    plus que les rôles de ce groupe (ADR-259 : personne ne change les rôles d'un groupe
+    dont il est membre) ;
+  - **l'entrée d'audit de la modification les nomme** : `leftOut`, les comptes ajoutés
+    sans les rôles, et `leftOutBecause`, pourquoi, en français (auteur du jeton parti,
+    auteur lui-même, permissions qui lui manquent), absentes quand chacun les reçoit ;
+    l'entrée reste sans le nom du groupe ;
+  - **rien ne change pour qui reçoit les rôles** : les habilitations ne sont faites que
+    pour les membres retenus (`add_group_members`, colonne `given_to`), dans la même
+    transaction, sous le verrou d'administration.
+- **Alternatives écartées** :
+  - garder le refus 403 : la plateforme ne garantit rien de plus (un refus ne donne pas
+    plus de droits qu'une adhésion sans rôle), et le groupe diverge de l'annuaire, à
+    chaque cycle du fournisseur ;
+  - donner les rôles plus tard à un membre laissé de côté, quand l'auteur du jeton les
+    détient : un droit viendrait d'un changement sans rapport avec le groupe, que
+    personne n'a décidé pour lui ; l'administrateur les lui attribue, ou le fournisseur le
+    retire et l'y remet avec un jeton qui le peut, comme ADR-259 le prévoyait déjà ;
+  - refuser seulement l'auteur du jeton : un administrateur présent dans le groupe ferait
+    toujours refuser chaque envoi de son propre jeton.
+- **Conséquences** :
+  - aucune table ni colonne nouvelle ; les messages d'ADR-259 disent maintenant ce que le
+    membre ne reçoit pas, et vont dans l'audit au lieu de la réponse SCIM ;
+  - un ajout par un jeton sans pouvoir ne se voit plus chez le fournisseur : l'écran des
+    groupes (« Ne reçoit pas : … ») et le journal d'audit le disent à l'administrateur ;
+  - un administrateur que son propre jeton met dans un groupe ne règle plus les rôles de
+    ce groupe : un autre administrateur le fait.
+- **Tests** :
+  - `crates/api/tests/scim_group_role_tokens.rs` (PostgreSQL) : le jeton d'un gestionnaire
+    des comptes met son auteur, puis un autre compte, dans un groupe qui donne
+    l'administration technique, et en remplace les membres : chacun est membre, aucun
+    n'administre ; le jeton de l'administrateur y met son auteur, sans le rôle par lui, qui
+    ne lit plus que les rôles du groupe ; un membre laissé de côté, retiré puis remis par
+    ce jeton, reçoit le rôle ; rien n'est refusé, chaque modification nomme ceux laissés de
+    côté et pourquoi, sans le nom du groupe ;
+  - `crates/core/src/administration.rs` : les raisons, auteur parti, auteur lui-même ou
+    permissions manquantes ;
+  - `crates/api/tests/scim_groups.rs` : une modification où chacun reçoit les rôles ne
+    porte ni `leftOut` ni `leftOutBecause`.

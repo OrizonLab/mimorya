@@ -217,7 +217,7 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
         .find(|e| e["metadata"]["leftOut"] == json!([user::PAUL]));
     assert!(because(paul_own).contains("personne ne change ses propres droits"));
     let lea_given = updates.iter().find(|e| {
-        e["metadata"]["added"] == json!([user::LEA]) && e["metadata"]["leftOut"] == json!([])
+        e["metadata"]["added"] == json!([user::LEA]) && e["metadata"].get("leftOut").is_none()
     });
     assert_eq!(
         lea_given.expect("Léa given")["metadata"]["assignmentsGiven"],

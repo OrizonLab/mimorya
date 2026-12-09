@@ -153,15 +153,17 @@ async fn change(
     let given =
         add_group_members(&mut tx, caller.tenant_id, row.id, &added, given_to, maker).await?;
     remove_group_members(&mut tx, row.id, &removed).await?;
-    let details = json!({
+    let mut details = json!({
         "changed": changed,
         "added": added,
         "removed": removed,
         "assignmentsGiven": given,
         "assignmentsTaken": taken,
-        "leftOut": receiving.left_out,
-        "leftOutBecause": receiving.reason,
     });
+    if !receiving.left_out.is_empty() {
+        details["leftOut"] = json!(receiving.left_out);
+        details["leftOutBecause"] = json!(receiving.reason);
+    }
     append_audit(
         &mut tx,
         audited(&caller, "scim_group.updated", row.id, details),
