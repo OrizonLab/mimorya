@@ -69,6 +69,58 @@ pub fn group_grant_problem(given: &[&str], held: impl Fn(&str) -> bool) -> Optio
     })
 }
 
+/// What a SCIM token's maker must hold on the whole company for the token
+/// to put accounts in a group that gives roles whose administration
+/// permissions are `given` (ADR-259): what it takes to make a group give
+/// them, the right to grant roles first.
+pub fn token_requirements<'a>(given: &[&'a str]) -> Vec<&'a str> {
+    let mut required = vec![GRANT_ROLES];
+    required.extend(given.iter().copied().filter(|p| *p != GRANT_ROLES));
+    required
+}
+
+/// The permission that grants roles, and makes a group give them.
+const GRANT_ROLES: &str = "role:manage";
+
+/// Why a SCIM token may not put the accounts `added` in a group that gives
+/// roles (ADR-259), in French; `None` when it may. A token is its maker's
+/// (`maker`, `None` once their account is gone), and whoever holds it acts
+/// as the identity provider: it gives through groups no more than its maker
+/// could make a group give, the permissions `required`
+/// (`token_requirements`) held on the whole company now (`held`), and never
+/// puts its maker there, as nobody changes their own rights.
+pub fn token_member_problem(
+    maker: Option<Uuid>,
+    added: &[Uuid],
+    required: &[&str],
+    held: impl Fn(&str) -> bool,
+) -> Option<String> {
+    let Some(maker) = maker else {
+        return Some(
+            "Ce groupe donne des rôles, et le compte qui a créé ce jeton SCIM n’existe plus. \
+             Créez un autre jeton avec un compte qui attribue ces rôles (role:manage)."
+                .to_string(),
+        );
+    };
+    if added.contains(&maker) {
+        return Some(
+            "Ce jeton SCIM ne met pas le compte qui l’a créé dans un groupe qui donne des rôles : \
+             personne ne change ses propres droits. Un autre administrateur peut lui attribuer ces \
+             rôles, ou créer le jeton."
+                .to_string(),
+        );
+    }
+    let missing: Vec<&str> = required.iter().copied().filter(|p| !held(p)).collect();
+    (!missing.is_empty()).then(|| {
+        format!(
+            "Le compte qui a créé ce jeton SCIM ne détient pas sur toute l’entreprise ce qu’il \
+             faut pour faire donner les rôles de ce groupe ({}). Créez le jeton avec un compte \
+             qui le détient.",
+            missing.join(", ")
+        )
+    })
+}
+
 /// Why a role assignment is refused, in French; `None` when it is valid.
 pub fn assignment_problem(
     role_permissions: &[String],
@@ -168,6 +220,42 @@ mod tests {
             .expect("refused");
         assert!(problem.contains("(audit:read, role:manage)"), "{problem}");
         assert!(!problem.contains("user:manage"), "{problem}");
+    }
+
+    #[test]
+    fn a_token_gives_through_groups_no_more_than_its_maker() {
+        // The right to grant roles first, then what the group's roles give.
+        assert_eq!(token_requirements(&[]), ["role:manage"]);
+        assert_eq!(
+            token_requirements(&["user:manage", "role:manage"]),
+            ["role:manage", "user:manage"]
+        );
+
+        let (maker, other) = (Uuid::new_v4(), Uuid::new_v4());
+        let required = token_requirements(&["audit:read"]);
+        let all = |_: &str| true;
+        assert_eq!(
+            token_member_problem(Some(maker), &[other], &required, all),
+            None
+        );
+        // Its maker gone, or among those added: refused, whatever they hold.
+        let gone = token_member_problem(None, &[other], &required, all).expect("refused");
+        assert!(gone.contains("n’existe plus"), "{gone}");
+        let own =
+            token_member_problem(Some(maker), &[other, maker], &required, all).expect("refused");
+        assert!(
+            own.contains("personne ne change ses propres droits"),
+            "{own}"
+        );
+        // An account manager only: neither role:manage nor audit:read.
+        let accounts = |p: &str| p == "user:manage";
+        let missing =
+            token_member_problem(Some(maker), &[other], &required, accounts).expect("refused");
+        assert!(missing.contains("(role:manage, audit:read)"), "{missing}");
+        let roles_only = |p: &str| p == "role:manage";
+        let missing =
+            token_member_problem(Some(maker), &[other], &required, roles_only).expect("refused");
+        assert!(missing.contains("(audit:read)"), "{missing}");
     }
 
     #[test]

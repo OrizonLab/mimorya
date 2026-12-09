@@ -214,6 +214,9 @@ async fn an_account_the_provider_removes_loses_what_its_groups_give() {
     .await;
     assert_eq!(removed.status, StatusCode::NO_CONTENT, "{}", removed.text());
     assert!(!holds(&directory_entry(&paul, account_id).await));
+    let audited = last_entry(&paul, "user.disabled", &account).await;
+    assert_eq!(audited["metadata"]["groupsLeft"], 1);
+    assert_eq!(audited["metadata"]["assignmentsTaken"], 1);
     let shown = listed(&paul, &id).await;
     assert_eq!(shown["members"], 0);
     assert_eq!(shown["roles"][0]["holders"], 0);

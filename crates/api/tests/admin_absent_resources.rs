@@ -226,6 +226,19 @@ async fn every_resource_the_administration_changes_is_traced_when_absent() {
                 .await,
             "identity_provider",
         ),
+        (
+            paul.post(
+                &format!("/admin/scim/groups/{absent}/roles"),
+                json!({ "roleId": role::DIRECTOR, "scope": { "type": "tenant" } }),
+            )
+            .await,
+            "scim_group",
+        ),
+        (
+            paul.delete(&format!("/admin/scim/group-roles/{absent}"))
+                .await,
+            "scim_group_role",
+        ),
     ];
     for (response, resource_type) in &answers {
         assert_eq!(response.status, StatusCode::NOT_FOUND, "{resource_type}");

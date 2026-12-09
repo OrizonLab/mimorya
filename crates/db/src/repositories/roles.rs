@@ -34,9 +34,10 @@ const ROLE_SELECT: &str = "select r.id, r.key, r.name, r.description, r.permissi
       and a.scim_group_role_id is null) as granted_assignments, \
     (select count(*) from role_assignments a where a.role_id = r.id and a.scope_type <> 'tenant' \
       and a.scim_group_role_id is null) as scoped_assignments, \
-    (select count(*) from scim_group_roles g where g.role_id = r.id) as group_roles, \
-    (select count(*) from scim_group_roles g where g.role_id = r.id and g.scope_type <> 'tenant') \
-      as scoped_group_roles \
+    (select count(distinct g.group_id) from scim_group_roles g where g.role_id = r.id) \
+      as group_roles, \
+    (select count(distinct g.group_id) from scim_group_roles g where g.role_id = r.id \
+      and g.scope_type <> 'tenant') as scoped_group_roles \
     from roles r";
 
 pub async fn list_roles(conn: &mut PgConnection) -> sqlx::Result<Vec<RoleRow>> {

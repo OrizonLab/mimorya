@@ -158,6 +158,36 @@ pub async fn delete_group_role(conn: &mut PgConnection, id: Uuid) -> sqlx::Resul
     Ok(deleted.rows_affected() > 0)
 }
 
+/// The permissions of each role the group `group_id` gives: what a member
+/// added holds through it.
+pub async fn given_permissions(
+    conn: &mut PgConnection,
+    group_id: Uuid,
+) -> sqlx::Result<Vec<Vec<String>>> {
+    sqlx::query_scalar(
+        "select r.permissions from scim_group_roles a \
+         join roles r on r.tenant_id = a.tenant_id and r.id = a.role_id \
+         where a.group_id = $1",
+    )
+    .bind(group_id)
+    .fetch_all(conn)
+    .await
+}
+
+/// How many assignments its groups give the account `user_id`: those it
+/// loses when it leaves them all.
+pub async fn account_given_assignments(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+) -> sqlx::Result<i64> {
+    sqlx::query_scalar(
+        "select count(*) from role_assignments where user_id = $1 and scim_group_id is not null",
+    )
+    .bind(user_id)
+    .fetch_one(conn)
+    .await
+}
+
 /// Whether the account `user_id` is a member of the group `group_id`.
 pub async fn is_group_member(
     conn: &mut PgConnection,

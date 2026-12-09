@@ -180,7 +180,17 @@ async fn only_who_holds_it_makes_a_group_give_a_role() {
 async fn nobody_changes_the_roles_of_a_group_they_are_in() {
     let api = TestApi::start().await;
     let paul = api.sign_in(user::PAUL).await;
-    let (_, secret) = made(&paul, "Okta").await;
+    // The token is Claire's, another technical administrator: a token never
+    // puts its own maker in a group that gives roles (`scim_group_role_tokens.rs`).
+    let admin = paul
+        .post(
+            &format!("/admin/users/{}/assignments", user::CLAIRE),
+            company_wide(role::TENANT_ADMIN),
+        )
+        .await;
+    assert_eq!(admin.status, StatusCode::CREATED, "{}", admin.text());
+    let claire = api.sign_in(user::CLAIRE).await;
+    let (_, secret) = made(&claire, "Okta").await;
     let token = Some(secret.as_str());
     let group = json!({ "displayName": "Support", "members": [{ "value": user::LEA }] });
     let created = send(&api, token, Method::POST, "/Groups", &group).await;
@@ -235,6 +245,12 @@ async fn nobody_changes_the_roles_of_a_group_they_are_in() {
     assert_eq!(withdrawn.status, StatusCode::OK, "{}", withdrawn.text());
     assert_eq!(paul.delete(&cell_path).await.status, StatusCode::OK);
     assert_eq!(paul.delete(&withdraw).await.status, StatusCode::OK);
+    // Claire back to what she held, for the tests that follow.
+    let admin = format!(
+        "/admin/assignments/{}",
+        admin.json()["id"].as_str().unwrap()
+    );
+    assert_eq!(paul.delete(&admin).await.status, StatusCode::OK);
 }
 
 #[tokio::test]

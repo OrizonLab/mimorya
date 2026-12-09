@@ -27,6 +27,7 @@ use uuid::Uuid;
 
 use super::caller::{ScimCaller, open, refuse};
 use super::changes::refused;
+use super::group_grants::refused_members;
 use super::groups::{all_seen, audited, shown};
 use crate::contract::{ScimGroup, scim_group_fields, scim_operations};
 use crate::http::scim::{ScimError, ScimResult};
@@ -121,6 +122,9 @@ async fn change(
     let removed: Vec<Uuid> = current.difference(&members).copied().collect();
     if !all_seen(&mut tx, &added).await? {
         return refuse(tx, ScimError::invalid_value(UNKNOWN_MEMBER)).await;
+    }
+    if let Some(problem) = refused_members(&mut tx, &caller, row.id, &added).await? {
+        return refuse(tx, problem).await;
     }
     let mut changed = changed(&row, &changes);
     if !added.is_empty() || !removed.is_empty() {

@@ -154,6 +154,8 @@ fn resource_of(route: &str, id: &str) -> Option<(&'static str, Uuid)> {
         "skill-evaluations" => "skill_evaluation",
         "audit/export-tokens" => "audit_export_token",
         "scim/tokens" => "scim_token",
+        "scim/groups" => "scim_group",
+        "scim/group-roles" => "scim_group_role",
         _ => return None,
     };
     Some((resource_type, id))
@@ -196,6 +198,8 @@ mod tests {
             ("/admin/skill-evaluations/{id}", "skill_evaluation"),
             ("/admin/audit/export-tokens/{id}", "audit_export_token"),
             ("/admin/scim/tokens/{id}", "scim_token"),
+            ("/admin/scim/groups/{id}/roles", "scim_group"),
+            ("/admin/scim/group-roles/{id}", "scim_group_role"),
         ] {
             assert_eq!(resource_of(route, ID), Some((resource_type, id)), "{route}");
         }

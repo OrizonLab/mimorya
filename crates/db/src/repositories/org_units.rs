@@ -104,7 +104,8 @@ pub async fn org_unit_usage(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<O
          (select count(*) from org_memberships where org_unit_id = $1) as members, \
          (select count(*) from role_assignments where scope_org_unit_id = $1 \
           and scim_group_role_id is null) as assignments, \
-         (select count(*) from scim_group_roles where scope_org_unit_id = $1) as group_roles, \
+         (select count(distinct group_id) from scim_group_roles where scope_org_unit_id = $1) \
+          as group_roles, \
          (select count(*) from memory_items where org_unit_id = $1) as memories, \
          (select count(*) from documents where org_unit_id = $1) as documents, \
          (select count(*) from knowledge_shares \

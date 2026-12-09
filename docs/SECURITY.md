@@ -407,7 +407,11 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   groupe ne donne, ni n'ajoute plus tard à un rôle qu'il donne, aucune permission
   d'administration que son administrateur ne détient pas lui-même sur toute
   l'entreprise, relue sous le verrou ; un administrateur membre d'un groupe n'en change
-  pas les rôles. L'annuaire de l'entreprise devient une source de droits : le journal
+  pas les rôles. Et parce qu'un jeton SCIM se crée avec la seule gestion des comptes, un
+  jeton ne met des comptes dans un groupe qui donne des rôles que si son auteur détient à
+  ce moment, sur toute l'entreprise, `role:manage` et chaque permission d'administration
+  de ces rôles, et n'y met jamais son auteur : sinon refus SCIM 403, tracé (`denied`)
+  avec le jeton. L'annuaire de l'entreprise devient une source de droits : le journal
   d'audit dit qui a réglé chaque groupe et quand chacun y a été mis.
 - Limitation de débit sur la connexion :
   - **par compte** : 10 échecs par quart d'heure et par adresse e-mail, comptes

@@ -342,12 +342,20 @@ a pu être divulgué.
   chez lui (dans les mappages de l'approvisionnement de Microsoft Entra ID, par « Push
   Groups » dans Okta). Un groupe ne donne aucun droit tant qu'un administrateur ne lui
   fait pas donner un rôle sur un périmètre ; ses membres tiennent alors ce rôle tant
-  qu'ils y sont, et le perdent quand le fournisseur les en retire. Dans la liste, un rôle
+  qu'ils y sont, et le perdent quand le fournisseur les en retire. Vérifiez ses membres
+  chez le fournisseur avant de lui faire donner un rôle : ceux du moment le reçoivent
+  aussitôt. Dans la liste, un rôle
   donné par un groupe porte le nom du groupe entre parenthèses : il ne se retire pas
   seul, il part avec le groupe. Personne ne fait donner par un groupe des droits
   d'administration qu'il ne détient pas lui-même, ni ne change les rôles d'un groupe dont
   il est membre. Un membre doit être un compte que le fournisseur voit ; un compte qu'il
   retire quitte tous ses groupes.
+- Un jeton ne remplit un groupe qui donne des rôles que si le compte qui l'a créé peut
+  attribuer ces rôles (role:manage et les droits d'administration qu'ils portent, sur
+  toute l'entreprise), et il n'y met jamais ce compte lui-même. Sinon le fournisseur
+  reçoit un refus, qu'il inscrit dans son journal d'approvisionnement : créez le jeton
+  avec le compte d'un administrateur qui détient ces droits, et faites attribuer à ce
+  compte ses propres rôles par un autre administrateur.
 
 ## Bon à savoir
 
