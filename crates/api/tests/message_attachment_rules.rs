@@ -2,7 +2,8 @@
 //! is, nothing kept; sent with its owner's message alone, once; a message
 //! of files alone says so and is titled by the first; a person keeps a
 //! bounded number unsent, withdraws one, and the retention deletes one
-//! never sent a day after; their export names them.
+//! never sent a day after; their export names them; a document the reader
+//! fails on is refused, audited without its name, nothing kept.
 
 mod support;
 
@@ -12,6 +13,8 @@ use mimorya_api::plugins::retention::apply_retention;
 use mimorya_core::demo::user;
 use serde_json::json;
 use support::attachments::{age, join, joined, kept_of, png, sent_with};
+use support::documents::audited;
+use support::impostor::Impostor;
 use support::queue::API;
 use support::{Client, TestApi};
 use uuid::Uuid;
@@ -159,4 +162,46 @@ async fn unsent_files_are_bounded_withdrawn_and_deleted_after_a_day() {
     assert_eq!(kept_of(user::LEA).await, 18);
     let gone = lea.get(&format!("/attachments/{}/file", ids[1])).await;
     assert_eq!(gone.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn a_document_the_reader_fails_on_is_refused_audited() {
+    let failing = Impostor::new("exit 3");
+    let program = failing.program().display().to_string();
+    let api = TestApi::start_with(&[("MIMORYA_EXTRACTOR", &program)]).await;
+    let marc = api.sign_in(user::MARC).await;
+    let before = kept_of(user::MARC).await;
+    let refused = join(&marc, "releve-confidentiel.md", b"Pression : 0,4 bar").await;
+    assert_eq!(refused.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(
+        refused.error_message().contains("illisible"),
+        "{}",
+        refused.text()
+    );
+    assert_eq!(kept_of(user::MARC).await, before);
+    let rejected = audited(&api, "attachment.rejected").await;
+    let (resource, metadata) = rejected.last().expect("audited");
+    assert_eq!(*resource, None);
+    assert_eq!(*metadata, json!({ "kind": "markdown", "bytes": 18 }));
+    let mut tx = api
+        .app
+        .services
+        .db
+        .begin(mimorya_core::demo::tenant::ID)
+        .await
+        .unwrap();
+    let entry: (String, Option<String>, String) = sqlx::query_as(
+        "select outcome, reason, metadata::text from audit_log \
+         where action = 'attachment.rejected' order by id desc limit 1",
+    )
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    assert_eq!(
+        (entry.0.as_str(), entry.1.as_deref()),
+        ("failure", Some("reader_failed"))
+    );
+    // Never its name.
+    assert!(!entry.2.contains("confidentiel"), "{}", entry.2);
 }

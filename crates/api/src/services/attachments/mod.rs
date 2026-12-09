@@ -53,9 +53,9 @@ impl AttachmentService {
         id: Uuid,
     ) -> anyhow::Result<Option<AttachmentFile>> {
         let mut tx = self.db.begin(identity.tenant_id).await?;
-        let file = attachment_file(&mut tx, id).await?;
+        let file = attachment_file(&mut tx, identity.user_id, id).await?;
         tx.commit().await?;
-        let Some(file) = file.filter(|file| file.owner_user_id == identity.user_id) else {
+        let Some(file) = file else {
             return Ok(None);
         };
         let Some(kind) = mimorya_core::attachments::AttachmentKind::parse(&file.kind) else {

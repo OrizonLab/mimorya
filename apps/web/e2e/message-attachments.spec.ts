@@ -4,11 +4,13 @@
 // (`e2e_server/attachments.rs`). They stay shown under his message once the
 // page is reloaded, the photo at the width it went, the note downloaded as
 // joined, and nobody else finds either. A file the platform refuses says
-// why, and goes with no message. The conversation is archived after the
-// test, even when it fails.
+// why, and goes with no message. A screenshot pasted in the message and a
+// note dropped on it are joined as picked ones are. The conversation is
+// archived after each test, even when it fails.
 import { Buffer } from 'node:buffer';
 import type { Page } from '@playwright/test';
 import type { ConversationChanges } from '../lib/api/contract';
+import { drop } from './support/drop';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 
 const WRITE = { 'X-Mimorya-Request': '1' };
@@ -50,6 +52,29 @@ async function photo(page: Page, width: number, height: number): Promise<Buffer>
   return Buffer.from(encoded, 'base64');
 }
 
+/** Pastes in `page`'s message the PNG `png`, as a screenshot is pasted. */
+async function paste(page: Page, png: Buffer) {
+  await page.getByLabel('Votre message').evaluate((area, encoded) => {
+    const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File([bytes], 'image.png', { type: 'image/png' }));
+    area.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }),
+    );
+  }, png.toString('base64'));
+}
+
+/** Sends `ASKED` with the files joined, once each went: the conversation made. */
+async function ask(page: Page) {
+  const joined = page.getByRole('list', { name: 'Fichiers joints' });
+  await expect(joined.getByText('Envoi du fichier…')).toHaveCount(0);
+  await page.getByLabel('Votre message').fill(ASKED);
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(page.getByText(ANSWERED)).toBeVisible({ timeout: 30_000 });
+  await page.waitForURL(/\/chat\/[0-9a-f-]{36}$/);
+  made = { page, id: new URL(page.url()).pathname.split('/').pop() ?? '' };
+}
+
 test('a photo and a note go with a message, and stay shown under it', async ({
   page,
   newContext,
@@ -77,12 +102,7 @@ test('a photo and a note go with a message, and stay shown under it', async ({
   ]);
   await expect(joined.getByText('panne.jpg', { exact: true })).toBeVisible();
   await expect(joined.getByText(NOTE_FILE, { exact: true })).toBeVisible();
-  await expect(joined.getByText('Envoi du fichier…')).toHaveCount(0);
-  await page.getByLabel('Votre message').fill(ASKED);
-  await page.getByRole('button', { name: 'Envoyer' }).click();
-  await expect(page.getByText(ANSWERED)).toBeVisible({ timeout: 30_000 });
-  await page.waitForURL(/\/chat\/[0-9a-f-]{36}$/);
-  made = { page, id: new URL(page.url()).pathname.split('/').pop() ?? '' };
+  await ask(page);
 
   // As the API keeps them, under the message.
   await page.reload();
@@ -106,4 +126,35 @@ test('a photo and a note go with a message, and stay shown under it', async ({
   expect((await julien.request.get(href)).status()).toBe(404);
   const imageHref = (await image.getAttribute('src')) ?? '';
   expect((await julien.request.get(imageHref)).status()).toBe(404);
+});
+
+test('a pasted screenshot and a dropped note are joined as picked ones are', async ({ page }) => {
+  await signIn(page, demo.lucas);
+  const message = page.getByLabel('Votre message');
+  const joined = page.getByRole('list', { name: 'Fichiers joints' });
+
+  // Pasted: joined, under its own name, the text of the field untouched.
+  await paste(page, await photo(page, 320, 200));
+  await expect(joined.getByText('image.png', { exact: true })).toBeVisible();
+  await expect(message).toHaveValue('');
+
+  // Dragged over, the field says where to drop; dropped, the note is joined.
+  const transfer = await page.evaluateHandle(() => {
+    const dragged = new DataTransfer();
+    dragged.items.add(new File([''], 'vide.md', { type: 'text/markdown' }));
+    return dragged;
+  });
+  await message.dispatchEvent('dragover', { dataTransfer: transfer });
+  await expect(message).toHaveAttribute('placeholder', 'Déposez vos fichiers ici');
+  await drop(message, NOTE_FILE, NOTE_TEXT);
+  await expect(message).toHaveAttribute('placeholder', 'Écrivez votre demande…');
+  await expect(joined.getByText(NOTE_FILE, { exact: true })).toBeVisible();
+  await ask(page);
+
+  // As the API keeps them, under the message.
+  await page.reload();
+  const kept = page.getByRole('list', { name: 'Fichiers joints' });
+  await expect(kept.getByRole('img', { name: 'image.png' })).toBeVisible();
+  await expect(kept.getByRole('link', { name: `Télécharger « ${NOTE_FILE} »` })).toBeVisible();
+  await noError(page);
 });

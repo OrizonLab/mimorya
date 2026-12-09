@@ -45,7 +45,6 @@ const COLUMNS: &str = "id, owner_user_id, message_id, position, file_name, kind,
 /// A file to download: its name, kind and bytes.
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct AttachmentFileRow {
-    pub owner_user_id: Uuid,
     pub file_name: String,
     pub kind: String,
     pub content: Vec<u8>,
@@ -89,6 +88,17 @@ pub async fn count_unsent(conn: &mut PgConnection, owner_user_id: Uuid) -> sqlx:
     .bind(owner_user_id)
     .fetch_one(conn)
     .await
+}
+
+/// The files `owner_user_id` joined and has not sent, under a lock of
+/// theirs until the transaction ends: two files joined at once count each
+/// other.
+pub async fn lock_unsent(conn: &mut PgConnection, owner_user_id: Uuid) -> sqlx::Result<i64> {
+    sqlx::query("select pg_advisory_xact_lock(hashtextextended($1::text, 262))")
+        .bind(owner_user_id)
+        .execute(&mut *conn)
+        .await?;
+    count_unsent(conn, owner_user_id).await
 }
 
 /// Withdraws `id`, joined by `owner_user_id` and unsent: whether it was.
@@ -176,15 +186,19 @@ pub async fn attachment_images(
     .await
 }
 
-/// The file `id`, to download.
+/// The file `id`, to download by `owner_user_id`, who joined it: none
+/// for anyone else, its bytes never read for them.
 pub async fn attachment_file(
     conn: &mut PgConnection,
+    owner_user_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<AttachmentFileRow>> {
     sqlx::query_as(
-        "select owner_user_id, file_name, kind, content from message_attachments where id = $1",
+        "select file_name, kind, content from message_attachments \
+         where id = $1 and owner_user_id = $2",
     )
     .bind(id)
+    .bind(owner_user_id)
     .fetch_optional(conn)
     .await
 }

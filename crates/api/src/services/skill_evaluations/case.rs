@@ -228,6 +228,7 @@ async fn answer_and_judge(
             decided: Vec::new(),
             skills_shown: Vec::new(),
             earlier_suspect: None,
+            joined: Default::default(),
         })
         .await?;
     let mut usage = outcome.checkpoint().usage;

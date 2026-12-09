@@ -67,7 +67,7 @@ pub async fn files_given(
 fn weighed(row: &AttachmentRow) -> Weighed {
     match row.text_chars {
         Some(chars) => Weighed::Document(usize::try_from(chars).unwrap_or(0)),
-        None => Weighed::Image,
+        None => Weighed::Image(usize::try_from(row.byte_size).unwrap_or(usize::MAX)),
     }
 }
 
@@ -96,7 +96,11 @@ fn given(
             Some(text) => {
                 let total = usize::try_from(row.text_chars.unwrap_or(0)).unwrap_or(0);
                 let omitted = total.saturating_sub(text.chars().count());
-                Attached::Text { text, omitted }
+                Attached::Text {
+                    text,
+                    omitted,
+                    suspect: false,
+                }
             }
             None => Attached::Named,
         },

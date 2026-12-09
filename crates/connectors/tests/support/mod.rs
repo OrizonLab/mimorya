@@ -256,6 +256,7 @@ impl Scenario {
                 decided: Vec::new(),
                 skills_shown: Vec::new(),
                 earlier_suspect: None,
+                joined: Default::default(),
             })
             .await
             .unwrap()

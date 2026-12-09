@@ -12,7 +12,7 @@ use mimorya_core::attachments::{AttachmentKind, AttachmentRefusal, checked_image
 use mimorya_core::documents::{DocumentKind, Refusal, file_name};
 use mimorya_db::repositories::audit::{AuditEntry, append_audit};
 use mimorya_db::repositories::message_attachments::{
-    NewAttachment, count_unsent, insert_attachment,
+    NewAttachment, count_unsent, insert_attachment, lock_unsent,
 };
 use serde_json::json;
 
@@ -23,7 +23,8 @@ use crate::services::documents::ExtractionFailure;
 
 /// Too many files joined and not sent.
 pub const TOO_MANY_UNSENT: &str = "Vous avez trop de fichiers joints à des messages non \
-     envoyés : envoyez votre message ou retirez-en un.";
+     envoyés : envoyez votre message ou retirez-en un. Un fichier jamais envoyé est \
+     supprimé au bout de 24 heures.";
 
 /// Why a file was not joined: the file, as read; a refusal of the request;
 /// or an error of the service.
@@ -92,8 +93,8 @@ impl AttachmentService {
             AttachmentKind::Document(document) => self.read(access, document, &bytes).await?,
         };
         let mut tx = self.db.begin(tenant_id).await?;
-        // Again, in the transaction that keeps it.
-        if count_unsent(&mut tx, user_id).await? >= MAX_UNSENT {
+        // Again, in the transaction that keeps it, under the person's lock.
+        if lock_unsent(&mut tx, user_id).await? >= MAX_UNSENT {
             return Err(DomainError::conflict(TOO_MANY_UNSENT).into());
         }
         let new = NewAttachment {

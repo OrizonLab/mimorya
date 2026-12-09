@@ -275,41 +275,24 @@ impl Harness {
 
     /// Starts while these connectors of the company could not start.
     pub async fn start_without(&self, unavailable_connectors: Vec<String>) -> RunOutcome {
-        self.runtime
-            .start(StartInput {
-                system: "SYSTEM".into(),
-                history: Vec::new(),
-                user_turn: "Fais la synthèse".into(),
-                user_images: Vec::new(),
-                unavailable: UnavailableConnectors {
-                    connectors: unavailable_connectors,
-                    to_authorize: Vec::new(),
-                },
-                evidence: Vec::new(),
-                decided: Vec::new(),
-                skills_shown: Vec::new(),
-                earlier_suspect: None,
-            })
-            .await
-            .expect("run")
+        let unavailable = UnavailableConnectors {
+            connectors: unavailable_connectors,
+            to_authorize: Vec::new(),
+        };
+        let input = StartInput {
+            unavailable,
+            ..synthesis()
+        };
+        self.runtime.start(input).await.expect("run")
     }
 
     /// Starts with the sources a mission's earlier stages collected.
     pub async fn start_with_evidence(&self, evidence: Vec<Citation>) -> RunOutcome {
-        self.runtime
-            .start(StartInput {
-                system: "SYSTEM".into(),
-                history: Vec::new(),
-                user_turn: "Fais la synthèse".into(),
-                user_images: Vec::new(),
-                unavailable: Default::default(),
-                evidence,
-                decided: Vec::new(),
-                skills_shown: Vec::new(),
-                earlier_suspect: None,
-            })
-            .await
-            .expect("run")
+        let input = StartInput {
+            evidence,
+            ..synthesis()
+        };
+        self.runtime.start(input).await.expect("run")
     }
 
     pub fn events_of(&self, kind: &str) -> Vec<Value> {
@@ -397,5 +380,21 @@ pub fn setup(steps: Vec<ScriptedStep>, options: Options) -> Harness {
         provider,
         judge,
         applied,
+    }
+}
+
+/// The request every harness's run starts with, nothing else given.
+pub fn synthesis() -> StartInput {
+    StartInput {
+        system: "SYSTEM".into(),
+        history: Vec::new(),
+        user_turn: "Fais la synthèse".into(),
+        user_images: Vec::new(),
+        unavailable: Default::default(),
+        evidence: Vec::new(),
+        decided: Vec::new(),
+        skills_shown: Vec::new(),
+        earlier_suspect: None,
+        joined: Default::default(),
     }
 }

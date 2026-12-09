@@ -20194,7 +20194,9 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     sa place parmi ses fichiers. Un fichier n'est joint qu'une fois, par son seul
     propriétaire ; un fichier retiré, déjà envoyé ou d'un autre refuse le message
     entier (« Un fichier joint n’est plus disponible… »), rien n'en étant écrit.
-    Vingt fichiers non envoyés au plus par personne ; un fichier jamais envoyé est
+    Vingt fichiers non envoyés au plus par personne, comptés sous un verrou de la
+    personne dans la transaction qui garde le nouveau (`lock_unsent`), pour que des
+    ajouts simultanés n'en gardent pas davantage ; un fichier jamais envoyé est
     supprimé au bout de 24 heures par la passe de rétention
     (`system_purge_unsent_attachments`) ;
   - **un message peut n'être que des fichiers** : sa demande dit alors « Voici le fichier
@@ -20206,12 +20208,27 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     consigne (règle 1) ; un document y donne son texte, ses pages numérotées pour un PDF,
     ses caractères invisibles retirés et comptés comme ceux d'un résultat d'outil ; une
     image va à côté du texte du tour, l'enveloppe disant lequel des fichiers elle est ;
+  - **un document joint est lu par la détection des instructions (ADR-213, D6)** comme un
+    contenu externe, au départ du run de sa demande, son nom et le début de son texte
+    tels que le modèle les lit, sous le nom `fichier_joint`
+    (`agent/src/runtime/joined_screen.rs`) : dit contenir des instructions destinées à une
+    IA, son texte vient derrière l'avertissement de la plateforme et le run part suspect,
+    chaque action qui agit attendant une personne ; non lu, le run part suspect sans
+    l'avertissement. Seuls ceux de la demande : ceux des messages précédents l'ont été par
+    le run de leur message, dont le soupçon tient les runs suivants de la conversation
+    (ADR-257). Une image n'est pas lue par la détection, qui ne lit que du texte ;
+  - **une leçon (ADR-076) ne relit pas les fichiers** : la demande qu'elle relit dit
+    seulement que des fichiers y étaient joints (`without_attachments`), pour que leur
+    texte ne remplisse pas sa transcription ;
   - **le contexte d'une demande est borné** : le texte des documents qu'une demande
     donne, les siens et ceux des messages précédents qu'elle rejoue, tient en 200 000
     caractères, 100 000 par document, le message le plus récent servi d'abord
     (`core/src/attachments/allotment.rs`) ; un document coupé le dit, avec le nombre de
     caractères omis ; un document auquel il ne resterait que moins de 2 000 caractères
-    est seulement nommé. Dix images au plus par demande, les plus récentes ;
+    est seulement nommé. Dix images au plus par demande, les plus récentes, pesant
+    ensemble 15 Mio au plus, soit 20 Mio en base64, loin des 32 Mo qu'une requête à
+    Anthropic peut peser avec son texte (`CONTEXT_IMAGE_BYTES`) : quatre photos à leur
+    limite, davantage de plus légères ; une image au-delà est seulement nommée ;
   - **une image voyage par son identifiant** dans les messages du run
     (`LlmImage { attachment_id, media_type }`) : son contenu, en base64, est lu par
     l'exécuteur à chaque départ, reprise ou récupération d'un run, jamais écrit dans un
@@ -20247,7 +20264,14 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     seul le texte d'un message y est lu, comme avant ;
   - le coût d'une demande qui joint des fichiers est plus élevé : une image compte pour
     environ 1 600 jetons d'entrée à 1 568 pixels, un document pour son texte ; la limite
-    de 200 000 caractères le borne.
+    de 200 000 caractères le borne ;
+  - seuls les messages qu'un run relit en entier redonnent leurs fichiers : ceux d'un
+    message replié dans le résumé de la conversation (ADR-145) ne sont plus donnés au
+    modèle, le résumé ne gardant que ce qu'il en a dit ; la personne les joint de
+    nouveau si l'assistant doit les relire, ce que dit le manuel ;
+  - un fournisseur compatible OpenAI reçoit les images telles quelles : un modèle qui ne
+    lit pas les images refuse la demande, ou n'en dit rien, selon le fournisseur ;
+    l'entreprise qui joint des photos choisit un modèle qui les lit.
 - **Tests** :
   - `crates/api/tests/message_attachments.rs` (PostgreSQL) : une photo et un document
     joints vont avec les mots de la personne au modèle, l'image à côté du texte, le
@@ -20257,7 +20281,18 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     ce qu'il est n'est pas gardé ; un fichier ne va qu'avec un message de son
     propriétaire, une fois, un message pouvant n'être que des fichiers, nommés par
     l'export ; les fichiers non envoyés sont bornés, retirés, et supprimés après un
-    jour ;
+    jour ; un document que le lecteur ne lit pas est refusé, tracé sans son nom ;
+  - `crates/api/tests/message_attachment_isolation.rs` (PostgreSQL) : une autre
+    personne de l'entreprise, ou l'administratrice d'une autre, ne retire, ne télécharge
+    ni n'envoie un fichier non envoyé, qui reste à son propriétaire ; un ajout attend
+    celui en cours de la même personne, sous son verrou, et respecte la limite qu'il
+    laisse (le test échoue sans le verrou) ;
+  - `crates/api/tests/decision_injection_joined.rs` (PostgreSQL) : la détection active,
+    un document joint dit suspect vient derrière l'avertissement et tient le run suspect,
+    seul `fichier_joint` et son début envoyés ; éteinte, rien n'est demandé ;
+    `crates/agent/tests/runtime_joined_screen.rs` : un run parti d'un document suspect ou
+    non lu met chaque action en validation ; `crates/agent/tests/lesson.rs` : une leçon
+    nomme les fichiers sans les relire ;
   - `crates/agent/tests/llm_images.rs` : Anthropic reçoit les images avant les mots, un
     fournisseur compatible après, en `data:` ; un point de reprise nomme une image sans
     jamais en garder le contenu ;
@@ -20266,4 +20301,5 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     chaque document ; `crates/agent/src/runtime/attachments.rs` : l'enveloppe, qu'un
     fichier ne peut ni ouvrir ni fermer ;
   - `apps/web/e2e/message-attachments.spec.ts` : une photo et un document joints à un
-    message, montrés sous lui, relus après rechargement.
+    message, montrés sous lui, relus après rechargement ; une capture collée dans le
+    champ et une note glissée-déposée sur lui, jointes de même.

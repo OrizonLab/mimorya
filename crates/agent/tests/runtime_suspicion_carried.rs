@@ -49,6 +49,7 @@ async fn start(h: &Harness, earlier_suspect: Option<EarlierSuspect>) -> RunOutco
         decided: Vec::new(),
         skills_shown: Vec::new(),
         earlier_suspect,
+        joined: Default::default(),
     };
     h.runtime.start(input).await.expect("run")
 }

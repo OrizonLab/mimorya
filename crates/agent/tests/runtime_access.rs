@@ -282,6 +282,7 @@ async fn rights_that_cannot_be_read_stop_the_run_before_the_model() {
             decided: Vec::new(),
             skills_shown: Vec::new(),
             earlier_suspect: None,
+            joined: Default::default(),
         })
         .await;
 

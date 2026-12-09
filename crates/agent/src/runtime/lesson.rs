@@ -12,6 +12,7 @@ use regex::Regex;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use super::attachments::without_attachments;
 use super::skill_choice::without_skills;
 use crate::llm::{Effort, LlmError, LlmMessage, LlmProvider, LlmRequest, LlmToolSpec, LlmUsage};
 use crate::tools::untrusted::{neutralise_envelopes, wrap_untrusted};
@@ -79,8 +80,10 @@ pub fn lesson_transcript(messages: &[LlmMessage]) -> Option<String> {
     for message in &messages[start..] {
         match message {
             LlmMessage::User { content, .. } => {
-                // Without the skills the platform listed before it (ADR-213).
-                lines.push(format!("[Demande]\n{}", without_skills(content)));
+                // Without the skills the platform listed before it (ADR-213),
+                // nor the content of the files joined to it (ADR-262).
+                let asked = without_attachments(without_skills(content));
+                lines.push(format!("[Demande]\n{asked}"));
             }
             LlmMessage::Assistant {
                 content,

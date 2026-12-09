@@ -27,3 +27,7 @@ pub const MIN_CUT_CHARS: usize = 2_000;
 /// The images a request gives the model, its own and those of the earlier
 /// messages it replays.
 pub const CONTEXT_IMAGES: usize = 10;
+/// The bytes of all the images a request gives the model: 20 Mio once in
+/// base64, well within the 32 Mo a request to Anthropic may weigh, text
+/// included. Four images at their bound, more when lighter.
+pub const CONTEXT_IMAGE_BYTES: usize = 4 * MAX_IMAGE_BYTES;

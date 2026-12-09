@@ -10,6 +10,7 @@ use uuid::Uuid;
 
 use super::budget::BudgetLimits;
 use super::escalation::Escalation;
+use super::joined_screen::JoinedScreen;
 use super::ports::{AccessSource, EnginePorts, SkillSummary};
 use super::state::{EarlierSuspect, PendingApproval, RunCheckpoint};
 use super::supply::SupplyLimit;
@@ -201,4 +202,8 @@ pub struct StartInput {
     /// Where an earlier run of its conversation read a suspect external
     /// content, if one did (ADR-257): it starts held suspect.
     pub earlier_suspect: Option<EarlierSuspect>,
+    /// What the company's detection said of the documents joined to the
+    /// request (ADR-262; ADR-213, D6): said suspect or unread, the run
+    /// starts held suspect; its cost counted in the run.
+    pub joined: JoinedScreen,
 }

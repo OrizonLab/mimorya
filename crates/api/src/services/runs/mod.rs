@@ -21,6 +21,7 @@ mod expiry;
 mod fence;
 mod history;
 mod images;
+mod joined_turn;
 mod knowledge_ports;
 mod leases;
 mod lesson_capture;

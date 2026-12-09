@@ -92,8 +92,11 @@ document pour le télécharger.
   joignez plutôt ses pages en photos.
 - **Dans la suite de la conversation** : l'assistant relit les fichiers des messages
   précédents avec eux, dans une limite d'environ 200 000 caractères de texte et de dix
-  images par demande, les plus récents d'abord. Un document trop long est coupé, et
-  l'assistant en est averti ; au-delà, il n'en reçoit plus que le nom.
+  images par demande (quatre photos lourdes au plus), les plus récents d'abord. Un
+  document trop long est coupé, et l'assistant en est averti ; au-delà, il n'en reçoit
+  plus que le nom. Les fichiers d'un message replié dans le résumé (voir « Résumé des
+  anciens messages ») ne lui sont plus donnés : joignez-les de nouveau s'il doit les
+  relire.
 - **Qui les voit** : vous seul, comme la conversation. Un fichier joint ne rejoint pas
   les [Documents](documents.md) de l'entreprise : pour le partager avec votre unité,
   déposez-le là.
@@ -335,7 +338,8 @@ validation dans leur conversation, comme dans « Validations ».
   - « L’image dépasse 3,75 Mo : réduisez-la, ou faites-en une capture d’écran. » ;
   - « Un message porte 5 fichiers au plus. » ;
   - « Vous avez trop de fichiers joints à des messages non envoyés : envoyez votre message
-    ou retirez-en un. » (vingt au plus) ;
+    ou retirez-en un. Un fichier jamais envoyé est supprimé au bout de 24 heures. » (vingt
+    au plus, y compris ceux d’un message laissé dans une autre conversation) ;
   - « Un fichier joint n’est plus disponible : retirez-le, puis joignez-le de nouveau. » :
     un fichier resté plus de 24 heures sans être envoyé a été supprimé.
 - **Conservation** : une conversation restée sans activité pendant la durée de

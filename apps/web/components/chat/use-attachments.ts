@@ -25,6 +25,8 @@ let counter = 0;
 export function useAttachments() {
   const [items, setItems] = useState<Joining[]>([]);
   const previews = useRef(new Set<string>());
+  /** Removed before the platform took them: withdrawn once it has. */
+  const removed = useRef(new Set<string>());
 
   const update = useCallback(
     (key: string, change: Partial<Joining>) =>
@@ -66,6 +68,11 @@ export function useAttachments() {
               `/attachments?name=${encodeURIComponent(name)}`,
               blob,
             );
+            if (removed.current.has(key)) {
+              // Removed while it went: withdrawn now that it is kept.
+              void api.delete(`/attachments/${joined.attachment.id}`).catch(() => undefined);
+              return;
+            }
             update(key, { attachment: joined.attachment });
           } catch (e) {
             update(key, {
@@ -78,17 +85,21 @@ export function useAttachments() {
     [items.length, update],
   );
 
-  /** Removes a file; one joined is withdrawn from the platform. */
-  const remove = useCallback((key: string) => {
-    setItems((list) => {
-      const item = list.find((i) => i.key === key);
-      if (item?.attachment) {
-        // Unsent, it would go after a day anyway (ADR-262).
-        void api.delete(`/attachments/${item.attachment.id}`).catch(() => undefined);
+  /**
+   * Removes a file; one joined is withdrawn from the platform, one still
+   * going once it is kept. Unsent, it would go after a day anyway (ADR-262).
+   */
+  const remove = useCallback(
+    (key: string) => {
+      removed.current.add(key);
+      const attachment = items.find((i) => i.key === key)?.attachment;
+      if (attachment) {
+        void api.delete(`/attachments/${attachment.id}`).catch(() => undefined);
       }
-      return list.filter((i) => i.key !== key);
-    });
-  }, []);
+      setItems((list) => list.filter((i) => i.key !== key));
+    },
+    [items],
+  );
 
   /** Forgets the files, sent with their message. */
   const clear = useCallback(() => setItems([]), []);
