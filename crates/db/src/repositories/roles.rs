@@ -14,16 +14,30 @@ pub struct RoleRow {
     pub description: String,
     pub permissions: Vec<String>,
     pub is_system: bool,
-    /// Assignments of the role, expired ones included.
+    /// Assignments of the role, expired ones and those a group gives
+    /// included.
     pub assignments: i64,
-    /// Those on a unit or on one's own data rather than the whole company.
+    /// Those granted by an administrator, not given by a group.
+    pub granted_assignments: i64,
+    /// Those granted on a unit or on one's own data rather than the whole
+    /// company.
     pub scoped_assignments: i64,
+    /// The groups of the identity provider that give it (ADR-259).
+    pub group_roles: i64,
+    /// Those that give it on a unit or on one's own data.
+    pub scoped_group_roles: i64,
 }
 
 const ROLE_SELECT: &str = "select r.id, r.key, r.name, r.description, r.permissions, r.is_system, \
     (select count(*) from role_assignments a where a.role_id = r.id) as assignments, \
-    (select count(*) from role_assignments a where a.role_id = r.id and a.scope_type <> 'tenant') \
-      as scoped_assignments \
+    (select count(*) from role_assignments a where a.role_id = r.id \
+      and a.scim_group_role_id is null) as granted_assignments, \
+    (select count(*) from role_assignments a where a.role_id = r.id and a.scope_type <> 'tenant' \
+      and a.scim_group_role_id is null) as scoped_assignments, \
+    (select count(distinct g.group_id) from scim_group_roles g where g.role_id = r.id) \
+      as group_roles, \
+    (select count(distinct g.group_id) from scim_group_roles g where g.role_id = r.id \
+      and g.scope_type <> 'tenant') as scoped_group_roles \
     from roles r";
 
 pub async fn list_roles(conn: &mut PgConnection) -> sqlx::Result<Vec<RoleRow>> {

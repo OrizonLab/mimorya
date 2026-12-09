@@ -37,6 +37,7 @@ mod processing_register;
 mod retention;
 mod roles;
 mod scim;
+mod scim_group_roles;
 mod second_factor_policy;
 mod skill_catalog;
 mod skill_eval_cases;
@@ -293,6 +294,15 @@ pub fn routes(state: &AppState) -> Router<AppState> {
         )
         .route("/admin/scim/tokens", get(scim::list).post(scim::create))
         .route("/admin/scim/tokens/{id}", delete(scim::remove))
+        .route("/admin/scim/groups", get(scim_group_roles::list))
+        .route(
+            "/admin/scim/groups/{id}/roles",
+            post(scim_group_roles::give),
+        )
+        .route(
+            "/admin/scim/group-roles/{id}",
+            delete(scim_group_roles::withdraw),
+        )
         .route("/admin/usage", get(activity::usage))
         // Last: a route layer only wraps the routes declared before it.
         .route_layer(from_fn_with_state(state.clone(), audit_refusals))

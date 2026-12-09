@@ -53,6 +53,9 @@ pub struct Assignment {
     /// Role and scope, readable.
     pub label: String,
     pub expires_at: Option<String>,
+    /// The group of the identity provider that gives it (ADR-259): it is
+    /// not revoked on its own, it goes with the group's role.
+    pub scim_group_id: Option<Uuid>,
 }
 
 impl From<AssignmentScope> for CoreScope {

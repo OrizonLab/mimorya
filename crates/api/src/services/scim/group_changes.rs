@@ -4,9 +4,11 @@
 //! company holds, gives or takes away the provider's identifier, and adds,
 //! removes or replaces its members in the order of the operations; an
 //! account added must be one SCIM sees, an account removed need not. A
-//! deletion (`DELETE`) deletes the group and its members. Each change is
-//! audited by the platform (`system`), naming the token and the accounts
-//! added and removed.
+//! deletion (`DELETE`) deletes the group and its members. A member added
+//! holds the roles the group gives, a member removed loses them (ADR-259).
+//! Each change is audited by the platform (`system`), naming the token,
+//! the accounts added and removed, and how many assignments of roles that
+//! gave and took away.
 
 use std::collections::BTreeSet;
 
@@ -14,6 +16,7 @@ use mimorya_core::scim::{
     GroupChanges, MemberChange, UNKNOWN_MEMBER, group_patch, group_replacement,
 };
 use mimorya_db::repositories::audit::append_audit;
+use mimorya_db::repositories::scim_group_roles::given_assignments;
 use mimorya_db::repositories::scim_groups::{
     ScimGroupRow, add_group_members, delete_scim_group, group_external_id_taken, group_member_ids,
     group_name_taken, remove_group_members, scim_group, update_scim_group,
@@ -24,6 +27,7 @@ use uuid::Uuid;
 
 use super::caller::{ScimCaller, open, refuse};
 use super::changes::refused;
+use super::group_grants::{maker_of, refused_members};
 use super::groups::{all_seen, audited, shown};
 use crate::contract::{ScimGroup, scim_group_fields, scim_operations};
 use crate::http::scim::{ScimError, ScimResult};
@@ -79,12 +83,11 @@ pub async fn remove_scim_group(
     let Some(row) = found(&mut tx, id).await? else {
         return refuse(tx, ScimError::no_group()).await;
     };
-    let removed: BTreeSet<Uuid> = group_member_ids(&mut tx, row.id)
-        .await?
-        .into_iter()
-        .collect();
+    let removed: Vec<Uuid> = group_member_ids(&mut tx, row.id).await?;
+    let taken = given_assignments(&mut tx, row.id, &removed).await?;
     delete_scim_group(&mut tx, row.id).await?;
-    let details = json!({ "removed": removed });
+    let removed: BTreeSet<Uuid> = removed.into_iter().collect();
+    let details = json!({ "removed": removed, "assignmentsTaken": taken });
     append_audit(
         &mut tx,
         audited(&caller, "scim_group.deleted", row.id, details),
@@ -120,6 +123,10 @@ async fn change(
     if !all_seen(&mut tx, &added).await? {
         return refuse(tx, ScimError::invalid_value(UNKNOWN_MEMBER)).await;
     }
+    let maker = maker_of(&mut tx, &caller).await?;
+    if let Some(problem) = refused_members(&mut tx, &caller, maker, row.id, &added).await? {
+        return refuse(tx, problem).await;
+    }
     let mut changed = changed(&row, &changes);
     if !added.is_empty() || !removed.is_empty() {
         changed.push("members");
@@ -141,9 +148,16 @@ async fn change(
         external_id,
     )
     .await?;
-    add_group_members(&mut tx, caller.tenant_id, row.id, &added).await?;
+    let taken = given_assignments(&mut tx, row.id, &removed).await?;
+    let given = add_group_members(&mut tx, caller.tenant_id, row.id, &added, maker).await?;
     remove_group_members(&mut tx, row.id, &removed).await?;
-    let details = json!({ "changed": changed, "added": added, "removed": removed });
+    let details = json!({
+        "changed": changed,
+        "added": added,
+        "removed": removed,
+        "assignmentsGiven": given,
+        "assignmentsTaken": taken,
+    });
     append_audit(
         &mut tx,
         audited(&caller, "scim_group.updated", row.id, details),

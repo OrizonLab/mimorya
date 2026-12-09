@@ -3,11 +3,13 @@
 //! accounts (`tokens.rs`), the company and token a request comes with
 //! (`caller.rs`), the accounts read and created (`users.rs`), changed and
 //! removed (`changes.rs`), the groups read and created (`groups.rs`),
-//! changed and deleted (`group_changes.rs`, ADR-258).
+//! changed and deleted (`group_changes.rs`, ADR-258), and what a token may
+//! give through the groups it fills (`group_grants.rs`, ADR-259).
 
 mod caller;
 mod changes;
 mod group_changes;
+mod group_grants;
 mod groups;
 mod tokens;
 mod users;

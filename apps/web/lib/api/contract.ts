@@ -243,7 +243,12 @@ export type Assignment = { id: string, roleId: string, roleName: string, scope: 
 /**
  * Role and scope, readable.
  */
-label: string, expiresAt: string | null, };
+label: string, expiresAt: string | null,
+/**
+ * The group of the identity provider that gives it (ADR-259): it is
+ * not revoked on its own, it goes with the group's role.
+ */
+scimGroupId: string | null, };
 
 /**
  * Where a role applies.
@@ -1718,6 +1723,24 @@ writeTools: boolean,
  * their links (ADR-194).
  */
 revokesGrants: boolean, };
+
+/**
+ * Body of `POST /admin/scim/groups/{id}/roles`.
+ */
+export type GroupRoleGrant = { roleId: string, scope: AssignmentScope, };
+
+/**
+ * A role a group gives each of its members, on a scope.
+ */
+export type GroupRoleView = { id: string, roleId: string, roleName: string, scope: AssignmentScope,
+/**
+ * Role and scope, readable.
+ */
+label: string,
+/**
+ * How many hold the role through the group.
+ */
+holders: number, };
 
 /**
  * `GET /health`: answered once the database answers.
@@ -3807,6 +3830,26 @@ totalResults: number,
  * The place of the page's first group, from 1.
  */
 startIndex: number, itemsPerPage: number, Resources: Array<ScimGroup>, };
+
+/**
+ * A group, as the identity provider names it, and the roles it gives.
+ */
+export type ScimGroupView = { id: string, name: string,
+/**
+ * How many accounts the provider put in it.
+ */
+members: number, createdAt: string, roles: Array<GroupRoleView>, };
+
+/**
+ * `GET /admin/scim/groups`: the company's most recent groups, newest
+ * first.
+ */
+export type ScimGroups = { groups: Array<ScimGroupView>,
+/**
+ * When older ones were left out, how many are listed at most: the
+ * most recent ones (ADR-238).
+ */
+cutAt: number | null, };
 
 /**
  * A member of a group: an account of the company.

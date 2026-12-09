@@ -139,3 +139,19 @@ pub async fn touch_token(
     .await?;
     Ok(touched.rows_affected() == 1)
 }
+
+/// The account that made the company's token `id` of `kind`: `None` when
+/// the token is gone, `Some(None)` when its maker's account is.
+pub async fn token_maker(
+    conn: &mut PgConnection,
+    kind: TokenTable,
+    id: Uuid,
+) -> sqlx::Result<Option<Option<Uuid>>> {
+    sqlx::query_scalar(&format!(
+        "select created_by from {} where id = $1",
+        kind.table()
+    ))
+    .bind(id)
+    .fetch_optional(conn)
+    .await
+}

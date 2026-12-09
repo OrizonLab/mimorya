@@ -25,6 +25,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::caller::{ScimCaller, open, refuse};
+use super::group_grants::maker_of;
 use super::users::ScimPage;
 use crate::contract::{SCIM_LIST_SCHEMA, ScimGroup, ScimGroupList, scim_group_fields};
 use crate::http::scim::{ScimError, ScimResult};
@@ -144,7 +145,8 @@ pub async fn add_scim_group(
         };
         return refuse(tx, refused).await;
     };
-    add_group_members(&mut tx, caller.tenant_id, group_id, &new.members).await?;
+    let maker = maker_of(&mut tx, &caller).await?;
+    add_group_members(&mut tx, caller.tenant_id, group_id, &new.members, maker).await?;
     let details = json!({ "added": new.members });
     append_audit(
         &mut tx,

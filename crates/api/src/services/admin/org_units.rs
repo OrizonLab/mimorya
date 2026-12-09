@@ -156,6 +156,7 @@ pub async fn delete_unit(
             (usage.children, "sous-unité(s)"),
             (usage.members, "membre(s)"),
             (usage.assignments, "habilitation(s)"),
+            (usage.group_roles, "groupe(s) qui y donnent un rôle"),
             (usage.memories, "élément(s) de mémoire"),
             (usage.documents, "document(s)"),
             (usage.knowledge_shares, "partage(s) de connaissances"),

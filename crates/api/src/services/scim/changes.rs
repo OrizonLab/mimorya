@@ -12,6 +12,7 @@
 use mimorya_core::scim::{ChangeRefused, ScimChanges, patch, replacement};
 use mimorya_db::TenantTx;
 use mimorya_db::repositories::audit::append_audit;
+use mimorya_db::repositories::scim_group_roles::account_given_assignments;
 use mimorya_db::repositories::scim_groups::leave_scim_groups;
 use mimorya_db::repositories::scim_users::{
     ScimUserRow, external_id_taken, mark_scim_removed, scim_user, set_external_id,
@@ -89,11 +90,13 @@ pub async fn remove_scim_user(
         revocations = take_access(&mut tx, admin, tenant_id, row.id).await?;
     }
     mark_scim_removed(&mut tx, tenant_id, row.id).await?;
+    let assignments_taken = account_given_assignments(&mut tx, row.id).await?;
     let groups_left = leave_scim_groups(&mut tx, row.id).await?;
     let details = json!({
         "removed": true,
         "wasDisabled": !disabling,
         "groupsLeft": groups_left,
+        "assignmentsTaken": assignments_taken,
     });
     append_audit(&mut tx, audited(&caller, "user.disabled", row.id, details)).await?;
     tx.commit().await?;

@@ -38,6 +38,7 @@ mod rest_import;
 mod retention;
 mod roles;
 mod scim;
+mod scim_groups;
 mod second_factor_policy;
 mod skill_catalog;
 mod skill_eval_cases;
@@ -125,6 +126,7 @@ pub use retention::{
     RetentionDurationView, RetentionKindName, RetentionUnitName, RetentionUpdate, RetentionView,
 };
 pub use scim::ScimTokens;
+pub use scim_groups::{GroupRoleGrant, GroupRoleView, ScimGroupView, ScimGroups};
 pub use second_factor_policy::{
     SecondFactorPolicyUpdate, SecondFactorPolicyView, SecondFactorRequirement,
 };

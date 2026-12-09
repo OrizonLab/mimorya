@@ -1,6 +1,7 @@
 //! Rules of workspace administration: which permissions only make sense for
-//! the whole company, how roles may be assigned, and how the organisation
-//! tree may change. Pure functions; the API applies them and audits.
+//! the whole company, how roles may be assigned, directly or through a
+//! group of the identity provider (ADR-259), and how the organisation tree
+//! may change. Pure functions; the API applies them and audits.
 
 use uuid::Uuid;
 
@@ -33,10 +34,112 @@ pub fn is_tenant_wide(permission: &str) -> bool {
 
 /// Whether a role (its permission patterns) may only be assigned company-wide.
 pub fn requires_tenant_scope(role_permissions: &[String]) -> bool {
-    role_permissions.iter().any(|pattern| {
-        TENANT_WIDE_PERMISSIONS
-            .iter()
-            .any(|permission| matches_permission(pattern, permission))
+    !administration_permissions(role_permissions).is_empty()
+}
+
+/// The company-wide permissions (`TENANT_WIDE_PERMISSIONS`) a role's
+/// patterns grant, in their order: what makes it an administration role.
+pub fn administration_permissions(role_permissions: &[String]) -> Vec<&'static str> {
+    TENANT_WIDE_PERMISSIONS
+        .iter()
+        .copied()
+        .filter(|permission| {
+            role_permissions
+                .iter()
+                .any(|pattern| matches_permission(pattern, permission))
+        })
+        .collect()
+}
+
+/// Why a group of the identity provider may not be made to give the
+/// administration permissions `given`, a role's or those a change adds to
+/// a role a group gives (ADR-259), in French; `None` when it may. Whoever
+/// the provider puts in the group holds them, its administrator included:
+/// so a group gives no administration permission its administrator does
+/// not hold on the whole company (`held`).
+pub fn group_grant_problem(given: &[&str], held: impl Fn(&str) -> bool) -> Option<String> {
+    let missing: Vec<&str> = given.iter().copied().filter(|p| !held(p)).collect();
+    (!missing.is_empty()).then(|| {
+        format!(
+            "Ce rôle donne des droits d’administration que vous ne détenez pas sur toute \
+             l’entreprise ({}). Seul un administrateur qui les détient peut les faire donner \
+             par un groupe.",
+            missing.join(", ")
+        )
+    })
+}
+
+/// What a SCIM token's maker must hold on the whole company for the token
+/// to put accounts in a group that gives roles whose administration
+/// permissions are `given` (ADR-259): what it takes to make a group give
+/// them, the right to grant roles first.
+pub fn token_requirements<'a>(given: &[&'a str]) -> Vec<&'a str> {
+    let mut required = vec![GRANT_ROLES];
+    required.extend(given.iter().copied().filter(|p| *p != GRANT_ROLES));
+    required
+}
+
+/// The permission that grants roles, and makes a group give them.
+const GRANT_ROLES: &str = "role:manage";
+
+/// The members, among `members`, that a group associated with a role
+/// gives it to (ADR-259): those a token put there with the power of its
+/// maker, by the rule of an addition (`token_member_problem`). Each member
+/// comes with the maker of the token that added it (`None` when unknown:
+/// received before it was kept, or its maker's account gone);
+/// `held(maker, permission)` says what each maker holds on the whole
+/// company now. The others stay members, without the role.
+pub fn token_given_members(
+    members: &[(Uuid, Option<Uuid>)],
+    required: &[&str],
+    held: impl Fn(Uuid, &str) -> bool,
+) -> Vec<Uuid> {
+    members
+        .iter()
+        .filter(|(member, maker)| {
+            let held = |p: &str| maker.is_some_and(|maker| held(maker, p));
+            token_member_problem(*maker, &[*member], required, held).is_none()
+        })
+        .map(|(member, _)| *member)
+        .collect()
+}
+
+/// Why a SCIM token may not put the accounts `added` in a group that gives
+/// roles (ADR-259), in French; `None` when it may. A token is its maker's
+/// (`maker`, `None` once their account is gone), and whoever holds it acts
+/// as the identity provider: it gives through groups no more than its maker
+/// could make a group give, the permissions `required`
+/// (`token_requirements`) held on the whole company now (`held`), and never
+/// puts its maker there, as nobody changes their own rights.
+pub fn token_member_problem(
+    maker: Option<Uuid>,
+    added: &[Uuid],
+    required: &[&str],
+    held: impl Fn(&str) -> bool,
+) -> Option<String> {
+    let Some(maker) = maker else {
+        return Some(
+            "Ce groupe donne des rôles, et le compte qui a créé ce jeton SCIM n’existe plus. \
+             Créez un autre jeton avec un compte qui attribue ces rôles (role:manage)."
+                .to_string(),
+        );
+    };
+    if added.contains(&maker) {
+        return Some(
+            "Ce jeton SCIM ne met pas le compte qui l’a créé dans un groupe qui donne des rôles : \
+             personne ne change ses propres droits. Un autre administrateur peut lui attribuer ces \
+             rôles, ou créer le jeton."
+                .to_string(),
+        );
+    }
+    let missing: Vec<&str> = required.iter().copied().filter(|p| !held(p)).collect();
+    (!missing.is_empty()).then(|| {
+        format!(
+            "Le compte qui a créé ce jeton SCIM ne détient pas sur toute l’entreprise ce qu’il \
+             faut pour faire donner les rôles de ce groupe ({}). Créez le jeton avec un compte \
+             qui le détient.",
+            missing.join(", ")
+        )
     })
 }
 
@@ -116,6 +219,85 @@ mod tests {
         assert_eq!(
             assignment_problem(&business, &unknown, &tree),
             Some("Unité inconnue")
+        );
+    }
+
+    #[test]
+    fn a_group_gives_no_administration_its_administrator_lacks() {
+        // A role's administration permissions, wildcards read.
+        assert_eq!(
+            administration_permissions(&perms(&["user:*", "intervention:read"])),
+            ["user:manage", "user:erase"]
+        );
+        assert!(administration_permissions(&perms(&["document:write"])).is_empty());
+        assert_eq!(
+            administration_permissions(&perms(&["*"])).len(),
+            TENANT_WIDE_PERMISSIONS.len()
+        );
+
+        let held = |p: &str| p == "user:manage";
+        assert_eq!(group_grant_problem(&["user:manage"], held), None);
+        assert_eq!(group_grant_problem(&[], held), None);
+        let problem = group_grant_problem(&["user:manage", "audit:read", "role:manage"], held)
+            .expect("refused");
+        assert!(problem.contains("(audit:read, role:manage)"), "{problem}");
+        assert!(!problem.contains("user:manage"), "{problem}");
+    }
+
+    #[test]
+    fn a_token_gives_through_groups_no_more_than_its_maker() {
+        // The right to grant roles first, then what the group's roles give.
+        assert_eq!(token_requirements(&[]), ["role:manage"]);
+        assert_eq!(
+            token_requirements(&["user:manage", "role:manage"]),
+            ["role:manage", "user:manage"]
+        );
+
+        let (maker, other) = (Uuid::new_v4(), Uuid::new_v4());
+        let required = token_requirements(&["audit:read"]);
+        let all = |_: &str| true;
+        assert_eq!(
+            token_member_problem(Some(maker), &[other], &required, all),
+            None
+        );
+        // Its maker gone, or among those added: refused, whatever they hold.
+        let gone = token_member_problem(None, &[other], &required, all).expect("refused");
+        assert!(gone.contains("n’existe plus"), "{gone}");
+        let own =
+            token_member_problem(Some(maker), &[other, maker], &required, all).expect("refused");
+        assert!(
+            own.contains("personne ne change ses propres droits"),
+            "{own}"
+        );
+        // An account manager only: neither role:manage nor audit:read.
+        let accounts = |p: &str| p == "user:manage";
+        let missing =
+            token_member_problem(Some(maker), &[other], &required, accounts).expect("refused");
+        assert!(missing.contains("(role:manage, audit:read)"), "{missing}");
+        let roles_only = |p: &str| p == "role:manage";
+        let missing =
+            token_member_problem(Some(maker), &[other], &required, roles_only).expect("refused");
+        assert!(missing.contains("(audit:read)"), "{missing}");
+    }
+
+    #[test]
+    fn a_group_gives_its_role_to_the_members_a_token_could_put_there() {
+        let (admin, manager, unknown) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        let (lea, marc, claire) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        let members = [
+            (lea, Some(admin)),
+            (marc, Some(manager)),
+            (unknown, None),
+            (admin, Some(admin)),
+            (claire, Some(manager)),
+        ];
+        let required = token_requirements(&["audit:read"]);
+        // The administrator holds it all, the account manager user:manage.
+        let held = |maker: Uuid, p: &str| maker == admin || p == "user:manage";
+        assert_eq!(token_given_members(&members, &required, held), [lea]);
+        assert_eq!(
+            token_given_members(&members, &required, |_, _| true),
+            [lea, marc, claire]
         );
     }
 

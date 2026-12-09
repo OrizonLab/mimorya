@@ -263,7 +263,7 @@ async fn a_removed_account_is_out_of_sight_until_enabled_again() {
     assert_eq!(
         audited["metadata"],
         json!({ "via": "scim", "scimToken": token_id, "removed": true, "wasDisabled": false,
-                "groupsLeft": 0 })
+                "groupsLeft": 0, "assignmentsTaken": 0 })
     );
     for path in [
         path.clone(),
