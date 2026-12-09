@@ -4,6 +4,8 @@
 //! token put there without the power to give the role (ADR-259), is seen
 //! as such; whether the reader is a member, whose roles another
 //! administrator sets; and how many groups give each role, which keeps it.
+//! Its members' names and addresses are read with the directory's
+//! permission too.
 
 mod support;
 
@@ -11,6 +13,7 @@ use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, user};
 use serde_json::{Value, json};
 use support::TestApi;
+use support::accounts::assignment_of;
 use support::scim::{made, patch_of, send};
 use uuid::Uuid;
 
@@ -139,4 +142,37 @@ async fn an_administrator_reads_a_group_s_members_and_what_each_holds() {
 
     // Read by who grants roles company-wide only; Claire does not.
     assert_eq!(claire.get(&members).await.status, StatusCode::FORBIDDEN);
+
+    // Granting roles, Claire reads them; without the directory's
+    // permission, the names and addresses stay hidden, the groups do not.
+    let roles = paul
+        .post(
+            "/admin/roles",
+            json!({ "name": "Gestion des rôles", "permissions": ["role:manage"] }),
+        )
+        .await;
+    assert_eq!(roles.status, StatusCode::CREATED, "{}", roles.text());
+    let granted = paul
+        .post(
+            &format!("/admin/users/{}/assignments", user::CLAIRE),
+            json!({ "roleId": roles.json()["id"], "scope": { "type": "tenant" } }),
+        )
+        .await;
+    assert_eq!(granted.status, StatusCode::CREATED, "{}", granted.text());
+    let claire = api.sign_in(user::CLAIRE).await;
+    let read = claire.get(&members).await;
+    assert_eq!(read.status, StatusCode::OK, "{}", read.text());
+    let base = assignment_of(&paul, user::CLAIRE, role::MEMBER).await;
+    let withdrawn = paul.delete(&format!("/admin/assignments/{base}")).await;
+    assert_eq!(withdrawn.status, StatusCode::OK, "{}", withdrawn.text());
+    let claire = api.sign_in(user::CLAIRE).await;
+    assert_eq!(
+        claire.get("/admin/users").await.status,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(claire.get(&members).await.status, StatusCode::FORBIDDEN);
+    assert_eq!(
+        claire.get("/admin/scim/groups").await.status,
+        StatusCode::OK
+    );
 }

@@ -113,6 +113,16 @@ function groupCard(page: Page, name: string) {
   return page.getByRole('listitem').filter({ has: page.getByText(name, { exact: true }) });
 }
 
+/** Opens Léa's habilitations from the directory. */
+async function manageLea(page: Page) {
+  await page
+    .getByRole('row')
+    .filter({ hasText: LEA })
+    .filter({ has: page.getByRole('button', { name: 'Gérer' }) })
+    .getByRole('button', { name: 'Gérer' })
+    .click();
+}
+
 /** The row of the member at `email` among the members `card` shows. */
 function memberRow(card: Locator, email: string) {
   return card.getByRole('row').filter({ has: card.page().getByText(email, { exact: true }) });
@@ -143,8 +153,8 @@ test('a group gives a role to the members a token could give it to', async ({
   const hugo = await (await newContext()).newPage();
   await activate(hugo, email, CHOSEN);
 
-  // Hugo's token puts Lucas in the group, Paul's puts Léa, and Paul in
-  // another group.
+  // Hugo's token puts Lucas in the group, and Paul's puts Paul in another
+  // group.
   const directory = (await (await page.request.get('/api/admin/users')).json()) as Directory;
   const idOf = (address: string) => directory.users.find((u) => u.email === address)?.id ?? '';
   const hugoToken = await makeToken(hugo, `Entra de Hugo ${MARK}`);
@@ -159,14 +169,6 @@ test('a group gives a role to the members a token could give it to', async ({
   );
   expect(created.status()).toBe(201);
   const groupId = ((await created.json()) as { id: string }).id;
-  const added = await page.request.patch(
-    `${SCIM}/Groups/${groupId}`,
-    asProvider(paulToken, {
-      schemas: [PATCH_SCHEMA],
-      Operations: [{ op: 'add', path: 'members', value: [{ value: idOf(LEA) }] }],
-    }),
-  );
-  expect(added.status()).toBe(200);
   const direction = await page.request.post(
     `${SCIM}/Groups`,
     asProvider(paulToken, {
@@ -177,27 +179,42 @@ test('a group gives a role to the members a token could give it to', async ({
   );
   expect(direction.status()).toBe(201);
 
-  // Before any association: the group, its two members, nothing given.
+  // Before any association: the group, its member, nothing given.
   await openTab(page);
   await expect(page.getByRole('heading', { name: SECTION })).toBeVisible();
   const card = groupCard(page, GROUP);
-  await expect(card.getByText('2 membre(s)')).toBeVisible();
+  await expect(card.getByText('1 membre(s)')).toBeVisible();
   await expect(card.getByText('Ce groupe ne donne aucun rôle.')).toBeVisible();
   await card.getByRole('button', { name: 'Voir les membres' }).click();
-  await expect(memberRow(card, LEA).getByText('Le groupe ne donne aucun rôle.')).toBeVisible();
   await expect(memberRow(card, LUCAS).getByText('Le groupe ne donne aucun rôle.')).toBeVisible();
 
-  // Associated: Léa receives the role, Lucas is left out.
+  // Associated: Lucas, whom Hugo's token put there, is left out.
   const form = card.getByRole('form', { name: `Associer un rôle au groupe ${GROUP}` });
   await form.getByLabel('Rôle').selectOption({ label: roleName });
   await expect(form.getByLabel('Périmètre')).toHaveValue('tenant');
   await form.getByRole('button', { name: 'Associer le rôle' }).click();
-  await expect(card.getByText('— reçu par 1 membre(s) sur 2')).toBeVisible();
-  await expect(memberRow(card, LEA).getByText(label, { exact: true })).toBeVisible();
+  await expect(card.getByText('— reçu par 0 membre(s) sur 1')).toBeVisible();
   await expect(memberRow(card, LUCAS).getByText(`Ne reçoit pas : ${label}`)).toBeVisible();
 
-  // Read again after reloading.
+  // Held by nobody, the role says a group gives it, and is not deleted.
+  await page.getByRole('tab', { name: 'Rôles' }).click();
+  await expect(page.getByText('Chargement…')).toHaveCount(0);
+  const roleLine = page.getByText(roleName, { exact: true }).locator('..');
+  await expect(roleLine.getByText('0 habilitation(s), donné par 1 groupe(s)')).toBeVisible();
+  await expect(roleLine.getByRole('button', { name: `Supprimer ${roleName}` })).toBeDisabled();
+
+  // Léa, whom Paul's token puts there, receives it; read again after
+  // reloading.
+  const added = await page.request.patch(
+    `${SCIM}/Groups/${groupId}`,
+    asProvider(paulToken, {
+      schemas: [PATCH_SCHEMA],
+      Operations: [{ op: 'add', path: 'members', value: [{ value: idOf(LEA) }] }],
+    }),
+  );
+  expect(added.status()).toBe(200);
   await openTab(page);
+  await expect(card.getByText('2 membre(s)')).toBeVisible();
   await expect(card.getByText(label)).toBeVisible();
   await expect(card.getByText('— reçu par 1 membre(s) sur 2')).toBeVisible();
   await card.getByRole('button', { name: 'Voir les membres' }).click();
@@ -206,26 +223,15 @@ test('a group gives a role to the members a token could give it to', async ({
   await noError(page);
 
   // Léa's habilitation says the group gives it, and is not withdrawn alone.
-  await page
-    .getByRole('row')
-    .filter({ hasText: LEA })
-    .filter({ has: page.getByRole('button', { name: 'Gérer' }) })
-    .getByRole('button', { name: 'Gérer' })
-    .click();
+  const habilitation = `${label} (groupe « ${GROUP} »)`;
+  await manageLea(page);
   const held = page
     .getByRole('listitem')
     .filter({ hasText: '— se retire dans « Groupes du fournisseur d’identité »' });
-  await expect(held).toContainText(`${label} (groupe « ${GROUP} »)`);
+  await expect(held).toContainText(habilitation);
   await expect(held.getByRole('button')).toHaveCount(0);
 
-  // The role says a group gives it, and is not deleted.
-  await page.getByRole('tab', { name: 'Rôles' }).click();
-  await expect(page.getByText('Chargement…')).toHaveCount(0);
-  await expect(page.getByText(/donné par 1 groupe\(s\)/)).toBeVisible();
-  await expect(page.getByRole('button', { name: `Supprimer ${roleName}` })).toBeDisabled();
-
   // A group Paul is in is only read.
-  await openTab(page);
   const theirs = groupCard(page, DIRECTION);
   await expect(theirs.getByText('Vous en êtes membre')).toBeVisible();
   await expect(
@@ -233,14 +239,20 @@ test('a group gives a role to the members a token could give it to', async ({
   ).toBeVisible();
   await expect(theirs.getByRole('button', { name: 'Associer le rôle' })).toHaveCount(0);
 
-  // Withdrawn after a confirmation: nobody holds it through the group.
+  // Withdrawn after a confirmation: Léa no longer holds it.
   page.once('dialog', (dialog) => void dialog.accept());
-  await card.getByRole('button', { name: `Ne plus donner ${label} au groupe ${GROUP}` }).click();
+  await card.getByRole('button', { name: `Retirer ${label} du groupe ${GROUP}` }).click();
   await expect(card.getByText('Ce groupe ne donne aucun rôle.')).toBeVisible();
   await openTab(page);
   await expect(card.getByText('Ce groupe ne donne aucun rôle.')).toBeVisible();
-  await card.getByRole('button', { name: 'Voir les membres' }).click();
-  await expect(memberRow(card, LEA).getByText('Le groupe ne donne aucun rôle.')).toBeVisible();
+  await manageLea(page);
+  await expect(
+    page
+      .getByRole('listitem')
+      .filter({ hasText: /^Collaborateur/ })
+      .first(),
+  ).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: habilitation })).toHaveCount(0);
   await noError(page);
 
   // Hugo, who does not grant roles, sees the tokens, not the groups.

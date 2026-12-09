@@ -20032,7 +20032,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     avec l'habilitation d'un compte, `scope-fields.tsx`) et le retrait de chaque rôle,
     après une confirmation qui dit combien de personnes le perdent ;
   - **les membres d'un groupe, lus à la demande** (`GET /api/admin/scim/groups/{id}/members`,
-    `role:manage` sur toute l'entreprise) : les 200 derniers ajoutés, la coupe dite, chacun
+    `role:manage` sur toute l'entreprise et `user:read`, comme l'annuaire qui montre leurs
+    noms) : les 200 derniers ajoutés, la coupe dite, chacun
     avec son nom, son adresse, son état et les associations du groupe dont il tient le
     rôle ; l'écran dit « Ne reçoit pas : … » pour chaque rôle du groupe qu'il ne tient pas.
     Les membres sont relus quand les rôles du groupe changent ;
@@ -20064,13 +20065,16 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     de l'administrateur tient le rôle, celui qu'a mis le jeton d'un gestionnaire des
     comptes en est laissé de côté ; le rôle compte le groupe qui le donne ; un groupe dont
     l'administrateur est membre le lui dit, pas les autres ; qui gère seulement les
-    comptes ne lit pas les membres ;
+    comptes ne lit pas les membres, ni qui donne les rôles sans la permission de
+    l'annuaire, qui lit pourtant les groupes ;
   - `crates/api/tests/scim_group_role_refusals.rs` (PostgreSQL) : sans `role:manage` sur
     toute l'entreprise, les membres ne sont pas lus ; ceux d'un groupe inconnu ou d'une
     autre entreprise ne sont pas là ;
   - `apps/web/e2e/scim-groups.spec.ts` : un groupe rempli par deux jetons, ses membres vus
-    avant l'association, le rôle associé reçu par l'un et refusé à l'autre, relu après
-    rechargement ; l'habilitation donnée nomme le groupe sans bouton de retrait, le rôle
-    dit son groupe et ne se supprime pas ; un groupe dont l'administrateur est membre est
-    seulement lu ; le rôle retiré, personne ne le tient plus ; qui gère seulement les
-    comptes voit les jetons, pas les groupes.
+    avant l'association ; le rôle associé refusé au membre qu'a mis le jeton d'un
+    gestionnaire des comptes, le rôle tenu par personne disant son groupe sans se
+    supprimer ; reçu par le membre qu'ajoute ensuite le jeton de l'administrateur, relu
+    après rechargement ; l'habilitation donnée nomme le groupe sans bouton de retrait ; un
+    groupe dont l'administrateur est membre est seulement lu ; le rôle retiré,
+    l'habilitation du membre partie ; qui gère seulement les comptes voit les jetons, pas
+    les groupes.

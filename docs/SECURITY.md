@@ -417,8 +417,9 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   L'annuaire de l'entreprise devient une source de droits : le journal d'audit dit qui
   a réglé chaque groupe et quand chacun y a été mis. Les membres d'un groupe, leurs
   adresses et les rôles que chacun tient par lui ne se lisent qu'avec `role:manage` sur
-  toute l'entreprise, qui montre déjà les adresses et les habilitations de l'annuaire ;
-  ceux d'un groupe d'une autre entreprise ne sont pas là (ADR-260).
+  toute l'entreprise et `user:read`, comme l'annuaire, dont `role:manage` montre déjà les
+  adresses et les habilitations ; ceux d'un groupe d'une autre entreprise ne sont pas là
+  (ADR-260).
 - Limitation de débit sur la connexion :
   - **par compte** : 10 échecs par quart d'heure et par adresse e-mail, comptes
     inconnus compris (rien ne distingue un compte existant). Chaque tentative réserve

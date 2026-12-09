@@ -62,7 +62,7 @@ export function GroupCard({
               {!group.includesYou && (
                 <Button
                   variant="secondary"
-                  aria-label={`Ne plus donner ${r.label} au groupe ${group.name}`}
+                  aria-label={`Retirer ${r.label} du groupe ${group.name}`}
                   onClick={() => remove(r.id, r.label, r.holders)}
                   loading={withdraw.pending}
                 >

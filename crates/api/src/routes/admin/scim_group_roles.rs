@@ -68,6 +68,8 @@ pub async fn members(
     PathId(group_id): PathId,
 ) -> ApiResult<Json<ScimGroupMembers>> {
     let access = state.access.context(identity).await?;
+    // Names and addresses, as the directory shows them.
+    access.require("user:read")?;
     access.require_tenant_wide("role:manage")?;
     let mut tx = state.db.begin(identity.tenant_id).await?;
     if scim_group(&mut tx, group_id).await?.is_none() {
