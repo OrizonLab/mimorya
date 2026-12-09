@@ -20067,7 +20067,9 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     comptes en est laissé de côté ; le rôle compte le groupe qui le donne ; un groupe dont
     l'administrateur est membre le lui dit, pas les autres ; qui gère seulement les
     comptes ne lit pas les membres, ni qui donne les rôles sans la permission de
-    l'annuaire, qui lit pourtant les groupes ;
+    l'annuaire, qui lit pourtant les groupes ; rempli jusqu'à 200 membres, le groupe les
+    liste tous sans coupe ; un membre plus ancien de plus, la liste en montre 200, du plus
+    récent au plus ancien, et dit sa coupe (`cutAt`), le groupe comptant 201 membres ;
   - `crates/api/tests/scim_group_role_refusals.rs` (PostgreSQL) : sans `role:manage` sur
     toute l'entreprise, les membres ne sont pas lus ; ceux d'un groupe inconnu ou d'une
     autre entreprise ne sont pas là ;

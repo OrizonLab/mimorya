@@ -5,17 +5,89 @@
 //! as such; whether the reader is a member, whose roles another
 //! administrator sets; and how many groups give each role, which keeps it.
 //! Its members' names and addresses are read with the directory's
-//! permission too.
+//! permission too. Filled to its limit, a group's members are listed whole;
+//! with one older member more, the list is cut and says so (ADR-238).
 
 mod support;
 
 use axum::http::{Method, StatusCode};
-use mimorya_core::demo::{role, user};
+use mimorya_core::demo::{role, tenant, user};
 use serde_json::{Value, json};
-use support::TestApi;
 use support::accounts::assignment_of;
 use support::scim::{adding, group_listed, made, send};
+use support::{TestApi, owner_url};
 use uuid::Uuid;
+
+/// How many members the administration lists of a group at most.
+const LISTED: usize = 200;
+
+/// Adds to the group `group_id` the accounts ranked `from` to `to`, made
+/// for it as an operator writes them: the higher the rank, the earlier
+/// each was put there, a minute before the previous.
+async fn older_members(group_id: &str, from: i32, to: i32) {
+    let owner = sqlx::PgPool::connect(owner_url()).await.unwrap();
+    sqlx::query(
+        "insert into users (tenant_id, email, display_name, status) \
+         select $1, 'membre.' || rank || '@grand-groupe.example', 'Membre ' || rank, 'active' \
+         from generate_series($2::int, $3::int) as rank",
+    )
+    .bind(tenant::ID)
+    .bind(from)
+    .bind(to)
+    .execute(&owner)
+    .await
+    .unwrap();
+    sqlx::query(
+        "insert into scim_group_members (tenant_id, group_id, user_id, created_at) \
+         select $1, $4::uuid, u.id, now() - make_interval(mins => rank) \
+         from generate_series($2::int, $3::int) as rank join users u \
+           on u.tenant_id = $1 and u.email = 'membre.' || rank || '@grand-groupe.example'",
+    )
+    .bind(tenant::ID)
+    .bind(from)
+    .bind(to)
+    .bind(group_id)
+    .execute(&owner)
+    .await
+    .unwrap();
+    owner.close().await;
+}
+
+#[tokio::test]
+#[ignore = "requires PostgreSQL"]
+async fn a_group_s_members_list_says_older_ones_are_left_out() {
+    let api = TestApi::start().await;
+    let paul = api.sign_in(user::PAUL).await;
+    let (_, secret) = made(&paul, "Microsoft Entra ID").await;
+    let group = json!({ "displayName": "Grand groupe", "members": [{ "value": user::MARC }] });
+    let created = send(&api, Some(&secret), Method::POST, "/Groups", &group).await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+    let id = created.json()["id"].as_str().unwrap().to_string();
+    let members = format!("/admin/scim/groups/{id}/members");
+
+    // Filled to its limit: listed whole, Marc, put there last, first.
+    older_members(&id, 1, 199).await;
+    let read = paul.get(&members).await;
+    assert_eq!(read.status, StatusCode::OK, "{}", read.text());
+    let read = read.json();
+    assert_eq!(read["cutAt"], Value::Null);
+    let listed = read["members"].as_array().unwrap();
+    assert_eq!(listed.len(), LISTED);
+    assert_eq!(listed[0]["id"], json!(user::MARC));
+    assert_eq!(listed[LISTED - 1]["displayName"], "Membre 199");
+
+    // One older member more: the list is cut at its limit, that member
+    // left out, the group still counting them all.
+    older_members(&id, 200, 200).await;
+    let read = paul.get(&members).await.json();
+    assert_eq!(read["cutAt"], LISTED);
+    let listed = read["members"].as_array().unwrap();
+    assert_eq!(listed.len(), LISTED);
+    assert_eq!(listed[0]["id"], json!(user::MARC));
+    assert_eq!(listed[LISTED - 1]["displayName"], "Membre 199");
+    assert!(listed.iter().all(|m| m["displayName"] != "Membre 200"));
+    assert_eq!(group_listed(&paul, &id).await["members"], LISTED + 1);
+}
 
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
