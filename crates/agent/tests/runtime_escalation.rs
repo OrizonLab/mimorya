@@ -108,7 +108,7 @@ async fn a_failed_review_hands_the_run_to_the_escalation_model_from_where_it_sta
     // Told what the review found, with all the run did before.
     let requests = stronger.requests();
     assert_eq!(requests.len(), 1);
-    let Some(LlmMessage::User { content }) = requests[0].last_message() else {
+    let Some(LlmMessage::User { content, .. }) = requests[0].last_message() else {
         panic!("expected the platform's message")
     };
     assert!(content.contains("INT-0999"), "{content}");

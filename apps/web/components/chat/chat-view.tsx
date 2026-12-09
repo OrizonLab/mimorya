@@ -15,6 +15,7 @@ import { HistorySummaryNote } from './history-summary-note';
 import { MessageItem } from './message-item';
 import { PurgedMessagesNote } from './purged-messages-note';
 import { TimeSavedQuestion } from './time-saved-question';
+import { useAttachments } from './use-attachments';
 import { useConversation } from './use-conversation';
 import { Welcome } from './welcome';
 
@@ -32,6 +33,8 @@ export function ChatView({
   const chat = useConversation(conversationId, archived);
   const { detail, activity, busy, pendingApprovals } = chat;
   const [input, setInput] = useState('');
+  // The files joined to the message being written (ADR-262).
+  const files = useAttachments();
   const [listOpen, setListOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   // Shown after the last message it covers, or first when that one is no
@@ -59,7 +62,11 @@ export function ChatView({
   ]);
 
   async function send() {
-    if (await chat.send(input)) setInput('');
+    if (files.joining || files.refused) return;
+    if (await chat.send(input, files.joined)) {
+      setInput('');
+      files.clear();
+    }
   }
 
   return (
@@ -164,6 +171,7 @@ export function ChatView({
           value={input}
           onChange={setInput}
           onSend={() => void send()}
+          files={files}
           busy={busy}
           sending={chat.sending}
           disabled={!me.assistant.available || !mayConverse || !!detail?.conversation.archived}

@@ -222,6 +222,7 @@ async fn answer_and_judge(
             system,
             history: Vec::new(),
             user_turn: format!("{}\n\n{READ_ONLY}", case.request),
+            user_images: Vec::new(),
             unavailable: tools.unavailable,
             evidence: Vec::new(),
             decided: Vec::new(),

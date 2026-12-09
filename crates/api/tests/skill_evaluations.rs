@@ -44,7 +44,7 @@ async fn activate(
 
 fn user_turn(messages: &[LlmMessage]) -> String {
     match messages.first() {
-        Some(LlmMessage::User { content }) => content.clone(),
+        Some(LlmMessage::User { content, .. }) => content.clone(),
         other => panic!("{other:?}"),
     }
 }

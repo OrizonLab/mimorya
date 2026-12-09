@@ -327,6 +327,9 @@ avec votre réponse sur le temps gagné.
    exemple `<produit>-mes-donnees-2026-12-02.json`). La page confirme « Vos données sont
    téléchargées. ».
 
+Les fichiers et photos joints à vos messages y sont nommés, avec leur type et leur taille,
+mais pas leur contenu : retrouvez-les sous chaque message de la conversation.
+
 Le fichier ne contient jamais un mot de passe ni un jeton, ni les données d'un collègue.
 Chaque téléchargement est inscrit au journal d'audit de votre entreprise. Si un export est
 déjà en cours, la plateforme répond « L’export de vos données est déjà en cours : attendez
@@ -367,4 +370,4 @@ faut pour cela la permission `user:erase` (voir
   (Google Workspace relié), ADR-174 et ADR-175 (serveurs autorisés par chacun), ADR-187
   et ADR-188 (export de ses données), ADR-194 (accord Google révoqué), ADR-200 à ADR-203
   (second facteur), ADR-205 (messagerie standard), ADR-245 et ADR-246 (mon bilan), ADR-247
-  (rapport mensuel du bilan).
+  (rapport mensuel du bilan), ADR-262 (fichiers joints nommés dans l'export).

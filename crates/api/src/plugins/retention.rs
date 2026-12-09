@@ -1,5 +1,6 @@
 //! Retention applied (DATA_MODEL §5, ADR-185, ADR-186): once an hour, in one
-//! process at a time, the sessions ended thirty days ago are deleted, and,
+//! process at a time, the sessions ended thirty days ago are deleted, the
+//! files joined to no message a day after (ADR-262), and,
 //! past each company's own durations (ADR-195; the platform's without its
 //! choice: a year, thirty days, twenty-four months), the episodes and the
 //! memories past their own term, the personal memories of the accounts
@@ -19,7 +20,7 @@ use mimorya_db::Database;
 use mimorya_db::repositories::retention::{
     PurgedAudit, PurgedConversations, PurgedMemories, PurgedMessages, PurgedOutcomes, PurgedUsage,
     purge_ended_sessions, purge_idle_conversations, purge_old_messages, purge_old_outcomes,
-    purge_old_usage, purge_retained_memories,
+    purge_old_usage, purge_retained_memories, purge_unsent_attachments,
 };
 use tokio::time::Instant;
 
@@ -59,6 +60,8 @@ const AUDIT_BATCHES: usize = 20;
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Retained {
     pub sessions: i32,
+    /// The files joined and never sent (ADR-262).
+    pub unsent_attachments: i32,
     /// The companies that lost memories, and how many.
     pub memories: Vec<PurgedMemories>,
     /// The companies that lost conversations, and how many.
@@ -110,6 +113,7 @@ impl Retention {
                 let audit: i32 = retained.audit.iter().map(Lost::count).sum();
                 tracing::info!(
                     sessions = retained.sessions,
+                    unsent_attachments = retained.unsent_attachments,
                     memories,
                     conversations,
                     messages,
@@ -158,6 +162,12 @@ pub async fn apply_retention(
             tracing::warn!(error = %error, "Ended session purge failed");
             0
         });
+    let unsent_attachments = purge_unsent_attachments(db.pool())
+        .await
+        .unwrap_or_else(|error| {
+            tracing::warn!(error = %error, "Unsent attachment purge failed");
+            0
+        });
     let memories = purge_retained_memories(db.pool())
         .await
         .unwrap_or_else(|error| {
@@ -199,6 +209,7 @@ pub async fn apply_retention(
     sweep.release().await;
     Ok(Some(Retained {
         sessions,
+        unsent_attachments,
         memories,
         conversations,
         messages,

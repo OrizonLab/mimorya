@@ -43,6 +43,7 @@ async fn start(h: &Harness, earlier_suspect: Option<EarlierSuspect>) -> RunOutco
         system: "SYSTEM".into(),
         history: Vec::new(),
         user_turn: "Fais la synthèse".into(),
+        user_images: Vec::new(),
         unavailable: Default::default(),
         evidence: Vec::new(),
         decided: Vec::new(),

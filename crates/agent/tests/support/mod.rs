@@ -280,6 +280,7 @@ impl Harness {
                 system: "SYSTEM".into(),
                 history: Vec::new(),
                 user_turn: "Fais la synthèse".into(),
+                user_images: Vec::new(),
                 unavailable: UnavailableConnectors {
                     connectors: unavailable_connectors,
                     to_authorize: Vec::new(),
@@ -300,6 +301,7 @@ impl Harness {
                 system: "SYSTEM".into(),
                 history: Vec::new(),
                 user_turn: "Fais la synthèse".into(),
+                user_images: Vec::new(),
                 unavailable: Default::default(),
                 evidence,
                 decided: Vec::new(),

@@ -42,7 +42,7 @@ pub use settings::{
     official_endpoint, requires_api_key, uses_listed_endpoint,
 };
 pub use types::{
-    AdvisorTool, Consultation, Effort, LlmError, LlmErrorKind, LlmMessage, LlmProvider, LlmRequest,
-    LlmResponse, LlmToolCall, LlmToolResult, LlmToolSpec, LlmUsage, NativeContent, StopReason,
-    TextSink,
+    AdvisorTool, Consultation, Effort, IMAGE_GONE, LlmError, LlmErrorKind, LlmImage, LlmMessage,
+    LlmProvider, LlmRequest, LlmResponse, LlmToolCall, LlmToolResult, LlmToolSpec, LlmUsage,
+    NativeContent, StopReason, TextSink,
 };

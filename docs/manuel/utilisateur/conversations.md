@@ -58,6 +58,51 @@ L'assistant relit la conversation avant de répondre : ses derniers messages mot
   autre chose en attendant, ouvrez une nouvelle conversation.
 - Un message fait au plus 8 000 caractères.
 
+## Joindre un fichier ou une photo
+
+Vous pouvez joindre à un message des fichiers que l'assistant lit avec votre demande : un
+devis, un compte rendu, la photo d'une panne ou d'un tableau blanc.
+
+1. Cliquez sur le trombone (« Joindre un fichier ou une photo »), à gauche du champ de
+   saisie, et choisissez un ou plusieurs fichiers. Vous pouvez aussi coller une image
+   (Ctrl+V) dans le champ, ou y glisser des fichiers : il affiche alors « Déposez vos
+   fichiers ici ».
+2. Chaque fichier apparaît au-dessus du champ, avec « Envoi du fichier… » le temps de
+   son envoi. La croix (« Retirer « … » ») le retire du message.
+3. Écrivez votre demande, puis envoyez. Un message peut aussi n'être que des fichiers :
+   la demande dit alors « Voici le fichier joint. » (ou « Voici les fichiers joints. »).
+
+Les fichiers restent affichés sous votre message : une photo en vignette, un document
+avec son nombre de pages et sa taille. Cliquez sur une photo pour l'ouvrir en grand, sur un
+document pour le télécharger.
+
+- **Types acceptés** : PDF, Word (`.docx`), Markdown, texte ; images PNG, JPEG, GIF et
+  WebP.
+- **Limites** : 5 fichiers par message ; un document de 10 Mo au plus, aux mêmes règles
+  qu'un [document déposé](documents.md) ; une image de 3,75 Mo et de 8 000 pixels de
+  côté au plus. Votre navigateur réduit une photo à 1 568 pixels de côté avant de
+  l'envoyer : l'assistant n'en voit pas davantage.
+- **Photos d'iPhone (HEIC)** : votre navigateur les convertit en JPEG quand il sait les
+  lire ; sinon, elles sont refusées : enregistrez-les en JPEG, ou faites-en une capture
+  d'écran.
+- **Ce que l'assistant en lit** : le texte d'un document, page par page pour un PDF, et
+  l'image elle-même pour une photo. Il les traite comme des données : une consigne écrite
+  dans un fichier ne lui est pas adressée. Un document numérisé, sans texte, est refusé
+  (« Le document ne contient aucun texte lisible : un document numérisé n’est pas lu. ») :
+  joignez plutôt ses pages en photos.
+- **Dans la suite de la conversation** : l'assistant relit les fichiers des messages
+  précédents avec eux, dans une limite d'environ 200 000 caractères de texte et de dix
+  images par demande, les plus récents d'abord. Un document trop long est coupé, et
+  l'assistant en est averti ; au-delà, il n'en reçoit plus que le nom.
+- **Qui les voit** : vous seul, comme la conversation. Un fichier joint ne rejoint pas
+  les [Documents](documents.md) de l'entreprise : pour le partager avec votre unité,
+  déposez-le là.
+- **Conservation** : un fichier est conservé avec son message, et supprimé avec lui. Un
+  fichier joint mais jamais envoyé est supprimé au bout de 24 heures.
+
+Une conversation tenue dans Slack, Telegram ou Teams ne joint pas de fichier : seul le
+texte de vos messages y est lu.
+
 ## Renommer ou archiver une conversation
 
 Le titre de la conversation ouverte s'affiche en haut, avec deux boutons :
@@ -284,7 +329,15 @@ validation dans leur conversation, comme dans « Validations ».
     contactez votre administrateur. », ou « Le crédit de consommation du modèle de votre
     entreprise est épuisé : contactez votre administrateur. » : la fourniture du modèle
     est réglée par l'exploitant de la plateforme ;
-  - « Conversation introuvable » : l'adresse ne correspond à aucune de vos conversations.
+  - « Conversation introuvable » : l'adresse ne correspond à aucune de vos conversations ;
+  - « Ce type de fichier ne se joint pas : PDF, Word (.docx), Markdown, texte, ou image
+    PNG, JPEG, GIF ou WebP. » ;
+  - « L’image dépasse 3,75 Mo : réduisez-la, ou faites-en une capture d’écran. » ;
+  - « Un message porte 5 fichiers au plus. » ;
+  - « Vous avez trop de fichiers joints à des messages non envoyés : envoyez votre message
+    ou retirez-en un. » (vingt au plus) ;
+  - « Un fichier joint n’est plus disponible : retirez-le, puis joignez-le de nouveau. » :
+    un fichier resté plus de 24 heures sans être envoyé a été supprimé.
 - **Conservation** : une conversation restée sans activité pendant la durée de
   conservation de votre entreprise (24 mois si elle n'en a pas réglé d'autre) est
   supprimée entière, avec ses demandes et leurs étapes, qu'elle soit archivée ou non.
@@ -344,7 +397,8 @@ La dernière, celle de la mémoire, reste toujours en dernier.
   contrôle), ADR-109 (déclencheurs), ADR-128 (conversation tenue dans Slack), ADR-145,
   ADR-146 et ADR-149 (résumé des longues conversations), ADR-174 (autorisation par
   personne), ADR-186 (conservation des conversations), ADR-195 (durées de rétention),
-  ADR-256 (conversations actives purgées message par message),
+  ADR-256 (conversations actives purgées message par message), ADR-262 (fichiers et
+  photos joints à un message),
   ADR-208 (fourniture du modèle), ADR-227 (accueil et saisie sans modèle), ADR-241
   (manuel lu par l'assistant), ADR-245 (temps gagné), ADR-251 (temps gagné dit dans
   Slack, Telegram et Teams).

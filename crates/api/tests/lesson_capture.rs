@@ -105,7 +105,7 @@ async fn nothing_from_a_run_without_tools_when_none_is_seen_or_twice() {
     run_with_tools(&api, &marc, vec![lesson("Interventions en cours d’abord")]).await;
     run_with_tools(&api, &marc, vec![lesson("interventions en cours D’ABORD")]).await;
     let requests = api.model.as_ref().unwrap().requests();
-    let Some(mimorya_agent::llm::LlmMessage::User { content }) =
+    let Some(mimorya_agent::llm::LlmMessage::User { content, .. }) =
         requests.last().unwrap().messages.first()
     else {
         panic!("one user message");

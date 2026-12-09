@@ -18,7 +18,7 @@ use mimorya_core::tools::Citation;
 
 use super::unavailable::UnavailableConnectors;
 use crate::decision::{Counted, RunDecisions};
-use crate::llm::{Effort, LlmMessage, ModelRouter, PriceTable};
+use crate::llm::{Effort, LlmImage, LlmMessage, ModelRouter, PriceTable};
 use crate::tools::ToolRegistry;
 
 #[derive(Clone)]
@@ -184,6 +184,8 @@ pub struct StartInput {
     /// Previous turns of the conversation (text only).
     pub history: Vec<LlmMessage>,
     pub user_turn: String,
+    /// The images the person joined to the request (ADR-262).
+    pub user_images: Vec<LlmImage>,
     /// Connectors in reach of the user that could not start (ADR-048).
     pub unavailable: UnavailableConnectors,
     /// Sources a mission's earlier stages collected (ADR-089): an answer

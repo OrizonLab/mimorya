@@ -130,7 +130,7 @@ async fn a_classification_naming_the_escalation_model_starts_the_run_on_it() {
     let asked = &requests[0];
     assert!(asked.tools.is_empty());
     assert!(asked.system.contains("JSON"), "{}", asked.system);
-    let [LlmMessage::User { content }] = asked.messages.as_slice() else {
+    let [LlmMessage::User { content, .. }] = asked.messages.as_slice() else {
         panic!("expected the request alone")
     };
     assert!(

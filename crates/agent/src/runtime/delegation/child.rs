@@ -149,6 +149,7 @@ impl SubAgents {
             system: sub_agent_system(parent.system, input.profile),
             history: Vec::new(),
             user_turn: sub_agent_turn(&input.task, input.context.as_deref()),
+            user_images: Vec::new(),
             unavailable: Default::default(),
             evidence: Vec::new(),
             decided: Vec::new(),

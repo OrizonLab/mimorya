@@ -22,7 +22,7 @@ use super::approval_decision::resume_decisions;
 use super::db_ports::RunScope;
 use super::events::append_in;
 use super::executor::ExecutionMode;
-use super::history::queued_turn_history;
+use super::history::queued_turn;
 use super::run_access::stopped_by;
 use super::service::RunService;
 use crate::services::event_bus::BusEvent;
@@ -138,9 +138,13 @@ impl RunService {
         } else {
             match run.state.clone() {
                 // Never executed: a new turn.
-                None => queued_turn_history(&mut tx, &run)
+                None => queued_turn(&mut tx, &run)
                     .await?
-                    .map(|(history, text)| ExecutionMode::Start { history, text })
+                    .map(|turn| ExecutionMode::Start {
+                        history: turn.history,
+                        text: turn.text,
+                        files: turn.files,
+                    })
                     .ok_or(QUEUED_REQUEST_NOT_FOUND),
                 // Paused at a step: its requests ended since.
                 Some(state) => {

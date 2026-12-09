@@ -34,6 +34,7 @@ use crate::plugins::session::resolve_identity;
 use crate::routes;
 use crate::secrets::SecretStore;
 use crate::services::account_links::AccountLinkService;
+use crate::services::attachments::AttachmentService;
 use crate::services::audit_chain::ChainChecks;
 use crate::services::background::BackgroundTasks;
 use crate::services::brand::Brand;
@@ -79,6 +80,8 @@ pub struct Services {
     /// Their type and confidentiality classified by the decision service
     /// (ADR-213, D4).
     pub document_labels: Arc<DocumentLabelService>,
+    /// The files people join to their messages (ADR-262).
+    pub attachments: Arc<AttachmentService>,
     /// What this process changed in the caches, announced to the others.
     pub invalidations: Invalidations,
     pub runs: RunService,
@@ -260,9 +263,13 @@ pub async fn build_app(config: AppConfig, options: BuildOptions) -> anyhow::Resu
         llm.clone(),
         invalidations.clone(),
     ));
+    // One reader for the documents and the files joined to messages: the
+    // files a process reads at once are bounded together (ADR-262).
+    let extractor = Extractor::new(config.document_extractor.clone());
+    let attachments = Arc::new(AttachmentService::new(db.clone(), extractor.clone()));
     let documents = Arc::new(DocumentService::new(
         db.clone(),
-        Extractor::new(config.document_extractor.clone()),
+        extractor,
         config.document_quota_bytes,
         embeddings.clone(),
         document_labels.clone(),
@@ -285,6 +292,7 @@ pub async fn build_app(config: AppConfig, options: BuildOptions) -> anyhow::Resu
         connector_catalog,
         documents,
         document_labels,
+        attachments,
         runs: RunService::new(
             db.clone(),
             access.clone(),

@@ -20159,3 +20159,111 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - `crates/api/tests/scim_group_role_tokens.rs` encore : un membre remis qui reçoit le
     rôle ne porte ni `leftOut` ni raison ; `crates/api/tests/scim_groups.rs` : une
     modification d'un groupe qui ne donne aucun rôle ne porte pas `leftOut`.
+
+## ADR-262 — Joindre un fichier ou une photo à un message
+
+- **Statut** : accepté (2026-12-09) · s'appuie sur ADR-095 (documents déposés : types,
+  limites, lecture par `mimorya-extract`), ADR-145 (historique remis à un run), ADR-256
+  (messages supprimés par la rétention)
+- **Contexte** : une conversation ne prenait que du texte. Pour faire lire un devis, un
+  bon d'intervention ou la photo d'une panne, il fallait déposer le fichier dans
+  « Documents », où il devient une connaissance de l'unité, lue par d'autres, ou en
+  recopier le texte. Une photo ne pouvait pas du tout être montrée au modèle. Les
+  fournisseurs de modèle acceptent pourtant des images à côté du texte d'un tour, et la
+  plateforme lit déjà les documents (PDF, Word, Markdown, texte) dans un processus à part.
+- **Décision** :
+  - **un message joint jusqu'à cinq fichiers** : un document des types que l'entreprise
+    dépose (PDF, Word `.docx`, Markdown, texte), aux mêmes limites et aux mêmes refus
+    (`documents::limits`, ADR-095), ou une image PNG, JPEG, GIF ou WebP de 3,75 Mo au
+    plus (son base64 tient dans les 5 Mo d'Anthropic) et de 8 000 pixels de côté au plus.
+    Le type se lit de l'extension, confirmé par les premiers octets : une image nommée
+    `.txt` est refusée comme un document qui ne correspond pas à son type. La plateforme
+    ne décode jamais une image : elle lit sa largeur et sa hauteur dans son en-tête,
+    quelques octets qu'elle borne elle-même (`core/src/attachments/images.rs`). Le SVG
+    n'est pas une image acceptée (il peut exécuter) ; une photo HEIC est convertie en
+    JPEG par le navigateur quand il sait la lire, refusée sinon avec ce qu'il faut faire ;
+  - **le navigateur réduit une photo** à 1 568 pixels de côté au plus, en JPEG, avant de
+    l'envoyer : la taille au-delà de laquelle Anthropic la réduit lui-même ; le serveur
+    vérifie quand même chaque limite ;
+  - **un fichier est joint d'abord, envoyé ensuite** : `POST /api/attachments` (le fichier
+    pour corps, son nom dans la requête, comme un document déposé, sous `agent:use`) le
+    lit aussitôt, un document par `mimorya-extract`, le
+    même lecteur que les documents déposés, aux mêmes bornes partagées (`Extractor`), et
+    le garde sans message ; `POST /api/conversations/{id}/messages` le nomme
+    (`attachmentIds`), et il est rattaché au message dans la transaction qui l'écrit, à
+    sa place parmi ses fichiers. Un fichier n'est joint qu'une fois, par son seul
+    propriétaire ; un fichier retiré, déjà envoyé ou d'un autre refuse le message
+    entier (« Un fichier joint n’est plus disponible… »), rien n'en étant écrit.
+    Vingt fichiers non envoyés au plus par personne ; un fichier jamais envoyé est
+    supprimé au bout de 24 heures par la passe de rétention
+    (`system_purge_unsent_attachments`) ;
+  - **un message peut n'être que des fichiers** : sa demande dit alors « Voici le fichier
+    joint. » ou « Voici les fichiers joints. », et le titre d'une conversation nouvelle
+    est le nom du premier fichier ;
+  - **le modèle les lit avant les mots de la personne**, dans une enveloppe à part,
+    `<pieces_jointes>`, qu'aucun nom ni texte ne peut ouvrir ni fermer
+    (`neutralise_envelopes`) et que le prompt système dit être une donnée, jamais une
+    consigne (règle 1) ; un document y donne son texte, ses pages numérotées pour un PDF,
+    ses caractères invisibles retirés et comptés comme ceux d'un résultat d'outil ; une
+    image va à côté du texte du tour, l'enveloppe disant lequel des fichiers elle est ;
+  - **le contexte d'une demande est borné** : le texte des documents qu'une demande
+    donne, les siens et ceux des messages précédents qu'elle rejoue, tient en 200 000
+    caractères, 100 000 par document, le message le plus récent servi d'abord
+    (`core/src/attachments/allotment.rs`) ; un document coupé le dit, avec le nombre de
+    caractères omis ; un document auquel il ne resterait que moins de 2 000 caractères
+    est seulement nommé. Dix images au plus par demande, les plus récentes ;
+  - **une image voyage par son identifiant** dans les messages du run
+    (`LlmImage { attachment_id, media_type }`) : son contenu, en base64, est lu par
+    l'exécuteur à chaque départ, reprise ou récupération d'un run, jamais écrit dans un
+    point de reprise ; une image supprimée entre-temps est remplacée par une phrase qui le
+    dit au modèle. Anthropic la reçoit en bloc `image` avant le texte du tour, un
+    fournisseur compatible OpenAI en `image_url` de type `data:` après lui ;
+  - **seul le propriétaire voit et télécharge ses fichiers** : la conversation les montre
+    sous son message, une image en vignette, un document avec son type et sa taille ;
+    `GET /api/attachments/{id}/file` sert une image en ligne et un document en
+    téléchargement, à son propriétaire seul, 404 pour tout autre ;
+  - **ils partent avec leur message** : la rétention qui supprime un message (ADR-256) ou
+    une conversation (ADR-186), l'effacement d'un compte (ADR-189) et la suppression d'une
+    entreprise (ADR-192) les emportent par leurs clés ; l'export personnel (ADR-187) nomme
+    les fichiers de chaque message (nom, type, taille), sans leur contenu, que la
+    personne a déjà ; le registre des traitements les compte dans les messages des
+    conversations, avec leur durée.
+- **Alternatives écartées** :
+  - déposer le fichier dans « Documents » : il deviendrait une connaissance de l'unité,
+    lue par d'autres et cherchée par chaque run, alors qu'il ne sert qu'à une demande ;
+  - garder les images dans les points de reprise : un run de dix photos en écrirait des
+    dizaines de mégaoctets à chaque étape ;
+  - les envoyer par la Files API d'un fournisseur : elle n'existe pas chez chacun, et
+    garderait chez lui une copie que la rétention de l'entreprise n'atteint pas ;
+  - décoder et réduire les images sur le serveur : un décodeur d'images est une surface
+    d'attaque de plus dans l'API ; le navigateur les réduit, le serveur ne fait que
+    vérifier leur en-tête ;
+  - accepter le HEIC : aucun fournisseur ne le lit.
+- **Conséquences** :
+  - une table nouvelle, `message_attachments` (migration 0117), RLS `tenant_isolation`,
+    clés composites vers `users` et `messages`, `ON DELETE CASCADE` ; le contenu des
+    fichiers est gardé en base, comme celui des documents déposés ;
+  - les conversations tenues dans Slack, Telegram ou Teams ne joignent pas de fichier :
+    seul le texte d'un message y est lu, comme avant ;
+  - le coût d'une demande qui joint des fichiers est plus élevé : une image compte pour
+    environ 1 600 jetons d'entrée à 1 568 pixels, un document pour son texte ; la limite
+    de 200 000 caractères le borne.
+- **Tests** :
+  - `crates/api/tests/message_attachments.rs` (PostgreSQL) : une photo et un document
+    joints vont avec les mots de la personne au modèle, l'image à côté du texte, le
+    document dans l'enveloppe, et sont relus avec la conversation ; un run repris relit
+    ses images ;
+  - `crates/api/tests/message_attachment_rules.rs` (PostgreSQL) : un fichier refusé pour
+    ce qu'il est n'est pas gardé ; un fichier ne va qu'avec un message de son
+    propriétaire, une fois, un message pouvant n'être que des fichiers, nommés par
+    l'export ; les fichiers non envoyés sont bornés, retirés, et supprimés après un
+    jour ;
+  - `crates/agent/tests/llm_images.rs` : Anthropic reçoit les images avant les mots, un
+    fournisseur compatible après, en `data:` ; un point de reprise nomme une image sans
+    jamais en garder le contenu ;
+  - `crates/core/src/attachments/` : types reconnus par l'extension et les premiers
+    octets, tailles lues de l'en-tête de chaque type d'image, refus, part du contexte de
+    chaque document ; `crates/agent/src/runtime/attachments.rs` : l'enveloppe, qu'un
+    fichier ne peut ni ouvrir ni fermer ;
+  - `apps/web/e2e/message-attachments.spec.ts` : une photo et un document joints à un
+    message, montrés sous lui, relus après rechargement.

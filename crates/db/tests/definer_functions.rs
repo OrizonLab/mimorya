@@ -5,7 +5,7 @@
 
 mod support;
 
-const EXPECTED: [&str; 57] = [
+const EXPECTED: [&str; 58] = [
     "auth_audit_export_token",
     "auth_domain_held_elsewhere",
     "auth_find_identity_provider",
@@ -46,6 +46,7 @@ const EXPECTED: [&str; 57] = [
     "system_purge_retained_memories",
     "system_purge_second_factor_leftovers",
     "system_purge_skill_evaluations",
+    "system_purge_unsent_attachments",
     "system_queued_runs",
     "system_rate_limit_distinct",
     "system_rate_limit_hit",

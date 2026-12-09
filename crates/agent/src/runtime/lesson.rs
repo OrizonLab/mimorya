@@ -78,7 +78,7 @@ pub fn lesson_transcript(messages: &[LlmMessage]) -> Option<String> {
     let mut lines = Vec::new();
     for message in &messages[start..] {
         match message {
-            LlmMessage::User { content } => {
+            LlmMessage::User { content, .. } => {
                 // Without the skills the platform listed before it (ADR-213).
                 lines.push(format!("[Demande]\n{}", without_skills(content)));
             }

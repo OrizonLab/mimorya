@@ -8,6 +8,7 @@ pub mod access;
 pub mod account_links;
 pub mod accounts;
 pub mod approver_notices;
+pub mod attachments;
 pub mod audit_chain;
 pub mod audit_exports;
 pub mod catalog;

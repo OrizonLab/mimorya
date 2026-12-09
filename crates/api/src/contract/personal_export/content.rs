@@ -1,6 +1,6 @@
 //! What the person wrote or set up, in their export (ADR-187): their
-//! conversations with every message and the summary shown in place of the
-//! first ones, their memories, tasks, triggers, missions and deliverables.
+//! conversations with every message, the files joined to it named
+//! (ADR-262), and the summary shown in place of the first ones, their memories, tasks, triggers, missions and deliverables.
 
 use std::collections::HashMap;
 
@@ -41,6 +41,18 @@ pub struct ExportMessage {
     pub role: String,
     pub content: String,
     pub created_at: String,
+    /// The files joined to it, named: their bytes stay downloadable from
+    /// the conversation (ADR-262).
+    pub attachments: Vec<ExportAttachment>,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportAttachment {
+    pub file_name: String,
+    /// `pdf`, `docx`, `markdown`, `text`, `png`, `jpeg`, `gif` or `webp`.
+    pub kind: String,
+    pub byte_size: i32,
 }
 
 #[derive(Debug, Serialize, TS)]
@@ -145,6 +157,16 @@ pub fn conversation_exports(rows: ConversationRows) -> Vec<ExportConversation> {
                 role: message.role,
                 content: message.content,
                 created_at: iso(&message.created_at),
+                attachments: message
+                    .attachments
+                    .0
+                    .into_iter()
+                    .map(|file| ExportAttachment {
+                        file_name: file.file_name,
+                        kind: file.kind,
+                        byte_size: file.byte_size,
+                    })
+                    .collect(),
             });
         }
     }

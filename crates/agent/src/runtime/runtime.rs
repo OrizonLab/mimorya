@@ -56,7 +56,7 @@ impl AgentRuntime {
         // The skills listed come first, so that a lesson finds the request
         // after them (ADR-213, D2).
         let turn = with_skills(input.unavailable.note(input.user_turn), &input.skills_shown);
-        messages.push(LlmMessage::user(turn));
+        messages.push(LlmMessage::user_with_images(turn, input.user_images));
         let mut state = RunCheckpoint::new(input.system, messages);
         state.evidence = input.evidence;
         state.skills_shown = input.skills_shown;

@@ -210,7 +210,8 @@ async fn run_of(api: &TestApi, client: &Client<'_>) -> (String, Option<Value>) {
     let run_id = start_run(client).await;
     api.idle().await;
     let requests = api.model.as_ref().unwrap().requests();
-    let Some(LlmMessage::User { content }) = requests.last().and_then(|r| r.messages.last()) else {
+    let Some(LlmMessage::User { content, .. }) = requests.last().and_then(|r| r.messages.last())
+    else {
         panic!("a user turn last");
     };
     let stream = client.get(&format!("/runs/{run_id}/events")).await.text();

@@ -6,6 +6,7 @@ import { Badge, cx, Markdown } from '@/components/ui';
 import type { Citation, Message } from '@/lib/api';
 import { gatewayLabel } from '@/lib/labels';
 import { HookTurn } from './hook-turn';
+import { MessageAttachments } from './message-attachments';
 
 const SOURCE_LABELS: Record<string, string> = {
   intervention: 'Intervention',
@@ -47,9 +48,12 @@ export function MessageItem({ message }: { message: Message }) {
             Écrit dans {gatewayLabel(gateway)}
           </Badge>
         )}
-        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-accent px-4 py-2.5 text-[0.95rem] whitespace-pre-wrap text-accent-fg">
-          {message.content}
-        </div>
+        <MessageAttachments attachments={message.attachments} />
+        {message.content && (
+          <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-accent px-4 py-2.5 text-[0.95rem] whitespace-pre-wrap text-accent-fg">
+            {message.content}
+          </div>
+        )}
       </div>
     );
   }

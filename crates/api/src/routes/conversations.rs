@@ -1,4 +1,7 @@
-//! Conversations of the signed-in user and the messages that start agent runs.
+//! Conversations of the signed-in user and the messages that start agent
+//! runs, with the files joined to them (ADR-262).
+
+use std::collections::{HashMap, HashSet};
 
 use axum::extract::State;
 use axum::http::StatusCode;
@@ -14,6 +17,7 @@ use mimorya_db::repositories::conversations::{
     list_messages, update_conversation,
 };
 use mimorya_db::repositories::gateway_threads::conversations_held;
+use mimorya_db::repositories::message_attachments::attachments_of_messages;
 use mimorya_db::repositories::request_outcomes::answerable;
 use mimorya_db::repositories::runs::list_runs_for_conversation;
 use serde::Deserialize;
@@ -22,14 +26,14 @@ use validator::Validate;
 use crate::app::AppState;
 use crate::contract::{
     ConversationChanges, ConversationCreated, ConversationDetail, ConversationList,
-    ConversationSummary, Done, HistorySummary, Message, MessageAccepted, NewConversation,
-    NewMessage, RequestFeedback,
+    ConversationSummary, Done, HistorySummary, Message, MessageAccepted, MessageAttachment,
+    NewConversation, NewMessage, RequestFeedback,
 };
 use crate::http::{ApiResult, Body, PathId, Query, iso};
 use crate::plugins::Auth;
 use crate::services::AuthIdentity;
 use crate::services::listing::{most_recent, read_limit};
-use crate::services::runs::TurnSender;
+use crate::services::runs::EMPTY_MESSAGE;
 
 /// The conversations listed, the latest updated first (ADR-238).
 const CONVERSATION_PAGE: u32 = 100;
@@ -122,6 +126,16 @@ async fn detail(
     let gateway = conversations_held(&mut tx, &[id]).await?.remove(&id);
     let run_ids: Vec<uuid::Uuid> = runs.iter().map(|run| run.id).collect();
     let feedback = answerable(&mut tx, identity.user_id, &run_ids).await?;
+    let message_ids: Vec<uuid::Uuid> = messages.iter().map(|message| message.id).collect();
+    let mut attachments: HashMap<uuid::Uuid, Vec<MessageAttachment>> = HashMap::new();
+    for file in attachments_of_messages(&mut tx, &message_ids).await? {
+        if let Some(message_id) = file.message_id {
+            attachments
+                .entry(message_id)
+                .or_default()
+                .push((&file).into());
+        }
+    }
     let summary = match conversation_summary(&mut tx, id).await? {
         Some(summary) => {
             let after = Some(summary.through_message_id);
@@ -136,7 +150,7 @@ async fn detail(
         conversation: ConversationSummary::held(&conversation, gateway),
         messages: messages
             .iter()
-            .map(Message::from_row)
+            .map(|m| Message::from_row(m, attachments.remove(&m.id).unwrap_or_default()))
             .collect::<anyhow::Result<_>>()?,
         messages_left_out: all_messages
             .saturating_sub(i64::try_from(messages.len()).unwrap_or(i64::MAX)),
@@ -167,15 +181,25 @@ async fn update(
     Ok(Json(Done::OK))
 }
 
+/// Words, files joined beforehand (ADR-262), or both.
 async fn post_message(
     State(state): State<AppState>,
     Auth(identity): Auth,
     PathId(id): PathId,
     Body(body): Body<NewMessage>,
 ) -> ApiResult<(StatusCode, Json<MessageAccepted>)> {
+    let attachments = body.attachment_ids.unwrap_or_default();
+    if body.content.is_empty() && attachments.is_empty() {
+        return Err(DomainError::validation(EMPTY_MESSAGE).into());
+    }
+    if attachments.iter().collect::<HashSet<_>>().len() != attachments.len() {
+        return Err(
+            DomainError::validation("Un fichier n’est joint qu’une fois à un message.").into(),
+        );
+    }
     let started = state
         .runs
-        .start_conversation_turn(identity, id, &body.content, TurnSender::User)
+        .send_with_files(identity, id, &body.content, &attachments)
         .await?;
     Ok((
         StatusCode::ACCEPTED,

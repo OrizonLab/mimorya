@@ -87,7 +87,7 @@ async fn the_run_is_handed_over_as_data_with_the_lessons_already_known() {
     assert_eq!(answer.provider, "scripted");
 
     let request = &model.requests()[0];
-    let Some(LlmMessage::User { content }) = request.messages.first() else {
+    let Some(LlmMessage::User { content, .. }) = request.messages.first() else {
         panic!("one user message");
     };
     // The run is data: its envelope cannot be closed from inside.

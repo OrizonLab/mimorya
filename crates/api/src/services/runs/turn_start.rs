@@ -16,7 +16,9 @@ use mimorya_db::repositories::conversations::create_conversation;
 use mimorya_db::repositories::gateway_threads::{NewGatewayThread, insert_gateway_thread};
 use uuid::Uuid;
 
-use super::conversation_turn::{BUSY, TurnSender, open_conversation_turn, tenant_autonomy_level};
+use super::conversation_turn::{
+    BUSY, Request, TurnSender, open_conversation_turn, tenant_autonomy_level,
+};
 use super::executor::ExecutionMode;
 use super::service::RunService;
 use crate::services::access::{AccessContext, AuthIdentity};
@@ -73,7 +75,25 @@ impl RunService {
         sender: TurnSender,
     ) -> anyhow::Result<StartedTurn> {
         let into = Destination::Conversation(conversation_id);
-        let (_, started) = self.start_turn(identity, into, text, sender).await?;
+        let (_, started) = self.start_turn(identity, into, text, &[], sender).await?;
+        Ok(started)
+    }
+
+    /// Sends `text`, written by `identity`'s person in their conversation
+    /// `conversation_id` with the files `attachments` they joined
+    /// beforehand, in that order (ADR-262); `text` may be empty with files.
+    pub async fn send_with_files(
+        &self,
+        identity: AuthIdentity,
+        conversation_id: Uuid,
+        text: &str,
+        attachments: &[Uuid],
+    ) -> anyhow::Result<StartedTurn> {
+        let into = Destination::Conversation(conversation_id);
+        let sender = TurnSender::User;
+        let (_, started) = self
+            .start_turn(identity, into, text, attachments, sender)
+            .await?;
         Ok(started)
     }
 
@@ -98,7 +118,7 @@ impl RunService {
             title,
             thread: None,
         };
-        let (conversation_id, started) = self.start_turn(identity, into, text, sender).await?;
+        let (conversation_id, started) = self.start_turn(identity, into, text, &[], sender).await?;
         Ok((conversation_id, started.run_id))
     }
 
@@ -122,7 +142,7 @@ impl RunService {
             gateway_id: thread.gateway_id,
             kind: thread.kind,
         };
-        let (conversation_id, started) = self.start_turn(identity, into, text, sender).await?;
+        let (conversation_id, started) = self.start_turn(identity, into, text, &[], sender).await?;
         Ok((conversation_id, started.run_id))
     }
 
@@ -131,6 +151,7 @@ impl RunService {
         identity: AuthIdentity,
         into: Destination<'_>,
         text: &str,
+        attachments: &[Uuid],
         sender: TurnSender,
     ) -> anyhow::Result<(Uuid, StartedTurn)> {
         let access = self.ready_to_run(identity).await?;
@@ -178,9 +199,16 @@ impl RunService {
                 id
             }
         };
-        let turn =
-            open_conversation_turn(&mut tx, identity, conversation_id, text, autonomy, sender)
-                .await?;
+        let request = Request { text, attachments };
+        let turn = open_conversation_turn(
+            &mut tx,
+            identity,
+            conversation_id,
+            request,
+            autonomy,
+            sender,
+        )
+        .await?;
         let dispatch = self.dispatch(&mut tx, turn.run.id).await?;
         tx.commit().await?;
 
@@ -189,8 +217,9 @@ impl RunService {
             message_id: turn.user_message_id,
         };
         let mode = ExecutionMode::Start {
-            history: turn.history,
-            text: text.to_string(),
+            history: turn.opening.history,
+            text: turn.opening.text,
+            files: turn.opening.files,
         };
         self.dispatched(turn.run.id, dispatch, || {
             self.launch(Arc::new(access), turn.run, mode);

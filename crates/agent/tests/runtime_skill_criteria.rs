@@ -57,7 +57,7 @@ fn options(skills: Vec<SkillFixture>, judge: Vec<ScriptedStep>) -> Options {
 
 fn user_text(message: &LlmMessage) -> String {
     match message {
-        LlmMessage::User { content } => content.clone(),
+        LlmMessage::User { content, .. } => content.clone(),
         other => format!("{other:?}"),
     }
 }

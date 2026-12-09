@@ -14,9 +14,9 @@ use mimorya_agent::decision::{DecisionUsage, RunDecisions};
 use mimorya_agent::llm::{Effort, EscalationRoute, LlmMessage, ModelRouter, PriceTable, RunKind};
 
 use mimorya_agent::runtime::{
-    AgentRuntime, ApprovalDecisions, BudgetLimits, EnginePorts, Escalation, InterruptedCall,
-    RunCheckpoint, RunConfig, RunEvent, RuntimeDeps, StartInput, UnavailableConnectors,
-    VerificationConfig, build_user_turn,
+    AgentRuntime, ApprovalDecisions, AttachedFile, BudgetLimits, EnginePorts, Escalation,
+    InterruptedCall, RunCheckpoint, RunConfig, RunEvent, RuntimeDeps, StartInput,
+    UnavailableConnectors, VerificationConfig, build_user_turn, with_attachments,
 };
 use mimorya_core::authz::Actor;
 use mimorya_core::autonomy::{AutonomyLevel, AutonomyPolicy};
@@ -32,6 +32,7 @@ use super::earlier_suspect::earlier_suspect;
 use super::escalation_budget::MonthlyBudget;
 use super::events::record_run_event;
 use super::fence::{LeaseFence, lost};
+use super::images::read_images;
 use super::lesson_capture::LessonCapture;
 use super::outcome::{CRASH_MESSAGE, record_crash};
 use super::run_access::RunAccess;
@@ -90,6 +91,8 @@ pub enum ExecutionMode {
     Start {
         history: Vec<LlmMessage>,
         text: String,
+        /// The files joined to its request (ADR-262).
+        files: Vec<AttachedFile>,
     },
     Resume {
         /// The saved checkpoint (`agent_runs.state`), decoded by the executor
@@ -200,7 +203,11 @@ impl RunExecutor {
         };
         let (runtime, unavailable) = self.runtime_for(access, run, ports, fence, setup).await?;
         match mode {
-            ExecutionMode::Start { history, text } => {
+            ExecutionMode::Start {
+                mut history,
+                text,
+                files,
+            } => {
                 // A mission's later stage asks to go on: its objective says
                 // what to recall, and which skills it needs.
                 let wanted = if run.mission_id.is_some() {
@@ -221,11 +228,16 @@ impl RunExecutor {
                         .await?;
                 let evidence = self.earlier_sources(access, run).await?;
                 let earlier_suspect = earlier_suspect(&self.db, run).await?;
+                // The files before the words, the images beside them,
+                // their bytes read now (ADR-262).
+                let (words, mut images) = with_attachments(&text, &files);
+                read_images(&self.db, scope.tenant_id, &mut history, &mut images).await?;
                 runtime
                     .start(StartInput {
                         system: start.system,
                         history,
-                        user_turn: build_user_turn(&text, &memories),
+                        user_turn: build_user_turn(&words, &memories),
+                        user_images: images,
                         unavailable,
                         evidence,
                         decided: start.decided,
@@ -235,13 +247,15 @@ impl RunExecutor {
                     .await?;
             }
             ExecutionMode::Resume { state, decisions } => {
-                let checkpoint: RunCheckpoint = serde_json::from_value(state)?;
+                let mut checkpoint: RunCheckpoint = serde_json::from_value(state)?;
+                read_images(&self.db, scope.tenant_id, &mut checkpoint.messages, &mut []).await?;
                 runtime.resume(checkpoint, &decisions).await?;
             }
             ExecutionMode::Recover {
                 state, interrupted, ..
             } => {
-                let checkpoint: RunCheckpoint = serde_json::from_value(state)?;
+                let mut checkpoint: RunCheckpoint = serde_json::from_value(state)?;
+                read_images(&self.db, scope.tenant_id, &mut checkpoint.messages, &mut []).await?;
                 runtime.recover(checkpoint, interrupted).await?;
             }
         }

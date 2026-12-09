@@ -103,7 +103,7 @@ pub fn given(api: &TestApi) -> Vec<String> {
         .messages
         .iter()
         .map(|m| match m {
-            LlmMessage::User { content } => content.clone(),
+            LlmMessage::User { content, .. } => content.clone(),
             LlmMessage::Assistant { content, .. } => content.clone(),
             LlmMessage::ToolResults { .. } => String::from("[résultats]"),
         })

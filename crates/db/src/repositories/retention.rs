@@ -7,7 +7,8 @@
 //! (ADR-186), and what the conversations still active hold from before
 //! (ADR-256); the consumption past the platform's five years, which no
 //! company sets (ADR-197); and the request outcomes past twenty-five months
-//! (ADR-245). What each company lost is counted, never read.
+//! (ADR-245); and the files joined to no message a day after (ADR-262).
+//! What each company lost is counted, never read.
 //! The oldest places of each audit chain, five years old too, go by the
 //! process that holds the chain's key (`audit_chain.rs`, ADR-198).
 
@@ -68,6 +69,14 @@ pub struct PurgedAudit {
 /// Deletes the sessions ended thirty days ago; how many.
 pub async fn purge_ended_sessions(pool: &PgPool) -> sqlx::Result<i32> {
     sqlx::query_scalar("select system_purge_ended_sessions()")
+        .fetch_one(pool)
+        .await
+}
+
+/// Deletes the files joined and never sent, twenty-four hours after
+/// (ADR-262); how many.
+pub async fn purge_unsent_attachments(pool: &PgPool) -> sqlx::Result<i32> {
+    sqlx::query_scalar("select system_purge_unsent_attachments()")
         .fetch_one(pool)
         .await
 }

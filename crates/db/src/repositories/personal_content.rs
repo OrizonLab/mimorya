@@ -1,6 +1,7 @@
 //! What one person wrote or set the assistant to do, as the export of their
-//! own data reads it (ADR-187): their conversations, every message in them
-//! and the summary shown in place of the first ones, the messaging thread
+//! own data reads it (ADR-187): their conversations, every message in them,
+//! the files joined to each named (ADR-262), and the summary shown in place
+//! of the first ones, the messaging thread
 //! each is held in, their personal memories, their scheduled tasks,
 //! triggers and missions. A trigger's token is never read: only its hash
 //! is kept, and it is not theirs to export. Read in the person's company's
@@ -8,7 +9,9 @@
 //! with their unit is the colleague's.
 
 use chrono::{DateTime, Utc};
+use serde::Deserialize;
 use sqlx::PgConnection;
+use sqlx::types::Json;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -27,6 +30,18 @@ pub struct ExportedMessage {
     pub role: String,
     pub content: String,
     pub created_at: DateTime<Utc>,
+    /// The files joined to it, in their places (ADR-262).
+    pub attachments: Json<Vec<ExportedAttachment>>,
+}
+
+/// A file joined to a message, named: its bytes stay downloadable from its
+/// conversation (ADR-262).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportedAttachment {
+    pub file_name: String,
+    pub kind: String,
+    pub byte_size: i32,
 }
 
 /// The summary of one of the person's conversations (ADR-145).
@@ -111,7 +126,11 @@ pub async fn exported_messages(
     user_id: Uuid,
 ) -> sqlx::Result<Vec<ExportedMessage>> {
     sqlx::query_as(
-        "select m.conversation_id, m.role, m.content, m.created_at from messages m \
+        "select m.conversation_id, m.role, m.content, m.created_at, \
+         coalesce((select json_agg(json_build_object('fileName', a.file_name, 'kind', a.kind, \
+         'byteSize', a.byte_size) order by a.position) from message_attachments a \
+         where a.tenant_id = m.tenant_id and a.message_id = m.id), '[]'::json) as attachments \
+         from messages m \
          join conversations c on c.tenant_id = m.tenant_id and c.id = m.conversation_id \
          where c.owner_user_id = $1 order by m.conversation_id, m.created_at, m.id",
     )

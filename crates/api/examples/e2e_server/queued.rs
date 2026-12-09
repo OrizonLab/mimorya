@@ -116,7 +116,7 @@ impl LlmProvider for WithQueued {
 
     async fn complete(&self, request: &LlmRequest) -> Result<LlmResponse, LlmError> {
         let queued = request.messages.iter().any(
-            |message| matches!(message, LlmMessage::User { content } if content.contains(REQUEST)),
+            |message| matches!(message, LlmMessage::User { content, .. } if content.contains(REQUEST)),
         );
         if !queued {
             return self.others.complete(request).await;

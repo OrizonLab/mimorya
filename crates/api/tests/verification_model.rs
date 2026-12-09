@@ -78,7 +78,7 @@ fn judged_by(model: &ScriptedProvider) -> (usize, usize) {
 
 fn first_text(model: &ScriptedProvider) -> String {
     match &model.requests()[0].messages[0] {
-        LlmMessage::User { content } => content.clone(),
+        LlmMessage::User { content, .. } => content.clone(),
         other => format!("{other:?}"),
     }
 }
