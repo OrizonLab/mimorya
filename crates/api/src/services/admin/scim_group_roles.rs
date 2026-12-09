@@ -192,8 +192,8 @@ async fn group_of_others(
     }
     if is_group_member(tx, group_id, access.subject.user_id).await? {
         return Err(DomainError::forbidden(
-            "Vous êtes membre de ce groupe : ses rôles sont les vôtres. Un autre administrateur \
-             peut les changer.",
+            "Vous êtes membre de ce groupe : vous ne changez pas ses rôles. Un autre \
+             administrateur peut les changer.",
         )
         .into());
     }

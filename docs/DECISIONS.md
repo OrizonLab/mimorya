@@ -20106,12 +20106,13 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     plus que les rôles de ce groupe (ADR-259 : personne ne change les rôles d'un groupe
     dont il est membre) ;
   - **l'entrée d'audit de la modification les nomme** : `leftOut`, dans ses métadonnées,
-    les comptes ajoutés sans les rôles, et pourquoi, en français, dans sa raison, que
-    l'onglet « Journal d'audit » montre dans sa colonne « Détail » : une phrase par cause
-    (auteur du jeton parti, auteur lui-même, permissions qui lui manquent), celle de
-    l'auteur d'abord quand il est ajouté avec d'autres comptes qui ne les reçoivent pas
-    non plus ; ni l'une ni l'autre quand chacun les reçoit ; l'entrée reste sans le nom
-    du groupe ;
+    les comptes ajoutés sans les rôles (leur liste, quand celle d'une association,
+    `scim_group.role_given`, en donne le nombre), et pourquoi, en français, dans sa
+    raison, que l'onglet « Journal d'audit » montre dans sa colonne « Détail » : une
+    phrase par cause (auteur du jeton parti, auteur lui-même, permissions qui lui
+    manquent), celle de l'auteur d'abord quand il est ajouté avec d'autres comptes qui ne
+    les reçoivent pas non plus ; ni l'une ni l'autre quand chacun les reçoit ; l'entrée
+    reste sans le nom du groupe ;
   - **rien ne change pour qui reçoit les rôles** : les habilitations ne sont faites que
     pour les membres retenus (`add_group_members`, paramètre `given_to`), dans la même
     transaction, sous le verrou d'administration.
@@ -20133,8 +20134,10 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - un administrateur qu'un jeton met dans un groupe ne règle plus les rôles de ce groupe
     (ADR-259 : personne ne change les rôles d'un groupe dont il est membre), que ce jeton
     soit le sien ou celui d'un autre : un autre administrateur le fait. C'était déjà vrai
-    du jeton d'un autre qui pouvait l'y mettre ; ce l'est maintenant du sien, qui était
-    refusé.
+    du jeton d'un autre qui pouvait l'y mettre ; ce l'est maintenant du sien et de celui
+    d'un compte sans ce pouvoir, qui étaient refusés. N'importe quel jeton peut l'en
+    retirer. Son refus dit « vous ne changez pas ses rôles », et non plus que ces rôles
+    sont les siens, ce qui est faux d'un membre laissé de côté.
 - **Tests** :
   - `crates/api/tests/scim_group_role_tokens.rs` (PostgreSQL) : le jeton d'un gestionnaire
     des comptes met son auteur et un autre compte, en un envoi, dans un groupe qui donne
@@ -20146,5 +20149,6 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     pour raison une phrase par cause, sans le nom du groupe ;
   - `crates/core/src/administration.rs` : les raisons, auteur parti, auteur lui-même,
     permissions manquantes, et les deux quand l'auteur est ajouté avec d'autres ;
-  - `crates/api/tests/scim_groups.rs` : une modification où chacun reçoit les rôles ne
-    porte ni `leftOut` ni raison.
+  - `crates/api/tests/scim_group_role_tokens.rs` encore : un membre remis qui reçoit le
+    rôle ne porte ni `leftOut` ni raison ; `crates/api/tests/scim_groups.rs` : une
+    modification d'un groupe qui ne donne aucun rôle ne porte pas `leftOut`.
