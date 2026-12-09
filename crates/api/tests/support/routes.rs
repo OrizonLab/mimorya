@@ -203,6 +203,7 @@ pub const AUTHENTICATED_ROUTES: &[(&str, &str)] = &[
     ("POST", "/admin/scim/tokens"),
     ("DELETE", "/admin/scim/tokens/{id}"),
     ("GET", "/admin/scim/groups"),
+    ("GET", "/admin/scim/groups/{id}/members"),
     ("POST", "/admin/scim/groups/{id}/roles"),
     ("DELETE", "/admin/scim/group-roles/{id}"),
     ("GET", "/admin/usage"),

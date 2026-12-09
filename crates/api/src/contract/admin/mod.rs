@@ -126,7 +126,9 @@ pub use retention::{
     RetentionDurationView, RetentionKindName, RetentionUnitName, RetentionUpdate, RetentionView,
 };
 pub use scim::ScimTokens;
-pub use scim_groups::{GroupRoleGrant, GroupRoleView, ScimGroupView, ScimGroups};
+pub use scim_groups::{
+    GroupRoleGrant, GroupRoleView, ScimGroupMemberView, ScimGroupMembers, ScimGroupView, ScimGroups,
+};
 pub use second_factor_policy::{
     SecondFactorPolicyUpdate, SecondFactorPolicyView, SecondFactorRequirement,
 };

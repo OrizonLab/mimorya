@@ -230,6 +230,7 @@ pub fn typescript() -> String {
     declarations.add::<admin::BearerTokenCreated>();
     declarations.add::<admin::ScimTokens>();
     declarations.add::<admin::ScimGroups>();
+    declarations.add::<admin::ScimGroupMembers>();
     declarations.add::<AuditExport>();
     declarations.add::<ScimUser>();
     declarations.add::<ScimUserList>();

@@ -4,8 +4,9 @@ L'onglet « Utilisateurs » est l'annuaire des comptes de l'entreprise. Les admi
 des comptes y créent les comptes par invitation, rattachent chacun à son unité, règlent son
 niveau d'habilitation aux données, remettent un mot de passe, désactivent ou effacent un
 compte, déclarent l'absence d'un collaborateur empêché et réinitialisent un second facteur
-perdu. Les administrateurs des rôles y donnent les rôles. La même page offre les jetons
-avec lesquels le fournisseur d'identité de l'entreprise provisionne les comptes par SCIM.
+perdu. Les administrateurs des rôles y donnent les rôles, à un compte ou aux membres d'un
+groupe du fournisseur d'identité. La même page offre les jetons avec lesquels ce
+fournisseur provisionne les comptes par SCIM.
 
 ## Qui y a accès
 
@@ -13,7 +14,7 @@ avec lesquels le fournisseur d'identité de l'entreprise provisionne les comptes
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `user:read` (« Consulter l’annuaire »)                                       | L'onglet et l'annuaire : nom, fonction, unité et état de chaque compte. Le rôle « Collaborateur » la contient.                                                                                   |
 | `user:manage` (« Gérer les comptes »), sur toute l'entreprise                | Adresses et dernières connexions ; « Ajouter un collaborateur » ; profil, mot de passe ou invitation, état, attributs, absence et second facteur d'un compte ; section « Provisionnement SCIM ». |
-| `role:manage` (« Gérer les rôles et habilitations »), sur toute l'entreprise | Adresses et dernières connexions ; colonne « Habilitations » ; section « Habilitations » d'un compte.                                                                                            |
+| `role:manage` (« Gérer les rôles et habilitations »), sur toute l'entreprise | Adresses et dernières connexions ; colonne « Habilitations » ; section « Habilitations » d'un compte ; section « Groupes du fournisseur d’identité ».                                            |
 | `user:erase` (« Effacer les comptes désactivés »), sur toute l'entreprise    | Adresse des comptes désactivés et section « Effacement ».                                                                                                                                        |
 
 Le rôle « Administrateur technique » contient les quatre. Qui ne détient que `user:read`
@@ -116,7 +117,9 @@ Section « Habilitations » du panneau, avec `role:manage` sur toute l'entrepris
 
 Pour retirer une habilitation, cliquez sur la croix à droite de son libellé, puis
 confirmez « Retirer l’habilitation « … » ? ». Une habilitation datée affiche « — jusqu’au
-… ».
+… ». Une habilitation qu'un groupe donne porte son nom entre parenthèses et « — se retire
+dans « Groupes du fournisseur d’identité » » : elle n'a pas de croix (voir
+[Associer un groupe à un rôle](#associer-un-groupe-à-un-rôle)).
 
 Refus fréquents :
 
@@ -341,14 +344,11 @@ a pu être divulgué.
 - Il peut aussi envoyer les groupes de son annuaire et leurs membres, si vous l'activez
   chez lui (dans les mappages de l'approvisionnement de Microsoft Entra ID, par « Push
   Groups » dans Okta). Un groupe ne donne aucun droit tant qu'un administrateur ne lui
-  fait pas donner un rôle sur un périmètre ; ses membres tiennent alors ce rôle tant
-  qu'ils y sont, et le perdent quand le fournisseur les en retire. Vérifiez ses membres
-  chez le fournisseur avant de lui faire donner un rôle : ceux du moment qu'un jeton
-  habilité y a mis le reçoivent aussitôt. Dans la liste, un rôle donné par un groupe porte
-  le nom du groupe entre parenthèses : il ne se retire pas seul, il part avec le groupe.
-  Personne ne fait donner par un groupe des droits d'administration qu'il ne détient pas
-  lui-même, ni ne change les rôles d'un groupe dont il est membre. Un membre doit être un
-  compte que le fournisseur voit ; un compte qu'il retire quitte tous ses groupes.
+  fait pas donner un rôle sur un périmètre (voir
+  [Associer un groupe à un rôle](#associer-un-groupe-à-un-rôle)) ; ses membres tiennent
+  alors ce rôle tant qu'ils y sont, et le perdent quand le fournisseur les en retire. Un
+  membre doit être un compte que le fournisseur voit ; un compte qu'il retire quitte tous
+  ses groupes.
 - Un jeton ne remplit un groupe qui donne des rôles que si le compte qui l'a créé peut
   attribuer ces rôles (role:manage et les droits d'administration qu'ils portent, sur
   toute l'entreprise), et il n'y met jamais ce compte lui-même. Sinon le fournisseur
@@ -361,11 +361,63 @@ a pu être divulgué.
   Attribuez-le-leur vous-même, ou faites-les retirer du groupe puis remettre par le
   fournisseur avec un jeton créé par un administrateur qui détient ces droits.
 
+## Associer un groupe à un rôle
+
+Section « Groupes du fournisseur d’identité », sous le provisionnement, avec `role:manage`
+sur toute l'entreprise. Elle liste les groupes que le fournisseur d'identité a envoyés, du
+plus récent au plus ancien ; au-delà de 200, elle le dit : « Seuls les 200 groupes les plus
+récents sont montrés. ». Sans groupe : « Aucun groupe : le fournisseur d’identité n’en a
+envoyé aucun. ».
+
+Chaque groupe montre son nom, « … membre(s) » et les rôles qu'il donne : « Rôle — périmètre
+— reçu par … membre(s) sur … ». Sans rôle : « Ce groupe ne donne aucun rôle. ».
+
+### Voir les membres d'un groupe
+
+Cliquez sur « Voir les membres » (« Masquer les membres » pour refermer). Le tableau a deux
+colonnes, du dernier membre ajouté au plus ancien ; au-delà de 200, il le dit : « Seuls
+les 200 derniers membres ajoutés sont montrés. ».
+
+- « Membre » : son nom, son adresse et l'état d'un compte qui n'est pas actif.
+- « Rôles reçus par le groupe » : en vert, chaque rôle qu'il tient par le groupe ; en
+  orange, « Ne reçoit pas : … » pour un rôle que le groupe donne et qu'il ne tient pas. Le
+  jeton qui l'a mis dans le groupe ne pouvait pas le lui faire donner (voir
+  [Ce que fait le fournisseur d'identité](#ce-que-fait-le-fournisseur-didentité)).
+
+Vérifiez les membres avant de faire donner un rôle : tous ceux qu'un jeton habilité y a mis
+le reçoivent aussitôt.
+
+### Faire donner un rôle par un groupe
+
+1. Sous le groupe, choisissez le « Rôle ».
+2. Choisissez le « Périmètre » (« Toute l’entreprise » par défaut), et pour une unité,
+   l'« Unité ».
+3. Cliquez sur « Associer le rôle ».
+
+Refus fréquents :
+
+- « Ce rôle d’administration ne peut être attribué que sur toute l’entreprise ».
+- « Ce groupe donne déjà ce rôle sur ce périmètre ».
+- Un rôle qui porte des droits d'administration que vous ne détenez pas vous-même sur
+  toute l'entreprise : personne ne fait donner par un groupe plus qu'il ne détient.
+
+### Retirer un rôle à un groupe
+
+Cliquez sur « Retirer » à droite du rôle et confirmez « Ne plus donner « … » aux membres du
+groupe « … » ? … personne(s) perdent ce rôle. ». Tous ceux qui le tenaient par le groupe le
+perdent aussitôt. Un rôle qu'un groupe donne ne se retire pas d'un compte seul.
+
+### Un groupe dont vous êtes membre
+
+Il porte « Vous en êtes membre » et dit « Vous êtes membre de ce groupe : un autre
+administrateur règle ses rôles. » : il n'a ni formulaire ni bouton « Retirer ». Personne ne
+change ses propres droits.
+
 ## Bon à savoir
 
 - **Tout est tracé.** Création, invitation, changement de profil, désactivation,
-  réinitialisation, effacement, absence et jetons sont inscrits au journal d'audit, à votre
-  nom ; ce que fait le fournisseur d'identité par SCIM l'est au nom de la plateforme, avec
+  réinitialisation, effacement, absence, jetons et rôles donnés par un groupe sont
+  inscrits au journal d'audit, à votre nom ; ce que fait le fournisseur d'identité par SCIM l'est au nom de la plateforme, avec
   le jeton qu'il a utilisé. Le journal ne garde ni les liens, ni les mots de passe, ni les secrets des jetons, ni
   les valeurs des attributs.
 - **Un mot de passe provisoire vous est montré.** Vous pourriez vous en servir pour vous

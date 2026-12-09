@@ -23,6 +23,8 @@ export function RoleCard({
   const labels = new Map(catalog.map((p) => [p.permission, p]));
   // The server refuses these too; the buttons only explain why.
   const locked = role.isSystem || role.heldByYou;
+  // A group that gives it keeps it too, even with no member holding it.
+  const inUse = role.assignments > 0 || role.groups > 0;
 
   async function deleteRole() {
     if (!window.confirm(`Supprimer le rôle « ${role.name} » ?`)) return;
@@ -51,7 +53,10 @@ export function RoleCard({
         <p className="font-medium">{role.name}</p>
         {role.isSystem && <Badge>Rôle plateforme</Badge>}
         {role.heldByYou && <Badge tone="neutral">Vous le détenez</Badge>}
-        <span className="text-xs text-muted">{role.assignments} habilitation(s)</span>
+        <span className="text-xs text-muted">
+          {role.assignments} habilitation(s)
+          {role.groups > 0 && `, donné par ${role.groups} groupe(s)`}
+        </span>
         {!locked && (
           <span className="ml-auto flex gap-1">
             <Button variant="ghost" className="px-2 py-1" onClick={() => onEdit(true)}>
@@ -63,8 +68,12 @@ export function RoleCard({
               className="px-2 py-1"
               onClick={deleteRole}
               loading={remove.pending}
-              disabled={role.assignments > 0}
-              title={role.assignments > 0 ? 'Retirez d’abord ses habilitations' : undefined}
+              disabled={inUse}
+              title={
+                inUse
+                  ? 'Retirez d’abord ses habilitations et ce que ses groupes donnent'
+                  : undefined
+              }
             >
               <Trash2 className="size-3.5" aria-hidden />
               <span className="sr-only">Supprimer {role.name}</span>

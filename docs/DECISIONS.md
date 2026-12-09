@@ -20012,3 +20012,69 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     le jeton, sans le nom du groupe ;
   - `crates/api/tests/admin_absent_resources.rs` : un groupe ou une association absents
     sont tracés comme toute ressource absente (ADR-047).
+
+## ADR-260 — L'écran des groupes du fournisseur d'identité (étape 3)
+
+- **Statut** : accepté (2026-12-09) · étape 3 d'ADR-258 ; s'appuie sur ADR-259 (un groupe
+  donne un rôle), les listes coupées (ADR-238) et la charte de l'interface (ADR-229)
+- **Contexte** : depuis ADR-259, un groupe que le fournisseur d'identité envoie donne un
+  rôle sur un périmètre à ses membres, mais seulement par l'API. L'administrateur doit voir
+  qui recevra le rôle avant de l'associer, savoir qui en a été laissé de côté parce que le
+  jeton qui l'a mis dans le groupe ne pouvait pas le lui faire donner, et comprendre
+  pourquoi une habilitation n'a pas de bouton de retrait ou pourquoi un rôle ne se
+  supprime pas.
+- **Décision** :
+  - **une section « Groupes du fournisseur d’identité » dans « Utilisateurs »**, montrée à
+    qui donne les rôles sur toute l'entreprise (`role:manage`), sous le provisionnement
+    SCIM : chaque groupe, du plus récent au plus ancien (200 au plus, la coupe dite), son
+    nombre de membres et les rôles qu'il donne, chacun avec « reçu par … membre(s) sur … »,
+    un formulaire qui associe un rôle sur un périmètre (les champs du périmètre partagés
+    avec l'habilitation d'un compte, `scope-fields.tsx`) et le retrait de chaque rôle,
+    après une confirmation qui dit combien de personnes le perdent ;
+  - **les membres d'un groupe, lus à la demande** (`GET /api/admin/scim/groups/{id}/members`,
+    `role:manage` sur toute l'entreprise et `user:read`, comme l'annuaire qui montre leurs
+    noms) : les 200 derniers ajoutés, la coupe dite, chacun
+    avec son nom, son adresse, son état et les associations du groupe dont il tient le
+    rôle ; l'écran dit « Ne reçoit pas : … » pour chaque rôle du groupe qu'il ne tient pas.
+    Les membres sont relus quand les rôles du groupe changent ;
+  - **un groupe dont le lecteur est membre est seulement lu** (`includesYou`) : ni
+    formulaire ni retrait, et l'écran dit qu'un autre administrateur règle ses rôles,
+    comme le serveur l'exige déjà ;
+  - **une habilitation donnée par un groupe n'a pas de croix** : son libellé nomme déjà le
+    groupe, l'écran ajoute où elle se retire ;
+  - **un rôle dit combien de groupes le donnent** (`groups` de `RoleView`), et sa corbeille
+    reste grisée tant qu'un groupe le donne, même sans membre qui le tienne, comme le
+    serveur refuse déjà de le supprimer.
+- **Alternatives écartées** :
+  - lire les membres avec la liste des groupes : un annuaire envoie des groupes de
+    milliers de membres, et la liste des groupes deviendrait aussi lourde que tous leurs
+    membres réunis ;
+  - montrer pour chaque membre l'auteur du jeton qui l'a mis là : c'est l'information qui
+    explique un membre laissé de côté, mais elle nomme un administrateur à chaque ligne et
+    ne dit pas quoi faire ; « Ne reçoit pas : … » et le manuel le disent ;
+  - accepter, au lieu du refus SCIM, un membre qu'un jeton ne peut pas faire tenir un rôle
+    déjà associé, sans le lui donner : l'écran le montrerait désormais, mais c'est un
+    changement de la règle d'ADR-259, qui demande sa propre décision.
+- **Conséquences** :
+  - une route de lecture de plus, sans table ni colonne nouvelles ;
+  - le manuel décrit la section (« Associer un groupe à un rôle », `utilisateurs.md`) et la
+    suppression d'un rôle que des groupes donnent (`roles.md`).
+- **Tests** :
+  - `crates/api/tests/scim_group_members.rs` (PostgreSQL) : avant toute association, les
+    membres du plus récent au plus ancien, sans rôle ; associé, le membre qu'a mis le jeton
+    de l'administrateur tient le rôle, celui qu'a mis le jeton d'un gestionnaire des
+    comptes en est laissé de côté ; le rôle compte le groupe qui le donne ; un groupe dont
+    l'administrateur est membre le lui dit, pas les autres ; qui gère seulement les
+    comptes ne lit pas les membres, ni qui donne les rôles sans la permission de
+    l'annuaire, qui lit pourtant les groupes ;
+  - `crates/api/tests/scim_group_role_refusals.rs` (PostgreSQL) : sans `role:manage` sur
+    toute l'entreprise, les membres ne sont pas lus ; ceux d'un groupe inconnu ou d'une
+    autre entreprise ne sont pas là ;
+  - `apps/web/e2e/scim-groups.spec.ts` : un groupe rempli par deux jetons, son membre vu
+    avant l'association ; le rôle associé refusé au membre qu'a mis le jeton d'un
+    gestionnaire des comptes, le rôle tenu par personne disant son groupe sans se
+    supprimer ; reçu par le membre qu'ajoute ensuite le jeton de l'administrateur, relu
+    après rechargement ; l'habilitation donnée nomme le groupe sans bouton de retrait ; un
+    groupe dont l'administrateur est membre est seulement lu ; le rôle retiré,
+    l'habilitation du membre partie ; qui gère seulement les comptes voit les jetons, pas
+    les groupes.

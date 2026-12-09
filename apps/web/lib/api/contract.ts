@@ -3629,9 +3629,15 @@ export type RoleView = { id: string, key: string, name: string, description: str
  */
 isSystem: boolean, permissions: Array<string>,
 /**
- * Assignments of the role, expired ones included.
+ * Assignments of the role, expired ones and those a group gives
+ * included.
  */
-assignments: number, heldByYou: boolean, };
+assignments: number,
+/**
+ * The groups of the identity provider that give it (ADR-259): while
+ * one does, it is not deleted.
+ */
+groups: number, heldByYou: boolean, };
 
 /**
  * `GET /admin/roles`.
@@ -3832,13 +3838,39 @@ totalResults: number,
 startIndex: number, itemsPerPage: number, Resources: Array<ScimGroup>, };
 
 /**
+ * A member of a group, and the roles it holds through it.
+ */
+export type ScimGroupMemberView = { id: string, displayName: string, email: string, status: AccountStatus,
+/**
+ * The group's associations (`GroupRoleView::id`) whose role it holds:
+ * one it lacks was left out, the token that put it there could not
+ * give it.
+ */
+roles: Array<string>, };
+
+/**
+ * `GET /admin/scim/groups/{id}/members`: the members most recently put in
+ * the group, newest first.
+ */
+export type ScimGroupMembers = { members: Array<ScimGroupMemberView>,
+/**
+ * When others were left out, how many are listed at most (ADR-238).
+ */
+cutAt: number | null, };
+
+/**
  * A group, as the identity provider names it, and the roles it gives.
  */
 export type ScimGroupView = { id: string, name: string,
 /**
  * How many accounts the provider put in it.
  */
-members: number, createdAt: string, roles: Array<GroupRoleView>, };
+members: number, createdAt: string, roles: Array<GroupRoleView>,
+/**
+ * The reader is one of its members: another administrator sets its
+ * roles, as nobody changes their own rights.
+ */
+includesYou: boolean, };
 
 /**
  * `GET /admin/scim/groups`: the company's most recent groups, newest
