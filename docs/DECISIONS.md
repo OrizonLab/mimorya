@@ -20147,6 +20147,11 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     rôles du groupe ; un membre laissé de côté, retiré puis remis par ce jeton, reçoit le
     rôle ; rien n'est refusé, chaque modification nomme ceux laissés de côté et en donne
     pour raison une phrase par cause, sans le nom du groupe ;
+  - `crates/api/tests/scim_group_token_makers.rs` (PostgreSQL) : un jeton survit à son
+    auteur ; auteur désactivé, puis effacé, les comptes que le jeton met ensuite dans un
+    groupe qui donne un rôle en sont membres sans ce rôle, ceux qu'il y a mis avant le
+    gardent, et chaque modification en donne la raison (permissions manquantes, auteur
+    parti) ;
   - `crates/core/src/administration.rs` : les raisons, auteur parti, auteur lui-même,
     permissions manquantes, et les deux quand l'auteur est ajouté avec d'autres ;
   - `crates/api/tests/scim_group_role_tokens.rs` encore : un membre remis qui reçoit le
