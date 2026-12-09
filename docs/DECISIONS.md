@@ -19910,6 +19910,16 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     une erreur SCIM 403, sans rien changer à la requête ; il est tracé (`denied`) avec le
     jeton et les comptes qu'il aurait ajoutés, sans le nom du groupe. Un groupe qui ne
     donne aucun rôle reçoit qui le fournisseur veut ;
+  - **ni avant qu'un groupe donne un rôle** : chaque membre garde le compte qui a créé le
+    jeton qui l'a mis dans le groupe (`scim_group_members.added_by`, vidé quand ce compte
+    est effacé, inconnu pour un membre reçu avant). Un rôle associé plus tard à un groupe
+    n'est donné qu'aux membres qu'un jeton aurait pu y mettre à ce moment, par la même
+    règle, l'auteur relu au moment de l'association (`token_given_members`) ; les
+    autres restent membres, sans le rôle. Sinon qui gère seulement les comptes
+    remplirait un groupe, lui-même compris, avant qu'un administrateur ne lui associe un
+    rôle d'administration, et le fournisseur, qui ignore cet ajout, ne l'en retirerait
+    jamais. L'administration lit combien tiennent le rôle (`holders`) à côté des membres,
+    et l'audit de l'association combien ne l'ont pas reçu (`leftOut`) ;
   - **ce que donne un groupe part avec lui** : une habilitation donnée par un groupe ne se
     retire pas seule (409) : elle reviendrait au membre suivant ; l'annuaire de
     l'administration la montre avec le nom du groupe (`scimGroupId`). Un rôle ou une unité
@@ -19946,7 +19956,14 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     le demandent, et que les droits de l'auteur peuvent changer après le jeton ;
   - interdire aux groupes les rôles d'administration : le cas premier (« Admins IT »)
     disparaîtrait, et un rôle métier donné par le jeton d'un gestionnaire des comptes
-    resterait une élévation.
+    resterait une élévation ;
+  - exiger `role:manage` de l'auteur pour tout ajout de membre et ne jamais y mettre son
+    auteur, quel que soit le groupe : un jeton créé par un gestionnaire des comptes ne
+    remplirait plus aucun groupe, et un administrateur présent dans « Tous les salariés »
+    ferait refuser chaque envoi de ce groupe ;
+  - refuser l'association d'un groupe dont un membre a été mis par un jeton qui ne le
+    pouvait pas : l'administrateur ne retire pas un membre, et le fournisseur ignore cet
+    ajout ; le groupe ne pourrait plus jamais donner de rôle.
 - **Conséquences** :
   - une table de plus par entreprise, sous la RLS, supprimée avec elle ; deux colonnes et
     deux index partiels sur `role_assignments` ;
@@ -19958,14 +19975,18 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     ou crée le jeton. Un jeton dont l'auteur a perdu ces droits, ou dont le compte est
     effacé, ne remplit plus ces groupes : un administrateur qui les détient en crée un
     autre ;
-  - un jeton peut remplir un groupe avant qu'il ne donne de rôle : ses membres du moment
-    reçoivent le rôle par la décision de l'administrateur qui l'associe, comme d'une
-    habilitation. Celui-ci voit combien ils sont, et l'écran de l'étape 3 montrera qui ;
-    l'audit dit quel jeton a mis chacun dans le groupe.
+  - un membre qu'un jeton a mis dans un groupe sans pouvoir lui faire donner son rôle ne
+    le reçoit pas plus tard : l'administrateur le lui attribue lui-même, ou le
+    fournisseur le retire et l'y remet avec un jeton qui le peut. Les membres reçus
+    avant cette version, dont l'auteur est inconnu, ne reçoivent pas les rôles associés
+    ensuite ;
+  - une colonne de plus sur `scim_group_members`, sa clé vers le compte qui a créé le
+    jeton et son index partiel.
 - **Tests** :
   - `crates/core/src/administration.rs` : permissions d'administration d'un rôle, jokers
-    lus, celles qu'un groupe ne peut donner, et ce qu'un jeton ne peut faire tenir (auteur
-    parti, ajouté, ou sans ce qu'il faut) ;
+    lus, celles qu'un groupe ne peut donner, ce qu'un jeton ne peut faire tenir (auteur
+    parti, ajouté, ou sans ce qu'il faut), et les membres à qui une association donne
+    son rôle ;
   - `crates/api/tests/scim_group_roles.rs` (PostgreSQL) : un membre tient le rôle aussitôt,
     l'habilitation montrée avec son groupe et refusée à la révocation seule, un membre
     ajouté le tient et un membre retiré le perd, le rôle retiré au groupe ou le groupe
@@ -19984,7 +20005,10 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     gère seulement les comptes ne met personne, ni son auteur ni un autre, par patch ni
     par remplacement, dans un groupe qui donne le rôle de l'administrateur technique ; le
     jeton de l'administrateur technique n'y met pas son auteur mais y met un autre
-    compte, qui le tient ; un groupe qui ne donne rien reçoit tout le monde ; chaque refus
-    tracé avec le jeton, sans le nom du groupe ;
+    compte, qui le tient ; un groupe qui ne donne rien reçoit tout le monde, mais le rôle
+    qui lui est associé ensuite ne va qu'au membre qu'y a mis le jeton de
+    l'administrateur, ni à l'auteur du jeton du gestionnaire des comptes ni à celui que
+    ce jeton y a mis, l'administration et l'audit les comptant ; chaque refus tracé avec
+    le jeton, sans le nom du groupe ;
   - `crates/api/tests/admin_absent_resources.rs` : un groupe ou une association absents
     sont tracés comme toute ressource absente (ADR-047).

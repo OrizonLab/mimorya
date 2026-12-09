@@ -67,3 +67,16 @@ CREATE UNIQUE INDEX role_assignments_scim_group_role
 CREATE INDEX role_assignments_scim_group_member
   ON role_assignments (tenant_id, scim_group_id, user_id)
   WHERE scim_group_id IS NOT NULL;
+
+-- Who put each member in its group: the account that made the SCIM token
+-- which added it. An association gives its role only to the members a
+-- token put there with the power of its maker; unknown for a member
+-- received before, emptied when that account is erased.
+ALTER TABLE scim_group_members
+  ADD COLUMN added_by uuid,
+  ADD CONSTRAINT scim_group_members_added_by_fkey FOREIGN KEY (tenant_id, added_by)
+    REFERENCES users (tenant_id, id) ON DELETE SET NULL (added_by);
+
+-- The members an account's tokens added, found when it is erased.
+CREATE INDEX scim_group_members_added_by ON scim_group_members (tenant_id, added_by)
+  WHERE added_by IS NOT NULL;

@@ -4,8 +4,9 @@
 //! group that gives roles only if its maker could make the group give
 //! them, holding now on the whole company the right to grant roles and
 //! each administration permission they give; and never puts its maker
-//! there. A group that gives no role takes anyone. Each refusal is audited,
-//! naming the token, never the group's name.
+//! there. A group that gives no role takes anyone, but gives a role it is
+//! later associated with only to the members such a token put there. Each
+//! refusal is audited, naming the token, never the group's name.
 
 mod support;
 
@@ -112,11 +113,13 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
     assert_eq!(added.status, StatusCode::OK, "{}", added.text());
     assert!(grants_roles(&lea).await);
 
-    // A group that gives no role takes anyone, Claire's token included.
-    let readers = json!({ "displayName": "Lecteurs", "members": [] });
+    // A group that gives no role takes anyone, Claire's token included:
+    // herself and Hugo, before the group gives anything.
+    let readers = json!({ "displayName": "Lecteurs", "members": [{ "value": user::HUGO }] });
     let readers = send(&api, claire_token, Method::POST, "/Groups", &readers).await;
     assert_eq!(readers.status, StatusCode::CREATED, "{}", readers.text());
-    let readers = format!("/Groups/{}", readers.json()["id"].as_str().unwrap());
+    let readers_id = readers.json()["id"].as_str().unwrap().to_string();
+    let readers = format!("/Groups/{readers_id}");
     let added = send(
         &api,
         claire_token,
@@ -126,6 +129,48 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
     )
     .await;
     assert_eq!(added.status, StatusCode::OK, "{}", added.text());
+    let added = send(
+        &api,
+        paul_token,
+        Method::PATCH,
+        &readers,
+        &adding(user::LUCAS),
+    )
+    .await;
+    assert_eq!(added.status, StatusCode::OK, "{}", added.text());
+    // Paul then makes it give the technical administrator's role: only
+    // Lucas holds it, whom Paul's token put there. Claire and Hugo stay
+    // members, without it.
+    let given = paul
+        .post(
+            &format!("/admin/scim/groups/{readers_id}/roles"),
+            json!({ "roleId": role::TENANT_ADMIN, "scope": { "type": "tenant" } }),
+        )
+        .await;
+    assert_eq!(given.status, StatusCode::CREATED, "{}", given.text());
+    let lucas = api.sign_in(user::LUCAS).await;
+    assert!(grants_roles(&lucas).await);
+    assert!(!grants_roles(&claire).await);
+    let hugo = api.sign_in(user::HUGO).await;
+    assert!(!grants_roles(&hugo).await);
+    let listed = paul.get("/admin/scim/groups").await.json();
+    let listed = listed["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|group| group["id"] == readers_id.as_str())
+        .unwrap()
+        .clone();
+    assert_eq!(listed["members"], 3, "{listed}");
+    assert_eq!(listed["roles"][0]["holders"], 1, "{listed}");
+    let association = audit_log(&paul)
+        .await
+        .into_iter()
+        .find(|entry| {
+            entry["action"] == "scim_group.role_given" && entry["resourceId"] == readers_id
+        })
+        .unwrap();
+    assert_eq!(association["metadata"]["leftOut"], 2, "{association}");
 
     // Each refusal audited as denied, naming the token, not the group.
     let denied: Vec<Value> = audit_log(&paul)

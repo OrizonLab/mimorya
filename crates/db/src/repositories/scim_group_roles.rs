@@ -1,10 +1,11 @@
 //! The roles a group the identity provider sends through SCIM gives its
 //! members (ADR-259): a group associated with a role on a scope, and, for
 //! each member, an assignment of that role on that scope. The assignments
-//! are made with the association, for the members the group holds then,
-//! and with each member added afterwards (`add_group_members`); the keys of
-//! the schema take them away with the member's place in the group, the
-//! association, the group, the role or the unit.
+//! are made with the association, for the members the group holds then
+//! that a token put there with the power of its maker, and with each member
+//! added afterwards (`add_group_members`); the keys of the schema take them
+//! away with the member's place in the group, the association, the group,
+//! the role or the unit.
 
 use chrono::{DateTime, Utc};
 use mimorya_core::authz::AssignmentScope;
@@ -114,15 +115,28 @@ pub async fn group_role_taken(
     .await
 }
 
-/// Associates the group `group_id` with the role `role_id` on `scope`: each
-/// of its members holds the role there. The association, and how many hold
-/// the role through it.
+/// The members of the group `group_id`, each with the account whose token
+/// put it there, when known.
+pub async fn member_makers(
+    conn: &mut PgConnection,
+    group_id: Uuid,
+) -> sqlx::Result<Vec<(Uuid, Option<Uuid>)>> {
+    sqlx::query_as("select user_id, added_by from scim_group_members where group_id = $1")
+        .bind(group_id)
+        .fetch_all(conn)
+        .await
+}
+
+/// Associates the group `group_id` with the role `role_id` on `scope`: its
+/// members `holders` hold the role there. The association, and how many
+/// hold the role through it.
 pub async fn create_group_role(
     conn: &mut PgConnection,
     tenant_id: Uuid,
     group_id: Uuid,
     role_id: Uuid,
     scope: &AssignmentScope,
+    holders: &[Uuid],
 ) -> sqlx::Result<(Uuid, i64)> {
     let (scope_type, unit, descendants) = scope_columns(scope);
     sqlx::query_as(
@@ -134,7 +148,8 @@ pub async fn create_group_role(
            insert into role_assignments (tenant_id, user_id, role_id, scope_type, \
              scope_org_unit_id, include_descendants, scim_group_id, scim_group_role_id) \
            select $1, m.user_id, $3, $4, $5, $6, $2, a.id \
-           from association a cross join scim_group_members m where m.group_id = $2 \
+           from association a cross join scim_group_members m \
+           where m.group_id = $2 and m.user_id = any($7) \
            returning 1) \
          select a.id, (select count(*) from given) from association a",
     )
@@ -144,6 +159,7 @@ pub async fn create_group_role(
     .bind(scope_type)
     .bind(unit)
     .bind(descendants)
+    .bind(holders)
     .fetch_one(conn)
     .await
 }

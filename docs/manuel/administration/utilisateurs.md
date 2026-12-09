@@ -344,9 +344,8 @@ a pu être divulgué.
   fait pas donner un rôle sur un périmètre ; ses membres tiennent alors ce rôle tant
   qu'ils y sont, et le perdent quand le fournisseur les en retire. Vérifiez ses membres
   chez le fournisseur avant de lui faire donner un rôle : ceux du moment le reçoivent
-  aussitôt. Dans la liste, un rôle
-  donné par un groupe porte le nom du groupe entre parenthèses : il ne se retire pas
-  seul, il part avec le groupe. Personne ne fait donner par un groupe des droits
+  aussitôt. Dans la liste, un rôle donné par un groupe porte le nom du groupe entre
+  parenthèses : il ne se retire pas seul, il part avec le groupe. Personne ne fait donner par un groupe des droits
   d'administration qu'il ne détient pas lui-même, ni ne change les rôles d'un groupe dont
   il est membre. Un membre doit être un compte que le fournisseur voit ; un compte qu'il
   retire quitte tous ses groupes.
@@ -356,6 +355,11 @@ a pu être divulgué.
   reçoit un refus, qu'il inscrit dans son journal d'approvisionnement : créez le jeton
   avec le compte d'un administrateur qui détient ces droits, et faites attribuer à ce
   compte ses propres rôles par un autre administrateur.
+- La même règle vaut quand vous faites donner un rôle à un groupe déjà rempli : seuls
+  les membres qu'un tel jeton y a mis le reçoivent. Les autres restent membres, sans le
+  rôle : le nombre de ceux qui le tiennent est alors plus petit que celui des membres.
+  Attribuez-le-leur vous-même, ou faites-les retirer du groupe puis remettre par le
+  fournisseur avec un jeton créé par un administrateur qui détient ces droits.
 
 ## Bon à savoir
 

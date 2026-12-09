@@ -6,12 +6,18 @@
 //! members hold the role while they are in it, whoever the provider puts
 //! there: so a group gives no administration permission its administrator
 //! does not hold on the whole company, and nobody changes the roles of a
-//! group they are in, as nobody changes their own rights. Audited without
-//! the group's name, which may say something of its members.
+//! group they are in, as nobody changes their own rights. An association
+//! gives its role only to the members a token put there with the power of
+//! its maker (`token_given_members`): the others stay members, without it.
+//! Audited without the group's name, which may say something of its
+//! members.
+
+use std::collections::{BTreeMap, BTreeSet};
 
 use mimorya_core::DomainError;
 use mimorya_core::administration::{
-    administration_permissions, assignment_problem, group_grant_problem,
+    administration_permissions, assignment_problem, group_grant_problem, token_given_members,
+    token_requirements,
 };
 use mimorya_core::authz::{AssignmentScope, AuthorizationEngine};
 use mimorya_db::Database;
@@ -20,6 +26,7 @@ use mimorya_db::repositories::audit::append_audit;
 use mimorya_db::repositories::roles::get_role;
 use mimorya_db::repositories::scim_group_roles::{
     create_group_role, delete_group_role, group_role, group_role_taken, is_group_member,
+    member_makers,
 };
 use mimorya_db::repositories::scim_groups::scim_group;
 use serde_json::json;
@@ -60,15 +67,18 @@ pub async fn associate_group_role(
     if group_role_taken(&mut tx, group_id, role_id, &scope).await? {
         return Err(DomainError::conflict("Ce groupe donne déjà ce rôle sur ce périmètre").into());
     }
+    let (holders, members) = token_holders(&mut tx, &engine, group_id, &given).await?;
     let tenant_id = access.subject.tenant_id;
-    let (id, holders) = create_group_role(&mut tx, tenant_id, group_id, role_id, &scope).await?;
+    let (id, held) =
+        create_group_role(&mut tx, tenant_id, group_id, role_id, &scope, &holders).await?;
     append_audit(
         &mut tx,
         audit_entry(access, "scim_group.role_given", "scim_group", group_id).metadata(json!({
             "associationId": id,
             "role": role.key,
             "scope": scope,
-            "holders": holders,
+            "holders": held,
+            "leftOut": members - held,
         })),
     )
     .await?;
@@ -119,16 +129,55 @@ pub(super) async fn refuse_unheld(
     access: &AccessContext,
     given: &[&str],
 ) -> anyhow::Result<()> {
-    let mut held = Vec::new();
-    for permission in given {
-        if holds_company_wide(tx, engine, access.subject.user_id, permission).await? {
-            held.push(*permission);
-        }
-    }
+    let held = held_company_wide(tx, engine, access.subject.user_id, given).await?;
     match group_grant_problem(given, |p| held.contains(&p)) {
         Some(problem) => Err(DomainError::forbidden(problem).into()),
         None => Ok(()),
     }
+}
+
+/// Which of `permissions` the account `user_id` holds now on the whole
+/// company, as stored (`engine`, read under the administration lock).
+pub(crate) async fn held_company_wide<'a>(
+    tx: &mut TenantTx,
+    engine: &AuthorizationEngine,
+    user_id: Uuid,
+    permissions: &[&'a str],
+) -> anyhow::Result<Vec<&'a str>> {
+    let mut held = Vec::new();
+    for permission in permissions {
+        if holds_company_wide(tx, engine, user_id, permission).await? {
+            held.push(*permission);
+        }
+    }
+    Ok(held)
+}
+
+/// The members of the group `group_id` that a role giving the
+/// administration permissions `given` goes to: those a token put there
+/// with the power of its maker, as its maker holds now. With how many
+/// members the group holds.
+async fn token_holders(
+    tx: &mut TenantTx,
+    engine: &AuthorizationEngine,
+    group_id: Uuid,
+    given: &[&str],
+) -> anyhow::Result<(Vec<Uuid>, i64)> {
+    let members = member_makers(tx, group_id).await?;
+    let required = token_requirements(given);
+    let makers: BTreeSet<Uuid> = members.iter().filter_map(|(_, maker)| *maker).collect();
+    let mut held = BTreeMap::new();
+    for maker in makers {
+        held.insert(
+            maker,
+            held_company_wide(tx, engine, maker, &required).await?,
+        );
+    }
+    let holders = token_given_members(&members, &required, |maker, permission| {
+        held.get(&maker)
+            .is_some_and(|permissions| permissions.contains(&permission))
+    });
+    Ok((holders, i64::try_from(members.len())?))
 }
 
 /// The company's group `group_id`, refused when unknown or when the

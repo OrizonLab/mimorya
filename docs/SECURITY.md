@@ -411,8 +411,11 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   jeton ne met des comptes dans un groupe qui donne des rôles que si son auteur détient à
   ce moment, sur toute l'entreprise, `role:manage` et chaque permission d'administration
   de ces rôles, et n'y met jamais son auteur : sinon refus SCIM 403, tracé (`denied`)
-  avec le jeton. L'annuaire de l'entreprise devient une source de droits : le journal
-  d'audit dit qui a réglé chaque groupe et quand chacun y a été mis.
+  avec le jeton. Chaque membre garde l'auteur du jeton qui l'a ajouté : un rôle associé
+  plus tard à un groupe ne va qu'aux membres qu'un jeton aurait pu y mettre à ce moment,
+  par la même règle ; les autres, auteur inconnu compris, restent membres sans le rôle.
+  L'annuaire de l'entreprise devient une source de droits : le journal d'audit dit qui
+  a réglé chaque groupe et quand chacun y a été mis.
 - Limitation de débit sur la connexion :
   - **par compte** : 10 échecs par quart d'heure et par adresse e-mail, comptes
     inconnus compris (rien ne distingue un compte existant). Chaque tentative réserve

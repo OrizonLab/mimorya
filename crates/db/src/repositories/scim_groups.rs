@@ -193,19 +193,20 @@ pub async fn group_member_ids(conn: &mut PgConnection, group_id: Uuid) -> sqlx::
         .await
 }
 
-/// Makes the accounts `user_ids` members of the group `group_id`: each
-/// holds the roles the group gives (ADR-259). How many assignments that
-/// makes.
+/// Makes the accounts `user_ids` members of the group `group_id`, put
+/// there by the token of the account `added_by`: each holds the roles the
+/// group gives (ADR-259). How many assignments that makes.
 pub async fn add_group_members(
     conn: &mut PgConnection,
     tenant_id: Uuid,
     group_id: Uuid,
     user_ids: &[Uuid],
+    added_by: Option<Uuid>,
 ) -> sqlx::Result<i64> {
     sqlx::query_scalar(
         "with added as ( \
-           insert into scim_group_members (tenant_id, group_id, user_id) \
-           select $1, $2, unnest($3::uuid[]) on conflict do nothing returning user_id), \
+           insert into scim_group_members (tenant_id, group_id, user_id, added_by) \
+           select $1, $2, unnest($3::uuid[]), $4 on conflict do nothing returning user_id), \
          given as ( \
            insert into role_assignments (tenant_id, user_id, role_id, scope_type, \
              scope_org_unit_id, include_descendants, scim_group_id, scim_group_role_id) \
@@ -218,6 +219,7 @@ pub async fn add_group_members(
     .bind(tenant_id)
     .bind(group_id)
     .bind(user_ids)
+    .bind(added_by)
     .fetch_one(conn)
     .await
 }

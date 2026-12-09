@@ -171,6 +171,7 @@ pub use retention::{
     set_company_retention,
 };
 pub use roles::{RoleChanges, RoleInput, create_role, delete_role, update_role};
+pub(crate) use scim_group_roles::held_company_wide;
 pub use scim_group_roles::{associate_group_role, dissociate_group_role};
 pub use second_factor_policy::{company_second_factor_policy, set_company_second_factor_policy};
 pub use second_factor_reset::reset_second_factor;

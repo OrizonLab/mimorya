@@ -27,7 +27,7 @@ use uuid::Uuid;
 
 use super::caller::{ScimCaller, open, refuse};
 use super::changes::refused;
-use super::group_grants::refused_members;
+use super::group_grants::{maker_of, refused_members};
 use super::groups::{all_seen, audited, shown};
 use crate::contract::{ScimGroup, scim_group_fields, scim_operations};
 use crate::http::scim::{ScimError, ScimResult};
@@ -123,7 +123,8 @@ async fn change(
     if !all_seen(&mut tx, &added).await? {
         return refuse(tx, ScimError::invalid_value(UNKNOWN_MEMBER)).await;
     }
-    if let Some(problem) = refused_members(&mut tx, &caller, row.id, &added).await? {
+    let maker = maker_of(&mut tx, &caller).await?;
+    if let Some(problem) = refused_members(&mut tx, &caller, maker, row.id, &added).await? {
         return refuse(tx, problem).await;
     }
     let mut changed = changed(&row, &changes);
@@ -148,7 +149,7 @@ async fn change(
     )
     .await?;
     let taken = given_assignments(&mut tx, row.id, &removed).await?;
-    let given = add_group_members(&mut tx, caller.tenant_id, row.id, &added).await?;
+    let given = add_group_members(&mut tx, caller.tenant_id, row.id, &added, maker).await?;
     remove_group_members(&mut tx, row.id, &removed).await?;
     let details = json!({
         "changed": changed,

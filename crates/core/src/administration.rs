@@ -82,6 +82,28 @@ pub fn token_requirements<'a>(given: &[&'a str]) -> Vec<&'a str> {
 /// The permission that grants roles, and makes a group give them.
 const GRANT_ROLES: &str = "role:manage";
 
+/// The members, among `members`, that a group associated with a role
+/// gives it to (ADR-259): those a token put there with the power of its
+/// maker, by the rule of an addition (`token_member_problem`). Each member
+/// comes with the maker of the token that added it (`None` when unknown:
+/// received before it was kept, or its maker's account gone);
+/// `held(maker, permission)` says what each maker holds on the whole
+/// company now. The others stay members, without the role.
+pub fn token_given_members(
+    members: &[(Uuid, Option<Uuid>)],
+    required: &[&str],
+    held: impl Fn(Uuid, &str) -> bool,
+) -> Vec<Uuid> {
+    members
+        .iter()
+        .filter(|(member, maker)| {
+            let held = |p: &str| maker.is_some_and(|maker| held(maker, p));
+            token_member_problem(*maker, &[*member], required, held).is_none()
+        })
+        .map(|(member, _)| *member)
+        .collect()
+}
+
 /// Why a SCIM token may not put the accounts `added` in a group that gives
 /// roles (ADR-259), in French; `None` when it may. A token is its maker's
 /// (`maker`, `None` once their account is gone), and whoever holds it acts
@@ -256,6 +278,27 @@ mod tests {
         let missing =
             token_member_problem(Some(maker), &[other], &required, roles_only).expect("refused");
         assert!(missing.contains("(audit:read)"), "{missing}");
+    }
+
+    #[test]
+    fn a_group_gives_its_role_to_the_members_a_token_could_put_there() {
+        let (admin, manager, unknown) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        let (lea, marc, claire) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        let members = [
+            (lea, Some(admin)),
+            (marc, Some(manager)),
+            (unknown, None),
+            (admin, Some(admin)),
+            (claire, Some(manager)),
+        ];
+        let required = token_requirements(&["audit:read"]);
+        // The administrator holds it all, the account manager user:manage.
+        let held = |maker: Uuid, p: &str| maker == admin || p == "user:manage";
+        assert_eq!(token_given_members(&members, &required, held), [lea]);
+        assert_eq!(
+            token_given_members(&members, &required, |_, _| true),
+            [lea, marc, claire]
+        );
     }
 
     #[test]
