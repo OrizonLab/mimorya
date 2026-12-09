@@ -13,7 +13,7 @@ use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, unit, user};
 use serde_json::{Value, json};
 use support::accounts::{INVITED_PASSWORD, accept};
-use support::scim::{made, patch_of, send};
+use support::scim::{adding, made, patch_of, send};
 use support::{TestApi, TestResponse, companies};
 use uuid::Uuid;
 
@@ -209,8 +209,7 @@ async fn nobody_changes_the_roles_of_a_group_they_are_in() {
     let association = given.json()["id"].as_str().unwrap().to_string();
 
     // Paul in the group: its roles are his.
-    let add =
-        patch_of(json!([{ "op": "add", "path": "members", "value": [{ "value": user::PAUL }] }]));
+    let add = adding(user::PAUL);
     let added = send(&api, token, Method::PATCH, &format!("/Groups/{id}"), &add).await;
     assert_eq!(added.status, StatusCode::OK, "{}", added.text());
     let refused = paul.post(&roles, company_wide(role::DIRECTOR)).await;

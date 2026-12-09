@@ -10,6 +10,8 @@
 //   it. A group Paul is in is only read, its roles set by another
 //   administrator. Paul withdraws the association: Léa's habilitation goes
 //   with it. Hugo sees the SCIM tokens, not the groups.
+// - A group's members, whole, say nothing of a cut; cut to the most recent,
+//   as the API says it (ADR-238), they say so.
 // Every group and token a test makes carries `MARK`, removed even when it
 // fails, groups first (what they give keeps their role); the account a test
 // makes keeps no role and is erased (`support/accounts.ts`). The rules
@@ -19,6 +21,7 @@ import type {
   BearerTokenCreated,
   Directory,
   NewBearerToken,
+  ScimGroupMembers,
   ScimGroups,
   ScimTokens,
 } from '../lib/api/contract';
@@ -270,4 +273,45 @@ test('a group gives a role to the members a token could give it to', async ({
   await expect(hugo.getByRole('heading', { name: SECTION })).toHaveCount(0);
   expect((await hugo.request.get(GROUPS)).status()).toBe(403);
   await noError(hugo);
+});
+
+test('a group cut to its most recent members says so', async ({ page }) => {
+  await openAdmin(page, TAB);
+  made.paul = page;
+  const directory = (await (await page.request.get('/api/admin/users')).json()) as Directory;
+  const lea = directory.users.find((u) => u.email === LEA)?.id ?? '';
+  const token = await makeToken(page, `Entra ${MARK}`);
+  const created = await page.request.post(
+    `${SCIM}/Groups`,
+    asProvider(token, {
+      schemas: [GROUP_SCHEMA],
+      displayName: GROUP,
+      members: [{ value: lea }],
+    }),
+  );
+  expect(created.status()).toBe(201);
+  const groupId = ((await created.json()) as { id: string }).id;
+  const cutNote = 'Seuls les 200 derniers membres ajoutés sont montrés.';
+
+  // Whole: nothing said of a cut.
+  await openTab(page);
+  const card = groupCard(page, GROUP);
+  await card.getByRole('button', { name: 'Voir les membres' }).click();
+  await expect(memberRow(card, LEA)).toBeVisible();
+  await expect(card.getByRole('note').filter({ hasText: 'derniers membres' })).toHaveCount(0);
+
+  // Cut, as the API says it: the note says older members are left out.
+  await page.route(
+    (url) => url.pathname === `${GROUPS}/${groupId}/members`,
+    async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as ScimGroupMembers;
+      await route.fulfill({ response, json: { ...body, cutAt: 200 } satisfies ScimGroupMembers });
+    },
+  );
+  await openTab(page);
+  await card.getByRole('button', { name: 'Voir les membres' }).click();
+  await expect(memberRow(card, LEA)).toBeVisible();
+  await expect(card.getByRole('note').filter({ hasText: cutNote })).toBeVisible();
+  await noError(page);
 });
