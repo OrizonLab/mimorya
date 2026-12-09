@@ -12,28 +12,19 @@ use mimorya_core::demo::{role, user};
 use serde_json::{Value, json};
 use support::accounts::{activate, create_account};
 use support::audit_exports::audit_log;
-use support::scim::{made, patch_of, send};
+use support::scim::{adding, group_listed, made, send};
 use support::{Client, TestApi};
 use uuid::Uuid;
-
-/// The operation that adds the account `member` to a group.
-fn adding(member: Uuid) -> Value {
-    patch_of(json!([{ "op": "add", "path": "members", "value": [{ "value": member }] }]))
-}
 
 /// How many members the group `id` holds, and how many of them hold its
 /// role, as `GET /admin/scim/groups` lists them to `session`.
 async fn counts(session: &Client<'_>, id: &str) -> (i64, i64) {
-    let groups = session.get("/admin/scim/groups").await.json();
-    let group = groups["groups"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|group| group["id"] == id)
-        .cloned()
-        .unwrap();
-    let holders = group["roles"][0]["holders"].as_i64().unwrap();
-    (group["members"].as_i64().unwrap(), holders)
+    let group = group_listed(session, id).await;
+    let holders = group["roles"][0]["holders"].as_i64();
+    (
+        group["members"].as_i64().unwrap(),
+        holders.expect("its role"),
+    )
 }
 
 #[tokio::test]
@@ -119,8 +110,14 @@ async fn a_token_gives_no_role_once_its_maker_is_gone() {
         assert_eq!(entry["metadata"]["leftOut"], json!([member]), "{entry}");
         entry["reason"].as_str().unwrap_or_default().to_string()
     };
+    const LACKING: &str = "ne détient pas sur toute l’entreprise";
+    const GONE: &str = "n’existe plus";
     let disabled = left_out(user::HUGO);
-    assert!(disabled.contains("(role:manage)"), "{disabled}");
+    assert!(
+        disabled.contains(LACKING) && disabled.contains("(role:manage)"),
+        "{disabled}"
+    );
+    assert!(!disabled.contains(GONE), "{disabled}");
     let gone = left_out(user::LUCAS);
-    assert!(gone.contains("n’existe plus"), "{gone}");
+    assert!(gone.contains(GONE) && !gone.contains(LACKING), "{gone}");
 }

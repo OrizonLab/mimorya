@@ -14,7 +14,7 @@ use mimorya_core::demo::{role, unit, user};
 use serde_json::{Value, json};
 use support::accounts::{create_account, directory_entry, permissions};
 use support::audit_exports::audit_log;
-use support::scim::{create, entra_user, made, patch_of, scim_as, send};
+use support::scim::{create, entra_user, group_listed, made, patch_of, scim_as, send};
 use support::{Client, TestApi};
 
 /// The knowledge manager's role on the south team and its sub-units.
@@ -29,19 +29,6 @@ fn knowledge_on_south() -> Value {
 async fn writes_memory(session: &Client<'_>) -> bool {
     let me = session.get("/auth/me").await.json();
     permissions(&me).contains(&"memory:write".to_string())
-}
-
-/// The administration's view of the group `id`.
-async fn listed(paul: &Client<'_>, id: &str) -> Value {
-    let groups = paul.get("/admin/scim/groups").await;
-    assert_eq!(groups.status, StatusCode::OK, "{}", groups.text());
-    groups.json()["groups"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|group| group["id"] == id)
-        .cloned()
-        .unwrap_or_else(|| panic!("group {id} listed"))
 }
 
 /// The last audit entry `action` of the group `id`.
@@ -77,7 +64,7 @@ async fn a_group_gives_its_members_a_role_while_they_are_in_it() {
     );
     let id = made_group.json()["id"].as_str().unwrap().to_string();
     let path = format!("/Groups/{id}");
-    let shown = listed(&paul, &id).await;
+    let shown = group_listed(&paul, &id).await;
     assert_eq!(shown["name"], "Référents connaissances");
     assert_eq!(shown["members"], 1);
     assert_eq!(shown["roles"], json!([]));
@@ -95,7 +82,7 @@ async fn a_group_gives_its_members_a_role_while_they_are_in_it() {
     assert_eq!(audited["metadata"]["role"], "knowledge_manager");
     assert_eq!(audited["metadata"]["holders"], 1);
     assert!(!audited.to_string().contains("Référents"), "{audited}");
-    let shown = listed(&paul, &id).await;
+    let shown = group_listed(&paul, &id).await;
     assert_eq!(shown["roles"][0]["id"], association);
     assert_eq!(shown["roles"][0]["roleId"], json!(role::KNOWLEDGE_MANAGER));
     assert_eq!(shown["roles"][0]["holders"], 1);
@@ -136,7 +123,7 @@ async fn a_group_gives_its_members_a_role_while_they_are_in_it() {
     let audited = last_entry(&paul, "scim_group.updated", &id).await;
     assert_eq!(audited["metadata"]["assignmentsGiven"], 1);
     assert_eq!(audited["metadata"]["assignmentsTaken"], 1);
-    assert_eq!(listed(&paul, &id).await["roles"][0]["holders"], 1);
+    assert_eq!(group_listed(&paul, &id).await["roles"][0]["holders"], 1);
 
     // Withdrawn from the group: nobody holds it through it.
     let withdrawn = paul
@@ -147,7 +134,7 @@ async fn a_group_gives_its_members_a_role_while_they_are_in_it() {
     let audited = last_entry(&paul, "scim_group.role_withdrawn", &id).await;
     assert_eq!(audited["metadata"]["associationId"], association);
     assert_eq!(audited["metadata"]["holders"], 1);
-    assert_eq!(listed(&paul, &id).await["roles"], json!([]));
+    assert_eq!(group_listed(&paul, &id).await["roles"], json!([]));
     let again = paul
         .delete(&format!("/admin/scim/group-roles/{association}"))
         .await;
@@ -217,7 +204,7 @@ async fn an_account_the_provider_removes_loses_what_its_groups_give() {
     let audited = last_entry(&paul, "user.disabled", &account).await;
     assert_eq!(audited["metadata"]["groupsLeft"], 1);
     assert_eq!(audited["metadata"]["assignmentsTaken"], 1);
-    let shown = listed(&paul, &id).await;
+    let shown = group_listed(&paul, &id).await;
     assert_eq!(shown["members"], 0);
     assert_eq!(shown["roles"][0]["holders"], 0);
 

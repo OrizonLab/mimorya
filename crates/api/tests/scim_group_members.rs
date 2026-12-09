@@ -14,24 +14,8 @@ use mimorya_core::demo::{role, user};
 use serde_json::{Value, json};
 use support::TestApi;
 use support::accounts::assignment_of;
-use support::scim::{made, patch_of, send};
+use support::scim::{adding, group_listed, made, send};
 use uuid::Uuid;
-
-/// The operation that adds the account `member` to a group.
-fn adding(member: Uuid) -> Value {
-    patch_of(json!([{ "op": "add", "path": "members", "value": [{ "value": member }] }]))
-}
-
-/// The group `id` as `groups` (`GET /admin/scim/groups`) lists it.
-fn group_in(groups: &Value, id: &str) -> Value {
-    groups["groups"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|group| group["id"] == id)
-        .cloned()
-        .unwrap_or_else(|| panic!("{id} listed: {groups}"))
-}
 
 #[tokio::test]
 #[ignore = "requires PostgreSQL"]
@@ -114,7 +98,7 @@ async fn an_administrator_reads_a_group_s_members_and_what_each_holds() {
     };
     assert_eq!(roles_of(user::LUCAS), json!([association]), "{read}");
     assert_eq!(roles_of(user::HUGO), json!([]), "{read}");
-    let shown = group_in(&paul.get("/admin/scim/groups").await.json(), &id);
+    let shown = group_listed(&paul, &id).await;
     assert_eq!(shown["members"], 2, "{shown}");
     assert_eq!(shown["roles"][0]["holders"], 1, "{shown}");
     assert_eq!(shown["includesYou"], false, "{shown}");
@@ -135,9 +119,9 @@ async fn an_administrator_reads_a_group_s_members_and_what_each_holds() {
     let created = send(&api, paul_token, Method::POST, "/Groups", &direction).await;
     assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
     let direction = created.json()["id"].as_str().unwrap().to_string();
-    let shown = group_in(&paul.get("/admin/scim/groups").await.json(), &direction);
+    let shown = group_listed(&paul, &direction).await;
     assert_eq!(shown["includesYou"], true, "{shown}");
-    let shown = group_in(&paul.get("/admin/scim/groups").await.json(), &id);
+    let shown = group_listed(&paul, &id).await;
     assert_eq!(shown["includesYou"], false, "{shown}");
 
     // Read by who grants roles company-wide only; Claire does not.

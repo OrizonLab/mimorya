@@ -5,6 +5,7 @@
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use serde_json::{Value, json};
+use uuid::Uuid;
 
 use super::{Client, TestApi, TestResponse};
 
@@ -92,6 +93,25 @@ pub async fn send(
         Some((SCIM_JSON, body.to_string())),
     )
     .await
+}
+
+/// The patch that adds the account `member` to a group.
+pub fn adding(member: Uuid) -> Value {
+    patch_of(json!([{ "op": "add", "path": "members", "value": [{ "value": member }] }]))
+}
+
+/// The group `id` as `GET /admin/scim/groups` lists it to `session`.
+pub async fn group_listed(session: &Client<'_>, id: &str) -> Value {
+    let listed = session.get("/admin/scim/groups").await;
+    assert_eq!(listed.status, StatusCode::OK, "{}", listed.text());
+    let groups = listed.json();
+    groups["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|group| group["id"] == id)
+        .cloned()
+        .unwrap_or_else(|| panic!("{id} listed: {groups}"))
 }
 
 /// A patch of `operations`, as Entra ID sends it.
