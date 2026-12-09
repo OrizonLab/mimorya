@@ -349,12 +349,16 @@ a pu être divulgué.
   alors ce rôle tant qu'ils y sont, et le perdent quand le fournisseur les en retire. Un
   membre doit être un compte que le fournisseur voit ; un compte qu'il retire quitte tous
   ses groupes.
-- Un jeton ne remplit un groupe qui donne des rôles que si le compte qui l'a créé peut
-  attribuer ces rôles (role:manage et les droits d'administration qu'ils portent, sur
-  toute l'entreprise), et il n'y met jamais ce compte lui-même. Sinon le fournisseur
-  reçoit un refus, qu'il inscrit dans son journal d'approvisionnement : créez le jeton
-  avec le compte d'un administrateur qui détient ces droits, et faites attribuer à ce
-  compte ses propres rôles par un autre administrateur.
+- Les comptes qu'un jeton met dans un groupe qui donne des rôles ne les reçoivent que si
+  le compte qui a créé le jeton peut attribuer ces rôles (role:manage et les droits
+  d'administration qu'ils portent, sur toute l'entreprise), et ce compte ne les reçoit
+  jamais par son propre jeton. Les autres sont membres sans ces rôles : le fournisseur
+  n'est pas refusé, la section des groupes dit « Ne reçoit pas : … » pour eux et le
+  journal d'audit dit pourquoi, dans la colonne « Détail » de la modification du groupe.
+  Créez le jeton avec le compte d'un administrateur qui détient ces droits, et faites
+  attribuer à ce compte ses propres rôles par un autre administrateur. Un administrateur
+  qu'un jeton met dans un groupe, le sien ou celui d'un autre, ne règle plus les rôles de
+  ce groupe : un autre administrateur le fait.
 - La même règle vaut quand vous faites donner un rôle à un groupe déjà rempli : seuls
   les membres qu'un tel jeton y a mis le reçoivent. Les autres restent membres, sans le
   rôle : le nombre de ceux qui le tiennent est alors plus petit que celui des membres.

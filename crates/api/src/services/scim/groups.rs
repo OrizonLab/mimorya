@@ -146,7 +146,9 @@ pub async fn add_scim_group(
         return refuse(tx, refused).await;
     };
     let maker = maker_of(&mut tx, &caller).await?;
-    add_group_members(&mut tx, caller.tenant_id, group_id, &new.members, maker).await?;
+    // A new group gives no role yet: nobody receives one through it.
+    let members = &new.members;
+    add_group_members(&mut tx, caller.tenant_id, group_id, members, &[], maker).await?;
     let details = json!({ "added": new.members });
     append_audit(
         &mut tx,

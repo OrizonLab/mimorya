@@ -5,10 +5,12 @@
 //! removes or replaces its members in the order of the operations; an
 //! account added must be one SCIM sees, an account removed need not. A
 //! deletion (`DELETE`) deletes the group and its members. A member added
-//! holds the roles the group gives, a member removed loses them (ADR-259).
-//! Each change is audited by the platform (`system`), naming the token,
-//! the accounts added and removed, and how many assignments of roles that
-//! gave and took away.
+//! holds the roles the group gives when the token may make it hold them,
+//! and is a member without them otherwise, never refused (ADR-259,
+//! ADR-261); a member removed loses them. Each change is audited by the
+//! platform (`system`), naming the token, the accounts added and removed,
+//! those left out of the roles and why, and how many assignments of roles
+//! that gave and took away.
 
 use std::collections::BTreeSet;
 
@@ -27,7 +29,7 @@ use uuid::Uuid;
 
 use super::caller::{ScimCaller, open, refuse};
 use super::changes::refused;
-use super::group_grants::{maker_of, refused_members};
+use super::group_grants::{added_members, maker_of};
 use super::groups::{all_seen, audited, shown};
 use crate::contract::{ScimGroup, scim_group_fields, scim_operations};
 use crate::http::scim::{ScimError, ScimResult};
@@ -124,9 +126,7 @@ async fn change(
         return refuse(tx, ScimError::invalid_value(UNKNOWN_MEMBER)).await;
     }
     let maker = maker_of(&mut tx, &caller).await?;
-    if let Some(problem) = refused_members(&mut tx, &caller, maker, row.id, &added).await? {
-        return refuse(tx, problem).await;
-    }
+    let receiving = added_members(&mut tx, maker, row.id, &added).await?;
     let mut changed = changed(&row, &changes);
     if !added.is_empty() || !removed.is_empty() {
         changed.push("members");
@@ -149,20 +149,26 @@ async fn change(
     )
     .await?;
     let taken = given_assignments(&mut tx, row.id, &removed).await?;
-    let given = add_group_members(&mut tx, caller.tenant_id, row.id, &added, maker).await?;
+    let given_to = &receiving.given;
+    let given =
+        add_group_members(&mut tx, caller.tenant_id, row.id, &added, given_to, maker).await?;
     remove_group_members(&mut tx, row.id, &removed).await?;
-    let details = json!({
+    let mut details = json!({
         "changed": changed,
         "added": added,
         "removed": removed,
         "assignmentsGiven": given,
         "assignmentsTaken": taken,
     });
-    append_audit(
-        &mut tx,
-        audited(&caller, "scim_group.updated", row.id, details),
-    )
-    .await?;
+    if !receiving.left_out.is_empty() {
+        details["leftOut"] = json!(receiving.left_out);
+    }
+    let mut entry = audited(&caller, "scim_group.updated", row.id, details);
+    // Why some are left out, where the audit tab shows it.
+    if let Some(reason) = receiving.reason {
+        entry = entry.reason(reason);
+    }
+    append_audit(&mut tx, entry).await?;
     let row = scim_group(&mut tx, row.id)
         .await?
         .ok_or_else(|| anyhow::anyhow!("group changed but not read back"))?;

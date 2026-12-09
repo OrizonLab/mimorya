@@ -186,8 +186,8 @@ async fn only_who_holds_it_makes_a_group_give_a_role() {
 async fn nobody_changes_the_roles_of_a_group_they_are_in() {
     let api = TestApi::start().await;
     let paul = api.sign_in(user::PAUL).await;
-    // The token is Claire's, another technical administrator: a token never
-    // puts its own maker in a group that gives roles (`scim_group_role_tokens.rs`).
+    // The token is Claire's, another technical administrator: Paul's own
+    // would put him there without the role (`scim_group_role_tokens.rs`).
     let admin = paul
         .post(
             &format!("/admin/users/{}/assignments", user::CLAIRE),

@@ -194,13 +194,15 @@ pub async fn group_member_ids(conn: &mut PgConnection, group_id: Uuid) -> sqlx::
 }
 
 /// Makes the accounts `user_ids` members of the group `group_id`, put
-/// there by the token of the account `added_by`: each holds the roles the
-/// group gives (ADR-259). How many assignments that makes.
+/// there by the token of the account `added_by`: those among `given_to`
+/// hold the roles the group gives, the others none (ADR-259, ADR-261). How
+/// many assignments that makes.
 pub async fn add_group_members(
     conn: &mut PgConnection,
     tenant_id: Uuid,
     group_id: Uuid,
     user_ids: &[Uuid],
+    given_to: &[Uuid],
     added_by: Option<Uuid>,
 ) -> sqlx::Result<i64> {
     sqlx::query_scalar(
@@ -212,7 +214,8 @@ pub async fn add_group_members(
              scope_org_unit_id, include_descendants, scim_group_id, scim_group_role_id) \
            select $1, d.user_id, a.role_id, a.scope_type, a.scope_org_unit_id, \
              a.include_descendants, a.group_id, a.id \
-           from added d cross join scim_group_roles a where a.group_id = $2 \
+           from added d cross join scim_group_roles a \
+           where a.group_id = $2 and d.user_id = any($5::uuid[]) \
            returning 1) \
          select count(*) from given",
     )
@@ -220,6 +223,7 @@ pub async fn add_group_members(
     .bind(group_id)
     .bind(user_ids)
     .bind(added_by)
+    .bind(given_to)
     .fetch_one(conn)
     .await
 }

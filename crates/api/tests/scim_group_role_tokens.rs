@@ -1,21 +1,25 @@
-//! What a SCIM token gives through the groups it fills (ADR-259): whoever
-//! holds a token acts as the identity provider, and a token is made by
-//! whoever manages the company's accounts. So a token puts accounts in a
-//! group that gives roles only if its maker could make the group give
-//! them, holding now on the whole company the right to grant roles and
-//! each administration permission they give; and never puts its maker
-//! there. A group that gives no role takes anyone, but gives a role it is
-//! later associated with only to the members such a token put there. Each
-//! refusal is audited, naming the token, never the group's name.
+//! What a SCIM token gives through the groups it fills (ADR-259, ADR-261):
+//! whoever holds a token acts as the identity provider, and a token is made
+//! by whoever manages the company's accounts. So the accounts a token puts
+//! in a group that gives roles receive them only if its maker could make
+//! the group give them, holding now on the whole company the right to grant
+//! roles and each administration permission they give, and never its maker
+//! through their own token; the others are members all the same, without
+//! the roles, and the provider is never refused. A group that gives no role
+//! gives a role it is later associated with only to the members such a
+//! token put there. Each update names those left out, and why as its
+//! reason, one per cause, never the group's name.
 
 mod support;
+
+use std::collections::BTreeSet;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, user};
 use serde_json::{Value, json};
 use support::audit_exports::audit_log;
-use support::scim::{made, patch_of, refusal, send};
-use support::{Client, TestApi, TestResponse};
+use support::scim::{made, patch_of, send};
+use support::{Client, TestApi};
 use uuid::Uuid;
 
 /// The operation that adds the account `member` to a group.
@@ -23,13 +27,41 @@ fn adding(member: Uuid) -> Value {
     patch_of(json!([{ "op": "add", "path": "members", "value": [{ "value": member }] }]))
 }
 
-/// The refusal's detail, after checking it is SCIM's 403.
-fn forbidden(response: &TestResponse) -> String {
-    assert_eq!(refusal(response), (StatusCode::FORBIDDEN, Value::Null));
-    response.json()["detail"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string()
+/// The operation that adds the accounts `members` to a group at once.
+fn adding_all(members: &[Uuid]) -> Value {
+    let value: Vec<Value> = members.iter().map(|m| json!({ "value": m })).collect();
+    patch_of(json!([{ "op": "add", "path": "members", "value": value }]))
+}
+
+/// The accounts an audit entry's `key` lists, in any order.
+fn accounts_in(entry: &Value, key: &str) -> BTreeSet<String> {
+    entry["metadata"][key]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|id| id.as_str().map(str::to_string))
+        .collect()
+}
+
+/// The accounts `ids`, as an audit entry lists them.
+fn listed_ids(ids: &[Uuid]) -> BTreeSet<String> {
+    ids.iter().map(Uuid::to_string).collect()
+}
+
+/// The operation that takes the account `member` out of a group.
+fn removing(member: Uuid) -> Value {
+    patch_of(json!([{ "op": "remove", "path": "members", "value": [{ "value": member }] }]))
+}
+
+/// The group `id` as `GET /admin/scim/groups` lists it to `session`.
+async fn listed(session: &Client<'_>, id: &str) -> Value {
+    session.get("/admin/scim/groups").await.json()["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|group| group["id"] == id)
+        .cloned()
+        .unwrap()
 }
 
 /// Whether `session`'s account may grant roles now.
@@ -79,39 +111,65 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
         .await;
     assert_eq!(given.status, StatusCode::CREATED, "{}", given.text());
 
-    // Claire's token puts nobody there: not herself, nor anyone else, for
-    // she may not make the group give its role.
-    for (member, said) in [
-        (user::CLAIRE, "personne ne change ses propres droits"),
-        (user::LEA, "(role:manage, "),
-    ] {
-        let refused = send(&api, claire_token, Method::PATCH, &path, &adding(member)).await;
-        let detail = forbidden(&refused);
-        assert!(detail.contains(said), "{detail}");
-    }
+    // Claire's token puts herself and Léa there in one request, then
+    // replaces the members with Hugo in too: each is a member, without the
+    // role, for she may not make the group give it.
+    let added = send(
+        &api,
+        claire_token,
+        Method::PATCH,
+        &path,
+        &adding_all(&[user::CLAIRE, user::LEA]),
+    )
+    .await;
+    assert_eq!(added.status, StatusCode::OK, "{}", added.text());
+    let replaced = json!({
+        "displayName": "Admins IT",
+        "members": [
+            { "value": user::MARC },
+            { "value": user::CLAIRE },
+            { "value": user::LEA },
+            { "value": user::HUGO },
+        ],
+    });
+    let replaced = send(&api, claire_token, Method::PUT, &path, &replaced).await;
+    assert_eq!(replaced.status, StatusCode::OK, "{}", replaced.text());
+    assert_eq!(replaced.json()["members"].as_array().unwrap().len(), 4);
     assert!(!grants_roles(&claire).await);
     let lea = api.sign_in(user::LEA).await;
     assert!(!grants_roles(&lea).await);
-    // Not by replacing the members either.
-    let replaced = json!({
-        "displayName": "Admins IT",
-        "members": [{ "value": user::MARC }, { "value": user::CLAIRE }],
-    });
-    let refused = send(&api, claire_token, Method::PUT, &path, &replaced).await;
-    forbidden(&refused);
-    assert!(!grants_roles(&claire).await);
+    let hugo = api.sign_in(user::HUGO).await;
+    assert!(!grants_roles(&hugo).await);
+    assert_eq!(listed(&paul, &id).await["roles"][0]["holders"], 1);
 
-    // Paul's token does not put Paul there, though he holds it all.
-    let refused = send(&api, paul_token, Method::PATCH, &path, &adding(user::PAUL)).await;
-    let detail = forbidden(&refused);
-    assert!(
-        detail.contains("personne ne change ses propres droits"),
-        "{detail}"
-    );
-    // It puts Léa there: she holds what Paul may make a group give.
+    // Paul's token puts Paul and Emma there in one request: Emma holds the
+    // role, Paul not through it: he holds it already, and now only reads
+    // the group's roles.
+    let emma = api.sign_in(user::EMMA).await;
+    assert!(!grants_roles(&emma).await);
+    let added = send(
+        &api,
+        paul_token,
+        Method::PATCH,
+        &path,
+        &adding_all(&[user::PAUL, user::EMMA]),
+    )
+    .await;
+    assert_eq!(added.status, StatusCode::OK, "{}", added.text());
+    assert!(grants_roles(&emma).await);
+    let shown = listed(&paul, &id).await;
+    assert_eq!(shown["members"], 6, "{shown}");
+    assert_eq!(shown["roles"][0]["holders"], 2, "{shown}");
+    assert_eq!(shown["includesYou"], true, "{shown}");
+
+    // Taken out and put back by Paul's token, Léa holds what Paul may make
+    // a group give.
+    let removed = send(&api, paul_token, Method::PATCH, &path, &removing(user::LEA)).await;
+    assert_eq!(removed.status, StatusCode::OK, "{}", removed.text());
     let added = send(&api, paul_token, Method::PATCH, &path, &adding(user::LEA)).await;
     assert_eq!(added.status, StatusCode::OK, "{}", added.text());
     assert!(grants_roles(&lea).await);
+    assert_eq!(listed(&paul, &id).await["roles"][0]["holders"], 3);
 
     // A group that gives no role takes anyone, Claire's token included:
     // herself and Hugo, before the group gives anything.
@@ -151,18 +209,10 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
     let lucas = api.sign_in(user::LUCAS).await;
     assert!(grants_roles(&lucas).await);
     assert!(!grants_roles(&claire).await);
-    let hugo = api.sign_in(user::HUGO).await;
     assert!(!grants_roles(&hugo).await);
-    let listed = paul.get("/admin/scim/groups").await.json();
-    let listed = listed["groups"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|group| group["id"] == readers_id.as_str())
-        .unwrap()
-        .clone();
-    assert_eq!(listed["members"], 3, "{listed}");
-    assert_eq!(listed["roles"][0]["holders"], 1, "{listed}");
+    let readers_shown = listed(&paul, &readers_id).await;
+    assert_eq!(readers_shown["members"], 3, "{readers_shown}");
+    assert_eq!(readers_shown["roles"][0]["holders"], 1, "{readers_shown}");
     let association = audit_log(&paul)
         .await
         .into_iter()
@@ -172,21 +222,68 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
         .unwrap();
     assert_eq!(association["metadata"]["leftOut"], 2, "{association}");
 
-    // Each refusal audited as denied, naming the token, not the group.
-    let denied: Vec<Value> = audit_log(&paul)
+    // Nothing refused; each update names those left out and why, never
+    // the group's name.
+    let updates: Vec<Value> = audit_log(&paul)
         .await
         .into_iter()
-        .filter(|entry| {
-            entry["action"] == "scim_group.updated"
-                && entry["outcome"] == "denied"
-                && entry["resourceId"] == id
-        })
+        .filter(|entry| entry["action"] == "scim_group.updated" && entry["resourceId"] == id)
         .collect();
-    assert_eq!(denied.len(), 4, "{denied:?}");
-    let by_claire = denied
+    assert!(
+        updates.iter().all(|e| e["outcome"] == "success"),
+        "{updates:?}"
+    );
+    let left_out = |token: &str, members: &[Uuid]| {
+        updates.iter().find(|e| {
+            e["metadata"]["scimToken"] == token && accounts_in(e, "leftOut") == listed_ids(members)
+        })
+    };
+    let reason = |entry: Option<&Value>| {
+        entry.expect("left out audited")["reason"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string()
+    };
+    const OWN: &str = "personne ne change ses propres droits";
+    const LACKING: &str = "(role:manage, ";
+    // Claire and Léa in one request: a reason for each cause, in the
+    // entry's reason, which the audit tab shows.
+    let token = claire_token_id.as_str();
+    let both = reason(left_out(token, &[user::CLAIRE, user::LEA]));
+    assert!(both.contains(OWN) && both.contains(LACKING), "{both}");
+    let hugo_out = reason(left_out(token, &[user::HUGO]));
+    assert!(
+        !hugo_out.contains(OWN) && hugo_out.contains(LACKING),
+        "{hugo_out}"
+    );
+    // Paul and Emma: only Paul left out, for his own token.
+    let paul_and_emma = updates
         .iter()
-        .filter(|entry| entry["metadata"]["scimToken"] == claire_token_id)
-        .count();
-    assert_eq!(by_claire, 3);
-    assert!(!format!("{denied:?}").contains("Admins IT"));
+        .find(|e| accounts_in(e, "added") == listed_ids(&[user::PAUL, user::EMMA]))
+        .expect("Paul and Emma added");
+    assert_eq!(
+        accounts_in(paul_and_emma, "leftOut"),
+        listed_ids(&[user::PAUL])
+    );
+    assert_eq!(paul_and_emma["metadata"]["assignmentsGiven"], 1);
+    let paul_out = reason(Some(paul_and_emma));
+    assert!(
+        paul_out.contains(OWN) && !paul_out.contains("role:manage"),
+        "{paul_out}"
+    );
+    // Léa put back: nobody left out, no reason.
+    let lea_given = updates
+        .iter()
+        .find(|e| {
+            accounts_in(e, "added") == listed_ids(&[user::LEA])
+                && e["metadata"]["scimToken"] != token
+        })
+        .expect("Léa given");
+    assert!(
+        lea_given["metadata"].get("leftOut").is_none(),
+        "{lea_given}"
+    );
+    assert!(lea_given["reason"].is_null(), "{lea_given}");
+    assert_eq!(lea_given["metadata"]["assignmentsGiven"], 1);
+    assert!(!format!("{updates:?}").contains("Admins IT"));
 }
