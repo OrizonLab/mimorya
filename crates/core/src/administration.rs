@@ -104,13 +104,14 @@ pub fn token_given_members(
         .collect()
 }
 
-/// Why a SCIM token may not put the accounts `added` in a group that gives
-/// roles (ADR-259), in French; `None` when it may. A token is its maker's
-/// (`maker`, `None` once their account is gone), and whoever holds it acts
-/// as the identity provider: it gives through groups no more than its maker
-/// could make a group give, the permissions `required`
-/// (`token_requirements`) held on the whole company now (`held`), and never
-/// puts its maker there, as nobody changes their own rights.
+/// Why the accounts `added` to a group that gives roles by a SCIM token do
+/// not receive them (ADR-259, ADR-261), in French; `None` when they do. They
+/// are members all the same. A token is its maker's (`maker`, `None` once
+/// their account is gone), and whoever holds it acts as the identity
+/// provider: it gives through groups no more than its maker could make a
+/// group give, the permissions `required` (`token_requirements`) held on
+/// the whole company now (`held`), and never to its maker, as nobody
+/// changes their own rights.
 pub fn token_member_problem(
     maker: Option<Uuid>,
     added: &[Uuid],
@@ -119,14 +120,15 @@ pub fn token_member_problem(
 ) -> Option<String> {
     let Some(maker) = maker else {
         return Some(
-            "Ce groupe donne des rôles, et le compte qui a créé ce jeton SCIM n’existe plus. \
-             Créez un autre jeton avec un compte qui attribue ces rôles (role:manage)."
+            "Ce groupe donne des rôles, et le compte qui a créé ce jeton SCIM n’existe plus : \
+             les comptes qu’il y met n’en reçoivent aucun. Créez un autre jeton avec un compte \
+             qui attribue ces rôles (role:manage)."
                 .to_string(),
         );
     };
     if added.contains(&maker) {
         return Some(
-            "Ce jeton SCIM ne met pas le compte qui l’a créé dans un groupe qui donne des rôles : \
+            "Le compte qui a créé ce jeton SCIM ne reçoit pas par lui les rôles de ce groupe : \
              personne ne change ses propres droits. Un autre administrateur peut lui attribuer ces \
              rôles, ou créer le jeton."
                 .to_string(),
@@ -136,8 +138,8 @@ pub fn token_member_problem(
     (!missing.is_empty()).then(|| {
         format!(
             "Le compte qui a créé ce jeton SCIM ne détient pas sur toute l’entreprise ce qu’il \
-             faut pour faire donner les rôles de ce groupe ({}). Créez le jeton avec un compte \
-             qui le détient.",
+             faut pour faire donner les rôles de ce groupe ({}) : les comptes qu’il y met n’en \
+             reçoivent aucun. Créez le jeton avec un compte qui le détient.",
             missing.join(", ")
         )
     })
@@ -260,7 +262,7 @@ mod tests {
             token_member_problem(Some(maker), &[other], &required, all),
             None
         );
-        // Its maker gone, or among those added: refused, whatever they hold.
+        // Its maker gone, or among those added: no role, whatever they hold.
         let gone = token_member_problem(None, &[other], &required, all).expect("refused");
         assert!(gone.contains("n’existe plus"), "{gone}");
         let own =
