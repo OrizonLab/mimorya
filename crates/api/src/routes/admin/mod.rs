@@ -296,6 +296,10 @@ pub fn routes(state: &AppState) -> Router<AppState> {
         .route("/admin/scim/tokens/{id}", delete(scim::remove))
         .route("/admin/scim/groups", get(scim_group_roles::list))
         .route(
+            "/admin/scim/groups/{id}/members",
+            get(scim_group_roles::members),
+        )
+        .route(
             "/admin/scim/groups/{id}/roles",
             post(scim_group_roles::give),
         )

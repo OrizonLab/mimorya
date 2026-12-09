@@ -52,11 +52,14 @@ async fn only_who_holds_it_makes_a_group_give_a_role() {
     let id = created.json()["id"].as_str().unwrap().to_string();
     let roles = format!("/admin/scim/groups/{id}/roles");
 
-    // Without role:manage on the whole company: nothing listed nor given.
+    // Without role:manage on the whole company: nothing listed, no member
+    // read, nothing given.
     assert_eq!(
         lucas.get("/admin/scim/groups").await.status,
         StatusCode::FORBIDDEN
     );
+    let members = format!("/admin/scim/groups/{id}/members");
+    assert_eq!(lucas.get(&members).await.status, StatusCode::FORBIDDEN);
     let refused = lucas.post(&roles, company_wide(role::DIRECTOR)).await;
     assert_eq!(refused.status, StatusCode::FORBIDDEN, "{}", refused.text());
 
@@ -77,6 +80,9 @@ async fn only_who_holds_it_makes_a_group_give_a_role() {
     }
     let unknown = format!("/admin/scim/groups/{}/roles", Uuid::new_v4());
     let refused = paul.post(&unknown, company_wide(role::DIRECTOR)).await;
+    assert_eq!(refused.status, StatusCode::NOT_FOUND, "{}", refused.text());
+    let unknown = format!("/admin/scim/groups/{}/members", Uuid::new_v4());
+    let refused = paul.get(&unknown).await;
     assert_eq!(refused.status, StatusCode::NOT_FOUND, "{}", refused.text());
     let given = paul.post(&roles, company_wide(role::DIRECTOR)).await;
     assert_eq!(given.status, StatusCode::CREATED, "{}", given.text());
@@ -290,7 +296,12 @@ async fn a_company_s_groups_give_its_own_roles_only() {
     assert_eq!(given.status, StatusCode::CREATED, "{}", given.text());
     let their_association = given.json()["id"].as_str().unwrap().to_string();
 
-    // Not Paul's to give a role to, nor to withdraw, nor to give.
+    // Not Paul's to read the members of, to give a role to, nor to
+    // withdraw, nor to give.
+    let refused = paul
+        .get(&format!("/admin/scim/groups/{their_group}/members"))
+        .await;
+    assert_eq!(refused.status, StatusCode::NOT_FOUND, "{}", refused.text());
     let refused = paul
         .post(
             &format!("/admin/scim/groups/{their_group}/roles"),

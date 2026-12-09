@@ -23,7 +23,9 @@ Chaque rôle est une carte :
 
 - son nom, et le badge « Rôle plateforme » pour un rôle de la plateforme ;
 - « Vous le détenez » si vous l'avez ;
-- le nombre de ses habilitations, par exemple « 3 habilitation(s) » ;
+- le nombre de ses habilitations, par exemple « 3 habilitation(s) », et « , donné par …
+  groupe(s) » quand des groupes du fournisseur d'identité le donnent (voir
+  [Utilisateurs](utilisateurs.md#associer-un-groupe-à-un-rôle)) ;
 - sa description ;
 - ses permissions, par leur libellé. Les permissions en orange ne peuvent jamais être
   exercées par l'assistant (voir [Permissions non délégables](#permissions-non-délégables)).
@@ -106,13 +108,15 @@ Refus fréquents :
 
 ## Supprimer un rôle
 
-1. Retirez d'abord toutes ses habilitations, depuis l'onglet « Utilisateurs ». Tant qu'il
-   en reste, la corbeille est grisée (« Retirez d’abord ses habilitations »).
+1. Retirez d'abord toutes ses habilitations, et le rôle aux groupes qui le donnent,
+   depuis l'onglet « Utilisateurs ». Tant qu'il en reste, la corbeille est grisée
+   (« Retirez d’abord ses habilitations et ce que ses groupes donnent »).
 2. Cliquez sur la corbeille (nommée « Supprimer … »).
 3. Confirmez « Supprimer le rôle « … » ? ».
 
 La suppression est inscrite au journal d'audit (`role.deleted`). Un rôle encore attribué
-est refusé : « Rôle encore attribué : … habilitation(s) à retirer d’abord ».
+est refusé : « Rôle encore attribué : … habilitation(s), … groupe(s) qui le donnent à
+retirer d’abord ».
 
 ## Attribuer un rôle
 

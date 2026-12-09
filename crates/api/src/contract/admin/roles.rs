@@ -20,8 +20,12 @@ pub struct RoleView {
     /// Provided by the platform: neither changed nor deleted.
     pub is_system: bool,
     pub permissions: Vec<String>,
-    /// Assignments of the role, expired ones included.
+    /// Assignments of the role, expired ones and those a group gives
+    /// included.
     pub assignments: i64,
+    /// The groups of the identity provider that give it (ADR-259): while
+    /// one does, it is not deleted.
+    pub groups: i64,
     pub held_by_you: bool,
 }
 
@@ -35,6 +39,7 @@ impl RoleView {
             is_system: role.is_system,
             permissions: role.permissions.clone(),
             assignments: role.assignments,
+            groups: role.group_roles,
             held_by_you,
         }
     }

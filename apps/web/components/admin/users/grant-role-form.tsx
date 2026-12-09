@@ -2,29 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button, ErrorNote, Field, Input, Select } from '@/components/ui';
-import {
-  api,
-  useAction,
-  type AssignmentScope,
-  type OrgUnitView,
-  type RoleGrant,
-  type RoleView,
-} from '@/lib/api';
-import { unitOptions } from '../organization/types';
-
-type ScopeChoice = 'tenant' | 'subtree' | 'unit' | 'self';
-
-const SCOPES: Record<ScopeChoice, string> = {
-  tenant: 'Toute l’entreprise',
-  subtree: 'Une unité et ses sous-unités',
-  unit: 'Une unité seule',
-  self: 'Ses propres données',
-};
-
-function scopeBody(choice: ScopeChoice, orgUnitId: string): AssignmentScope {
-  if (choice === 'tenant' || choice === 'self') return { type: choice };
-  return { type: 'org_unit', orgUnitId, includeDescendants: choice === 'subtree' };
-}
+import { api, useAction, type OrgUnitView, type RoleGrant, type RoleView } from '@/lib/api';
+import { ScopeFields, scopeBody, type ScopeChoice } from './scope-fields';
 
 /** Grants a role on a scope, optionally until a date (`role:manage`). */
 export function GrantRoleForm({
@@ -56,7 +35,6 @@ export function GrantRoleForm({
     if (granted) onGranted();
   }
 
-  const needsUnit = scope === 'subtree' || scope === 'unit';
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 rounded-lg bg-surface-2 p-3">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -69,26 +47,13 @@ export function GrantRoleForm({
             ))}
           </Select>
         </Field>
-        <Field label="Périmètre">
-          <Select value={scope} onChange={(e) => setScope(e.target.value as ScopeChoice)}>
-            {Object.entries(SCOPES).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        {needsUnit && (
-          <Field label="Unité">
-            <Select value={orgUnitId} onChange={(e) => setOrgUnitId(e.target.value)}>
-              {unitOptions(units).map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
+        <ScopeFields
+          scope={scope}
+          onScope={setScope}
+          orgUnitId={orgUnitId}
+          onOrgUnit={setOrgUnitId}
+          units={units}
+        />
         <Field label="Jusqu’au (facultatif)">
           <Input type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
         </Field>

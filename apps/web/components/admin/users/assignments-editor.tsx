@@ -13,7 +13,11 @@ import {
 import { formatDate } from '@/lib/format';
 import { GrantRoleForm } from './grant-role-form';
 
-/** Roles held by an account, their revocation and new grants (`role:manage`). */
+/**
+ * Roles held by an account, their revocation and new grants (`role:manage`).
+ * A role a group of the identity provider gives, named in its label, is
+ * only withdrawn from the group's association (ADR-259, ADR-260).
+ */
 export function AssignmentsEditor({
   user,
   units,
@@ -41,16 +45,25 @@ export function AssignmentsEditor({
               {a.expiresAt && (
                 <span className="text-xs text-muted"> — jusqu’au {formatDate(a.expiresAt)}</span>
               )}
+              {a.scimGroupId && (
+                <span className="text-xs text-muted">
+                  {' '}
+                  — se retire dans « Groupes du fournisseur d’identité »
+                </span>
+              )}
             </span>
-            <Button
-              variant="ghost"
-              className="px-2 py-1"
-              onClick={() => revokeAssignment(a.id, a.label)}
-              loading={revoke.pending}
-            >
-              <X className="size-3.5" aria-hidden />
-              <span className="sr-only">Retirer {a.label}</span>
-            </Button>
+            {/* A group's role goes with the group's association (ADR-259). */}
+            {!a.scimGroupId && (
+              <Button
+                variant="ghost"
+                className="px-2 py-1"
+                onClick={() => revokeAssignment(a.id, a.label)}
+                loading={revoke.pending}
+              >
+                <X className="size-3.5" aria-hidden />
+                <span className="sr-only">Retirer {a.label}</span>
+              </Button>
+            )}
           </li>
         ))}
       </ul>

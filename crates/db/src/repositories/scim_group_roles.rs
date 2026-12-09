@@ -65,6 +65,53 @@ pub async fn listed_groups(
     .await
 }
 
+/// A member of a group, as its administration lists it, with the
+/// associations whose role it holds through the group.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct ListedMemberRow {
+    pub user_id: Uuid,
+    pub display_name: String,
+    pub email: String,
+    pub status: String,
+    pub roles: Vec<Uuid>,
+}
+
+/// The `limit` members most recently put in the group `group_id`, newest
+/// first.
+pub async fn listed_members(
+    conn: &mut PgConnection,
+    group_id: Uuid,
+    limit: i64,
+) -> sqlx::Result<Vec<ListedMemberRow>> {
+    sqlx::query_as(
+        "select u.id as user_id, u.display_name, u.email::text as email, u.status, \
+         array(select h.scim_group_role_id from role_assignments h \
+           where h.scim_group_id = m.group_id and h.user_id = m.user_id \
+           and h.scim_group_role_id is not null order by h.scim_group_role_id) as roles \
+         from scim_group_members m join users u on u.id = m.user_id \
+         where m.group_id = $1 order by m.created_at desc, m.user_id desc limit $2",
+    )
+    .bind(group_id)
+    .bind(limit)
+    .fetch_all(conn)
+    .await
+}
+
+/// Which of the groups `group_ids` the account `user_id` is a member of.
+pub async fn groups_including(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    group_ids: &[Uuid],
+) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar(
+        "select group_id from scim_group_members where user_id = $1 and group_id = any($2)",
+    )
+    .bind(user_id)
+    .bind(group_ids)
+    .fetch_all(conn)
+    .await
+}
+
 const SELECT: &str = "select a.id, a.group_id, a.role_id, r.key as role_key, \
     r.name as role_name, a.scope_type, a.scope_org_unit_id, a.include_descendants, \
     (select count(*) from role_assignments h where h.scim_group_role_id = a.id) as holders \
