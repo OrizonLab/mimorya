@@ -18,14 +18,9 @@ use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, user};
 use serde_json::{Value, json};
 use support::audit_exports::audit_log;
-use support::scim::{made, patch_of, send};
+use support::scim::{adding, group_listed, made, patch_of, send};
 use support::{Client, TestApi};
 use uuid::Uuid;
-
-/// The operation that adds the account `member` to a group.
-fn adding(member: Uuid) -> Value {
-    patch_of(json!([{ "op": "add", "path": "members", "value": [{ "value": member }] }]))
-}
 
 /// The operation that adds the accounts `members` to a group at once.
 fn adding_all(members: &[Uuid]) -> Value {
@@ -51,17 +46,6 @@ fn listed_ids(ids: &[Uuid]) -> BTreeSet<String> {
 /// The operation that takes the account `member` out of a group.
 fn removing(member: Uuid) -> Value {
     patch_of(json!([{ "op": "remove", "path": "members", "value": [{ "value": member }] }]))
-}
-
-/// The group `id` as `GET /admin/scim/groups` lists it to `session`.
-async fn listed(session: &Client<'_>, id: &str) -> Value {
-    session.get("/admin/scim/groups").await.json()["groups"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|group| group["id"] == id)
-        .cloned()
-        .unwrap()
 }
 
 /// Whether `session`'s account may grant roles now.
@@ -140,7 +124,7 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
     assert!(!grants_roles(&lea).await);
     let hugo = api.sign_in(user::HUGO).await;
     assert!(!grants_roles(&hugo).await);
-    assert_eq!(listed(&paul, &id).await["roles"][0]["holders"], 1);
+    assert_eq!(group_listed(&paul, &id).await["roles"][0]["holders"], 1);
 
     // Paul's token puts Paul and Emma there in one request: Emma holds the
     // role, Paul not through it: he holds it already, and now only reads
@@ -157,7 +141,7 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
     .await;
     assert_eq!(added.status, StatusCode::OK, "{}", added.text());
     assert!(grants_roles(&emma).await);
-    let shown = listed(&paul, &id).await;
+    let shown = group_listed(&paul, &id).await;
     assert_eq!(shown["members"], 6, "{shown}");
     assert_eq!(shown["roles"][0]["holders"], 2, "{shown}");
     assert_eq!(shown["includesYou"], true, "{shown}");
@@ -169,7 +153,7 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
     let added = send(&api, paul_token, Method::PATCH, &path, &adding(user::LEA)).await;
     assert_eq!(added.status, StatusCode::OK, "{}", added.text());
     assert!(grants_roles(&lea).await);
-    assert_eq!(listed(&paul, &id).await["roles"][0]["holders"], 3);
+    assert_eq!(group_listed(&paul, &id).await["roles"][0]["holders"], 3);
 
     // A group that gives no role takes anyone, Claire's token included:
     // herself and Hugo, before the group gives anything.
@@ -210,7 +194,7 @@ async fn a_token_gives_through_groups_no_more_than_its_maker() {
     assert!(grants_roles(&lucas).await);
     assert!(!grants_roles(&claire).await);
     assert!(!grants_roles(&hugo).await);
-    let readers_shown = listed(&paul, &readers_id).await;
+    let readers_shown = group_listed(&paul, &readers_id).await;
     assert_eq!(readers_shown["members"], 3, "{readers_shown}");
     assert_eq!(readers_shown["roles"][0]["holders"], 1, "{readers_shown}");
     let association = audit_log(&paul)
