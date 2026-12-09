@@ -354,10 +354,11 @@ a pu être divulgué.
   d'administration qu'ils portent, sur toute l'entreprise), et ce compte ne les reçoit
   jamais par son propre jeton. Les autres sont membres sans ces rôles : le fournisseur
   n'est pas refusé, la section des groupes dit « Ne reçoit pas : … » pour eux et le
-  journal d'audit dit pourquoi. Créez le jeton avec le compte d'un administrateur qui
-  détient ces droits, et faites attribuer à ce compte ses propres rôles par un autre
-  administrateur. Un administrateur que son propre jeton met dans un groupe ne règle plus
-  les rôles de ce groupe.
+  journal d'audit dit pourquoi, dans la colonne « Détail » de la modification du groupe.
+  Créez le jeton avec le compte d'un administrateur qui détient ces droits, et faites
+  attribuer à ce compte ses propres rôles par un autre administrateur. Un administrateur
+  qu'un jeton met dans un groupe, le sien ou celui d'un autre, ne règle plus les rôles de
+  ce groupe : un autre administrateur le fait.
 - La même règle vaut quand vous faites donner un rôle à un groupe déjà rempli : seuls
   les membres qu'un tel jeton y a mis le reçoivent. Les autres restent membres, sans le
   rôle : le nombre de ceux qui le tiennent est alors plus petit que celui des membres.

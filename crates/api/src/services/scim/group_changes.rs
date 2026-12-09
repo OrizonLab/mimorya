@@ -162,13 +162,13 @@ async fn change(
     });
     if !receiving.left_out.is_empty() {
         details["leftOut"] = json!(receiving.left_out);
-        details["leftOutBecause"] = json!(receiving.reason);
     }
-    append_audit(
-        &mut tx,
-        audited(&caller, "scim_group.updated", row.id, details),
-    )
-    .await?;
+    let mut entry = audited(&caller, "scim_group.updated", row.id, details);
+    // Why some are left out, where the audit tab shows it.
+    if let Some(reason) = receiving.reason {
+        entry = entry.reason(reason);
+    }
+    append_audit(&mut tx, entry).await?;
     let row = scim_group(&mut tx, row.id)
         .await?
         .ok_or_else(|| anyhow::anyhow!("group changed but not read back"))?;

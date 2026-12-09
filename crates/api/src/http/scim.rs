@@ -69,11 +69,6 @@ impl ScimError {
         Self::new(StatusCode::CONFLICT, Some("uniqueness"), detail)
     }
 
-    /// A change the token may not make, whoever the provider is (ADR-259).
-    pub fn forbidden(detail: impl Into<String>) -> Self {
-        Self::new(StatusCode::FORBIDDEN, None, detail)
-    }
-
     pub fn mutability(detail: impl Into<String>) -> Self {
         Self::new(StatusCode::BAD_REQUEST, Some("mutability"), detail)
     }

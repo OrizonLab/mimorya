@@ -111,7 +111,8 @@ pub fn token_given_members(
 /// provider: it gives through groups no more than its maker could make a
 /// group give, the permissions `required` (`token_requirements`) held on
 /// the whole company now (`held`), and never to its maker, as nobody
-/// changes their own rights.
+/// changes their own rights. The maker added with others gets both
+/// reasons, theirs first, when the others lack the roles too.
 pub fn token_member_problem(
     maker: Option<Uuid>,
     added: &[Uuid],
@@ -126,23 +127,26 @@ pub fn token_member_problem(
                 .to_string(),
         );
     };
-    if added.contains(&maker) {
-        return Some(
-            "Le compte qui a créé ce jeton SCIM ne reçoit pas par lui les rôles de ce groupe : \
-             personne ne change ses propres droits. Un autre administrateur peut lui attribuer ces \
-             rôles, ou créer le jeton."
-                .to_string(),
-        );
-    }
+    let own = added.contains(&maker).then(|| {
+        "Le compte qui a créé ce jeton SCIM ne reçoit pas par lui les rôles de ce groupe : \
+         personne ne change ses propres droits. Un autre administrateur peut lui attribuer ces \
+         rôles, ou créer le jeton."
+            .to_string()
+    });
     let missing: Vec<&str> = required.iter().copied().filter(|p| !held(p)).collect();
-    (!missing.is_empty()).then(|| {
+    let others = added.iter().any(|member| *member != maker);
+    let lacking = (others && !missing.is_empty()).then(|| {
         format!(
             "Le compte qui a créé ce jeton SCIM ne détient pas sur toute l’entreprise ce qu’il \
              faut pour faire donner les rôles de ce groupe ({}) : les comptes qu’il y met n’en \
              reçoivent aucun. Créez le jeton avec un compte qui le détient.",
             missing.join(", ")
         )
-    })
+    });
+    match (own, lacking) {
+        (Some(own), Some(lacking)) => Some(format!("{own} {lacking}")),
+        (own, lacking) => own.or(lacking),
+    }
 }
 
 /// Why a role assignment is refused, in French; `None` when it is valid.
@@ -280,6 +284,17 @@ mod tests {
         let missing =
             token_member_problem(Some(maker), &[other], &required, roles_only).expect("refused");
         assert!(missing.contains("(audit:read)"), "{missing}");
+        // Its maker and another, neither receiving them: a reason for each.
+        let both =
+            token_member_problem(Some(maker), &[maker, other], &required, accounts).expect("both");
+        let own_first = both.find("personne ne change ses propres droits");
+        let lacking = both.find("(role:manage, audit:read)");
+        assert!(
+            own_first.is_some() && lacking.is_some() && own_first < lacking,
+            "{both}"
+        );
+        let alone = token_member_problem(Some(maker), &[maker], &required, accounts).expect("own");
+        assert!(!alone.contains("role:manage"), "{alone}");
     }
 
     #[test]

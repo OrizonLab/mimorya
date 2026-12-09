@@ -9,7 +9,8 @@
 //! own token, as nobody changes their own rights. The others are members
 //! all the same, as the provider's directory says, without the roles: the
 //! provider is never refused, and the update's audit entry names those left
-//! out and why, never the group's name. Each member keeps the maker of the
+//! out, and why as its reason, which the audit tab shows, never the
+//! group's name. Each member keeps the maker of the
 //! token that added it: a group associated with a role later gives it only
 //! to the members a token could have put there then (`token_given_members`).
 
@@ -43,7 +44,7 @@ pub(super) struct AddedMembers {
     pub given: Vec<Uuid>,
     /// Those who are members without them.
     pub left_out: Vec<Uuid>,
-    /// Why, in French, when some are left out.
+    /// Why, in French, a reason per cause, when some are left out.
     pub reason: Option<String>,
 }
 
@@ -84,9 +85,10 @@ pub(super) async fn added_members(
     let holds = |p: &str| held.contains(&p);
     let members: Vec<(Uuid, Option<Uuid>)> = added.iter().map(|m| (*m, maker)).collect();
     let given = token_given_members(&members, &required, |_, p| holds(p));
+    let receiving: BTreeSet<&Uuid> = given.iter().collect();
     let left_out: Vec<Uuid> = added
         .iter()
-        .filter(|m| !given.contains(m))
+        .filter(|m| !receiving.contains(m))
         .copied()
         .collect();
     let reason = if left_out.is_empty() {
