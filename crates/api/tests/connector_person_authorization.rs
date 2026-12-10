@@ -8,7 +8,7 @@
 //! Their account disabled, every authorization they gave goes, revoked.
 //! Another company's administrator neither starts nor withdraws one.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::FakeAuthorizationServer;

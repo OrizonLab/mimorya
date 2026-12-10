@@ -4,7 +4,7 @@
 //! server answers, later than the patience a person's turn has. A person's
 //! turn: `connector_start_patience.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

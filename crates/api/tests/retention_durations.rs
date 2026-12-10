@@ -7,7 +7,7 @@
 //! durations it was asked on, refused once another changed them, two
 //! crossing on the same version included (ADR-196).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

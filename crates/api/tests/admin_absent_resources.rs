@@ -9,7 +9,7 @@
 //! apart (ADR-054, `admin_unknown_references.rs`).
 //! An absence stands when its trace cannot be written.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{role, user};

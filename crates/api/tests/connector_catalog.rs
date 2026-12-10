@@ -7,7 +7,7 @@
 //! with it and kept sealed. Once added, the catalogue names the company's
 //! connector; it is not added twice, and once deleted it is added again.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{

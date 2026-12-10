@@ -8,7 +8,7 @@
 //! consultation is recorded as the advisor's, counted in the month's
 //! escalation spending.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::AdvisorTool;

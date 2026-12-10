@@ -3,7 +3,7 @@
 //! the company has managers validate the actions of their risk, the
 //! person's manager reads the exact text and alone decides.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

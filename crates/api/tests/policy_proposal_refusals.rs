@@ -5,7 +5,7 @@
 //! one whose author lost the right, one more than a company may have waiting.
 //! Decided proposals are purged later.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

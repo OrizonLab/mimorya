@@ -8,7 +8,7 @@
 //! person who may not act yet, a Telegram account no longer linked, or
 //! linked to another account than the request's, record nothing.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

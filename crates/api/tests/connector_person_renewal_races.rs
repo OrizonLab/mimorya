@@ -6,7 +6,7 @@
 //! removes nothing and leaves the session of their new authorization to
 //! the run that holds it.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

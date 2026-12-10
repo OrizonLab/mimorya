@@ -9,7 +9,7 @@
 //! or someone who may not talk with the agent. Once linked, the bot says to
 //! whose account theirs is linked (ADR-140).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

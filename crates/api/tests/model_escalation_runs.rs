@@ -5,7 +5,7 @@
 //! escalation no longer serves its runs; once its conversations go to
 //! another provider, it is never built, with their key, at its old one.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

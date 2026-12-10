@@ -6,7 +6,7 @@
 //! meanwhile, a return without a code or for a connector deleted meanwhile:
 //! refused, nothing kept, the reason audited.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::FakeAuthorizationServer;

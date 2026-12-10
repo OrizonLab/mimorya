@@ -5,7 +5,7 @@
 //! was charged; so do a skill's evaluation and its thirty days' spending;
 //! and the person's export counts it.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::provisioning::SupplyChange;
 use mimorya_core::demo::{tenant, user};

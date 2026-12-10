@@ -6,7 +6,7 @@
 //! removes the account, audited with the server that refused it. The
 //! password is nowhere in the journal.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::mail_accounts::MAIL_ACCOUNT_REFUSED;

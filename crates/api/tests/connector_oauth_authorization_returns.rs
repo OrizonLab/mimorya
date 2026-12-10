@@ -8,7 +8,7 @@
 //! Starting needs a company-wide connector administrator and a declared
 //! server.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{CLIENT_ID, CLIENT_SECRET, FakeAuthorizationServer};

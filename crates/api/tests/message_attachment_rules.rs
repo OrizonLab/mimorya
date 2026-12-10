@@ -5,7 +5,7 @@
 //! never sent a day after; their export names them; a document the reader
 //! fails on is refused, audited without its name, nothing kept.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

@@ -6,7 +6,7 @@
 //! new token only of the same bot; deleted with its webhook. Reserved to
 //! the connectors' administrators.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{

@@ -5,7 +5,7 @@
 //! opens only in its company; a suspended company, or a server without its
 //! master key, signs nobody in this way.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

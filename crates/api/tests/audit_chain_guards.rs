@@ -8,7 +8,7 @@
 //! sound chain is never refused: sealed in turn by several processes, by a
 //! process started since, or a company's first seals.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::audit_chain::{
     AnchorFound, AuditSealing, ChainMoved, SealedHeads, anchor_text, verify_company,

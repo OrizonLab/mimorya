@@ -4,7 +4,7 @@
 //! either way, each request notified once, and a message the relay refuses
 //! leaves the requests waiting.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

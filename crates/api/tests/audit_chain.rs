@@ -7,7 +7,7 @@
 //! drop that rule first; a company whose log is sealed is still deleted.
 //! What the database alone cannot show is in `audit_chain_guards.rs`.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

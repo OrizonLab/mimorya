@@ -7,7 +7,7 @@
 //! A process that missed the notice of a change still follows it: the
 //! authorization is part of the connector's version.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::mcp::OAUTH_REFUSED;

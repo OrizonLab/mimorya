@@ -3,7 +3,7 @@
 //! one of them is; a pack the platform refuses, or that would take a name
 //! the catalogue already gives, stops the start, said in French.
 
-mod support;
+use crate::support;
 
 use std::fs;
 use std::path::PathBuf;

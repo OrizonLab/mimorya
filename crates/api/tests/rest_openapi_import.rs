@@ -3,7 +3,7 @@
 //! offers is a declaration the platform accepts as it comes; what cannot be
 //! read is said.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::serve_rest_http;

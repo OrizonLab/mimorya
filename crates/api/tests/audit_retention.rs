@@ -12,7 +12,7 @@
 //! The tests start a process without maintenance: they run the passes and
 //! the sealing themselves.
 
-mod support;
+use crate::support;
 
 use mimorya_api::plugins::retention::apply_retention;
 use mimorya_api::services::audit_chain::{AnchorFound, ChainBreak, SealedHeads, verify_company};

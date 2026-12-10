@@ -6,7 +6,7 @@
 //! action allowed alone is tested on the engine:
 //! `crates/agent/tests/runtime_content_screen.rs`.)
 
-mod support;
+use crate::support;
 
 use mimorya_connectors::testing::{FakeJev, JEV_KEY};
 use mimorya_core::demo::user;

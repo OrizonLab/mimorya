@@ -1,6 +1,6 @@
 //! Authentication, anti-CSRF protection and access to administration screens.
 
-mod support;
+use crate::support;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};

@@ -3,7 +3,7 @@
 //! nothing reachable in another company, and nothing at all for an
 //! administrator whose role only covers one team.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{role, unit, user};

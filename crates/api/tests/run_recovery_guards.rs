@@ -8,7 +8,7 @@
 //! running. A second worker starts beside the first (ADR-086), and each run
 //! is taken up by one of them alone.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::testing::ScriptedStep;
 use mimorya_api::services::runs::{INTERRUPTED_TOO_LONG, STOPPED_BEFORE_ITS_FIRST_STEP};

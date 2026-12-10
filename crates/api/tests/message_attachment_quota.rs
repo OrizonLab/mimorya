@@ -4,7 +4,7 @@
 //! withdrawn one no longer; two joined at once by two people of the company
 //! count each other, under its lock.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

@@ -7,7 +7,7 @@
 //! is tried again later; buttons Slack refuses, the requests are told
 //! without them; another refusal is not tried again, with or without them.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::FakeSlack;

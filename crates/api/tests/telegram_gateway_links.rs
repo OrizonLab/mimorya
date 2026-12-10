@@ -8,7 +8,7 @@
 //! may refuse. Talking with the agent, and an enabled bot of the company's
 //! own, are required. Each step is audited, never a code.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

@@ -5,7 +5,7 @@
 //! archived it, it is held there no more, its messages still marked as
 //! written there.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

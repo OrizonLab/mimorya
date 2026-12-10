@@ -8,7 +8,7 @@
 //! next one written without saying keeps that, and a run that loads it
 //! goes on with that model. The table keeps each rule to the routes.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Duration;

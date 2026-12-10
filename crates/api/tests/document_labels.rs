@@ -8,7 +8,7 @@
 //! absent, and another company reaches nothing. Observed, failed or off,
 //! nothing changes.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

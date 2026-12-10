@@ -6,7 +6,7 @@
 //! in another. Another process's text reaches the followers, unless an
 //! event they have since replaced it; a process alone sends none. The
 //! listener's connection ends with the service.
-mod support;
+use crate::support;
 
 use std::sync::Mutex;
 use std::time::Duration;

@@ -3,7 +3,7 @@
 //! links nothing and redeems no code; and another company's application
 //! does not exist from here.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::account_links::MICROSOFT365;

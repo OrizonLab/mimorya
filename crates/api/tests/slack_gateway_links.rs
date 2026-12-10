@@ -9,7 +9,7 @@
 //! identity's link to anyone else. The person lists and removes it; a
 //! deactivated account loses it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

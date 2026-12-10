@@ -6,6 +6,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
+# The integration tests are a few binaries, each a group of files (ADR-263):
+# the targets below, `tests/test_groups.rs` checking each file is in one.
+autotests = false
 
 [[bin]]
 name = "mimorya-api"
@@ -22,6 +25,98 @@ path = "src/bin/admin/main.rs"
 [[bin]]
 name = "mimorya-extract"
 path = "src/bin/extract.rs"
+
+[[test]]
+name = "connector_oauth"
+path = "tests/groups/connector_oauth.rs"
+
+[[test]]
+name = "connector_persons"
+path = "tests/groups/connector_persons.rs"
+
+[[test]]
+name = "connectors"
+path = "tests/groups/connectors.rs"
+
+[[test]]
+name = "accounts"
+path = "tests/groups/accounts.rs"
+
+[[test]]
+name = "administration"
+path = "tests/groups/administration.rs"
+
+[[test]]
+name = "validations"
+path = "tests/groups/validations.rs"
+
+[[test]]
+name = "audit"
+path = "tests/groups/audit.rs"
+
+[[test]]
+name = "companies"
+path = "tests/groups/companies.rs"
+
+[[test]]
+name = "decisions"
+path = "tests/groups/decisions.rs"
+
+[[test]]
+name = "knowledge"
+path = "tests/groups/knowledge.rs"
+
+[[test]]
+name = "linked_accounts"
+path = "tests/groups/linked_accounts.rs"
+
+[[test]]
+name = "models"
+path = "tests/groups/models.rs"
+
+[[test]]
+name = "runs"
+path = "tests/groups/runs.rs"
+
+[[test]]
+name = "automations"
+path = "tests/groups/automations.rs"
+
+[[test]]
+name = "scim"
+path = "tests/groups/scim.rs"
+
+[[test]]
+name = "skills"
+path = "tests/groups/skills.rs"
+
+[[test]]
+name = "slack"
+path = "tests/groups/slack.rs"
+
+[[test]]
+name = "sso"
+path = "tests/groups/sso.rs"
+
+[[test]]
+name = "teams"
+path = "tests/groups/teams.rs"
+
+[[test]]
+name = "telegram"
+path = "tests/groups/telegram.rs"
+
+[[test]]
+name = "checks"
+path = "tests/groups/checks.rs"
+
+[[test]]
+name = "logs"
+path = "tests/logs.rs"
+
+[[test]]
+name = "logs_level"
+path = "tests/logs_level.rs"
 
 [dependencies]
 anyhow.workspace = true

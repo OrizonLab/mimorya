@@ -3,7 +3,7 @@
 //! twice, a token for another client or another attempt; and every refusal
 //! is audited in its company with its reason, never with a token or code.
 
-mod support;
+use crate::support;
 
 use mimorya_core::demo::{tenant, user};
 use support::identity_provider::{MockIdentityProvider, Person, Tamper};

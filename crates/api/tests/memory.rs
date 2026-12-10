@@ -1,6 +1,6 @@
 //! Memory rights through the API: personal memory stays personal.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

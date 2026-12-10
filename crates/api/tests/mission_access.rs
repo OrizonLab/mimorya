@@ -3,7 +3,7 @@
 //! one needs `mission:create`, criteria within bounds, and fewer than three
 //! missions under way; following them, `mission:read`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

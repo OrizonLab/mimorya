@@ -3,7 +3,7 @@
 //! permissions and malformed conditions are refused. Policies written outside
 //! the API: `admin_policy_storage.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

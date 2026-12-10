@@ -8,7 +8,7 @@
 //! wrote. Only the exact path goes without the header the browser's
 //! requests carry.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeTelegram, TELEGRAM_BOT, update};

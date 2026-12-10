@@ -3,7 +3,7 @@
 //! at once by access policies (`subject.attributes.*`); the audit names the
 //! attributes that changed, never their values (personal data).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

@@ -3,7 +3,7 @@
 //! administrator gets the link and the reason; a real SMTP exchange carries
 //! the message.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

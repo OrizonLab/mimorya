@@ -6,7 +6,7 @@
 //! suspended, nor once the request has expired. Each request is held back
 //! by itself, whatever lists its run.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

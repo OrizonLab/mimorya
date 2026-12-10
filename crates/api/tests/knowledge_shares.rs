@@ -5,7 +5,7 @@
 //! south's knowledge stays the south's), and nothing once the share is
 //! removed or past its date.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::authz::Sensitivity;

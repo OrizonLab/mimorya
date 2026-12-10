@@ -1,7 +1,7 @@
 //! Whether a lesson is drawn from the company's runs (ADR-076): chosen by
 //! its company-wide settings administrators only, off by default, audited.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

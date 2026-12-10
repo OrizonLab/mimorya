@@ -8,7 +8,7 @@
 //! What is checked first, and how an evaluation ends early:
 //! `skill_evaluation_rules.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::LlmMessage;

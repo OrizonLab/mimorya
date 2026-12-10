@@ -4,7 +4,7 @@
 //! roles, policies, pending proposals or tool rules still names stays
 //! offered without it, so that it can be taken away.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

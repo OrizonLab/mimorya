@@ -4,7 +4,7 @@
 //! e-mail the agent would send waits for its person's validation, then
 //! leaves exactly as validated, with that person's token.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedReply, ScriptedStep, call, last_tool_results};

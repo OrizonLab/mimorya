@@ -6,7 +6,7 @@
 //! key, a company verifying already and a process running as many
 //! verifications as it may are refused.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::audit_chain::{CHECKS_AT_ONCE, SealedHeads, anchor_text, hex};

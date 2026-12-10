@@ -5,7 +5,7 @@
 //! SCIM; five at most; removed, the token reaches nothing more. An account
 //! administrator of a unit only, or who reads the audit log, manages none.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

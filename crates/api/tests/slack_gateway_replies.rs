@@ -7,7 +7,7 @@
 //! thread's answers are written in order, an answer too old to try again
 //! holding back none.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

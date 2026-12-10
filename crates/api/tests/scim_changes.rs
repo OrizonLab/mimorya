@@ -6,7 +6,7 @@
 //! and out of SCIM's sight until an administrator enables it again. Each
 //! change audited by the platform, naming the token.
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::user;

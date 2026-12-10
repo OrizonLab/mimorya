@@ -7,7 +7,7 @@
 //! sent. (The validation it adds to an action allowed alone is tested on
 //! the engine: `crates/agent/tests/runtime_action_guard.rs`.)
 
-mod support;
+use crate::support;
 
 use mimorya_agent::testing::ScriptedStep;
 use mimorya_connectors::testing::{FakeJev, JEV_KEY, JevBehaviour};

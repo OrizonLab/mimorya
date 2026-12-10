@@ -4,7 +4,7 @@
 //! next request and the next mission started at it, those of another
 //! company untouched; a level stored no longer offered read as it is.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

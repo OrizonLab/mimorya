@@ -4,7 +4,7 @@
 //! audits it, never a token. The accounts linked at Microsoft, which
 //! revokes no single grant, stay until the company goes.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::provisioning::{
     CompanyDeletion, CompanyStatusChange, delete_company, release_company,

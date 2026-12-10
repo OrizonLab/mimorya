@@ -4,7 +4,7 @@
 //! row (the login is refused), and the login queued first (it opens its
 //! session, which the change then ends).
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

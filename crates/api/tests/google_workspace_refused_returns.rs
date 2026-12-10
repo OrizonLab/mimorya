@@ -4,7 +4,7 @@
 //! already, which the same grant serves: then it is kept, said so in the
 //! audit. Another account's grant is revoked all the same.
 
-mod support;
+use crate::support;
 
 use mimorya_core::demo::user;
 use serde_json::json;

@@ -6,7 +6,7 @@
 //! identifier, name or page, to read, change or delete, and the same name
 //! is theirs to take. A session proves nothing to SCIM.
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::user;

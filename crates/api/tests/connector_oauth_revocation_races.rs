@@ -8,7 +8,7 @@
 //! them at some servers, but when one of another client or at another
 //! server did.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

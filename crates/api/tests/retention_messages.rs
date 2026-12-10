@@ -11,7 +11,7 @@
 //! holds. Each company's own duration applies, a shortening once its week
 //! has passed. They go a batch at a time, the least recently active first.
 
-mod support;
+use crate::support;
 
 use mimorya_api::plugins::retention::{Retained, apply_retention};
 use mimorya_api::services::audit_chain::SealedHeads;

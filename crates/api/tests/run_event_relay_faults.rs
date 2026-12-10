@@ -3,7 +3,7 @@
 //! event it missed reaches the followers; a listener whose connection is
 //! lost and refused is connected again later, and reads what it missed.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

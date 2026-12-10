@@ -7,7 +7,7 @@
 //! nothing of what this one holds; only a company-wide administrator of the
 //! skills reaches the catalogue.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

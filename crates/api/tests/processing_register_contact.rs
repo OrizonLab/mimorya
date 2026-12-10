@@ -4,7 +4,7 @@
 //! removed them. Only who reads the register reads them: a member is
 //! refused without a word of them.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::provisioning::{clear_controller_contact, set_controller_contact};

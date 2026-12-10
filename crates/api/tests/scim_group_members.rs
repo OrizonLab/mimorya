@@ -8,7 +8,7 @@
 //! permission too. Filled to its limit, a group's members are listed whole;
 //! with one older member more, the list is cut and says so (ADR-238).
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, tenant, user};

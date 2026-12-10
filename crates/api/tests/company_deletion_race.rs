@@ -5,7 +5,7 @@
 //! status, it would have deleted a company back in use. A reactivation
 //! waiting on a deletion finds no company once that commits, and says so.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::provisioning::{
     CompanyStatusChange, change_company_status, delete_company,

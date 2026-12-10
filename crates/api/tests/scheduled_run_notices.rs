@@ -6,7 +6,7 @@
 //! and not sent again. What a stop of the service lost:
 //! `scheduled_run_notice_catch_up.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Duration;

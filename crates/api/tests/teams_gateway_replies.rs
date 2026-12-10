@@ -5,7 +5,7 @@
 //! the bot) is not tried again; Microsoft unreachable is tried again later,
 //! a few times, then given up.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

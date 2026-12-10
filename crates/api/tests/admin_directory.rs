@@ -8,7 +8,7 @@
 //! (ADR-190). A withheld field is absent, not `null`, and rights limited to
 //! one team count as none.
 
-mod support;
+use crate::support;
 
 use std::collections::BTreeSet;
 

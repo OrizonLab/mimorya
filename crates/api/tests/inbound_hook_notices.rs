@@ -5,7 +5,7 @@
 //! the service lost is sent by the periodic catch-up, ten minutes on; a run
 //! its author follows in a conversation of theirs is told to nobody.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

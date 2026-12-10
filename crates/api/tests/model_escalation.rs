@@ -5,7 +5,7 @@
 //! provider changes. (On the platform's model: `model_supply_escalation.rs`;
 //! what the mechanisms spend: `model_escalation_spending.rs`.)
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

@@ -3,7 +3,7 @@
 //! active, finds it suspended once that change commits and is refused
 //! unchanged, with no audit entry and nothing announced of its own.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::provisioning::{CompanyStatusChange, change_company_status};
 use mimorya_core::{DomainError, ErrorCode};

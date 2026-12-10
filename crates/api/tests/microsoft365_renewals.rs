@@ -3,7 +3,7 @@
 //! the link, audited, and the person is told to link again; a token Graph
 //! refuses is renewed at the next call.
 
-mod support;
+use crate::support;
 
 use mimorya_connectors::testing::FakeGraph;
 use mimorya_core::demo::user;

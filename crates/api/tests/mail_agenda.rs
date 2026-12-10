@@ -5,7 +5,7 @@
 //! password the agenda refuses removes the account, audited with the
 //! server that refused it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::mail_accounts::MAIL_ACCOUNT_REFUSED;

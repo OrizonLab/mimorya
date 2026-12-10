@@ -3,7 +3,7 @@
 //! changed; administration roles stay company-wide; an assigned role is not
 //! deleted.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{role, tenant, unit, user};

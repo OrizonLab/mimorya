@@ -4,7 +4,7 @@
 //! tables' owner without any privilege of its own). Each is tried, and
 //! refused.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::installation::{Probes, State, check};
 use mimorya_connectors::outbound::{NetworkPolicy, http_client};

@@ -6,7 +6,7 @@
 //! remove. A code is its own company's bot's only, and every company's
 //! expired codes are forgotten.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

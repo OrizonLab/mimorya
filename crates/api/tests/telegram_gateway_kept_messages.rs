@@ -9,7 +9,7 @@
 //! private chat of the Telegram account linked to its manager (unlinked,
 //! or another linked); a pause's never by that pass.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

@@ -4,7 +4,7 @@
 //! permissions checked resource by resource; permissions the platform does not
 //! check yet are refused rather than restricted in name only.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedStep, call};

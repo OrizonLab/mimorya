@@ -7,7 +7,7 @@
 //! forget the run. The test starts a process without maintenance: it runs
 //! the pass itself; no run is executed meanwhile.
 
-mod support;
+use crate::support;
 
 use mimorya_api::plugins::retention::apply_retention;
 use support::conversation_links::{LinksLeft, left, link};

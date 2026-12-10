@@ -4,7 +4,7 @@
 //! `connector:use`, the demo connector to a holder of one of its business
 //! permissions. Every connector up, nothing is told.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::llm::LlmMessage;
 use mimorya_agent::testing::ScriptedStep;

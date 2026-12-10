@@ -4,7 +4,7 @@
 //! its digest is kept. At most ten each; creating or resuming one needs the
 //! right to use the agent, pausing or deleting one does not.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::auth::credentials::hash_token;

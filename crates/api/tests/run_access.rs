@@ -4,7 +4,7 @@
 //! answers ends the run before any of those calls runs; business roles
 //! withdrawn meanwhile no longer count for them.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::runtime::ACCOUNT_INACTIVE;
 use mimorya_agent::testing::{ScriptedReply, ScriptedStep, call};

@@ -4,7 +4,7 @@
 //! back, runs load the older version; once the skill is retired, they no
 //! longer see it, and asking for it is answered as data like any refusal.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::testing::{ScriptedStep, call, last_tool_results};
 use mimorya_core::demo::user;

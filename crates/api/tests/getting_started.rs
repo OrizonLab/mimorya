@@ -7,7 +7,7 @@
 //! them on a unit only, is refused. The interface asks for them knowing the
 //! same permissions.
 
-mod support;
+use crate::support;
 
 use std::fs;
 use std::path::Path;

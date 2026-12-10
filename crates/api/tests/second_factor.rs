@@ -5,7 +5,7 @@
 //! once; recovery codes, each once, renewed with a current code; turned off
 //! with a current code. Every step is traced, never a code.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

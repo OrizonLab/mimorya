@@ -5,7 +5,7 @@
 //! as such, and traced); a slot is freed when its start ends, not when its
 //! client leaves.
 
-mod support;
+use crate::support;
 
 use std::future::Future;
 use std::pin::Pin;

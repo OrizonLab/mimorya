@@ -4,7 +4,7 @@
 //! it if that account is no longer active. Two workers sweeping at once
 //! expire each request once (ADR-086).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

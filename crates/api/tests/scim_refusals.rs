@@ -4,7 +4,7 @@
 //! one, a refused request still notes its use, and a method or a path not
 //! served is refused as SCIM refuses (405, 404).
 
-mod support;
+use crate::support;
 
 use axum::http::header::WWW_AUTHENTICATE;
 use axum::http::{Method, StatusCode};

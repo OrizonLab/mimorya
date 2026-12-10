@@ -3,7 +3,7 @@
 //! while it executes, even as the service stops, and given up once it
 //! pauses or ends. Taken up once expired: `run_lease_takeover.rs`.
 
-mod support;
+use crate::support;
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration as StdDuration;

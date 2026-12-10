@@ -5,7 +5,7 @@
 //! person's stay. And a token of another company changes nothing of this
 //! one's accounts.
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_connectors::testing::FakeAuthorizationServer;

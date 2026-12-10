@@ -4,7 +4,7 @@
 //! one taken, the other refused; a reader that fails refuses the new
 //! version, audited with the document it was for, the document as it was.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, unit, user};

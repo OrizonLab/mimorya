@@ -7,7 +7,7 @@
 //! may not validate or a request they may not decide, counts neither in the
 //! cut nor in what is listed.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, unit, user};

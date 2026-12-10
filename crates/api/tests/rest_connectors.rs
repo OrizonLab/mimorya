@@ -4,7 +4,7 @@
 //! after its person validated what it sends, the key masked in what the
 //! model reads.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedStep, call};

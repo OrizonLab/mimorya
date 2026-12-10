@@ -8,7 +8,7 @@
 //! without the address, and not sent again. What is told:
 //! `model_supply_alerts.rs`.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

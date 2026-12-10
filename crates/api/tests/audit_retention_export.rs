@@ -6,7 +6,7 @@
 //! SIEM resumes. A start no key sealed is none: a place before it is gone,
 //! as from a chain restored behind the SIEM.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::audit_chain::{SealedHeads, hex};

@@ -5,7 +5,7 @@
 //! by the model against the criteria, ends it. Past its limits it ends
 //! unfinished; a stage that fails ends it, failed.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::runtime::{ACCOUNT_INACTIVE, MISSION_STAGE_BUDGET};
 use mimorya_agent::testing::ScriptedStep;

@@ -10,7 +10,7 @@
 //! does another linked person's press. A manager who lost the right to decide
 //! is written nothing.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::gateways::APPROVAL_NOTIFIED;

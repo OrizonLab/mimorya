@@ -7,7 +7,7 @@
 //! document of any length to its end. Without `document:read`, neither is
 //! offered. By meaning: `document_meaning.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{unit, user};

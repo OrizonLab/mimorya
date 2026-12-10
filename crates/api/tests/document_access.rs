@@ -10,7 +10,7 @@
 //! deposit or a replacement is refused before its file is read. A unit
 //! holding documents is not deleted.
 
-mod support;
+use crate::support;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};

@@ -4,7 +4,7 @@
 //! with that person's token; an event, validated, is created in their
 //! calendar and its attendees invited.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedReply, ScriptedStep, call, last_tool_results};

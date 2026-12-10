@@ -5,7 +5,7 @@
 //! audited; an authorization is replaced, withdrawn, and goes with the
 //! declaration, the server's address or the connector.
 
-mod support;
+use crate::support;
 
 use std::collections::HashMap;
 

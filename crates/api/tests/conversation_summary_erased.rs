@@ -6,7 +6,7 @@
 //! owner reads says which messages each reflects. An export leaves an
 //! erased text out.
 
-mod support;
+use crate::support;
 
 use chrono::{DateTime, Utc};
 use mimorya_agent::testing::ScriptedStep;

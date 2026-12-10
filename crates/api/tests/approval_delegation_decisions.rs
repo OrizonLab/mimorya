@@ -7,7 +7,7 @@
 //! still decides, and the requester, though named, may only withdraw. What
 //! the manager decided stays theirs to see.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

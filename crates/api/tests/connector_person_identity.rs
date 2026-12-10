@@ -9,7 +9,7 @@
 //! the company's authorization, nor declared for a server that is no
 //! OpenID provider.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeAuthorizationServer, IdTokenQuirk, SignedIn};

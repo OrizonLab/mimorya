@@ -5,7 +5,7 @@
 //! when a task runs keeps its occurrence due. The server's passes:
 //! `scheduled_task_passes.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

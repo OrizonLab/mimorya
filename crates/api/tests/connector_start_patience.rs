@@ -8,7 +8,7 @@
 //! patience: it waits for its connector however long it takes to start
 //! again. The runs no one awaits: `connector_start_waits.rs`.
 
-mod support;
+use crate::support;
 
 use std::time::{Duration, Instant};
 

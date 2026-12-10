@@ -9,7 +9,7 @@
 //! its company is suspended, whose people cannot sign in to decide. How
 //! they are told: `policy_proposal_notices.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{role, tenant, user};

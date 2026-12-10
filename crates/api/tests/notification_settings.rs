@@ -5,7 +5,7 @@
 //! each notice audited as refused, never tried again. Choosing them again,
 //! the next ones are sent. A stand-in's choice: `notification_stand_ins.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

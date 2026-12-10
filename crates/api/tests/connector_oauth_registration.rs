@@ -9,7 +9,7 @@
 //! administrator of some connectors only; a server that offers no
 //! registration or asks for an initial token is said, nothing kept.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

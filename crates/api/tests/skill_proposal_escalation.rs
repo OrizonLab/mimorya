@@ -3,7 +3,7 @@
 //! agent does not choose the model a skill's runs go on with, its
 //! administrators do.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

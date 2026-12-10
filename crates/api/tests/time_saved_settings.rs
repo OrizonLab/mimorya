@@ -5,7 +5,7 @@
 //! not at all. A person's export holds the outcomes of their requests,
 //! never another's.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, unit, user};

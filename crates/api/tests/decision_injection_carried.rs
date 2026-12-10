@@ -6,7 +6,7 @@
 //! held still, are tested on the engine:
 //! `crates/agent/tests/runtime_suspicion_carried.rs`.)
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::runtime::{

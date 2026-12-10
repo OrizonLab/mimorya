@@ -5,7 +5,7 @@
 //! no endpoint keeps the grant, said; the removal stands. Microsoft revokes
 //! no single grant: nothing is sent there.
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, user};

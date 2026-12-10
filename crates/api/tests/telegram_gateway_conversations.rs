@@ -10,7 +10,7 @@
 //! stops, and why is said in the chat. A Telegram account linked since to
 //! someone else follows that person.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

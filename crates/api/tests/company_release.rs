@@ -7,7 +7,7 @@
 //! deletion is refused while they are declared. Audited by the `system`
 //! actor, never with a token; a second release finds nothing.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::provisioning::{
     CompanyDeletion, CompanyStatusChange, delete_company, release_company, release_company_with,

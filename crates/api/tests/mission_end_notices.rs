@@ -7,7 +7,7 @@
 //! audited and not sent again. Each company's missions are read in it
 //! alone.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

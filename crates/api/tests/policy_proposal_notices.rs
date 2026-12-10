@@ -9,7 +9,7 @@
 //! again; nothing without a relay nor in a process that executes no runs,
 //! one process at a time. Who is told: `policy_proposal_notice_recipients.rs`.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

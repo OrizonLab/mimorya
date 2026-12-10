@@ -9,7 +9,7 @@
 //! secret this server cannot open answers as an unknown one. Only the exact
 //! path goes without the header the browser's requests carry.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

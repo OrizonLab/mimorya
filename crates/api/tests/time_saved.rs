@@ -6,7 +6,7 @@
 //! a refusal. The ledger stays with its company and goes after twenty-five
 //! months, each company told how many.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

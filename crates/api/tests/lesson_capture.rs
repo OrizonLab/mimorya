@@ -5,7 +5,7 @@
 //! tools, when the model sees none, or twice, a refused one included; a
 //! failed rereading loses the lesson, never the run.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedStep, call};

@@ -4,7 +4,7 @@
 //! inactive account. Nothing is recorded nor told; refusals of rights,
 //! foreign or unknown accounts are audited (ADR-038, ADR-047, ADR-054).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

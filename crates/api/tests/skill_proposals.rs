@@ -8,7 +8,7 @@
 //! `skill_proposal_bounds.rs`; who reaches the administration's routes:
 //! `skill_access.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedReply, ScriptedStep, last_tool_results};

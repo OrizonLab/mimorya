@@ -6,7 +6,7 @@
 //! server's declaration changed or after it was disabled keeps nothing. The
 //! refusals are audited, never a token.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::FakeAuthorizationServer;

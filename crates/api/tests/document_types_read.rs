@@ -5,7 +5,7 @@
 //! the labels route, as a person sets it; a type its classification only
 //! proposed counts for nothing.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, unit, user};

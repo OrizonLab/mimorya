@@ -5,7 +5,7 @@
 //! system that posted learns no more than the status; why is kept for the
 //! author, and nothing is opened.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

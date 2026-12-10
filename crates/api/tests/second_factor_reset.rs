@@ -8,7 +8,7 @@
 //! managers alone whose second factor is on. A sign-in crossing a reset,
 //! made deterministic with `support::locks`, keeps no session past it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

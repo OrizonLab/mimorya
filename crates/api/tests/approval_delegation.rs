@@ -6,7 +6,7 @@
 //! purged. Whom one may name is shown to those who validate only
 //! (ADR-073).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

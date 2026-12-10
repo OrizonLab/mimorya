@@ -3,7 +3,7 @@
 //! what stops it from serving fails the check, said with what to do. The
 //! model is a scripted one: no test calls a real provider.
 
-mod support;
+use crate::support;
 
 use std::fs;
 use std::str::FromStr;

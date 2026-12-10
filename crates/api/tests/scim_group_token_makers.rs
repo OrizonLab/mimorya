@@ -5,7 +5,7 @@
 //! keep what they received, and each update's audit reason says why the
 //! new ones are left out.
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, user};

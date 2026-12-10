@@ -2,7 +2,7 @@
 //! status and password changes, and what an administrator cannot reach
 //! (unknown units, accounts of another company).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{unit, user};

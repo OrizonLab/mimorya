@@ -11,7 +11,7 @@
 //! many activities; Microsoft unreachable, each activity is answered as
 //! unknown, and Microsoft not asked again for each of them.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{

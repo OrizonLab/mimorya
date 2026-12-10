@@ -5,7 +5,7 @@
 //! never holds it, and reads it again when the run resumes; a later request
 //! gives them again with their message.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use base64::Engine;

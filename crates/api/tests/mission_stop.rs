@@ -5,7 +5,7 @@
 //! the one cancelled. A mission over, or whose last stage failed, cannot be
 //! stopped.
 
-mod support;
+use crate::support;
 
 use std::sync::{Mutex, mpsc};
 

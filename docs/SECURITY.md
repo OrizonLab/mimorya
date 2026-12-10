@@ -931,6 +931,10 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   son titre ni son texte. Les fichiers
   refusés pour leur forme (taille, type, chiffrement, texte absent) ne sont pas tracés,
   comme les autres requêtes invalides.
+- Fichiers joints à un message (ADR-262) : document que le processus de lecture n'a pu
+  lire (`attachment.rejected`, résultat `failure`, raison `timed_out` ou
+  `reader_failed`, type et taille) ; jamais le nom du fichier ni son contenu. Un fichier
+  refusé pour sa forme, un fichier joint, retiré ou téléchargé ne sont pas tracés.
 - **Lu par le SIEM de l'entreprise** (ADR-181) : avec un jeton d'export (§4), les entrées
   scellées dans l'ordre de la chaîne, page après page depuis une place, chacune avec sa
   place et son sceau, que l'entreprise garde comme ancres. La création et le retrait d'un
@@ -1281,8 +1285,8 @@ sandbox; frame-ancestors 'none'`, gardées par les navigateurs tant que leur adr
   envoyés au plus par personne, comptés sous son verrou, supprimés au bout de 24 heures ;
   les fichiers d'une entreprise, envoyés ou non, bornés en octets
   (`MIMORYA_ATTACHMENT_QUOTA_MB`, 2 048 Mo par défaut), comptés sous son verrou dans la
-  transaction qui garde le nouveau ; un refus tracé (`attachment.rejected`) sans le nom
-  du fichier.
+  transaction qui garde le nouveau ; seul un document que le processus de lecture n'a pu
+  lire est tracé (`attachment.rejected`, §8), jamais son nom ni son contenu.
 - Dépendances verrouillées (`Cargo.lock`, `pnpm-lock.yaml`), audit des vulnérabilités en CI
   (phase 2), revue des licences (MIT/Apache/BSD privilégiées, AGPL exclue).
 - Sauvegardes de la base chiffrées par `age` pour des clés publiques, l'identité qui les

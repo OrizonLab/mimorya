@@ -7,7 +7,7 @@
 //! One saying the grant is gone removes it, audited by the system with
 //! whose it was, never a token, and releases their session.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

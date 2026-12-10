@@ -5,7 +5,7 @@
 //! lets the next run try a remembered failure again. Servers written by the
 //! operator keep their prefix and are not deleted from here.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::outbound::ACCESS_DENIED;

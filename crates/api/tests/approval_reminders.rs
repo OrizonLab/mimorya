@@ -5,7 +5,7 @@
 //! requester decides, nor one decided or past its deadline, nor one of a
 //! suspended company; each company's in its own company.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Duration;

@@ -7,7 +7,7 @@
 //! delete tells no one. The test starts a process without maintenance: it
 //! runs the passes itself.
 
-mod support;
+use crate::support;
 
 use mimorya_api::plugins::retention::apply_retention;
 use mimorya_core::demo::{tenant, user};

@@ -8,7 +8,7 @@
 //! own, a company may choose none, and one chosen stops serving once the
 //! operator withdraws the platform's model.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::provisioning::{CapChoice, SupplyChange, model_supply_report};

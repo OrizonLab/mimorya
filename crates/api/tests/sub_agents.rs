@@ -5,7 +5,7 @@
 //! run taken up, crashed or stopped, it fails, saying so, as it does when
 //! its run ends; no company opens one under another's run.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedReply, ScriptedStep, call, last_tool_results};

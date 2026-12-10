@@ -6,7 +6,7 @@
 //! there, at the case its played ones reached it. The skill's evaluations
 //! are listed with what was spent.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

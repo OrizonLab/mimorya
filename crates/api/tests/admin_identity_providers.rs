@@ -3,7 +3,7 @@
 //! client secret sealed, never returned nor audited; changes and removals
 //! audited; reserved to the administrators of the settings.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

@@ -20328,6 +20328,12 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     `crates/agent/tests/runtime_joined_screen.rs` : un run parti d'un document suspect ou
     non lu met chaque action en validation ; `crates/agent/tests/lesson.rs` : une leçon
     nomme les fichiers sans les relire ;
+  - `crates/core/src/processing_register/tests/models.rs`
+    (`jev_receives_only_what_the_usages_set_send_it`) et
+    `crates/api/tests/processing_register.rs`
+    (`typesafe_is_named_while_jev_receives_something`, PostgreSQL) : Jev choisi et la
+    détection observée ou active, le registre nomme TypeSafe dans l'assistance, à qui
+    partent le nom et le début des documents joints (les deux échouent sans) ;
   - `crates/agent/tests/llm_images.rs` : Anthropic reçoit les images avant les mots, un
     fournisseur compatible après, en `data:` ; un point de reprise nomme une image sans
     jamais en garder le contenu ;
@@ -20339,3 +20345,70 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     message, montrés sous lui, relus après rechargement ; une capture collée dans le
     champ et une note glissée-déposée sur lui, jointes de même ; un fichier retiré
     pendant son envoi, retiré de la plateforme une fois gardé.
+
+## ADR-263 — Tests de l'API regroupés en quelques binaires, base de test copiée d'un modèle
+
+- **Statut** : accepté (2026-12-10) · complète ADR-199 (CI en jobs parallèles, tests
+  construits une fois puis répartis)
+- **Contexte** : chaque fichier de `crates/api/tests/` était un binaire de test, 346 en
+  tout. Cargo compilait pour chacun le harnais `tests/support/` et liait chacun à toute
+  l'API et à ses dépendances. Dans la CI, la construction des tests durait 20 minutes,
+  la compression de leurs archives 5 minutes (11 Go, 1,3 Go par lot PostgreSQL), et
+  l'ensemble de la CI environ 38 minutes. En local, l'espace disque ne tenait pas tous
+  les binaires à la fois, et la suite complète durait 1 h 25. Chaque binaire recréait de
+  plus la base de test, ses 117 migrations et les données de démonstration : environ
+  3 secondes, soit 17 minutes de la suite jouée en série.
+- **Décision** :
+  - **les fichiers de test de l'API restent où ils sont**, un fichier par thème. Ils sont
+    regroupés en une vingtaine de binaires par domaine : `autotests = false` dans
+    `crates/api/Cargo.toml`, une cible `[[test]]` par groupe, `tests/groups/<groupe>.rs`,
+    qui déclare chaque fichier comme un module (`#[path = "../<fichier>.rs"]`) et le
+    harnais une seule fois (`use crate::support;` dans chaque fichier). `logs.rs` et
+    `logs_level.rs` restent seuls : ils règlent les journaux du processus, une fois ;
+  - **un fichier oublié ne passe pas inaperçu** : Cargo ne construit plus que les cibles
+    nommées, et `tests/test_groups.rs` vérifie que chaque fichier de `tests/` est dans un
+    binaire exactement, et que chaque nom mène à un fichier ;
+  - **chaque fichier garde sa base fraîche**, comme quand il était un binaire : le harnais
+    recopie la base quand les tests d'un autre fichier l'utilisent pour la première fois
+    (`support/fixtures.rs`). Il reconnaît le fichier au nom du fil du test, que libtest
+    donne d'après le test, son module d'abord. Les tests PostgreSQL tournent un à la fois,
+    ceux d'un fichier à la suite (libtest les trie par nom) ;
+  - **la base de test est copiée d'un modèle** (`crates/db/src/testing/template.rs`) :
+    migré et peuplé une fois, puis copié par `create database … template`, une fraction
+    de seconde. Le modèle est refait quand ce qu'il contient peut avoir changé : sa clé
+    (`crates/db/build.rs`) est l'empreinte des migrations et des sources de `db` et de
+    `core` ; quand il a plus de cinq minutes ; quand le jour a changé. Les lignes datées
+    par les données de démonstration restent ainsi aussi récentes que dans une base peuplée
+    pour le test. Le faire et le copier se font sous un même verrou consultatif : deux
+    processus de test ne le font jamais ensemble, ni ne le copient pendant qu'il est fait.
+    Ses comptes portent un mot de passe de remplacement, que la copie remplace par celui
+    que le test demande, aux mêmes comptes que les données de démonstration ;
+  - **lancer les tests d'un fichier de l'API** :
+    `cargo test -p mimorya-api --test <groupe> -- <fichier>:: --include-ignored --test-threads=1`.
+- **Ce qui ne change pas** : les tests eux-mêmes, aucun n'étant retiré, ignoré ou
+  modifié ; leurs fichiers et leurs noms dans la documentation ; les commandes
+  `pnpm check`, `pnpm test:int`, `pnpm test:e2e` ; la répartition de la CI (ADR-199), qui
+  inventorie et répartit les binaires qu'elle trouve ; les autres crates, dont chaque
+  binaire PostgreSQL profite du modèle.
+- **Conséquences** :
+  - un fichier de test nouveau de l'API s'ajoute au groupe de son domaine, sinon
+    `test_groups` échoue ;
+  - le fichier d'un test se lit sur le fil du test : un fil qu'un test lance utilise la
+    base du fichier en cours, sans la recopier. Un test touche donc la base d'abord depuis
+    son propre fil, ce que font `TestApi` et les connexions ouvertes dans le corps du
+    test. Le harnais refuse un premier usage de la base sur un fil qui ne nomme aucun
+    test, et `test_groups` vérifie que libtest nomme le fil d'un test d'après lui, son
+    fichier d'abord : un changement de libtest fait échouer les tests au lieu de mêler
+    les fichiers sur une même base ;
+  - dans un fichier, un nom de test porte désormais son module (`<fichier>::<test>`).
+- **Mesures** (en local, quatre cœurs, sans informations de débogage) : les 23 binaires de
+  test de l'API se compilent en 2 min 15 s, contre environ 20 minutes pour les 346 ; leurs
+  tests, joués en série, durent 38 minutes contre 58 ; la suite de tout l'espace de
+  travail, la compilation des autres tests comprise, dure 41 minutes contre 1 h 25, et
+  ses binaires tiennent sur le disque d'un coup. Les 1 251 tests de l'API sont les mêmes,
+  nom par nom, avant et après, et réussissent. Dans un groupe, la base est recopiée une
+  fois par fichier, à son premier test : vérifié en comptant les copies. Dans la CI, la
+  construction des tests passe de 31 min 42 s à 7 min 19 s, leurs archives de 11 Go à
+  2,2 Go, un lot PostgreSQL de 6 à 7 minutes à 2 min 30 s à 6 min 30 s, et l'ensemble de
+  la CI de 39 minutes à 14, désormais tenu par la construction des images Docker
+  (13 minutes) ; elle joue les mêmes 2 951 tests Rust.

@@ -5,7 +5,7 @@
 //! password, through a reset or an accepted invitation too. The account
 //! enrols before any session opens, then can no longer turn it off.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

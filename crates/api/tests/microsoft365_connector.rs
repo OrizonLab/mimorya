@@ -4,7 +4,7 @@
 //! register shown with how many people linked their account; its secret
 //! replaced, never removed; its addresses the platform's.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::account_links::MICROSOFT_GRAPH;

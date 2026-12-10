@@ -5,7 +5,7 @@
 //! one gets it once released, unless it waited longer than it would.
 //! Queued runs are shared out between workers, each claimed once.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

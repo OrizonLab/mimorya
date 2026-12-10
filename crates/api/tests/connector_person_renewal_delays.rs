@@ -4,7 +4,7 @@
 //! instances, the run delayed by one token endpoint's bound, not by both
 //! in turn, and given both servers' tools with their current tokens.
 
-mod support;
+use crate::support;
 
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};

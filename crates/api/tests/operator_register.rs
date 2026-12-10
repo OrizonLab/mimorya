@@ -9,7 +9,7 @@
 //! company's transaction neither reads nor writes them. An unknown slug is
 //! refused.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::provisioning::{

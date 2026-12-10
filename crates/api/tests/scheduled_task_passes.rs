@@ -3,7 +3,7 @@
 //! while tasks remain due, leaving those being changed to the next pass;
 //! none once the server stops, which a pass does not hold up.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Duration;

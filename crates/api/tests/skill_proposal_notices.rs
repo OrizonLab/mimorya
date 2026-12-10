@@ -8,7 +8,7 @@
 //! audited as refused. Each company's proposals are read and told in it
 //! alone. Who is told: `skill_proposal_notice_recipients.rs`.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

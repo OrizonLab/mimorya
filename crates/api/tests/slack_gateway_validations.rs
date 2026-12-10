@@ -9,7 +9,7 @@
 //! An action a manager decides, one sent outside the company or whose
 //! parameters do not fit is shown without buttons, and no press decides it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeSlack, OTHER_WORKSPACE, SlackPost, WORKSPACE};

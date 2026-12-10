@@ -6,7 +6,7 @@
 //! so is another company's; an unknown share is not found, nor another
 //! company's; a unit is not deleted while shared.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{unit, user};

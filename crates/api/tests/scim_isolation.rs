@@ -5,7 +5,7 @@
 //! asking for the header. No account is created at an address of a domain
 //! another company proved (ADR-069).
 
-mod support;
+use crate::support;
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};

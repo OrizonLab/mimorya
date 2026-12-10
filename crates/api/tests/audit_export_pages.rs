@@ -6,7 +6,7 @@
 //! removed while its read waits reading nothing; a server without a master
 //! key exporting nothing, which only a valid token is told.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::audit_chain::SealedHeads;

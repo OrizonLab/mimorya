@@ -6,7 +6,7 @@
 //! connection. Only an administrator of the whole company may try one. A
 //! trial its client leaves is audited all the same.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

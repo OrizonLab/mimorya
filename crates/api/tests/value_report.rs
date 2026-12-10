@@ -6,7 +6,7 @@
 //! person's own, theirs alone; no route gives a person's figures to anyone
 //! else, and no company's to another.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Datelike, TimeDelta, Utc};

@@ -5,7 +5,7 @@
 //! authorization of the same client there, which revoking them could take
 //! with them. Checked under the administration lock, after the exchange.
 
-mod support;
+use crate::support;
 
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};

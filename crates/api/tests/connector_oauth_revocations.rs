@@ -11,7 +11,7 @@
 //! time, is audited as such, never with a token. A new authorization does
 //! not revoke the former: at some servers, that would revoke the new one.
 
-mod support;
+use crate::support;
 
 use std::time::{Duration, Instant};
 

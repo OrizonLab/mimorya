@@ -8,7 +8,7 @@
 //! with Google's issuer; a link names only an enabled provider of an active
 //! company.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

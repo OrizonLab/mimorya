@@ -3,7 +3,7 @@
 //! of the password or of the account's status retires the link, a profile
 //! change does not; asking is limited per address and per client.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

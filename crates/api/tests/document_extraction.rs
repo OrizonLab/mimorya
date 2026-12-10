@@ -8,7 +8,7 @@
 //! impostors are shell scripts, the limits are read in `/proc`.
 #![cfg(target_os = "linux")]
 
-mod support;
+use crate::support;
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;

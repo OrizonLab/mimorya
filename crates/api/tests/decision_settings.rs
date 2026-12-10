@@ -5,7 +5,7 @@
 //! administrators of its settings on the whole company; another company's
 //! settings out of reach. (Its engines asked: `decision_engines.rs`.)
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeJev, JEV_KEY};

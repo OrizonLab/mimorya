@@ -7,7 +7,7 @@
 //! only an administrator of the settings, on the whole company, reads or
 //! applies one.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::admin::{CONFIRMATION_CHANGED, CONFIRMATION_NEEDED, NO_KEY_ON_SUPPLY};

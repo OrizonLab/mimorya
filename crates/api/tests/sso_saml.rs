@@ -5,7 +5,7 @@
 //! another request or without the attempt is refused, audited, and opens
 //! no session.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use base64::Engine;
