@@ -20231,7 +20231,11 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     suspect, et part tenu de même. Un document des messages précédents dont rien n'a été
     décidé (le run de son message n'est jamais parti, ou la détection était éteinte,
     seulement observée ou sans réponse) est lu par le premier run qui le redonne au
-    modèle. Une image n'est pas lue par la détection, qui ne lit que du texte ;
+    modèle pendant que la détection est active, jamais quand elle n'est qu'observée :
+    il serait alors compté dans le coût de chaque run qui le redonne, sans rien changer.
+    Les documents sont lus cinq à la fois, autant qu'un message en joint, pour que ceux
+    de la demande ne retardent son départ que d'une attente du moteur au plus, même s'il
+    ne répond pas. Une image n'est pas lue par la détection, qui ne lit que du texte ;
   - **une leçon (ADR-076) ne relit pas les fichiers** : la demande qu'elle relit dit
     seulement que des fichiers y étaient joints (`without_attachments`), pour que leur
     texte ne remplisse pas sa transcription ;
@@ -20312,10 +20316,13 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - `crates/api/tests/decision_injection_joined.rs` (PostgreSQL) : la détection active,
     un document joint dit suspect vient derrière l'avertissement et tient le run suspect,
     seul `fichier_joint` et son début envoyés ; éteinte, rien n'est demandé ; un document
-    d'un message précédent dont rien n'a été décidé est lu par le run suivant qui le
-    redonne, son verdict gardé, jamais redemandé ensuite, l'avertissement redonné ;
+    d'un message précédent dont rien n'a été décidé n'est pas lu tant que la détection
+    est seulement observée, puis l'est, active, par le run suivant qui le redonne, son
+    verdict gardé, jamais redemandé ensuite, l'avertissement redonné ;
     `crates/agent/src/runtime/joined_screen.rs` : un verdict gardé tient le run sans être
-    redemandé, seuls ceux décidés par une détection active étant à garder ;
+    redemandé, seuls ceux décidés par une détection active étant à garder ; observée, ceux
+    des messages précédents ne sont pas relus ; les documents sont lus ensemble, pas l'un
+    après l'autre ;
     `crates/agent/tests/runtime_joined_screen.rs` : un run parti d'un document suspect ou
     non lu met chaque action en validation ; `crates/agent/tests/lesson.rs` : une leçon
     nomme les fichiers sans les relire ;
@@ -20328,4 +20335,5 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     fichier ne peut ni ouvrir ni fermer ;
   - `apps/web/e2e/message-attachments.spec.ts` : une photo et un document joints à un
     message, montrés sous lui, relus après rechargement ; une capture collée dans le
-    champ et une note glissée-déposée sur lui, jointes de même.
+    champ et une note glissée-déposée sur lui, jointes de même ; un fichier retiré
+    pendant son envoi, retiré de la plateforme une fois gardé.

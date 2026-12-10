@@ -55,4 +55,8 @@ impl ContentScreen for InMemoryPorts {
             settled: state.screen_verdict != ScreenVerdict::Unread,
         }
     }
+
+    async fn active(&self) -> bool {
+        true
+    }
 }

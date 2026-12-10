@@ -4,10 +4,11 @@
 //! the platform's notice and the run starts held suspect; off, nothing is
 //! asked. Only « fichier_joint » and the start of its name and text are
 //! sent; an image is not screened. A document of an earlier message no
-//! active detection decided of is screened by the next run that replays
-//! it, and keeps what it said: never asked again, each later run given it
-//! behind the notice. (The validation a suspect run puts each action to is
-//! tested on the engine: `runtime_joined_screen.rs`.)
+//! active detection decided of is screened by the next run that replays it
+//! while the detection is active, never while it is observed only, and
+//! keeps what it said: never asked again, each later run given it behind
+//! the notice. (The validation a suspect run puts each action to is tested
+//! on the engine: `runtime_joined_screen.rs`.)
 
 mod support;
 
@@ -125,6 +126,14 @@ async fn an_earlier_document_never_decided_of_is_screened_once_then_kept() {
     asked(&api, &marc, id, "Résume.", json!([note])).await;
     assert!(jev.asked().is_empty());
     assert_eq!(screened(note).await, None);
+
+    // Observed only: the next run replays it unasked, nothing kept.
+    set(&paul, detecting("observe")).await;
+    let (state, read) = asked(&api, &marc, id, "Et alors ?", json!([])).await;
+    assert!(jev.asked().is_empty());
+    assert_eq!(screened(note).await, None);
+    assert!(!read[0].contains(NOTICE), "{read:?}");
+    assert_eq!(state.get("externalSuspect"), None);
 
     // Active, the next run replays it: screened, kept, behind the notice.
     set(&paul, detecting("active")).await;

@@ -1,9 +1,9 @@
 //! The request a run starts with, given with the files its person joined to
-//! it (ADR-262): the documents of the request and of the history it replays
-//! screened as any external content is (ADR-213, D6), what an active
-//! detection decided of each kept, then the request's put before its words;
-//! its images beside them, and those of the history, their bytes read now
-//! (`images.rs`).
+//! it (ADR-262): the documents of the request, and of the history it
+//! replays while the detection is active, screened as any external content
+//! is (ADR-213, D6), what an active detection decided of each kept; then
+//! the request's put before its words, its images beside them, and those
+//! of the history, their bytes read now (`images.rs`).
 
 use mimorya_agent::llm::{LlmImage, LlmMessage};
 use mimorya_agent::runtime::{
@@ -35,8 +35,8 @@ pub(super) async fn joined_turn(
     text: &str,
     mut files: Vec<AttachedFile>,
 ) -> anyhow::Result<JoinedTurn> {
-    let given: Vec<&mut AttachedFile> = files.iter_mut().chain(earlier.files_mut()).collect();
-    let joined = screen_joined(&*ports.content_screen, given).await;
+    let replayed: Vec<&mut AttachedFile> = earlier.files_mut().collect();
+    let joined = screen_joined(&*ports.content_screen, &mut files, replayed).await;
     if !joined.settled.is_empty() {
         let verdicts: Vec<(Uuid, &str)> = (joined.settled.iter())
             .map(|(id, verdict)| (*id, verdict.as_str()))

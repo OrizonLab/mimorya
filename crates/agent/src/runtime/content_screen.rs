@@ -68,6 +68,11 @@ pub struct ScreenReview {
 #[async_trait]
 pub trait ContentScreen: Send + Sync {
     async fn screen(&self, tool: &str, content: &str) -> ScreenReview;
+
+    /// Whether the detection is active now: what it decides holds the run,
+    /// and is kept. A document of an earlier message that keeps no verdict
+    /// is screened then only (ADR-262).
+    async fn active(&self) -> bool;
 }
 
 /// No detection: every content goes as it came.
@@ -77,6 +82,10 @@ pub struct NoContentScreen;
 impl ContentScreen for NoContentScreen {
     async fn screen(&self, _tool: &str, _content: &str) -> ScreenReview {
         ScreenReview::default()
+    }
+
+    async fn active(&self) -> bool {
+        false
     }
 }
 
