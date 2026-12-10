@@ -3,7 +3,7 @@
 //! company's own cannot be used. Each company's models, its review model
 //! included (ADR-108), serve it alone.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::{LlmUsage, official_endpoint};

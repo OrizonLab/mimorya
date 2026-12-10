@@ -9,7 +9,7 @@
 //! card, and no press decides it; nor does another linked person's press on a
 //! manager's card. A manager who lost the right to decide is written nothing.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::gateways::APPROVAL_NOTIFIED;

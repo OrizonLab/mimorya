@@ -5,7 +5,7 @@
 //! people linked their account; its secret replaced, never removed; its
 //! addresses Google's; whether its tools may write, changed.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::account_links::{GOOGLE_CALENDAR, GOOGLE_GMAIL};

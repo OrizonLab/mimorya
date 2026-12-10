@@ -4,7 +4,7 @@
 //! before anything is said of the account, so that one no longer the
 //! person is unlinked and told nothing of it.
 
-mod support;
+use crate::support;
 
 use mimorya_connectors::testing::FakeSlack;
 use mimorya_core::demo::{tenant, user};

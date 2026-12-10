@@ -54,7 +54,8 @@ répertoire courant.
      (`cargo test --workspace`, `cargo test-int`) ;
    - en plus, toi-même, les tests liés au diff : tests unitaires des crates modifiés
      (`cargo test -p <crate> --lib`) et chaque fichier de `tests/` ajouté ou modifié
-     (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1`) ;
+     (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1` ;
+     pour l'API, le binaire de son groupe, `--test <groupe> -- <fichier>::`, ADR-263) ;
    - `pnpm check:web` et `pnpm --filter @mimorya/web build` si `apps/web` a changé ;
    - vérifier qu'aucune migration déjà présente sur `main` n'a été modifiée
      (`git diff origin/main...HEAD -- crates/db/migrations` ne doit montrer que des

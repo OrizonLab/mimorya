@@ -4,7 +4,7 @@
 //! under a policy that lets them do nothing else. A brand the platform
 //! refuses stops it before it serves anything.
 
-mod support;
+use crate::support;
 
 use std::fs;
 use std::path::PathBuf;

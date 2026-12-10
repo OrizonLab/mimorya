@@ -7,7 +7,7 @@
 //! company goes, with a run awaiting a decision and an evaluation still
 //! queued.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::provisioning::{
     CompanyDeletion, CompanyStatusChange, delete_company, release_company,

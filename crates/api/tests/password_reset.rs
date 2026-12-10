@@ -4,7 +4,7 @@
 //! an active account gets a link; the token reaches neither the audit nor a
 //! second use.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

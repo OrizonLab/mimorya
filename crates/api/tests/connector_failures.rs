@@ -4,7 +4,7 @@
 //! aside, says why to its administrators, and never shows the token. A start
 //! outdated by a change is no failure.
 
-mod support;
+use crate::support;
 
 use std::time::{Duration, Instant};
 

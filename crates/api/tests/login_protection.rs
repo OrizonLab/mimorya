@@ -2,7 +2,7 @@
 //! attempts limited per account (simultaneous ones included), and denied
 //! logins audited without their content.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

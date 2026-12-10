@@ -4,7 +4,7 @@
 //! application disabled; a renewal or a revocation read before a link was
 //! made again leaves the new link alone, and is not said to have removed it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedReply, ScriptedStep, call, last_tool_results};

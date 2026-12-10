@@ -1,7 +1,7 @@
 //! Organisation administration: adding, renaming, moving and deleting units,
 //! with the tree rules and the protection of units still in use.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::authz::Sensitivity;

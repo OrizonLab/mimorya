@@ -6,7 +6,7 @@
 //! is replaced while Slack is asked. Only permissions written as Slack
 //! names them are kept.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::gateways::bot_token_name;

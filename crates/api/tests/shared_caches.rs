@@ -7,7 +7,7 @@
 //! through an `api` process found answering is tried again by a worker at
 //! once, not a minute later.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

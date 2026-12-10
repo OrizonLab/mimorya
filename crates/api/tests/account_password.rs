@@ -3,7 +3,7 @@
 //! stays, and a reset, a disabling or another change committed while it runs
 //! is never undone (races made deterministic with `support::locks`).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::auth::credentials::hash_password;

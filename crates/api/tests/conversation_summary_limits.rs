@@ -4,7 +4,7 @@
 //! conversation instead; nor for a company without a model to call; nor
 //! once the service stops (ADR-149).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedReply, ScriptedStep};

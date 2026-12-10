@@ -4,7 +4,7 @@
 //! hand proposes none, even one declaring the same, nor does its trial; nor
 //! does an application's connector moved to another address.
 
-mod support;
+use crate::support;
 
 use std::collections::HashMap;
 

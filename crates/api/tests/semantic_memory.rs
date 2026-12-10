@@ -4,7 +4,7 @@
 //! is sent; when the model fails, the words still find. A proposal is sent
 //! once approved. How the indexing holds up: `memory_indexing.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::authz::Sensitivity;

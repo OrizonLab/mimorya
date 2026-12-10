@@ -6,7 +6,7 @@
 //! brought revoked; and a link made again to the same account before the
 //! revocation of the one removed is sent, which keeps its grant.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

@@ -2,7 +2,7 @@
 //! JSON is never rendered, framed nor sniffed, and no cache keeps it unless
 //! the route chose its own policy (the event stream).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

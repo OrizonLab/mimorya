@@ -6,7 +6,7 @@
 //! failed pass stops the chain, the passes before it kept; none is chained
 //! once the service stops.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::testing::ScriptedStep;
 use mimorya_core::conversation_summary::MAX_PASSES;

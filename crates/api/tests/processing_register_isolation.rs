@@ -3,7 +3,7 @@
 //! keeps of people, as counted, nothing for one that keeps nothing
 //! (ADR-220).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

@@ -5,7 +5,7 @@
 //! through an address the provider vouches for, and never once disabled.
 //! Disabled then enabled again, it stays active, with nothing to accept.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

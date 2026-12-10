@@ -6,7 +6,7 @@
 //! company's case answers as absent and stays as it was. Who reaches the
 //! skill's routes: `skill_access.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

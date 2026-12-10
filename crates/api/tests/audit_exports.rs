@@ -8,7 +8,7 @@
 //! counting each other. Pages asked amiss, a chain restored behind the SIEM
 //! and a server without a master key: `audit_export_pages.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::audit_chain::SealedHeads;

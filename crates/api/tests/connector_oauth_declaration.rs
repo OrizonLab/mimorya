@@ -5,7 +5,7 @@
 //! replaced; withdrawn, and gone with the server's address or the
 //! connector. Until authorized, the connector starts no session.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{

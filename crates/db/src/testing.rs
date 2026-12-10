@@ -1,5 +1,8 @@
 //! Helpers for integration tests that need a real PostgreSQL database. The
-//! test database is dropped and recreated by `reset_test_database()`.
+//! test database is dropped and copied afresh from a template migrated and
+//! seeded once (`template.rs`, ADR-263) by `reset_test_database()`.
+
+mod template;
 
 use std::str::FromStr;
 use std::time::Duration;
@@ -10,8 +13,7 @@ use sqlx::postgres::PgConnectOptions;
 use sqlx::{ConnectOptions, Connection, PgConnection};
 use uuid::Uuid;
 
-use crate::client::{Database, PoolOptions};
-use crate::migrate::run_migrations;
+use crate::client::Database;
 use crate::seed::{SeedOptions, seed_demo_tenant};
 
 #[derive(Debug, Clone)]
@@ -68,30 +70,62 @@ async fn drop_database(conn: &mut PgConnection, database: &str) -> anyhow::Resul
 pub const OTHER_TENANT_ID: Uuid = Uuid::from_u128(0x0000_0000_0000_4000_8000_0000_000f_0001);
 pub const OTHER_USER_ID: Uuid = Uuid::from_u128(0x0000_0000_0000_4000_8000_0000_000f_0002);
 
+/// Drops the test database and copies it afresh from the template: the
+/// migrations applied, the demonstration company seeded, and another one
+/// beside it for the isolation tests. Its accounts hold `password_hash`.
 pub async fn reset_test_database(
     password_hash: Option<String>,
 ) -> anyhow::Result<TestDatabaseUrls> {
     let urls = test_database_urls();
     let admin = PgConnectOptions::from_str(&urls.owner)?.database("postgres");
     let mut conn = admin.connect().await?;
-    drop_database(&mut conn, &urls.database).await?;
-    sqlx::query(&format!("create database \"{}\"", urls.database))
+    template::lock(&mut conn).await?;
+    let copied = copy_template(&mut conn, &urls).await;
+    let released = template::release(&mut conn).await;
+    conn.close().await?;
+    copied?;
+    released?;
+    set_password_hash(&urls, password_hash).await?;
+    Ok(urls)
+}
+
+async fn copy_template(conn: &mut PgConnection, urls: &TestDatabaseUrls) -> anyhow::Result<()> {
+    let template = template::ready(conn, urls).await?;
+    drop_database(conn, &urls.database).await?;
+    sqlx::query(&format!(
+        "create database \"{}\" template \"{template}\"",
+        urls.database
+    ))
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// Gives the accounts the template seeded `password_hash`, where the seed
+/// would have put it.
+async fn set_password_hash(
+    urls: &TestDatabaseUrls,
+    password_hash: Option<String>,
+) -> anyhow::Result<()> {
+    let mut conn = PgConnectOptions::from_str(&urls.owner)?.connect().await?;
+    let set = sqlx::query("update users set password_hash = $1 where password_hash = $2")
+        .bind(password_hash)
+        .bind(template::PASSWORD_HASH)
         .execute(&mut conn)
         .await?;
     conn.close().await?;
+    anyhow::ensure!(
+        set.rows_affected() > 0,
+        "no seeded account took the password"
+    );
+    Ok(())
+}
 
-    run_migrations(&urls.owner).await?;
-
-    let db = Database::connect(
-        &urls.owner,
-        PoolOptions {
-            max_connections: 2,
-            application_name: "mimorya-test",
-        },
-    )
-    .await?;
+/// What a test database holds once migrated: the demonstration company and
+/// another one, their accounts holding `password_hash`.
+async fn seed_test_companies(db: &Database, password_hash: Option<String>) -> anyhow::Result<()> {
     seed_demo_tenant(
-        &db,
+        db,
         &SeedOptions {
             password_hash: password_hash.clone(),
             reset: false,
@@ -135,6 +169,41 @@ pub async fn reset_test_database(
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
-    db.close().await;
-    Ok(urls)
+    Ok(())
+}
+
+/// `url` naming `database` instead: the path of a PostgreSQL URL is its
+/// database.
+fn with_database(url: &str, database: &str) -> anyhow::Result<String> {
+    let (base, query) = match url.split_once('?') {
+        Some((base, query)) => (base, Some(query)),
+        None => (url, None),
+    };
+    let authority = base.find("://").map(|at| at + 3);
+    let path = authority.and_then(|from| base[from..].find('/').map(|at| from + at));
+    let path = path.ok_or_else(|| anyhow::anyhow!("a PostgreSQL URL naming its database"))?;
+    let mut named = format!("{}/{database}", &base[..path]);
+    if let Some(query) = query {
+        named.push('?');
+        named.push_str(query);
+    }
+    Ok(named)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::with_database;
+
+    #[test]
+    fn a_url_names_another_database() {
+        assert_eq!(
+            with_database("postgres://u:p@localhost:5432/mimorya_test", "other").unwrap(),
+            "postgres://u:p@localhost:5432/other"
+        );
+        assert_eq!(
+            with_database("postgres://u:p@db/mimorya_test?sslmode=disable", "other").unwrap(),
+            "postgres://u:p@db/other?sslmode=disable"
+        );
+        assert!(with_database("not a url", "other").is_err());
+    }
 }

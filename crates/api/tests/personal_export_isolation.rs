@@ -6,7 +6,7 @@
 //! Acme's, his decision on Paul's run without Paul's request, never a
 //! token, a token's hash nor a sealed secret.
 
-mod support;
+use crate::support;
 
 use mimorya_core::demo::{tenant, unit, user};
 use serde_json::{Value, json};

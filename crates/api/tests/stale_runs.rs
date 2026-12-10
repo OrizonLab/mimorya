@@ -7,7 +7,7 @@
 //! sweep goes on with the others. A swept request's outcome is recorded as
 //! failed (ADR-245).
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

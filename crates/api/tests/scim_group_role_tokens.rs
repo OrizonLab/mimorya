@@ -10,7 +10,7 @@
 //! token put there. Each update names those left out, and why as its
 //! reason, one per cause, never the group's name.
 
-mod support;
+use crate::support;
 
 use std::collections::BTreeSet;
 

@@ -6,7 +6,7 @@
 //! their own, whatever is stored. Its change is audited with the policies
 //! that changed only, a description only when it did (ADR-160).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

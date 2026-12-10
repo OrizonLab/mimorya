@@ -6,7 +6,7 @@
 //! (ADR-104) is ever written for it, although their tables' foreign keys
 //! would accept its identifier.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

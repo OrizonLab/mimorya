@@ -3,7 +3,7 @@
 //! the company added by hand under its name or its prefix, and the same
 //! application added twice at once, the second told it is added already.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeAuthorizationServer, OAuthQuirk, serve_oauth_mcp_http};

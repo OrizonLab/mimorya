@@ -10,7 +10,7 @@
 //! None of this is written on the connector's status, which every
 //! administrator sees.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::LlmMessage;

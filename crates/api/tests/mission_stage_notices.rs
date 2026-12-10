@@ -4,7 +4,7 @@
 //! parameters; audited per request. One a stop of the service lost is sent
 //! ten minutes on, once, by the periodic catch-up.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

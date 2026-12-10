@@ -6,7 +6,7 @@
 //! cap or the credit, with the run's other calls; once it takes the month
 //! past the cap, the run's next call is not made.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::AdvisorTool;

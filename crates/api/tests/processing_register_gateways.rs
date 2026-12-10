@@ -5,7 +5,7 @@
 //! keeping none is left out. None of it is ever in another company's
 //! register.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

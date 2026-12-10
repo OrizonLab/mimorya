@@ -3,7 +3,7 @@
 //! the administrator's, told to the collaborator by e-mail, audited; the
 //! collaborator keeps the hand. Refusals: `admin_absence_refusals.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

@@ -5,7 +5,7 @@
 //! others', and the next one is refused. Each time, the call that went past
 //! the cap was the last made.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

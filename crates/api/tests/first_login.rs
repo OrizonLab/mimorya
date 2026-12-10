@@ -2,7 +2,7 @@
 //! administrator) reaches nothing but its own identity, the logout and the
 //! password change until it has chosen its own password.
 
-mod support;
+use crate::support;
 
 use std::collections::BTreeSet;
 use std::fs;

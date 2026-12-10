@@ -5,7 +5,7 @@
 //! connector holds: a change in progress is waited for, then seen, never
 //! crossed.
 
-mod support;
+use crate::support;
 
 use std::sync::Arc;
 

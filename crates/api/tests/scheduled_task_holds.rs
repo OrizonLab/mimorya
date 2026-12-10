@@ -4,7 +4,7 @@
 //! or has lost the agent; for a suspended company; without a model. None
 //! opens a conversation; why is recorded for its author, and audited.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

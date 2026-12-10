@@ -3,7 +3,7 @@
 //! token sealed and never shown nor audited, which never follows the
 //! connector to another address; per-tool policies scoped to the connector.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::serve_demo_docs_http;

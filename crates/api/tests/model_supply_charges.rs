@@ -6,7 +6,7 @@
 //! the platform's model away from the company stops the run before its
 //! next call (step 1), what its first call cost counted as it was taken.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

@@ -10,7 +10,7 @@
 //! withheld from every evaluation, which serves no one, even when the one
 //! who asked for it authorized the server (ADR-174).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::LlmMessage;

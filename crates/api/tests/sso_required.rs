@@ -7,7 +7,7 @@
 //! company's provider, required for the same domain, never reaches these
 //! accounts.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

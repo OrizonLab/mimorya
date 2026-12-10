@@ -7,7 +7,7 @@
 //! application nor directory; deleted. Reserved to the connectors'
 //! administrators of the company.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeSlack, FakeTeams, TEAMS_APP, TEAMS_DIRECTORY, TEAMS_SECRET};

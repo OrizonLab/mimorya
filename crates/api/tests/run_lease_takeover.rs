@@ -7,7 +7,7 @@
 //! stuck runs leaves it to its next step. The service takes them up by
 //! itself every so often.
 
-mod support;
+use crate::support;
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration as StdDuration;

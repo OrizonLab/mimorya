@@ -9,7 +9,7 @@
 //! someone who cannot act, nor while the service stops, and why is said
 //! there.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

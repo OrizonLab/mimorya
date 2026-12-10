@@ -8,7 +8,7 @@
 //! company already in the status asked, changes nothing (one changed
 //! meanwhile: `company_suspension_race.rs`).
 
-mod support;
+use crate::support;
 
 use std::collections::BTreeSet;
 use std::time::Duration;

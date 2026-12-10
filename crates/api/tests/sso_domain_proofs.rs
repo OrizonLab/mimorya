@@ -7,7 +7,7 @@
 //! without a proof; but in a domain another company proved, no account is
 //! created, at a sign-in or by invitation, unless the company proved it too.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

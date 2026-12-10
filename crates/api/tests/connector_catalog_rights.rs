@@ -6,7 +6,7 @@
 //! nothing is added, a public client neither. Each company adds for itself: one's connector is never
 //! named in another's catalogue, nor stops it adding the same application.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{

@@ -8,7 +8,7 @@
 //! among its own. Its usage reads, on the operator's key, the amounts
 //! re-invoiced.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::provisioning::{

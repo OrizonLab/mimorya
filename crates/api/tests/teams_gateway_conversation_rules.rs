@@ -6,7 +6,7 @@
 //! conversation opened twice at once keeps one conversation, the other
 //! refused as busy.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

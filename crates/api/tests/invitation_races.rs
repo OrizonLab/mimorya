@@ -3,7 +3,7 @@
 //! disabled. Each runs in a known order (`support::locks`: the account's row
 //! is held until both requests wait for it) and ends in one consistent state.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

@@ -7,7 +7,7 @@
 //! usages set sends Jev something; never a key. That another company's
 //! settings are never in it: `processing_register_isolation.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeJev, JEV_KEY};

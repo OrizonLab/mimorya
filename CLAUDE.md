@@ -142,7 +142,9 @@ Repères à l'intérieur des crates :
   `db/src/notifications.rs` (canaux PostgreSQL des événements des runs, de la file et des
   invalidations, ADR-084, ADR-085), `db/src/sweep_lock.rs` (verrou d'un balayage qui ne
   tourne que dans un processus à la fois, ADR-086), `db/src/seed/` (organisation,
-  connecteurs, mémoires, documents, compétences de démonstration), `db/src/testing.rs`.
+  connecteurs, mémoires, documents, compétences de démonstration), `db/src/testing.rs` (base
+  de test copiée d'un modèle migré et peuplé une fois, refait quand ses sources changent,
+  `testing/template.rs`, sa clé tirée par `db/build.rs`, ADR-263).
 - `agent/src/decision/` (service de décision : questions typées `noul`, `choice` et `score` sur un état borné champ par champ (`question.rs`), réponses vérifiées (`answer.rs`), moteurs Jev de TypeSafe (`jev.rs`, `jev_wire.rs`) et modèle principal en JSON strict (`main_model.rs`), l'un après l'autre dans leur délai, jamais d'erreur mais une issue « échouée », chaque appel compté (`service.rs`), usages, modes et seuils (`usage.rs`), décisions qu'un run peut demander (`run.rs`), données sensibles d'une mémoire ou d'une leçon (`memory_guard.rs`, D3), type et confidentialité d'un document déposé sur son titre et ses trois premières pages (`document_labels.rs`, D4), signaux d'une action qui agit sur l'outil, l'action, ses paramètres et le domaine de la personne (`action_guard.rs`, D5), instructions destinées à l'IA dans le début d'un contenu externe (`injection.rs`, D6), ADR-213),
   `agent/src/llm/<fournisseur>/`, `agent/src/llm/escalation.rs` (ce qu'une entreprise peut
   choisir comme escalade de modèle : modèle de son fournisseur propre, budget mensuel en USD,
@@ -433,7 +435,8 @@ Repères à l'intérieur des crates :
   plafond, coefficient et crédits, par le rôle propriétaire, `model_supply.rs` et
   `bin/admin/supply.rs`, ADR-208),
   `api/src/mail/` (envoi SMTP), `api/src/secrets/` (chiffrement AES-256-GCM des secrets),
-  `api/tests/` (intégration, harnais dans `support/`, dont les fournisseurs d'identité
+  `api/tests/` (intégration, regroupés en binaires par domaine dans `groups/`, un fichier
+  dans un seul, vérifié par `test_groups.rs`, ADR-263, harnais dans `support/`, dont les fournisseurs d'identité
   simulés, OpenID Connect (qui joue aussi Google, ADR-121) et SAML, et les serveurs de messagerie simulés que l'API atteint, leur autorité reconnue (`mail_servers.rs`, `BuildOptions::connector_test_roots`, ADR-205)).
 - `web/components/<fonctionnalité>/` (account — dont les e-mails reçus, ADR-094, et les
   comptes reliés, ADR-118, au nom de leur fournisseur, ADR-124, et les permissions à
@@ -573,8 +576,9 @@ Avant chaque commit doivent passer `cargo fmt --all --check`,
 `cargo clippy --workspace --all-targets --all-features -- -D warnings`, `pnpm check:web`
 si `apps/web` a changé, et les tests liés au changement : tests unitaires des crates
 touchés (`cargo test -p <crate> --lib`), fichiers de `tests/` qui couvrent le code changé
-ou s'en servent (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1`)
-et parcours de bout en bout touchés. La suite complète (`pnpm check`, `pnpm test:int`,
+ou s'en servent (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1` ;
+pour l'API, le binaire de son groupe, `--test <groupe> -- <fichier>::`, ADR-263) et parcours
+de bout en bout touchés. La suite complète (`pnpm check`, `pnpm test:int`,
 `pnpm test:e2e`) est jouée par la CI à chaque poussée, et `code-auditor` la lit sur le
 commit qu'il audite : elle doit être verte sur le dernier commit avant toute fusion (point 4
 ci-dessous).
@@ -611,7 +615,9 @@ ci-dessous).
 
 - **Une responsabilité par fichier.** Viser moins de 250 lignes par fichier source,
   400 au maximum ; au-delà, découper par sous-domaine. Les tests suivent la même
-  règle (un fichier par thème dans `tests/`, données partagées dans `tests/support/`).
+  règle (un fichier par thème dans `tests/`, données partagées dans `tests/support/`) ;
+  l'API les regroupe en quelques binaires par domaine (`tests/groups/`), où un fichier
+  nouveau s'ajoute, ce que vérifie `tests/test_groups.rs` (ADR-263).
 - **Modules par domaine** (fonctionnalité), pas par type technique : chaque module
   expose son API publique dans son `mod.rs` (`pub use`) ; le reste reste privé.
 - **Nommage** : Rust — fichiers et fonctions en `snake_case`, types en `PascalCase`,
@@ -727,7 +733,8 @@ ci-dessous).
 
 - Unitaires : `#[cfg(test)]` dans le module ou `tests/*.rs` ; intégration PostgreSQL :
   tests marqués `#[ignore = "requires PostgreSQL"]`, lancés par `cargo test-int`
-  (en série ; base `mimorya_test` recréée une fois par binaire de test).
+  (en série ; base `mimorya_test` copiée d'un modèle migré et peuplé une fois, pour chaque
+  binaire de test et, dans l'API, pour chaque fichier, ADR-263).
 - Le modèle est simulé avec `ScriptedProvider` (`mimorya_agent::testing`, fonctionnalité
   `testing`), le modèle d'embeddings avec `ConceptEmbedder` ; les ports avec
   `InMemoryPorts`. Aucun test n'appelle un fournisseur réel.

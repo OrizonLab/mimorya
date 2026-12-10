@@ -12,7 +12,7 @@
 //! action sent outside the company, or one a manager decides, is shown without
 //! buttons, and no press decides it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeTelegram, TELEGRAM_BOT};

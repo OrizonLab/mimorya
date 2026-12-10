@@ -11,7 +11,7 @@
 //! company's transaction, the seals left to the process that holds the key. The tests start a process without
 //! maintenance: they run the purges and the sealing themselves.
 
-mod support;
+use crate::support;
 
 use chrono::{Months, Utc};
 use mimorya_api::services::audit_chain::{

@@ -9,7 +9,7 @@
 //! company's connectors, for a connector the company does not have, for a server without a
 //! readable declaration, and with a field it does not know.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::admin::TEST_OWN_AUTHORIZATION;

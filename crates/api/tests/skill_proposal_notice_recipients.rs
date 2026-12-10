@@ -7,7 +7,7 @@
 //! the company is suspended, whose people cannot sign in to decide. How
 //! they are told: `skill_proposal_notices.rs`.
 
-mod support;
+use crate::support;
 
 use mimorya_core::demo::{tenant, user};
 use mimorya_db::repositories::skill_proposal_notices::companies_with_unannounced_proposals;

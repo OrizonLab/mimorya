@@ -4,7 +4,7 @@
 //! quota count each other; a reader that fails refuses the file, audited,
 //! nothing kept; beyond the readings allowed at once, one is asked to wait.
 
-mod support;
+use crate::support;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};

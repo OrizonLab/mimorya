@@ -4,7 +4,7 @@
 //! return to the platform's, leaves it as it was. Another company's limits
 //! are its own.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

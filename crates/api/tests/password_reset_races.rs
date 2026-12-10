@@ -4,7 +4,7 @@
 //! (`support::locks`: the account's row is held until the requests wait for
 //! it) and ends in one consistent state.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

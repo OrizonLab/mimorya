@@ -3,7 +3,7 @@
 //! retention deleted, under the start it sealed; once that start is moved
 //! without the key, at the first place, the places before it missing.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::plugins::retention::apply_retention;

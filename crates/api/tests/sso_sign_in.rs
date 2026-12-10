@@ -5,7 +5,7 @@
 //! session is the one a password opens; Microsoft's directories are
 //! read by the object ID.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

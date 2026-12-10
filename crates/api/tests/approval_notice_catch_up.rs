@@ -5,7 +5,7 @@
 //! within a day is left to the reminder, a minute later at most, rather
 //! than e-mailed twice.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Duration;

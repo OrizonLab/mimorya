@@ -8,7 +8,7 @@
 //! claims a run at once. A worker, which listens to no one, sends the
 //! model's text to an api process all the same.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

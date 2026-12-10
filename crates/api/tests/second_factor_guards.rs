@@ -7,7 +7,7 @@
 //! attempts (password to enrol, codes) count as a sign-in's. The export
 //! says it is on, never its secret; the account's end takes it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

@@ -6,7 +6,7 @@
 //! nor a future version is replaced. A refused file, or request, leaves the
 //! document as it was. Its bounds: `document_version_bounds.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{unit, user};

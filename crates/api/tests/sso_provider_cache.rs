@@ -6,7 +6,7 @@
 //! failure is not kept, nor a declaration too heavy, nor what an
 //! administrator's check reads; companies sharing an issuer keep it apart.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

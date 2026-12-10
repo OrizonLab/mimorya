@@ -6,7 +6,7 @@
 //! does one that comes back after each person became who authorizes the
 //! server (ADR-174).
 
-mod support;
+use crate::support;
 
 use std::sync::atomic::Ordering;
 use std::time::Duration;

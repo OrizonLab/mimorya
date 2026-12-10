@@ -4,7 +4,7 @@
 //! by its person; out of reach of anyone else, in the company or not, and
 //! of whoever may not use connectors.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{role, tenant, user};

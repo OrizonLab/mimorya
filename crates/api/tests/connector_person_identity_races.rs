@@ -6,7 +6,7 @@
 //! place among the company's administration starts (ADR-055) until it has
 //! verified who authorized, which may take its time too.
 
-mod support;
+use crate::support;
 
 use std::sync::Arc;
 

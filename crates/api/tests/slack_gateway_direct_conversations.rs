@@ -7,7 +7,7 @@
 //! nor decided, and the writer is told so in their own conversation,
 //! never the one the event names.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::testing::ScriptedStep;
 use mimorya_connectors::testing::{FakeSlack, SlackPost};

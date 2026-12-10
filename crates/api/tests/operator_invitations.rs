@@ -2,7 +2,7 @@
 //! ADR-033): only to an account still waiting for its password, in an active
 //! company; the new link replaces the former one.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::provisioning::reinvite;

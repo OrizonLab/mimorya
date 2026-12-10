@@ -4,7 +4,7 @@
 //! changed without the other, kept in their exported data, the body strict,
 //! and refused before the temporary password is replaced.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

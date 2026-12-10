@@ -7,7 +7,7 @@
 //! ended, or whose lock's session is lost, plays no further, what its case
 //! cost counted all the same (ADR-154).
 
-mod support;
+use crate::support;
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

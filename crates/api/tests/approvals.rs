@@ -3,7 +3,7 @@
 //! actually paused for it, and only by someone who may still use the agent
 //! it resumes.
 
-mod support;
+use crate::support;
 
 use std::sync::{Arc, Mutex};
 

@@ -9,7 +9,7 @@
 //! nothing. An engine slower than the guard's wait never loses the memory:
 //! active, it awaits validation; observed, it is saved as asked.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::testing::{ScriptedStep, call};
 use mimorya_connectors::testing::{FakeJev, JEV_KEY, JevBehaviour};

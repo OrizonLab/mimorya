@@ -7,7 +7,7 @@
 //! execution before its next step, its answer not even streamed, even
 //! should the lease come back meanwhile.
 
-mod support;
+use crate::support;
 
 use std::sync::{Mutex, mpsc};
 

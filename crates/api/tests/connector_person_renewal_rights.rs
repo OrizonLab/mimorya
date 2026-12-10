@@ -6,7 +6,7 @@
 //! where the company authorizes the server. A refresh token the platform
 //! can no longer open is never sent, and the person is told.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::connectors::Served;

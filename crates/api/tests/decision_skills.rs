@@ -8,7 +8,7 @@
 //! none, and nothing is asked. (The
 //! rules of the choice itself: `crates/agent/src/runtime/skill_choice.rs`.)
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedStep, call};

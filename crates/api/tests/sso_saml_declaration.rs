@@ -3,7 +3,7 @@
 //! created through the company's link, and its trust bound to the company
 //! whose own entity ID it was given.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

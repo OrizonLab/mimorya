@@ -4,7 +4,7 @@
 //! (`support::locks`), then released: the first to get it settles the
 //! account, the other finds it active, and one acceptance only is audited.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

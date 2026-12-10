@@ -8,7 +8,7 @@
 //! and anyone else than a company-wide administrator of the skills are
 //! refused.
 
-mod support;
+use crate::support;
 
 use std::fs;
 use std::path::PathBuf;

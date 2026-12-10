@@ -11,7 +11,7 @@
 //! written (their Teams account unlinked, or another linked); a pause's
 //! card never by that pass.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

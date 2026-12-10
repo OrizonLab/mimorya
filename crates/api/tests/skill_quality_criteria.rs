@@ -6,7 +6,7 @@
 //! them, and corrected when it falls short; an evaluation judges both
 //! versions it compares on the criteria of either, beside the case's.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::LlmMessage;

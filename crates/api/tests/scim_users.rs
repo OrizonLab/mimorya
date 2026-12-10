@@ -7,7 +7,7 @@
 //! platform, naming the token; without a password, an administrator gives
 //! it a temporary one. Refusals: `scim_refusals.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use axum::http::header::{CONTENT_TYPE, LOCATION};

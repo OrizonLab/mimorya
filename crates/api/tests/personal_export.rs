@@ -7,7 +7,7 @@
 //! a few exports at once, one at a time for a person, each holding its
 //! place until its file is sent.
 
-mod support;
+use crate::support;
 
 use axum::body::to_bytes;
 use mimorya_api::services::personal_export::EXPORTS_AT_ONCE;

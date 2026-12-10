@@ -9,7 +9,7 @@
 //! `skill_evaluations.rs`; the passes that play them, one per company:
 //! `skill_evaluation_passes.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

@@ -7,7 +7,7 @@
 //! posted is bounded. Only a delivery goes without the header the browser's
 //! requests carry.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::LlmMessage;

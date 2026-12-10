@@ -5,7 +5,7 @@
 //! validated call runs, whatever order its input's keys come back in from
 //! the stored checkpoint (ADR-112).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedStep, call};

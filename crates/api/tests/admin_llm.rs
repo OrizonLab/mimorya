@@ -3,7 +3,7 @@
 //! endpoint fixed or listed by the operator, and a key never carried from one
 //! endpoint to another.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

@@ -6,7 +6,7 @@
 //! no single one; the return must be the starter's own; the link is theirs
 //! to remove, and goes with its connector or their disabled account.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{role, tenant, user};

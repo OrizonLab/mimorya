@@ -5,7 +5,7 @@
 //! evaluation. An account the server refuses is removed, audited, and not
 //! tried again. Its password is nowhere in the journal.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::NaiveDate;

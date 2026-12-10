@@ -9,7 +9,7 @@
 //! lost the right to decide is written nothing; a stand-in who could not decide
 //! leaves the manager told.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::gateways::APPROVAL_NOTIFIED;

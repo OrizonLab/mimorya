@@ -6,7 +6,7 @@
 //! routes the run as before; off, nothing is asked. (The rules of the
 //! decision itself: `crates/agent/tests/runtime_decision_routing.rs`.)
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

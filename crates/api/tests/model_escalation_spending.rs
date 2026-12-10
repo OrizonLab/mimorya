@@ -4,7 +4,7 @@
 //! with the usage, and kept to the company: another neither reads nor
 //! writes it. The table keeps to the bounds the rules check.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};

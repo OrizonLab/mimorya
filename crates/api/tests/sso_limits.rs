@@ -6,7 +6,7 @@
 //! it, a return replayed with its sealed attempt is turned away before the
 //! audit or the provider. None spends the password sign-in's limit.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

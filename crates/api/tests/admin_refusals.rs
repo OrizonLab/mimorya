@@ -7,7 +7,7 @@
 //! scope are traced apart (ADR-047, `admin_absent_resources.rs`). A refusal
 //! stands when its trace cannot be written.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::plugins::refusal_audit::REFUSED_ACTION;

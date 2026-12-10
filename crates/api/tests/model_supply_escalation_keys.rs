@@ -6,7 +6,7 @@
 //! outside the cap. That provider removed, it goes back to the operator's
 //! key alone, counted in the cap again.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

@@ -6,7 +6,7 @@
 //! it, the model never called. A run of another company is claimed in its
 //! own company alone.
 
-mod support;
+use crate::support;
 
 use mimorya_agent::runtime::ACCOUNT_INACTIVE;
 use mimorya_agent::testing::ScriptedStep;

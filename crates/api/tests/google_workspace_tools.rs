@@ -5,7 +5,7 @@
 //! journal; nor in a skill's evaluation, which is no one's request. An
 //! administrator's policy keeps `connector:use`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::{ScriptedStep, call, last_tool_results};

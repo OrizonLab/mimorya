@@ -8,7 +8,7 @@
 //! is told to let go of what it kept of it. Another company keeps every row
 //! it had.
 
-mod support;
+use crate::support;
 
 use std::collections::BTreeSet;
 use std::time::Duration;

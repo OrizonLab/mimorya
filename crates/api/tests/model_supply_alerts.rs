@@ -8,7 +8,7 @@
 //! without a relay. Who is told, and when the pass runs:
 //! `model_supply_alert_recipients.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::provisioning::{

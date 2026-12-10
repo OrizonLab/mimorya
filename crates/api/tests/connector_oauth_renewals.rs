@@ -13,7 +13,7 @@
 //! system, never a token; a renewal is never asked under another
 //! declaration.
 
-mod support;
+use crate::support;
 
 use std::sync::atomic::Ordering;
 use std::time::Instant;

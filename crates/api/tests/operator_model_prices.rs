@@ -3,7 +3,7 @@
 //! choose an escalation its budget bounds, and are shown with its usage;
 //! a model they leave out is still refused.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

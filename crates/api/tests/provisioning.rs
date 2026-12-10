@@ -4,7 +4,7 @@
 //! reaches nothing of another company; a slug or an address already taken
 //! leaves nothing behind; an invalid request changes nothing.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::provisioning::{NewCompany, create_company};

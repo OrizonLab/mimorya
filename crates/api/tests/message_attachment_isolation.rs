@@ -4,7 +4,7 @@
 //! it stays its owner's to send. A join waits for another of its person's
 //! under way, and keeps to the bound it leaves.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

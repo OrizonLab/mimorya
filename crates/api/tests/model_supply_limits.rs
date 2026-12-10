@@ -6,7 +6,7 @@
 //! near the cap overrun it by their calls in flight at most. The company's
 //! own key is never held back.
 
-mod support;
+use crate::support;
 
 use std::sync::{Arc, Barrier};
 

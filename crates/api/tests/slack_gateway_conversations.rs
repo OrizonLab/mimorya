@@ -10,7 +10,7 @@
 //! account or opened meanwhile, nor while the service stops, and why is
 //! said in the thread.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

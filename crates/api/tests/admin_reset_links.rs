@@ -4,7 +4,7 @@
 //! company-wide account administrator sends one, to another active account,
 //! and a link that could not be sent is withdrawn.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

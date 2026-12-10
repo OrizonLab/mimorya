@@ -7,7 +7,7 @@
 //! the lock when the change came while the server was being found; the
 //! change stays. Naming none, it is not checked.
 
-mod support;
+use crate::support;
 
 use std::sync::Arc;
 

@@ -6,7 +6,7 @@
 //! a description on one visible line, a content without hidden characters.
 //! Who reaches these screens: `skill_access.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

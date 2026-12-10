@@ -7,7 +7,7 @@
 //! conversations: `retention_conversations.rs`. The tests that run a pass
 //! themselves start a process without maintenance.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

@@ -7,7 +7,7 @@
 //! not test it, nor does another company's administrator, who neither
 //! changes who authorizes it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::admin::TEST_OWN_AUTHORIZATION;

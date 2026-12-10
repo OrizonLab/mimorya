@@ -7,7 +7,7 @@
 //! pass loses the summary, never the run, and a later one catches up. A
 //! queued turn starts from the summary too.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

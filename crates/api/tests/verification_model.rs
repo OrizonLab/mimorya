@@ -6,7 +6,7 @@
 //! evaluation keeps it as its one judge. The keys of the two never pass from
 //! one to the other.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::LlmMessage;

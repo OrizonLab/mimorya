@@ -5,7 +5,7 @@
 //! the tries a person makes, bounded, as is linking anything without a
 //! master key, or at a mail the company disabled.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

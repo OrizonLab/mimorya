@@ -2,7 +2,7 @@
 //! reading their own unit's knowledge, nothing of the units under the unit
 //! shared, and no one's personal memory, even filed with that unit.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::authz::Sensitivity;

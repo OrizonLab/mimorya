@@ -4,7 +4,7 @@
 //! audited, never with the document's name. A file refused says why, and
 //! nothing of it is kept.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{unit, user};

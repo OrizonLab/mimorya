@@ -8,7 +8,7 @@
 //! a manager linked to both through each, once, what became of each notice
 //! kept apart.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{FakeSlack, FakeTelegram};

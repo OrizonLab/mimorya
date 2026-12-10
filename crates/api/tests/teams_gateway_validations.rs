@@ -7,7 +7,7 @@
 //! next press, which decides nothing, but never by someone it is not for; one
 //! expired is said to await nothing more, its card promising no answer.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::FakeTeams;

@@ -5,7 +5,7 @@
 //! nor decides; a change made on a version of the policy since changed is
 //! refused.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

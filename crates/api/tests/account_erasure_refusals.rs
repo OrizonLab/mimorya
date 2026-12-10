@@ -8,7 +8,7 @@
 //! permission is offered it, the address to type again shown for a disabled
 //! account alone.
 
-mod support;
+use crate::support;
 
 use mimorya_core::demo::{tenant, unit, user};
 use serde_json::json;

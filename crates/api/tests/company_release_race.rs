@@ -5,7 +5,7 @@
 //! meanwhile, it is unknown. Without the lock, the release would have read
 //! it suspended and withdrawn the bots of a company back in use.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::provisioning::{CompanyStatusChange, release_company_with};
 use mimorya_core::{DomainError, ErrorCode};

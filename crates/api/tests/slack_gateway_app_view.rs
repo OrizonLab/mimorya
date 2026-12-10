@@ -4,7 +4,7 @@
 //! it, answered in the application only; another person reaches nothing of
 //! it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::testing::ScriptedStep;

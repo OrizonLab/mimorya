@@ -6,7 +6,7 @@
 //! workspace; deleted with its people's identities. Reserved to the
 //! connectors' administrators.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{

@@ -4,7 +4,7 @@
 //! the current rules refuse (hand-written, or older than a rule) is never
 //! enabled, yet can still be renamed or switched off.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

@@ -4,7 +4,7 @@
 //! twenty each. Creating or resuming one needs the right to use the agent;
 //! pausing or deleting one does not.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Duration, Utc};

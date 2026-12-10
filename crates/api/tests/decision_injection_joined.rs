@@ -10,7 +10,7 @@
 //! the notice. (The validation a suspect run puts each action to is tested
 //! on the engine: `runtime_joined_screen.rs`.)
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::LlmMessage;

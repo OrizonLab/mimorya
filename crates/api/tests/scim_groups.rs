@@ -8,7 +8,7 @@
 //! provider disables stays a member, one it removes leaves every group.
 //! The groups are read page by page, in the order they were made.
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::user;

@@ -4,7 +4,7 @@
 //! choice silences no one; the stand-in's is kept: nothing sent, each
 //! notice audited as refused, naming them, never tried again.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

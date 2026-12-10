@@ -5,7 +5,7 @@
 //! stand-in who could not decide or is disabled, or an absence not begun,
 //! leaves the manager told, as before.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

@@ -5,7 +5,7 @@
 //! changed while a completion waits ends its challenge; a sign-in crossing
 //! an activation keeps no session past it (ADR-201).
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use chrono::Utc;

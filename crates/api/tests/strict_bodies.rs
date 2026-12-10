@@ -3,7 +3,7 @@
 //! instead of being ignored while the request appears to succeed. Nothing is
 //! changed.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

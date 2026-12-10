@@ -6,7 +6,7 @@
 //! an answer off its question is counted and never decides; the decision
 //! journaled, never the state it was taken on.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::decision::{

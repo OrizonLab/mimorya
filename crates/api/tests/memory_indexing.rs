@@ -6,7 +6,7 @@
 //! indexing at once embed each memory once, a pass waiting for the one
 //! under way elsewhere (ADR-086).
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

@@ -6,7 +6,7 @@
 //! change and keeps what applied before it. The tests start a process
 //! without maintenance: they run the passes themselves.
 
-mod support;
+use crate::support;
 
 use mimorya_api::plugins::retention::{Retained, apply_retention};
 use mimorya_core::demo::{tenant, user};

@@ -6,7 +6,7 @@
 //! missing, and what is more than asked for, kept and shown, audited, its
 //! token never. Reserved to the connectors' administrators.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{BOT_TOKEN, FakeSlack, SIGNING_SECRET};

@@ -5,7 +5,7 @@
 //! withdraw the request while they may use the agent. Nobody eligible, the action is refused at
 //! once. Only those who manage access policies set the risks.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

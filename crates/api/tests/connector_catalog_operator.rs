@@ -3,7 +3,7 @@
 //! platform's applications and added in one click as theirs are; one the
 //! catalogue refuses, or a folder the API cannot read, stops the start.
 
-mod support;
+use crate::support;
 
 use std::fs;
 use std::path::PathBuf;

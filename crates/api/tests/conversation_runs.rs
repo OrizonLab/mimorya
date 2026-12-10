@@ -1,7 +1,7 @@
 //! The conversation → run → approval → resume cycle with a scripted model,
 //! including authorization of other users and SSE replay.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

@@ -5,7 +5,7 @@
 //! person on the web, though the person may, nor another company's. Only
 //! who may converse reads the welcome.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{role, user};

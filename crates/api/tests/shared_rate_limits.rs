@@ -8,7 +8,7 @@
 //! maintenance purges the windows long over. The global limit per request
 //! stays each process's own. A count that cannot be read lets nobody in.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::plugins::shared_limit::KeyDigest;

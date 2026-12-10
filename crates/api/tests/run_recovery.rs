@@ -7,7 +7,7 @@
 //! act. Every end is saved and announced. Who takes runs up, when, and in
 //! which company: `run_recovery_guards.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::runtime::{ACCOUNT_INACTIVE, PendingApproval, PendingCalls};

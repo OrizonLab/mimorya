@@ -4,7 +4,7 @@
 //! declaration audited; its servers changed one by one, never an address
 //! nor a token; another company never reaching it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

@@ -7,7 +7,7 @@
 //! request of another kind leaves none, nor does anything the request sent
 //! but the identifiers. The answer stands when its trace cannot be written.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{role, unit, user};

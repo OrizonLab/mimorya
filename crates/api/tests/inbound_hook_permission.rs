@@ -5,7 +5,7 @@
 //! lost it may still stop theirs. The demo's technician holds it through
 //! their role; a policy takes it away.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

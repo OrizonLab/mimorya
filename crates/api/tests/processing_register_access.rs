@@ -4,7 +4,7 @@
 //! settings or reads its audit log, not a member, not an administrator of a
 //! single team, and the permission is never granted on a unit.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{unit, user};

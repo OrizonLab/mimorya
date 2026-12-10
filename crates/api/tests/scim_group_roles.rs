@@ -7,7 +7,7 @@
 //! directory, and is not revoked on its own. Each step audited, without the
 //! group's name.
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, unit, user};

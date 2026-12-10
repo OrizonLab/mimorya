@@ -8,7 +8,7 @@
 //! unchanged: sealed before and after, the chain verifies intact. The
 //! erasure itself is traced by its counts alone.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::audit_chain::SealedHeads;
 use mimorya_core::demo::{tenant, user};

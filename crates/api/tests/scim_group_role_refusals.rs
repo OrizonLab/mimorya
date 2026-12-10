@@ -7,7 +7,7 @@
 //! role or a unit a group gives a role on is not deleted. A company's groups
 //! give its own roles, and another company's are not there.
 
-mod support;
+use crate::support;
 
 use axum::http::{Method, StatusCode};
 use mimorya_core::demo::{role, unit, user};

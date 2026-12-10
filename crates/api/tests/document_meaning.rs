@@ -6,7 +6,7 @@
 //! replacement by a new version (ADR-150), wakes the indexer; going back to
 //! words wipes every passage's vector.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

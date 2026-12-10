@@ -6,7 +6,7 @@
 //! server has neither header nor operations; a public platform reaches
 //! public HTTPS addresses only.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::serve_rest_http;

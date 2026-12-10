@@ -6,7 +6,7 @@
 //! away what was written into it meanwhile. Races are made deterministic by
 //! holding row locks in a test transaction while the requests run.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::secrets::SecretStore;

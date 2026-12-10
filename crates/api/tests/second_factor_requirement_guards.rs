@@ -7,7 +7,7 @@
 //! proves it. What a sign-in waits for is told to the browser holding its
 //! challenge alone, without spending a login.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::user;

@@ -3,7 +3,7 @@
 //! only while its policy stands as proposed; an allow policy is switched off
 //! or deleted directly. Refusals: `policy_proposal_refusals.rs`.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_core::demo::{tenant, user};

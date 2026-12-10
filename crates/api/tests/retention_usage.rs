@@ -9,7 +9,7 @@
 //! tests start a process without maintenance: they run the passes
 //! themselves.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

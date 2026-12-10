@@ -3,7 +3,7 @@
 //! endpoint fixed or listed by the operator, a key never carried from one
 //! endpoint to another; tested at a cost recorded; dropped with the vectors.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_agent::llm::embedding::MISTRAL_BASE_URL;

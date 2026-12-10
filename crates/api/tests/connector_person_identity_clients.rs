@@ -4,7 +4,7 @@
 //! the client the platform registered itself (ADR-173), the token issued to
 //! it.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_connectors::testing::{CLIENT_ID, FakeAuthorizationServer, IdTokenQuirk};

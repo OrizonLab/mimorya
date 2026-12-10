@@ -9,7 +9,7 @@
 //! operator's key, its re-invoiced amount, the markup never changing its
 //! real cost.
 
-mod support;
+use crate::support;
 
 use std::time::Duration;
 

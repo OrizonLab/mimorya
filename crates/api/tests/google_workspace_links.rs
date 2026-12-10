@@ -5,7 +5,7 @@
 //! the link renews what was granted, and each of the person's links, at
 //! Microsoft and at Google, keeps its own token.
 
-mod support;
+use crate::support;
 
 use std::collections::HashMap;
 

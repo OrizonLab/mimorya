@@ -3,7 +3,7 @@
 //! and the largest file a deposit takes, which the page checks before
 //! sending one.
 
-mod support;
+use crate::support;
 
 use mimorya_api::services::documents::LISTED;
 use mimorya_core::demo::{tenant, user};

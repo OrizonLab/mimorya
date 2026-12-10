@@ -7,7 +7,7 @@
 //! declaration than theirs, nor under one that can no longer be read: said
 //! as failures, counted with the others.
 
-mod support;
+use crate::support;
 
 use axum::http::StatusCode;
 use mimorya_api::services::connectors::REVOCATION_BOUND;
