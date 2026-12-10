@@ -350,7 +350,10 @@ Ce que chaque usage change pour les utilisateurs, une fois « Actif » :
   la raison de la validation, lue dans « Validations » et, après « Pourquoi : », dans Slack,
   Telegram et Teams. Une action qui partirait seule attend une validation.
 - **« Instructions cachées dans les contenus externes » (D6)** : le début de chaque contenu
-  externe qu'un outil rapporte (connecteurs, documents) est lu. Un contenu qui contient des
+  externe qu'un outil rapporte (connecteurs, documents) est lu, ainsi que le nom et le début
+  de chaque document joint à un message, au départ de la demande. Un document joint dont la
+  lecture a donné un avis, en mode « Actif », le garde : il n'est plus relu, et l'avis vaut
+  pour les demandes suivantes de la conversation. Un contenu qui contient des
   instructions destinées à l'IA est remis à l'assistant comme une simple donnée et marqué pour
   la personne ; chaque action suivante de la demande attend une validation, et de même dans
   les demandes suivantes de sa conversation ou les étapes suivantes de sa mission, même une
@@ -372,7 +375,8 @@ efface la clé TypeSafe, après confirmation. Chaque changement est inscrit au j
 **Ce qui part chez TypeSafe**, avec Jev : la demande (D1, D2, avec le nom et la description de
 chaque compétence pour D2), le titre et le texte d'une mémoire ou d'une leçon (D3), le titre et
 les premières pages d'un document (D4), l'outil, l'action, ses paramètres et le domaine de
-l'adresse e-mail de la personne servie (D5), l'outil et le début du contenu externe (D6). Avec le modèle principal, rien ne part ailleurs que chez le fournisseur de vos
+l'adresse e-mail de la personne servie (D5), l'outil et le début du contenu externe, le nom
+et le début de chaque document joint à un message (D6). Avec le modèle principal, rien ne part ailleurs que chez le fournisseur de vos
 conversations. Les appels sont comptés au rôle « Décision » de la consommation ; sur le modèle
 de la plateforme, ceux du modèle principal comptent dans le plafond ou le crédit.
 

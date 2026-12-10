@@ -1095,7 +1095,8 @@ faire l'objet d'une décision dans [DECISIONS.md](DECISIONS.md).
   concernées, ses destinataires là où vont ses données maintenant (le modèle de l'exploitant
   nommé comme son sous-traitant, par l'hôte de son adresse quand ce n'est pas celle de
   son fournisseur, TypeSafe seulement quand un usage lui envoie quelque chose, dont les
-  passages des documents lus, chaque connecteur par l'hôte qu'il atteint, le relais
+  passages des documents lus et le nom et le début des documents joints aux messages,
+  chaque connecteur par l'hôte qu'il atteint, le relais
   d'e-mails par le sien), où chacun se tient, ce que la plateforme en sait seulement, les
   durées que la purge applique et les mesures de sécurité. Un connecteur désactivé n'a aucun
   destinataire, mais ce qu'il garde encore des personnes, scellé, y est compté et noté

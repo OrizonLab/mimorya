@@ -246,18 +246,25 @@ async fn typesafe_is_named_while_jev_receives_something() {
     support::decisions::set(&paul, guarding_memories("jev", None)).await;
     assert_eq!(sent_to_typesafe(&read(&paul).await), ["memory"]);
 
-    // Instructions looked for in what a tool brings: a connector's contents
-    // and a deposited document's passages.
-    let mut body = guarding_memories("jev", None);
+    // Instructions looked for in external contents: the documents joined to
+    // a message, a connector's contents and a deposited document's passages.
     let screen = USAGES
         .iter()
         .position(|u| *u == "injectionDetection")
         .unwrap();
+    let mut body = settings("jev", None);
+    body["usages"][screen]["mode"] = json!("observe");
+    support::decisions::set(&paul, body).await;
+    assert_eq!(
+        sent_to_typesafe(&read(&paul).await),
+        ["assistance", "documents", "connectors"]
+    );
+    let mut body = guarding_memories("jev", None);
     body["usages"][screen]["mode"] = json!("active");
     support::decisions::set(&paul, body).await;
     assert_eq!(
         sent_to_typesafe(&read(&paul).await),
-        ["memory", "documents", "connectors"]
+        ["assistance", "memory", "documents", "connectors"]
     );
 
     // The same usage on the main model: Jev no more.

@@ -98,7 +98,8 @@ fn jev_receives_only_what_the_usages_set_send_it() {
     }
     facts.jev = true;
     let register = super::register(&facts);
-    assert_eq!(typesafe(&register, ActivityKind::Assistance), 0);
+    // The name and beginning of the documents joined to a message.
+    assert_eq!(typesafe(&register, ActivityKind::Assistance), 1);
     assert_eq!(typesafe(&register, ActivityKind::Memory), 1);
     // The beginning of what a tool brings, a deposited document's passages
     // as a connector's contents.

@@ -20263,7 +20263,9 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     entreprise (ADR-192) les emportent par leurs clés ; l'export personnel (ADR-187) nomme
     les fichiers de chaque message (nom, type, taille), sans leur contenu, que la
     personne a déjà ; le registre des traitements les compte dans les messages des
-    conversations, avec leur durée.
+    conversations, avec leur durée, et nomme TypeSafe dans l'assistant quand la détection
+    des instructions lui envoie leur nom et leur début (Jev choisi, l'usage observé ou
+    actif).
 - **Alternatives écartées** :
   - déposer le fichier dans « Documents » : il deviendrait une connaissance de l'unité,
     lue par d'autres et cherchée par chaque run, alors qu'il ne sert qu'à une demande ;

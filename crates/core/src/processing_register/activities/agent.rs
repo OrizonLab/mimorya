@@ -27,6 +27,12 @@ pub(super) fn assistance(facts: &RegisterFacts) -> Activity {
             "Service de décision : choix du modèle et des compétences, sur la demande",
         ));
     }
+    if facts.jev && facts.decisions.external_contents {
+        recipients.push(model_recipients::jev(
+            "Service de décision : nom et début des documents joints aux messages, pour y \
+             chercher des instructions",
+        ));
+    }
     if let Some(relay) = &facts.mail_relay {
         recipients.push(recipients::mail_relay(
             relay,
