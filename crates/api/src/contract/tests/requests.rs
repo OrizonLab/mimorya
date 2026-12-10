@@ -41,7 +41,7 @@ fn conversation_approval_and_memory_bodies_refuse_unknown_fields() {
     strict::<ConversationChanges>(json!({}), json!({ "title": "Planning", "archived": true }));
     strict::<NewMessage>(
         json!({ "content": "Bonjour" }),
-        json!({ "content": "Bonjour" }),
+        json!({ "content": "", "attachmentIds": ["00000000-0000-0000-0000-000000000000"] }),
     );
     strict::<ApprovalVerdict>(
         json!({ "approved": true }),

@@ -4,6 +4,7 @@ pub mod access;
 pub mod account;
 pub mod account_links;
 pub mod admin;
+pub mod attachments;
 pub mod audit_chain;
 pub mod audit_export;
 pub mod background;

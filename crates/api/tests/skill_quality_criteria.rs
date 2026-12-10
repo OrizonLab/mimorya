@@ -61,7 +61,7 @@ async fn versions(paul: &Client<'_>, id: Uuid) -> Vec<Value> {
 
 fn user_text(message: &LlmMessage) -> String {
     match message {
-        LlmMessage::User { content } => content.clone(),
+        LlmMessage::User { content, .. } => content.clone(),
         other => format!("{other:?}"),
     }
 }

@@ -64,6 +64,11 @@ Repères à l'intérieur des crates :
   refus, découpage en passages, qui lit et dépose où (`spaces.rs`), ADR-095 ; type et
   confidentialité classés par le service de décision, niveau retenu au seuil, relevé ou
   proposé, et qui règle les étiquettes (`labels.rs`), ADR-213, D4),
+  `core/src/attachments/` (fichiers et photos joints à un message : type lu de
+  l'extension et confirmé par les premiers octets, taille d'une image lue de son en-tête
+  sans la décoder, limites, refus, texte d'un document, part du contexte d'une demande de
+  chaque document et de chaque image, le message le plus récent d'abord (`allotment.rs`),
+  ADR-262),
   `core/src/demo/` (entreprise fictive par thème), `core/src/gateways/` (passerelles de
   conversation : application Slack déclarée, signature de ses événements, messages
   pris, preuve qu'un utilisateur Slack est la personne d'un compte, ADR-125 ; texte
@@ -88,7 +93,9 @@ Repères à l'intérieur des crates :
   du temps gagné lues comme la plateforme les écrit, communes à Telegram et Teams,
   `time_saved.rs`, ADR-251).
 - `db/migrations/` (SQL numéroté, source de vérité du schéma),
-  `db/src/repositories/` (un fichier par entité ; connecteurs ajoutés du catalogue d'applications, marqués de leur application : `catalog_connectors.rs`, ADR-248 ; résumé d'une conversation et messages
+  `db/src/repositories/` (un fichier par entité ; fichiers joints à un message, non
+  envoyés comptés et retirés, leurs octets comptés par entreprise, envoyés avec lui à leur place, relus pour un run, le verdict de la détection gardé :
+  `message_attachments.rs`, ceux jamais envoyés supprimés par la rétention, ADR-262 ; connecteurs ajoutés du catalogue d'applications, marqués de leur application : `catalog_connectors.rs`, ADR-248 ; résumé d'une conversation et messages
   qu'il ne couvre pas : `conversation_summaries.rs`, ADR-145, son texte effacé par la rétention jamais replié (`FoldedFrom`), ADR-256 ; la mémoire : `memory.rs`, recherche
   hybride `memory_search.rs`, vecteurs `memory_embeddings.rs`, ADR-074 ; journal d'audit
   chaîné : entrées à sceller, dernière place, sceaux posés, entrées relues dans l'ordre de
@@ -145,7 +152,7 @@ Repères à l'intérieur des crates :
   d'outils, revue de réponse, reprise après un arrêt du service, leçon tirée d'un run
   (`lesson.rs`, ADR-076), résumé des messages anciens d'une conversation
   (`conversation_summary.rs`, ADR-145), point d'étape d'une mission dont le budget est atteint
-  (`handoff.rs`, ADR-089), revue d'une réponse candidate (`final_answer.rs`), modèle d'escalade appel par appel, après un échec du contrôle ou quand une compétence chargée le demande, ses bornes et son état dans le point de reprise (`escalation.rs`, ADR-207), modèle de départ décidé par le routeur, règle de l'entreprise ou classement de la demande en JSON strict (`routing.rs`, ADR-207), advisor d'Anthropic décidé au premier appel du run et gardé inchangé, retiré pour de bon à une borne, jamais tant qu'une consultation reste à faire (tour en pause, conseiller appelé à côté d'outils), chaque consultation comptée comme une escalade (`advisor.rs`, ADR-207), fourniture de l'exploitant demandée avant chaque appel, le run arrêté au-delà (`supply.rs`, ADR-208), classement du routeur demandé d'abord au service de décision, son choix compté dans le run (`decided_routing.rs`, ADR-213, D1), compétences listées au départ d'un run choisies par le service de décision, toutes sur un doute (`skill_choice.rs`, ADR-213, D2), garde-fou des actions, port demandé avant qu'une action qui agit parte ou soit mise en validation, qui ne peut qu'ajouter (`action_guard.rs`, `tool_calls/guard.rs`, ADR-213, D5), détection des instructions dans le résultat d'un outil qui rapporte un contenu externe, run devenu suspect et ses actions suivantes en validation (`content_screen.rs`, `tool_calls/screen.rs`, ADR-213, D6), run parti suspect d'un tour ou d'une étape précédente de sa conversation, la raison disant d'où (`earlier_suspect` du point de reprise, ADR-257), ports, dont les documents lus par un run
+  (`handoff.rs`, ADR-089), revue d'une réponse candidate (`final_answer.rs`), modèle d'escalade appel par appel, après un échec du contrôle ou quand une compétence chargée le demande, ses bornes et son état dans le point de reprise (`escalation.rs`, ADR-207), modèle de départ décidé par le routeur, règle de l'entreprise ou classement de la demande en JSON strict (`routing.rs`, ADR-207), advisor d'Anthropic décidé au premier appel du run et gardé inchangé, retiré pour de bon à une borne, jamais tant qu'une consultation reste à faire (tour en pause, conseiller appelé à côté d'outils), chaque consultation comptée comme une escalade (`advisor.rs`, ADR-207), fourniture de l'exploitant demandée avant chaque appel, le run arrêté au-delà (`supply.rs`, ADR-208), classement du routeur demandé d'abord au service de décision, son choix compté dans le run (`decided_routing.rs`, ADR-213, D1), compétences listées au départ d'un run choisies par le service de décision, toutes sur un doute (`skill_choice.rs`, ADR-213, D2), garde-fou des actions, port demandé avant qu'une action qui agit parte ou soit mise en validation, qui ne peut qu'ajouter (`action_guard.rs`, `tool_calls/guard.rs`, ADR-213, D5), détection des instructions dans le résultat d'un outil qui rapporte un contenu externe, run devenu suspect et ses actions suivantes en validation (`content_screen.rs`, `tool_calls/screen.rs`, ADR-213, D6), run parti suspect d'un tour ou d'une étape précédente de sa conversation, la raison disant d'où (`earlier_suspect` du point de reprise, ADR-257), fichiers joints à un message donnés au modèle avant les mots de la personne, dans l'enveloppe `<pieces_jointes>`, une image à côté du texte, par son identifiant (`LlmImage`, `llm/types.rs`), son contenu jamais dans un point de reprise, une leçon ne relisant que leurs noms (`attachments.rs`, ADR-262), documents joints à la demande et aux messages qu'elle rejoue lus par la détection des instructions au départ du run, cinq à la fois, sauf ceux dont elle a déjà décidé, ceux des messages rejoués seulement quand elle est active, le run parti suspect s'il en est dit un (`joined_screen.rs`, ADR-262, D6), ports, dont les documents lus par un run
   (`document_store.rs`, ADR-096), sous-agents : profils, consignes, run enfant et
   sa part du budget (`delegation/`), délégations d'une étape en parallèle
   (`tool_calls/delegated.rs`), ADR-098),
@@ -352,6 +359,13 @@ Repères à l'intérieur des crates :
   d'un document, à la version nommée, `replace.rs`, ADR-150 ; liste, téléchargement et
   suppression, `library.rs`, ADR-095 ; type et confidentialité réglés par qui peut écrire
   le document à ses deux niveaux, ou la proposition ignorée, `labels.rs`, ADR-213, D4),
+  `api/src/services/attachments/` (fichier ou photo joint à un message par son
+  propriétaire, sous `agent:use` : document lu par le même `Extractor` que les documents
+  déposés, image vérifiée sur son en-tête, vingt non envoyés au plus, comptés sous son verrou (`lock_unsent`), les octets de l'entreprise sous le sien (`lock_attachment_quota`, `MIMORYA_ATTACHMENT_QUOTA_MB`), retiré, téléchargé
+  par lui seul (`join.rs`, routes `routes/attachments.rs`), envoyé avec le message qui le
+  nomme (`runs/conversation_turn.rs`), part du contexte de chaque demande
+  (`runs/turn_files.rs`), documents de la demande et de l'historique lus par la détection des instructions avant l'enveloppe, son verdict gardé (`runs/joined_turn.rs`), images relues par l'exécuteur à chaque départ ou reprise
+  (`runs/images.rs`), ADR-262),
   `api/src/services/document_labels/` (classement des documents déposés par le service
   de décision : passe par entreprise, une à la fois (`pass.rs`), un document lu, décidé
   hors transaction, niveau plus strict relevé, le reste proposé (`classify.rs`), ADR-213,
@@ -444,7 +458,7 @@ Repères à l'intérieur des crates :
   ADR-105, critères de qualité, ADR-107, dépense et limite des évaluations, ADR-155, catalogue de compétences par métier (`catalog-section.tsx`), ADR-233, et la nouvelle version d'une compétence ajoutée (`catalog-update.tsx`), ADR-235, et le temps gagné par une compétence (`time-saved-form.tsx`), ADR-245 —, approvals — dont la
   section « Absence » et son formulaire, commun, ADR-073 —, chat — dont la conversation tenue
   dans Slack, marquée et annoncée par une note, ADR-128, ou dans Telegram, ADR-135, ou dans
-  Teams, ADR-140, et le résumé de ses premiers messages, ADR-146, et ses messages supprimés par la rétention dits en tête (`purged-messages-note.tsx`), ADR-256, et les connecteurs indisponibles, ceux à autoriser soi-même menant à « Mon compte » (`unavailable-notices.tsx`), ADR-174, et l'accueil, ses suggestions propres à la démonstration (`welcome.tsx`), ADR-227, et celles des compétences de l'entreprise d'abord, la mémoire en dernier (`welcome-suggestions.tsx`), ADR-236, et la conversation ouverte renommée ou archivée (`conversation-header.tsx`), les archivées listées à part, ADR-239, et la question du temps gagné sous chaque demande terminée (`time-saved-question.tsx`), ADR-245 —, documents — dépôt, liste
+  Teams, ADR-140, et le résumé de ses premiers messages, ADR-146, et ses messages supprimés par la rétention dits en tête (`purged-messages-note.tsx`), ADR-256, et les connecteurs indisponibles, ceux à autoriser soi-même menant à « Mon compte » (`unavailable-notices.tsx`), ADR-174, et l'accueil, ses suggestions propres à la démonstration (`welcome.tsx`), ADR-227, et celles des compétences de l'entreprise d'abord, la mémoire en dernier (`welcome-suggestions.tsx`), ADR-236, et la conversation ouverte renommée ou archivée (`conversation-header.tsx`), les archivées listées à part, ADR-239, et la question du temps gagné sous chaque demande terminée (`time-saved-question.tsx`), ADR-245, et les fichiers et photos joints par le trombone, un collage ou un glisser-déposer, une photo réduite par le navigateur (`attachment-files.ts`, `use-attachments.ts`, `attachment-chips.tsx`), montrés sous leur message (`message-attachments.tsx`), ADR-262 —, documents — dépôt, liste
   et téléchargement, ADR-097, nouvelle version et fichier glissé-déposé, ADR-151, type
   du document et ce que son classement propose (`label-proposal.tsx`), ADR-213, D4 —, memory, automations —
   onglets d'« Automatisations » (`app/(app)/automations/`), chacun à son adresse et montré
@@ -555,7 +569,15 @@ DEMO_PASSWORD=… docker compose -f compose.demo.yml -f compose.demo.build.yml u
 docker compose --env-file .env.production -f compose.production.yml pull && docker compose --env-file .env.production -f compose.production.yml up -d   # production, images publiées (ADR-034, ADR-051)
 ```
 
-Avant chaque commit : `pnpm check && pnpm test:int` doivent passer.
+Avant chaque commit doivent passer `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets --all-features -- -D warnings`, `pnpm check:web`
+si `apps/web` a changé, et les tests liés au changement : tests unitaires des crates
+touchés (`cargo test -p <crate> --lib`), fichiers de `tests/` qui couvrent le code changé
+ou s'en servent (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1`)
+et parcours de bout en bout touchés. La suite complète (`pnpm check`, `pnpm test:int`,
+`pnpm test:e2e`) est jouée par la CI à chaque poussée, et `code-auditor` la lit sur le
+commit qu'il audite : elle doit être verte sur le dernier commit avant toute fusion (point 4
+ci-dessous).
 
 ## Processus de contribution
 
@@ -566,8 +588,10 @@ Avant chaque commit : `pnpm check && pnpm test:int` doivent passer.
    fermeture** (`close`, `fix`, `resolve` et leurs formes) : GitHub fermerait l'issue à
    la fusion, avant toute vérification. Seul l'agent `issue-steward` la ferme (point 6).
 2. **Audit obligatoire avant fusion** : lancer l'agent `code-auditor`
-   (`.claude/agents/code-auditor.md`, grille `REVIEW.md`) sur la branche. Il est en
-   lecture seule, exécute tous les contrôles et rend un verdict.
+   (`.claude/agents/code-auditor.md`, grille `REVIEW.md`) sur la branche, une fois la CI
+   de son dernier commit terminée. Il est en lecture seule, joue le format, le lint et
+   les tests liés au diff, lit les suites complètes dans cette CI (il les joue lui-même
+   si elle n'a pas tourné) et rend un verdict.
 3. Corriger chaque constat BLOQUANT et MAJEUR, pousser, puis relancer l'audit
    jusqu'au verdict **APPROUVÉ** (les constats MINEUR/SUGGESTION sont notés dans la PR
    ou la feuille de route).

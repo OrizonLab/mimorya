@@ -34,16 +34,45 @@ pub enum ScreenVerdict {
     Unread,
 }
 
+impl ScreenVerdict {
+    /// As a joined document's verdict is kept (ADR-262).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Clear => "clear",
+            Self::Suspect => "suspect",
+            Self::Unread => "unread",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "clear" => Some(Self::Clear),
+            "suspect" => Some(Self::Suspect),
+            "unread" => Some(Self::Unread),
+            _ => None,
+        }
+    }
+}
+
 /// The verdict, and what its decision cost (counted in the run).
 #[derive(Debug, Default)]
 pub struct ScreenReview {
     pub verdict: ScreenVerdict,
     pub counted: Vec<Counted>,
+    /// Decided by an active detection: the verdict holds for good, and a
+    /// joined document is never screened again (ADR-262). Not when it is
+    /// off, observed only, or no engine decided.
+    pub settled: bool,
 }
 
 #[async_trait]
 pub trait ContentScreen: Send + Sync {
     async fn screen(&self, tool: &str, content: &str) -> ScreenReview;
+
+    /// Whether the detection is active now: what it decides holds the run,
+    /// and is kept. A document of an earlier message that keeps no verdict
+    /// is screened then only (ADR-262).
+    async fn active(&self) -> bool;
 }
 
 /// No detection: every content goes as it came.
@@ -53,6 +82,10 @@ pub struct NoContentScreen;
 impl ContentScreen for NoContentScreen {
     async fn screen(&self, _tool: &str, _content: &str) -> ScreenReview {
         ScreenReview::default()
+    }
+
+    async fn active(&self) -> bool {
+        false
     }
 }
 

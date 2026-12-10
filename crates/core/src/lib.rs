@@ -7,6 +7,7 @@ pub mod account_links;
 pub mod accounts;
 pub mod administration;
 pub mod approval_routing;
+pub mod attachments;
 pub mod authz;
 pub mod autonomy;
 pub mod brand;

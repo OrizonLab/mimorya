@@ -156,8 +156,9 @@ pub struct DecisionUses {
     pub documents: bool,
     /// An action's parameters, before it goes or is put to validation (D5).
     pub actions: bool,
-    /// The beginning of an external content a tool brings (D6): a
-    /// connector's, a deposited document's passages.
+    /// The beginning of an external content (D6): what a tool brings, a
+    /// connector's contents, a deposited document's passages, and the
+    /// documents joined to a message (ADR-262).
     pub external_contents: bool,
 }
 

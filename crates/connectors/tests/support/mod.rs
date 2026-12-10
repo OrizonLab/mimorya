@@ -250,11 +250,13 @@ impl Scenario {
                 system,
                 history: Vec::new(),
                 user_turn: build_user_turn(REQUEST, &memories),
+                user_images: Vec::new(),
                 unavailable: Default::default(),
                 evidence: Vec::new(),
                 decided: Vec::new(),
                 skills_shown: Vec::new(),
                 earlier_suspect: None,
+                joined: Default::default(),
             })
             .await
             .unwrap()
@@ -276,7 +278,7 @@ pub fn parse_result(content: &str) -> Value {
 
 pub fn first_user_turn(request: &RecordedRequest) -> String {
     match &request.messages[0] {
-        LlmMessage::User { content } => content.clone(),
+        LlmMessage::User { content, .. } => content.clone(),
         other => panic!("expected a user turn, got {other:?}"),
     }
 }

@@ -18,6 +18,7 @@ mod account_mail;
 mod admin;
 mod approval_delegation;
 mod approvals;
+mod attachments;
 mod audit_export;
 mod auth;
 mod brand;
@@ -82,6 +83,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .merge(approval_delegation::routes())
         .merge(memory::routes())
         .merge(documents::routes())
+        .merge(attachments::routes())
         .merge(scheduled_tasks::routes())
         .merge(inbound_hooks::routes())
         .merge(hooks::routes())

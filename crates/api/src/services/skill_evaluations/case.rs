@@ -222,11 +222,13 @@ async fn answer_and_judge(
             system,
             history: Vec::new(),
             user_turn: format!("{}\n\n{READ_ONLY}", case.request),
+            user_images: Vec::new(),
             unavailable: tools.unavailable,
             evidence: Vec::new(),
             decided: Vec::new(),
             skills_shown: Vec::new(),
             earlier_suspect: None,
+            joined: Default::default(),
         })
         .await?;
     let mut usage = outcome.checkpoint().usage;

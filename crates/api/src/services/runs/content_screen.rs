@@ -5,8 +5,10 @@
 //! Active, a content said to hold such instructions is marked and its run
 //! held suspect; one no engine reads within the wait holds the run suspect
 //! too; observed, it is asked, counted and journaled, without effect; off,
-//! or its settings unread, nothing is asked. Its cost is counted in the
-//! run. It is no absolute protection.
+//! or its settings unread, nothing is asked. Active and decided, its
+//! verdict is settled: a joined document keeps it, and one of an earlier
+//! message that keeps none is screened while it is active only (ADR-262).
+//! Its cost is counted in the run. It is no absolute protection.
 
 use std::sync::Arc;
 
@@ -65,7 +67,16 @@ impl ContentScreen for DbContentScreen {
         ScreenReview {
             verdict: in_effect(policy.mode, verdict),
             counted,
+            settled: policy.mode == DecisionMode::Active
+                && matches!(outcome, DecisionOutcome::Decided(_)),
         }
+    }
+
+    async fn active(&self) -> bool {
+        let usage = DecisionUsage::InjectionDetection;
+        usage_decisions(&self.llm, &self.models, self.scope, usage)
+            .await
+            .is_some_and(|(_, policy)| policy.mode == DecisionMode::Active)
     }
 }
 

@@ -33,7 +33,7 @@ fn delegate(profile: &str) -> ScriptedCall {
 
 fn turn_of(request: &RecordedRequest) -> String {
     match request.last_message() {
-        Some(LlmMessage::User { content }) => content.clone(),
+        Some(LlmMessage::User { content, .. }) => content.clone(),
         other => panic!("expected the task, got {other:?}"),
     }
 }

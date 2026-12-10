@@ -7,6 +7,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -35,6 +36,45 @@ pub struct NativeContent {
     pub content: Value,
 }
 
+/// An image a person joined to their message (ADR-262), named by the
+/// attachment the platform keeps: a run's checkpoint names it, never holds
+/// its bytes, which the platform loads before the run's calls. Without
+/// them (the attachment since deleted), a provider is told it is no longer
+/// there.
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LlmImage {
+    pub attachment_id: Uuid,
+    pub media_type: String,
+    /// Its bytes in base64, as the providers take them.
+    #[serde(skip)]
+    pub data: Option<Arc<str>>,
+}
+
+impl fmt::Debug for LlmImage {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("LlmImage")
+            .field("attachment_id", &self.attachment_id)
+            .field("media_type", &self.media_type)
+            .field("loaded", &self.data.is_some())
+            .finish()
+    }
+}
+
+impl LlmImage {
+    /// The image `attachment_id`, its bytes still to load.
+    pub fn named(attachment_id: Uuid, media_type: impl Into<String>) -> Self {
+        Self {
+            attachment_id,
+            media_type: media_type.into(),
+            data: None,
+        }
+    }
+}
+
+/// What a provider is told of an image whose bytes are not there.
+pub const IMAGE_GONE: &str = "[Image jointe par la personne : elle n’est plus disponible.]";
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(
     tag = "role",
@@ -44,6 +84,9 @@ pub struct NativeContent {
 pub enum LlmMessage {
     User {
         content: String,
+        /// The images joined to it, in their order (ADR-262).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        images: Vec<LlmImage>,
     },
     Assistant {
         content: String,
@@ -60,6 +103,15 @@ impl LlmMessage {
     pub fn user(content: impl Into<String>) -> Self {
         Self::User {
             content: content.into(),
+            images: Vec::new(),
+        }
+    }
+
+    /// A person's message with the images they joined (ADR-262).
+    pub fn user_with_images(content: impl Into<String>, images: Vec<LlmImage>) -> Self {
+        Self::User {
+            content: content.into(),
+            images,
         }
     }
 

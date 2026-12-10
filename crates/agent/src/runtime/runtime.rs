@@ -56,11 +56,12 @@ impl AgentRuntime {
         // The skills listed come first, so that a lesson finds the request
         // after them (ADR-213, D2).
         let turn = with_skills(input.unavailable.note(input.user_turn), &input.skills_shown);
-        messages.push(LlmMessage::user(turn));
+        messages.push(LlmMessage::user_with_images(turn, input.user_images));
         let mut state = RunCheckpoint::new(input.system, messages);
         state.evidence = input.evidence;
         state.skills_shown = input.skills_shown;
         state.earlier_suspect = input.earlier_suspect;
+        input.joined.hold(&mut state);
         let events = &self.deps.ports.events;
         let objective = self.config.objective.clone();
         events.emit(RunEvent::RunStarted { objective }).await?;
@@ -68,6 +69,7 @@ impl AgentRuntime {
             events.emit(unavailable).await?;
         }
         count(&self.deps.ports, &mut state, &input.decided).await?;
+        count(&self.deps.ports, &mut state, &input.joined.counted).await?;
         // Saved before the first model call: a run the service stops from
         // here on can be taken up again (ADR-053).
         self.deps.ports.runs.checkpoint(&state).await?;

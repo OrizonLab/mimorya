@@ -133,8 +133,8 @@ async fn an_export_holds_exactly_the_person_s_own_data() {
             "messaging": { "kind": "telegram", "gateway": "bot-neo", "externalId": "11",
                            "channel": "11", "thread": "1" },
             "messages": [
-                { "role": "user", "content": "question-de-marc" },
-                { "role": "assistant", "content": "réponse-de-marc" },
+                { "role": "user", "content": "question-de-marc", "attachments": [] },
+                { "role": "assistant", "content": "réponse-de-marc", "attachments": [] },
             ],
         }])
     );

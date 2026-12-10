@@ -269,6 +269,16 @@ export type AssistantStatus = { name: string,
  */
 available: boolean, };
 
+/**
+ * A file joined, unsent: to send with a message within a day.
+ */
+export type AttachmentJoined = { attachment: MessageAttachment, };
+
+/**
+ * `POST /attachments?name=…`, the file as body: its name.
+ */
+export type AttachmentUpload = { name: string, };
+
 export type AuditActor = "user" | "agent" | "system";
 
 /**
@@ -1372,6 +1382,12 @@ leads: Array<string>, roles: Array<ExportRole>, };
 
 export type ExportApproval = { runId: string, tool: string, actionSummary: string, payload: unknown, status: string, createdAt: string, decidedAt: string | null, decisionComment: string | null, };
 
+export type ExportAttachment = { fileName: string,
+/**
+ * `pdf`, `docx`, `markdown`, `text`, `png`, `jpeg`, `gif` or `webp`.
+ */
+kind: string, byteSize: number, };
+
 export type ExportAuthorization = { connector: string, scopes: string, authorizedAt: string, };
 
 export type ExportConversation = { id: string, title: string, visibility: string, createdAt: string, updatedAt: string, archivedAt: string | null,
@@ -1421,7 +1437,12 @@ export type ExportMessage = {
 /**
  * `user` or `assistant`.
  */
-role: string, content: string, createdAt: string, };
+role: string, content: string, createdAt: string,
+/**
+ * The files joined to it, named: their bytes stay downloadable from
+ * the conversation (ADR-262).
+ */
+attachments: Array<ExportAttachment>, };
 
 export type ExportMission = { title: string, description: string, status: string, createdAt: string, finishedAt: string | null, result: string | null, };
 
@@ -2413,12 +2434,33 @@ export type MemorySpace = "personal" | "team" | "company";
 
 export type MemoryStatus = "active" | "proposed" | "archived";
 
-export type Message = { id: string, role: MessageRole, content: string, runId: string | null, metadata: MessageMetadata, createdAt: string, };
+export type Message = { id: string, role: MessageRole, content: string, runId: string | null, metadata: MessageMetadata, createdAt: string,
+/**
+ * The files its author joined to it, in their order (ADR-262).
+ */
+attachments: Array<MessageAttachment>, };
 
 /**
  * `POST /conversations/{id}/messages`: the run started for the message.
  */
 export type MessageAccepted = { runId: string, messageId: string, };
+
+/**
+ * A file joined to a message.
+ */
+export type MessageAttachment = { id: string, fileName: string,
+/**
+ * `pdf`, `docx`, `markdown`, `text`, `png`, `jpeg`, `gif` or `webp`.
+ */
+kind: string, byteSize: number,
+/**
+ * A PDF's pages.
+ */
+pageCount: number | null,
+/**
+ * An image's width and height, in pixels.
+ */
+imageWidth: number | null, imageHeight: number | null, };
 
 /**
  * What the platform records with a message (`messages.metadata`): written
@@ -2882,9 +2924,19 @@ enabled?: boolean,
 writeTools?: boolean, };
 
 /**
- * Body of `POST /conversations/{id}/messages`.
+ * Body of `POST /conversations/{id}/messages`: words, files joined
+ * beforehand (ADR-262), or both.
  */
-export type NewMessage = { content: string, };
+export type NewMessage = {
+/**
+ * Empty only with files.
+ */
+content: string,
+/**
+ * The files joined and not sent yet, in the order the message gives
+ * them.
+ */
+attachmentIds?: Array<string>, };
 
 /**
  * Body of `POST /admin/connectors/microsoft365`: the application declared

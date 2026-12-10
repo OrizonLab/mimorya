@@ -20159,3 +20159,183 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - `crates/api/tests/scim_group_role_tokens.rs` encore : un membre remis qui reçoit le
     rôle ne porte ni `leftOut` ni raison ; `crates/api/tests/scim_groups.rs` : une
     modification d'un groupe qui ne donne aucun rôle ne porte pas `leftOut`.
+
+## ADR-262 — Joindre un fichier ou une photo à un message
+
+- **Statut** : accepté (2026-12-09) · s'appuie sur ADR-095 (documents déposés : types,
+  limites, lecture par `mimorya-extract`), ADR-145 (historique remis à un run), ADR-256
+  (messages supprimés par la rétention)
+- **Contexte** : une conversation ne prenait que du texte. Pour faire lire un devis, un
+  bon d'intervention ou la photo d'une panne, il fallait déposer le fichier dans
+  « Documents », où il devient une connaissance de l'unité, lue par d'autres, ou en
+  recopier le texte. Une photo ne pouvait pas du tout être montrée au modèle. Les
+  fournisseurs de modèle acceptent pourtant des images à côté du texte d'un tour, et la
+  plateforme lit déjà les documents (PDF, Word, Markdown, texte) dans un processus à part.
+- **Décision** :
+  - **un message joint jusqu'à cinq fichiers** : un document des types que l'entreprise
+    dépose (PDF, Word `.docx`, Markdown, texte), aux mêmes limites et aux mêmes refus
+    (`documents::limits`, ADR-095), ou une image PNG, JPEG, GIF ou WebP de 3,75 Mo au
+    plus (son base64 tient dans les 5 Mo d'Anthropic) et de 8 000 pixels de côté au plus.
+    Le type se lit de l'extension, confirmé par les premiers octets : une image nommée
+    `.txt` est refusée comme un document qui ne correspond pas à son type. La plateforme
+    ne décode jamais une image : elle lit sa largeur et sa hauteur dans son en-tête,
+    quelques octets qu'elle borne elle-même (`core/src/attachments/images.rs`). Le SVG
+    n'est pas une image acceptée (il peut exécuter) ; une photo HEIC est convertie en
+    JPEG par le navigateur quand il sait la lire, refusée sinon avec ce qu'il faut faire ;
+  - **le navigateur réduit une photo** à 1 568 pixels de côté au plus, en JPEG, avant de
+    l'envoyer : la taille au-delà de laquelle Anthropic la réduit lui-même ; le serveur
+    vérifie quand même chaque limite ;
+  - **un fichier est joint d'abord, envoyé ensuite** : `POST /api/attachments` (le fichier
+    pour corps, son nom dans la requête, comme un document déposé, sous `agent:use`) le
+    lit aussitôt, un document par `mimorya-extract`, le
+    même lecteur que les documents déposés, aux mêmes bornes partagées (`Extractor`), et
+    le garde sans message ; `POST /api/conversations/{id}/messages` le nomme
+    (`attachmentIds`), et il est rattaché au message dans la transaction qui l'écrit, à
+    sa place parmi ses fichiers. Un fichier n'est joint qu'une fois, par son seul
+    propriétaire ; un fichier retiré, déjà envoyé ou d'un autre refuse le message
+    entier (« Un fichier joint n’est plus disponible… »), rien n'en étant écrit.
+    Vingt fichiers non envoyés au plus par personne, comptés sous un verrou de la
+    personne dans la transaction qui garde le nouveau (`lock_unsent`), pour que des
+    ajouts simultanés n'en gardent pas davantage ; un fichier jamais envoyé est
+    supprimé au bout de 24 heures par la passe de rétention
+    (`system_purge_unsent_attachments`) ;
+  - **les fichiers d'une entreprise ont un espace borné** : ensemble, envoyés ou non,
+    ils pèsent au plus `MIMORYA_ATTACHMENT_QUOTA_MB` (2 048 Mo par défaut, de 1 à
+    1 048 576, que l'exploitant règle comme le quota des documents, ADR-095, et que
+    `compose.production.yml` transmet, ADR-221). Chaque ajout les compte sous un verrou de
+    l'entreprise, pris après celui de la personne dans la transaction qui garde le
+    nouveau (`lock_attachment_quota`) : deux personnes qui joignent en même temps se
+    comptent l'une l'autre. Au-delà, le fichier est refusé (409, « Les fichiers joints aux
+    conversations de votre entreprise occupent déjà tout l’espace prévu… »). L'espace se
+    libère quand la rétention supprime des messages ou des conversations (ADR-186,
+    ADR-256), qu'un compte est effacé (ADR-189) ou qu'une personne retire ses fichiers non
+    envoyés ; distinct de celui des documents déposés, il ne leur prend rien ;
+  - **un message peut n'être que des fichiers** : sa demande dit alors « Voici le fichier
+    joint. » ou « Voici les fichiers joints. », et le titre d'une conversation nouvelle
+    est le nom du premier fichier ;
+  - **le modèle les lit avant les mots de la personne**, dans une enveloppe à part,
+    `<pieces_jointes>`, qu'aucun nom ni texte ne peut ouvrir ni fermer
+    (`neutralise_envelopes`) et que le prompt système dit être une donnée, jamais une
+    consigne (règle 1) ; un document y donne son texte, ses pages numérotées pour un PDF,
+    ses caractères invisibles retirés et comptés comme ceux d'un résultat d'outil ; une
+    image va à côté du texte du tour, l'enveloppe disant lequel des fichiers elle est ;
+  - **un document joint est lu par la détection des instructions (ADR-213, D6)** comme un
+    contenu externe, au départ du run de sa demande, son nom et le début de son texte
+    tels que le modèle les lit, sous le nom `fichier_joint`
+    (`agent/src/runtime/joined_screen.rs`) : dit contenir des instructions destinées à une
+    IA, son texte vient derrière l'avertissement de la plateforme et le run part suspect,
+    chaque action qui agit attendant une personne ; non lu, le run part suspect sans
+    l'avertissement. Ce qu'une détection active a décidé d'un document est gardé avec lui
+    (`screened` : `clear` ou `suspect`) : il n'est plus jamais redemandé, et chaque run
+    suivant qui le redonne le reçoit tel que décidé, derrière l'avertissement s'il est
+    suspect, et part tenu de même. Un document des messages précédents dont rien n'a été
+    décidé (le run de son message n'est jamais parti, ou la détection était éteinte,
+    seulement observée ou sans réponse) est lu par le premier run qui le redonne au
+    modèle pendant que la détection est active, jamais quand elle n'est qu'observée :
+    il serait alors compté dans le coût de chaque run qui le redonne, sans rien changer.
+    Les documents sont lus cinq à la fois, autant qu'un message en joint, pour que ceux
+    de la demande ne retardent son départ que d'une attente du moteur au plus, même s'il
+    ne répond pas. Une image n'est pas lue par la détection, qui ne lit que du texte ;
+  - **une leçon (ADR-076) ne relit pas les fichiers** : la demande qu'elle relit dit
+    seulement que des fichiers y étaient joints (`without_attachments`), pour que leur
+    texte ne remplisse pas sa transcription ;
+  - **le contexte d'une demande est borné** : le texte des documents qu'une demande
+    donne, les siens et ceux des messages précédents qu'elle rejoue, tient en 200 000
+    caractères, 100 000 par document, le message le plus récent servi d'abord
+    (`core/src/attachments/allotment.rs`) ; un document coupé le dit, avec le nombre de
+    caractères omis ; un document auquel il ne resterait que moins de 2 000 caractères
+    est seulement nommé. Dix images au plus par demande, les plus récentes, pesant
+    ensemble 15 Mio au plus, soit 20 Mio en base64, loin des 32 Mo qu'une requête à
+    Anthropic peut peser avec son texte (`CONTEXT_IMAGE_BYTES`) : quatre photos à leur
+    limite, davantage de plus légères ; une image au-delà est seulement nommée ;
+  - **une image voyage par son identifiant** dans les messages du run
+    (`LlmImage { attachment_id, media_type }`) : son contenu, en base64, est lu par
+    l'exécuteur à chaque départ, reprise ou récupération d'un run, jamais écrit dans un
+    point de reprise ; une image supprimée entre-temps est remplacée par une phrase qui le
+    dit au modèle. Anthropic la reçoit en bloc `image` avant le texte du tour, un
+    fournisseur compatible OpenAI en `image_url` de type `data:` après lui ;
+  - **seul le propriétaire voit et télécharge ses fichiers** : la conversation les montre
+    sous son message, une image en vignette, un document avec son type et sa taille ;
+    `GET /api/attachments/{id}/file` sert une image en ligne et un document en
+    téléchargement, à son propriétaire seul, 404 pour tout autre ;
+  - **ils partent avec leur message** : la rétention qui supprime un message (ADR-256) ou
+    une conversation (ADR-186), l'effacement d'un compte (ADR-189) et la suppression d'une
+    entreprise (ADR-192) les emportent par leurs clés ; l'export personnel (ADR-187) nomme
+    les fichiers de chaque message (nom, type, taille), sans leur contenu, que la
+    personne a déjà ; le registre des traitements les compte dans les messages des
+    conversations, avec leur durée, et nomme TypeSafe dans l'assistant quand la détection
+    des instructions lui envoie leur nom et leur début (Jev choisi, l'usage observé ou
+    actif).
+- **Alternatives écartées** :
+  - déposer le fichier dans « Documents » : il deviendrait une connaissance de l'unité,
+    lue par d'autres et cherchée par chaque run, alors qu'il ne sert qu'à une demande ;
+  - garder les images dans les points de reprise : un run de dix photos en écrirait des
+    dizaines de mégaoctets à chaque étape ;
+  - les envoyer par la Files API d'un fournisseur : elle n'existe pas chez chacun, et
+    garderait chez lui une copie que la rétention de l'entreprise n'atteint pas ;
+  - décoder et réduire les images sur le serveur : un décodeur d'images est une surface
+    d'attaque de plus dans l'API ; le navigateur les réduit, le serveur ne fait que
+    vérifier leur en-tête ;
+  - accepter le HEIC : aucun fournisseur ne le lit.
+- **Conséquences** :
+  - une table nouvelle, `message_attachments` (migration 0117, le verdict de la détection
+    compris), RLS `tenant_isolation`,
+    clés composites vers `users` et `messages`, `ON DELETE CASCADE` ; le contenu des
+    fichiers est gardé en base, comme celui des documents déposés ;
+  - les conversations tenues dans Slack, Telegram ou Teams ne joignent pas de fichier :
+    seul le texte d'un message y est lu, comme avant ;
+  - le coût d'une demande qui joint des fichiers est plus élevé : une image compte pour
+    environ 1 600 jetons d'entrée à 1 568 pixels, un document pour son texte ; la limite
+    de 200 000 caractères le borne ;
+  - seuls les messages qu'un run relit en entier redonnent leurs fichiers : ceux d'un
+    message replié dans le résumé de la conversation (ADR-145) ne sont plus donnés au
+    modèle, le résumé ne gardant que ce qu'il en a dit ; la personne les joint de
+    nouveau si l'assistant doit les relire, ce que dit le manuel ;
+  - un fournisseur compatible OpenAI reçoit les images telles quelles : un modèle qui ne
+    lit pas les images refuse la demande, ou n'en dit rien, selon le fournisseur ;
+    l'entreprise qui joint des photos choisit un modèle qui les lit.
+- **Tests** :
+  - `crates/api/tests/message_attachments.rs` (PostgreSQL) : une photo et un document
+    joints vont avec les mots de la personne au modèle, l'image à côté du texte, le
+    document dans l'enveloppe, et sont relus avec la conversation ; un run repris relit
+    ses images ;
+  - `crates/api/tests/message_attachment_rules.rs` (PostgreSQL) : un fichier refusé pour
+    ce qu'il est n'est pas gardé ; un fichier ne va qu'avec un message de son
+    propriétaire, une fois, un message pouvant n'être que des fichiers, nommés par
+    l'export ; les fichiers non envoyés sont bornés, retirés, et supprimés après un
+    jour ; un document que le lecteur ne lit pas est refusé, tracé sans son nom ;
+  - `crates/api/tests/message_attachment_isolation.rs` (PostgreSQL) : une autre
+    personne de l'entreprise, ou l'administratrice d'une autre, ne retire, ne télécharge
+    ni n'envoie un fichier non envoyé, qui reste à son propriétaire ; un ajout attend
+    celui en cours de la même personne, sous son verrou, et respecte la limite qu'il
+    laisse (le test échoue sans le verrou) ;
+  - `crates/api/tests/message_attachment_quota.rs` (PostgreSQL) : un fichier au-delà de
+    l'espace de l'entreprise est refusé, qui que ce soit qui le joigne, un fichier envoyé
+    comptant toujours et un fichier retiré ne comptant plus ; l'ajout d'une personne
+    attend celui d'une autre en cours, sous le verrou de l'entreprise, et respecte ce qu'il
+    laisse (le test échoue sans le verrou) ; `crates/api/src/config/tests.rs` : la
+    variable, son défaut et ses bornes ;
+  - `crates/api/tests/decision_injection_joined.rs` (PostgreSQL) : la détection active,
+    un document joint dit suspect vient derrière l'avertissement et tient le run suspect,
+    seul `fichier_joint` et son début envoyés ; éteinte, rien n'est demandé ; un document
+    d'un message précédent dont rien n'a été décidé n'est pas lu tant que la détection
+    est seulement observée, puis l'est, active, par le run suivant qui le redonne, son
+    verdict gardé, jamais redemandé ensuite, l'avertissement redonné ;
+    `crates/agent/src/runtime/joined_screen.rs` : un verdict gardé tient le run sans être
+    redemandé, seuls ceux décidés par une détection active étant à garder ; observée, ceux
+    des messages précédents ne sont pas relus ; les documents sont lus ensemble, pas l'un
+    après l'autre ;
+    `crates/agent/tests/runtime_joined_screen.rs` : un run parti d'un document suspect ou
+    non lu met chaque action en validation ; `crates/agent/tests/lesson.rs` : une leçon
+    nomme les fichiers sans les relire ;
+  - `crates/agent/tests/llm_images.rs` : Anthropic reçoit les images avant les mots, un
+    fournisseur compatible après, en `data:` ; un point de reprise nomme une image sans
+    jamais en garder le contenu ;
+  - `crates/core/src/attachments/` : types reconnus par l'extension et les premiers
+    octets, tailles lues de l'en-tête de chaque type d'image, refus, part du contexte de
+    chaque document ; `crates/agent/src/runtime/attachments.rs` : l'enveloppe, qu'un
+    fichier ne peut ni ouvrir ni fermer ;
+  - `apps/web/e2e/message-attachments.spec.ts` : une photo et un document joints à un
+    message, montrés sous lui, relus après rechargement ; une capture collée dans le
+    champ et une note glissée-déposée sur lui, jointes de même ; un fichier retiré
+    pendant son envoi, retiré de la plateforme une fois gardé.

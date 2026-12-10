@@ -36,7 +36,7 @@ async fn tells_the_model_and_the_user_which_connectors_could_not_start() {
     let h = setup(vec![ScriptedStep::text("Synthèse.")], Options::default());
     h.start_without(vec!["Documentation".into()]).await;
 
-    let LlmMessage::User { content } = &h.provider.requests()[0].messages[0] else {
+    let LlmMessage::User { content, .. } = &h.provider.requests()[0].messages[0] else {
         panic!("the user turn first");
     };
     assert!(
@@ -62,7 +62,7 @@ async fn tells_the_model_and_the_user_which_connectors_could_not_start() {
     // Every connector started: neither is told anything.
     let h = setup(vec![ScriptedStep::text("Synthèse.")], Options::default());
     h.start().await;
-    let LlmMessage::User { content } = &h.provider.requests()[0].messages[0] else {
+    let LlmMessage::User { content, .. } = &h.provider.requests()[0].messages[0] else {
         panic!("the user turn first");
     };
     assert_eq!(content, "Fais la synthèse");

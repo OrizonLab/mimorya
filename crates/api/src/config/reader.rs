@@ -17,6 +17,9 @@ pub(super) fn is_http_url(value: &str) -> bool {
     value.starts_with("http://") || value.starts_with("https://")
 }
 
+/// The most a company's quota may be set to, in megabytes (1 TiB).
+const MAX_QUOTA_MB: u32 = 1024 * 1024;
+
 pub(super) struct Reader<'a> {
     pub(super) get: &'a dyn Fn(&str) -> Option<String>,
     pub(super) issues: Vec<String>,
@@ -45,6 +48,15 @@ impl Reader<'_> {
                 default
             }),
         }
+    }
+
+    /// A company's quota, set in megabytes, `default` unset: in bytes.
+    pub(super) fn quota(&mut self, key: &str, default: u32) -> i64 {
+        let megabytes = self.parsed(key, default);
+        if !(1..=MAX_QUOTA_MB).contains(&megabytes) {
+            self.issue(key, "entre 1 et 1048576 Mo");
+        }
+        i64::from(megabytes) * 1024 * 1024
     }
 
     pub(super) fn boolean(&mut self, key: &str, default: bool) -> bool {

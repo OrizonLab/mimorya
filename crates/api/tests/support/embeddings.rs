@@ -125,7 +125,7 @@ pub async fn recalled(api: &TestApi, client: &Client<'_>, text: &str) -> String 
     api.idle().await;
     let requests = api.model.as_ref().unwrap().requests();
     match requests.last().and_then(|r| r.messages.last()) {
-        Some(LlmMessage::User { content }) => content.clone(),
+        Some(LlmMessage::User { content, .. }) => content.clone(),
         other => panic!("a user turn last, not {other:?}"),
     }
 }

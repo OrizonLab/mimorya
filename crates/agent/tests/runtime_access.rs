@@ -276,11 +276,13 @@ async fn rights_that_cannot_be_read_stop_the_run_before_the_model() {
             system: "SYSTEM".into(),
             history: Vec::new(),
             user_turn: "Fais la synthèse".into(),
+            user_images: Vec::new(),
             unavailable: Default::default(),
             evidence: Vec::new(),
             decided: Vec::new(),
             skills_shown: Vec::new(),
             earlier_suspect: None,
+            joined: Default::default(),
         })
         .await;
 

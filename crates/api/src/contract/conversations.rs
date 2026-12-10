@@ -10,6 +10,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 use validator::Validate;
 
+use super::attachments::MessageAttachment;
 use super::runs::{RunRef, RunStatus, Verification};
 use super::stored::{stored, stored_text};
 use super::time_saved::RequestFeedback;
@@ -154,10 +155,12 @@ pub struct Message {
     pub run_id: Option<Uuid>,
     pub metadata: MessageMetadata,
     pub created_at: String,
+    /// The files its author joined to it, in their order (ADR-262).
+    pub attachments: Vec<MessageAttachment>,
 }
 
 impl Message {
-    pub fn from_row(m: &MessageRow) -> anyhow::Result<Self> {
+    pub fn from_row(m: &MessageRow, attachments: Vec<MessageAttachment>) -> anyhow::Result<Self> {
         Ok(Self {
             id: m.id,
             role: stored_text("message role", &m.role)?,
@@ -165,6 +168,7 @@ impl Message {
             run_id: m.run_id,
             metadata: stored("message metadata", &m.metadata)?,
             created_at: iso(&m.created_at),
+            attachments,
         })
     }
 }
@@ -256,11 +260,19 @@ pub struct ConversationChanges {
     pub archived: Option<bool>,
 }
 
-/// Body of `POST /conversations/{id}/messages`.
+/// Body of `POST /conversations/{id}/messages`: words, files joined
+/// beforehand (ADR-262), or both.
 #[derive(Deserialize, Validate, TS)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NewMessage {
+    /// Empty only with files.
     #[serde(deserialize_with = "trimmed")]
-    #[validate(length(min = 1, max = 8000))]
+    #[validate(length(max = 8000))]
     pub content: String,
+    /// The files joined and not sent yet, in the order the message gives
+    /// them.
+    #[serde(default)]
+    #[ts(optional)]
+    #[validate(length(max = 5))]
+    pub attachment_ids: Option<Vec<Uuid>>,
 }

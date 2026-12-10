@@ -103,8 +103,8 @@ async fn replace(
 }
 
 /// The file the request carries: refused, unread, when announced beyond
-/// its bound, or when found so.
-async fn file_body(headers: &HeaderMap, body: RawBody) -> ApiResult<axum::body::Bytes> {
+/// its bound, or when found so. A file joined to a message too (ADR-262).
+pub(super) async fn file_body(headers: &HeaderMap, body: RawBody) -> ApiResult<axum::body::Bytes> {
     let announced = headers
         .get(CONTENT_LENGTH)
         .and_then(|length| length.to_str().ok())
@@ -208,6 +208,12 @@ async fn dismiss_proposal(
 /// `Content-Disposition` downloading as `name`: an ASCII fallback, and the
 /// name itself encoded (RFC 6266, RFC 8187).
 fn attachment(name: &str) -> String {
+    disposition("attachment", name)
+}
+
+/// `Content-Disposition` of a file named `name`, downloaded
+/// (`attachment`) or shown in the page (`inline`).
+pub(super) fn disposition(how: &str, name: &str) -> String {
     let fallback: String = name
         .chars()
         .map(|c| {
@@ -226,7 +232,7 @@ fn attachment(name: &str) -> String {
             encoded.push_str(&format!("%{byte:02X}"));
         }
     }
-    format!("attachment; filename=\"{fallback}\"; filename*=UTF-8''{encoded}")
+    format!("{how}; filename=\"{fallback}\"; filename*=UTF-8''{encoded}")
 }
 
 #[cfg(test)]

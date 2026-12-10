@@ -5,6 +5,7 @@
 mod action_guard;
 mod advisor;
 pub mod answer_review;
+mod attachments;
 pub mod budget;
 mod content_screen;
 pub mod context;
@@ -16,6 +17,7 @@ mod document_store;
 pub mod escalation;
 mod final_answer;
 mod handoff;
+mod joined_screen;
 pub mod lesson;
 pub mod model_call;
 pub mod ports;
@@ -35,6 +37,7 @@ pub mod verification;
 pub use action_guard::{
     ActionGuard, GuardReview, GuardVerdict, GuardedCall, NoActionGuard, no_action_guard,
 };
+pub use attachments::{Attached, AttachedFile, with_attachments, without_attachments};
 pub use budget::{BudgetLimits, DEFAULT_BUDGET, MISSION_STAGE_BUDGET, check_budget, share_left};
 pub use content_screen::{
     ContentScreen, NoContentScreen, SUSPECT_CONTENT_READ, SUSPECT_CONTENT_READ_EARLIER,
@@ -50,6 +53,7 @@ pub use delegation::{
 pub use document_store::{DocumentExcerpt, DocumentHit, DocumentPassage, DocumentStore};
 pub use escalation::{Escalation, EscalationBudget, escalation_message};
 pub use handoff::NO_NOTE;
+pub use joined_screen::{JOINED_FILE, JoinedScreen, screen_joined};
 pub use lesson::{
     LessonAnswer, MAX_KNOWN_LESSONS, ProposedLesson, lesson_transcript, propose_lesson,
 };

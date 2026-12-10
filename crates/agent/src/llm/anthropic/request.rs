@@ -6,7 +6,7 @@ use super::advisor::{
     ADVISOR_BETA, THINKING_BINDING_BETA, advisor_tool, dropping_unbound_thinking,
     history_has_advisor,
 };
-use crate::llm::types::{LlmMessage, LlmRequest};
+use crate::llm::types::{IMAGE_GONE, LlmImage, LlmMessage, LlmRequest};
 
 pub const DEFAULT_ANTHROPIC_MODEL: &str = "claude-opus-5-5";
 pub const API_VERSION: &str = "2023-06-01";
@@ -42,7 +42,15 @@ pub fn to_anthropic_messages(messages: &[LlmMessage]) -> Vec<Value> {
     messages
         .iter()
         .map(|message| match message {
-            LlmMessage::User { content } => json!({ "role": "user", "content": content }),
+            LlmMessage::User { content, images } if images.is_empty() => {
+                json!({ "role": "user", "content": content })
+            }
+            // The images first, as the provider advises, then the words.
+            LlmMessage::User { content, images } => {
+                let mut blocks: Vec<Value> = images.iter().map(image_block).collect();
+                blocks.push(json!({ "type": "text", "text": content }));
+                json!({ "role": "user", "content": blocks })
+            }
             LlmMessage::ToolResults { results } => {
                 let blocks: Vec<Value> = results
                     .iter()
@@ -80,6 +88,18 @@ pub fn to_anthropic_messages(messages: &[LlmMessage]) -> Vec<Value> {
             }
         })
         .collect()
+}
+
+/// An image joined to a person's message (ADR-262), or the words saying it
+/// is no longer there.
+fn image_block(image: &LlmImage) -> Value {
+    match &image.data {
+        Some(data) => json!({
+            "type": "image",
+            "source": { "type": "base64", "media_type": image.media_type, "data": data.as_ref() },
+        }),
+        None => json!({ "type": "text", "text": IMAGE_GONE }),
+    }
 }
 
 pub fn build_body(settings: &RequestSettings, request: &LlmRequest) -> Value {

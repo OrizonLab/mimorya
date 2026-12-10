@@ -1,9 +1,12 @@
 //! The lesson drawn from a finished run (ADR-076): only from a run that used
-//! tools, from its own messages, handed over as data; at most one lesson,
-//! cleaned and bounded, none when the model says so or answers nonsense.
+//! tools, from its own messages, handed over as data, the files its request
+//! joined named, not reread (ADR-262); at most one lesson, cleaned and
+//! bounded, none when the model says so or answers nonsense.
 
 use mimorya_agent::llm::{LlmMessage, LlmToolCall, LlmToolResult};
-use mimorya_agent::runtime::{lesson_transcript, propose_lesson};
+use mimorya_agent::runtime::{
+    Attached, AttachedFile, lesson_transcript, propose_lesson, with_attachments,
+};
 use mimorya_agent::testing::{ScriptedProvider, ScriptedStep, call};
 use serde_json::json;
 
@@ -48,6 +51,31 @@ fn the_transcript_starts_at_the_run_s_request_and_needs_a_tool_call() {
 }
 
 #[test]
+fn the_files_a_request_joined_are_named_not_reread() {
+    let file = AttachedFile {
+        id: uuid::Uuid::nil(),
+        name: "devis.pdf".into(),
+        label: "PDF",
+        pages: Some(40),
+        content: Attached::Text {
+            text: "Ligne de devis. ".repeat(6_000),
+            omitted: 0,
+            screened: None,
+        },
+    };
+    let (asked, _) = with_attachments("Planifie les retours chantier de la semaine.", &[file]);
+    let mut messages = run_with_tools();
+    messages[2] = LlmMessage::user(asked);
+    let transcript = lesson_transcript(&messages).unwrap();
+    assert!(transcript.starts_with(
+        "[Demande]\n[Fichiers joints à la demande : leur contenu n’est pas relu ici]\n\n\
+         Planifie les retours chantier"
+    ));
+    assert!(!transcript.contains("Ligne de devis"));
+    assert!(transcript.contains("Les retours sont planifiés jeudi après-midi."));
+}
+
+#[test]
 fn a_long_result_is_shortened() {
     let mut messages = run_with_tools();
     messages[4] = LlmMessage::ToolResults {
@@ -87,7 +115,7 @@ async fn the_run_is_handed_over_as_data_with_the_lessons_already_known() {
     assert_eq!(answer.provider, "scripted");
 
     let request = &model.requests()[0];
-    let Some(LlmMessage::User { content }) = request.messages.first() else {
+    let Some(LlmMessage::User { content, .. }) = request.messages.first() else {
         panic!("one user message");
     };
     // The run is data: its envelope cannot be closed from inside.

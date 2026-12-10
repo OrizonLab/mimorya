@@ -69,7 +69,7 @@ async fn proposal(api: &TestApi) {
 
 fn user_turn(request: &RecordedRequest) -> String {
     match request.messages.first() {
-        Some(LlmMessage::User { content }) => content.clone(),
+        Some(LlmMessage::User { content, .. }) => content.clone(),
         other => panic!("{other:?}"),
     }
 }

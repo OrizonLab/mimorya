@@ -72,17 +72,19 @@ fn bounds_the_mcp_start_patience() {
 }
 
 #[test]
-fn finds_the_document_reader_and_bounds_the_quota() {
+fn finds_the_document_reader_and_bounds_the_quotas() {
     let config = load(&[DB]).unwrap();
     assert_eq!(
         config.document_extractor.file_name().unwrap(),
         "mimorya-extract"
     );
     assert_eq!(config.document_quota_bytes, 1024 * 1024 * 1024);
+    assert_eq!(config.attachment_quota_bytes, 2048 * 1024 * 1024);
     let set = load(&[
         DB,
         ("MIMORYA_EXTRACTOR", "/opt/mimorya/mimorya-extract"),
         ("MIMORYA_DOCUMENT_QUOTA_MB", "5"),
+        ("MIMORYA_ATTACHMENT_QUOTA_MB", "7"),
     ])
     .unwrap();
     assert_eq!(
@@ -90,9 +92,11 @@ fn finds_the_document_reader_and_bounds_the_quota() {
         PathBuf::from("/opt/mimorya/mimorya-extract")
     );
     assert_eq!(set.document_quota_bytes, 5 * 1024 * 1024);
+    assert_eq!(set.attachment_quota_bytes, 7 * 1024 * 1024);
     for refused in ["0", "1048577", "x"] {
-        let quota = ("MIMORYA_DOCUMENT_QUOTA_MB", refused);
-        assert!(load(&[DB, quota]).is_err(), "{refused}");
+        for key in ["MIMORYA_DOCUMENT_QUOTA_MB", "MIMORYA_ATTACHMENT_QUOTA_MB"] {
+            assert!(load(&[DB, (key, refused)]).is_err(), "{key}={refused}");
+        }
     }
 }
 

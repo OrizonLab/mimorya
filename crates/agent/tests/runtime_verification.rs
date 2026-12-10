@@ -18,7 +18,7 @@ async fn detects_ungrounded_identifiers_and_corrects_the_answer() {
             ScriptedStep::calls("", vec![call("jobs_search", json!({ "query": "x" }))]),
             ScriptedStep::text("Interventions : INT-0001 et INT-0999."),
             ScriptedStep::dynamic(|req| {
-                let Some(LlmMessage::User { content }) = req.last_message() else {
+                let Some(LlmMessage::User { content, .. }) = req.last_message() else {
                     panic!("expected a correction")
                 };
                 assert!(content.contains("INT-0999 est cité"));
@@ -125,7 +125,7 @@ async fn a_review_listing_many_issues_fails_the_answer_with_the_first_ones() {
         vec![
             ScriptedStep::text("Rien à signaler."),
             ScriptedStep::dynamic(|req| {
-                let Some(LlmMessage::User { content }) = req.last_message() else {
+                let Some(LlmMessage::User { content, .. }) = req.last_message() else {
                     panic!("expected a correction")
                 };
                 assert!(content.contains("- Manquement 10\n"), "{content}");

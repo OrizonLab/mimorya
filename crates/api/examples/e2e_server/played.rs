@@ -31,5 +31,5 @@ pub fn reply(model: &dyn LlmProvider, text: &str, tool_calls: Vec<LlmToolCall>) 
 
 /// Whether `message` is a user turn that says `words`.
 pub fn says(message: &LlmMessage, words: &str) -> bool {
-    matches!(message, LlmMessage::User { content } if content.contains(words))
+    matches!(message, LlmMessage::User { content, .. } if content.contains(words))
 }

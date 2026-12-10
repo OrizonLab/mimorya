@@ -40,6 +40,7 @@
 //! apart, stage after stage (`missions`, ADR-089), and so is a question on
 //! the company's documents (`documents`, ADR-096), read by the extraction
 //! process the tests build (`MIMORYA_EXTRACTOR`, ADR-095), one on the
+//! files joined to its message (`attachments`, ADR-262), one on the
 //! platform itself, answered from its manual (`manual`, ADR-241), one handed
 //! to a sub-agent (`sub_agents`, ADR-099), a skill the agent proposes
 //! (`skill_proposals`, ADR-101), a skill's version tried on its case
@@ -66,6 +67,7 @@
 //! ADR-207), and its contact details as controller, recorded as its
 //! operator would (`controller_contact`, ADR-255).
 
+mod attachments;
 mod audit_chain;
 mod catalog_updates;
 mod controller_contact;
@@ -165,7 +167,8 @@ async fn main() -> anyhow::Result<()> {
         Arc::new(scenario::Reference::new()),
     ));
     let documents = Arc::new(documents::WithDocuments::new(conversations));
-    let manual = Arc::new(manual::WithManual::new(documents));
+    let joined = Arc::new(attachments::WithAttachments::new(documents));
+    let manual = Arc::new(manual::WithManual::new(joined));
     let received = Arc::new(hooks::WithHooks::new(manual));
     let written = Arc::new(slack::WithSlack::new(received));
     let chatted = Arc::new(telegram::WithTelegram::new(written));

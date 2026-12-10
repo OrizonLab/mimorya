@@ -20,6 +20,8 @@ mod executor;
 mod expiry;
 mod fence;
 mod history;
+mod images;
+mod joined_turn;
 mod knowledge_ports;
 mod leases;
 mod lesson_capture;
@@ -34,6 +36,7 @@ mod service;
 mod start_context;
 mod sub_runs;
 mod summaries;
+mod turn_files;
 mod turn_start;
 mod usage_decisions;
 
@@ -47,7 +50,9 @@ pub use approval_routing::{can_decide, can_withdraw, may_decide_for, shown_to, s
 pub use context::agent_reads_skills;
 /// What an evaluation of a skill plays its cases with (ADR-104).
 pub(crate) use context::{run_tools, user_profile};
-pub use conversation_turn::{TITLE_LENGTH, TurnSender, tenant_autonomy_level};
+pub use conversation_turn::{
+    ATTACHMENT_GONE, EMPTY_MESSAGE, TITLE_LENGTH, TurnSender, tenant_autonomy_level,
+};
 pub use db_ports::RunScope;
 pub use events::{append_in, record_run_event};
 pub use executor::RunExecutor;

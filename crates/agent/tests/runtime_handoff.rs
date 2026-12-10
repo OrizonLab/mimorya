@@ -41,7 +41,7 @@ async fn a_stage_whose_budget_is_spent_ends_with_its_progress_note() {
         search(),
         search(),
         ScriptedStep::dynamic(|request| {
-            let Some(LlmMessage::User { content }) = request.last_message() else {
+            let Some(LlmMessage::User { content, .. }) = request.last_message() else {
                 panic!("expected the note to be asked for")
             };
             assert!(content.contains("nombre maximal d’étapes atteint (2)"));

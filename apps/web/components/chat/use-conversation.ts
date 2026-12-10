@@ -14,6 +14,7 @@ import {
   type ConversationSummary,
   type Message,
   type MessageAccepted,
+  type MessageAttachment,
   type NewMessage,
   type RunStatus,
 } from '@/lib/api';
@@ -127,11 +128,14 @@ export function useConversation(conversationId: string | null, showArchived: boo
   );
   const { activity, reconnect } = useRunStream(activeRunId, onRunFinished);
 
-  /** Sends a message, creating the conversation first if needed; true once accepted. */
+  /**
+   * Sends a message with the files joined to it (ADR-262), creating the
+   * conversation first if needed; true once accepted.
+   */
   const send = useCallback(
-    async (text: string): Promise<boolean> => {
+    async (text: string, attachments: MessageAttachment[] = []): Promise<boolean> => {
       const content = text.trim();
-      if (!content || sending) return false;
+      if ((!content && attachments.length === 0) || sending) return false;
       setSending(true);
       setError(null);
       try {
@@ -142,13 +146,19 @@ export function useConversation(conversationId: string | null, showArchived: boo
         }
         const started = await api.post<MessageAccepted>(`/conversations/${id}/messages`, {
           content,
+          attachmentIds: attachments.map((a) => a.id),
         } satisfies NewMessage);
         if (id !== conversationId) {
           router.push(`/chat/${id}`);
           return true;
         }
         setDetail((d) =>
-          d ? { ...d, messages: [...d.messages, localMessage(content, started.runId)] } : d,
+          d
+            ? {
+                ...d,
+                messages: [...d.messages, localMessage(content, attachments, started.runId)],
+              }
+            : d,
         );
         setActiveRunId(started.runId);
         setApprovals([]);
@@ -206,7 +216,7 @@ export function useConversation(conversationId: string | null, showArchived: boo
 }
 
 /** Optimistic copy of the user's message until the conversation is reloaded. */
-function localMessage(content: string, runId: string): Message {
+function localMessage(content: string, attachments: MessageAttachment[], runId: string): Message {
   return {
     id: `local-${Date.now()}`,
     role: 'user',
@@ -214,6 +224,7 @@ function localMessage(content: string, runId: string): Message {
     runId,
     createdAt: new Date().toISOString(),
     metadata: {},
+    attachments,
   };
 }
 

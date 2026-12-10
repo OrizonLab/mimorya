@@ -8,6 +8,7 @@ mod account_mail;
 pub mod admin;
 mod approval_delegation;
 mod approvals;
+mod attachments;
 mod audit_export;
 mod brand;
 mod common;
@@ -44,6 +45,7 @@ pub use account_links::{AccountLinkStart, AccountLinkView, AccountLinks, LinkedA
 pub use account_mail::{AccountMail, LinkedMailAccount, MailAccountLink, MailAccountView};
 pub use approval_delegation::{Absence, ApprovalDelegations, Delegation};
 pub use approvals::{Approval, ApprovalDecided, ApprovalList, ApprovalPerson, ApprovalVerdict};
+pub use attachments::{AttachmentJoined, AttachmentUpload, MessageAttachment};
 pub use audit_export::{AuditExport, ExportedAuditEntry};
 pub use brand::{BrandImageView, BrandPalette, BrandView};
 pub use common::{Created, Done};
@@ -168,6 +170,7 @@ pub fn typescript() -> String {
     declarations.add::<DocumentList>();
     declarations.add::<DocumentItem>();
     declarations.add::<DocumentCreated>();
+    declarations.add::<AttachmentJoined>();
     declarations.add::<DocumentReplaced>();
     declarations.add::<Mission>();
     declarations.add::<Created>();
@@ -279,6 +282,7 @@ macro_rules! request_bodies {
             ManualMemory,
             MemoryReview,
             DocumentUpload,
+            AttachmentUpload,
             DocumentLabelsUpdate,
             DocumentProposalDismissal,
             DocumentReplacement,

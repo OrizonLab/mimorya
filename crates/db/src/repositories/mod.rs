@@ -56,6 +56,7 @@ pub mod memory;
 pub mod memory_embeddings;
 pub mod memory_search;
 pub mod memory_settings;
+pub mod message_attachments;
 pub mod mission_end_notices;
 pub mod mission_settings;
 pub mod missions;

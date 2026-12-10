@@ -1,7 +1,7 @@
 //! The guard of the actions (ADR-213, D5) and the detection of
 //! instructions in external content (D6) as the tests set them: one
-//! verdict for every call or content, clear by default, and the tools each
-//! was asked of.
+//! verdict for every call or content, clear by default, settled as an
+//! active detection's unless unread, and the tools each was asked of.
 
 use async_trait::async_trait;
 
@@ -52,6 +52,11 @@ impl ContentScreen for InMemoryPorts {
         ScreenReview {
             verdict: state.screen_verdict,
             counted: Vec::new(),
+            settled: state.screen_verdict != ScreenVerdict::Unread,
         }
+    }
+
+    async fn active(&self) -> bool {
+        true
     }
 }

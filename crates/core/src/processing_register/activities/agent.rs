@@ -27,6 +27,12 @@ pub(super) fn assistance(facts: &RegisterFacts) -> Activity {
             "Service de décision : choix du modèle et des compétences, sur la demande",
         ));
     }
+    if facts.jev && facts.decisions.external_contents {
+        recipients.push(model_recipients::jev(
+            "Service de décision : nom et début des documents joints aux messages, pour y \
+             chercher des instructions",
+        ));
+    }
     if let Some(relay) = &facts.mail_relay {
         recipients.push(recipients::mail_relay(
             relay,
@@ -41,7 +47,7 @@ pub(super) fn assistance(facts: &RegisterFacts) -> Activity {
             conversations, tâches planifiées, déclencheurs, missions, livrables et validations.",
         subjects: vec![COLLABORATORS, CITED],
         data: vec![
-            "Messages des conversations et leurs résumés",
+            "Messages des conversations, fichiers et photos qui y sont joints, et leurs résumés",
             "Demandes, résultats des outils, livrables, actions proposées et décisions de \
              validation",
             "Consignes et horaires des tâches planifiées, des déclencheurs et des missions",
@@ -50,6 +56,9 @@ pub(super) fn assistance(facts: &RegisterFacts) -> Activity {
         recipients,
         retention: vec![
             conversations(&facts.retention),
+            "Fichiers et photos joints à un message : avec lui ; jamais envoyés, supprimés au \
+             bout de 24 heures"
+                .into(),
             "Missions : avec leur conversation".into(),
             "Tâches planifiées et déclencheurs : jusqu’à leur suppression par leur auteur ou \
              l’effacement de son compte"

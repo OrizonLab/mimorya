@@ -28,7 +28,8 @@ Système : Debian 13 (ou Debian 12 tant qu'il est suivi) ou Ubuntu 24.04 LTS, à
 amd64 : les images ne sont publiées que pour lui.
 
 Le disque porte la base, les documents déposés (1 Go par entreprise par défaut,
-`MIMORYA_DOCUMENT_QUOTA_MB`), l'archive des WAL et les sauvegardes locales avant leur copie
+`MIMORYA_DOCUMENT_QUOTA_MB`), les fichiers joints aux conversations (2 Go par entreprise
+par défaut, `MIMORYA_ATTACHMENT_QUOTA_MB`), l'archive des WAL et les sauvegardes locales avant leur copie
 ailleurs. Choisissez un hébergeur dans l'Union européenne : la plateforme traite les
 données personnelles de vos entreprises (registre des traitements, ADR-217).
 

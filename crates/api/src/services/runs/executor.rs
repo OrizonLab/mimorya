@@ -11,12 +11,12 @@ use std::sync::Arc;
 use chrono::Utc;
 use futures::FutureExt;
 use mimorya_agent::decision::{DecisionUsage, RunDecisions};
-use mimorya_agent::llm::{Effort, EscalationRoute, LlmMessage, ModelRouter, PriceTable, RunKind};
+use mimorya_agent::llm::{Effort, EscalationRoute, ModelRouter, PriceTable, RunKind};
 
 use mimorya_agent::runtime::{
-    AgentRuntime, ApprovalDecisions, BudgetLimits, EnginePorts, Escalation, InterruptedCall,
-    RunCheckpoint, RunConfig, RunEvent, RuntimeDeps, StartInput, UnavailableConnectors,
-    VerificationConfig, build_user_turn,
+    AgentRuntime, ApprovalDecisions, AttachedFile, BudgetLimits, EnginePorts, Escalation,
+    InterruptedCall, RunCheckpoint, RunConfig, RunEvent, RuntimeDeps, StartInput,
+    UnavailableConnectors, VerificationConfig, build_user_turn,
 };
 use mimorya_core::authz::Actor;
 use mimorya_core::autonomy::{AutonomyLevel, AutonomyPolicy};
@@ -32,6 +32,9 @@ use super::earlier_suspect::earlier_suspect;
 use super::escalation_budget::MonthlyBudget;
 use super::events::record_run_event;
 use super::fence::{LeaseFence, lost};
+use super::history::Earlier;
+use super::images::read_images;
+use super::joined_turn::joined_turn;
 use super::lesson_capture::LessonCapture;
 use super::outcome::{CRASH_MESSAGE, record_crash};
 use super::run_access::RunAccess;
@@ -88,8 +91,10 @@ pub struct RunExecutor {
 
 pub enum ExecutionMode {
     Start {
-        history: Vec<LlmMessage>,
+        history: Earlier,
         text: String,
+        /// The files joined to its request (ADR-262).
+        files: Vec<AttachedFile>,
     },
     Resume {
         /// The saved checkpoint (`agent_runs.state`), decoded by the executor
@@ -200,7 +205,11 @@ impl RunExecutor {
         };
         let (runtime, unavailable) = self.runtime_for(access, run, ports, fence, setup).await?;
         match mode {
-            ExecutionMode::Start { history, text } => {
+            ExecutionMode::Start {
+                history,
+                text,
+                files,
+            } => {
                 // A mission's later stage asks to go on: its objective says
                 // what to recall, and which skills it needs.
                 let wanted = if run.mission_id.is_some() {
@@ -221,27 +230,33 @@ impl RunExecutor {
                         .await?;
                 let evidence = self.earlier_sources(access, run).await?;
                 let earlier_suspect = earlier_suspect(&self.db, run).await?;
+                let turn =
+                    joined_turn(&self.db, scope.tenant_id, ports, history, &text, files).await?;
                 runtime
                     .start(StartInput {
                         system: start.system,
-                        history,
-                        user_turn: build_user_turn(&text, &memories),
+                        history: turn.history,
+                        user_turn: build_user_turn(&turn.words, &memories),
+                        user_images: turn.images,
                         unavailable,
                         evidence,
                         decided: start.decided,
                         skills_shown: start.shown,
                         earlier_suspect,
+                        joined: turn.joined,
                     })
                     .await?;
             }
             ExecutionMode::Resume { state, decisions } => {
-                let checkpoint: RunCheckpoint = serde_json::from_value(state)?;
+                let mut checkpoint: RunCheckpoint = serde_json::from_value(state)?;
+                read_images(&self.db, scope.tenant_id, &mut checkpoint.messages, &mut []).await?;
                 runtime.resume(checkpoint, &decisions).await?;
             }
             ExecutionMode::Recover {
                 state, interrupted, ..
             } => {
-                let checkpoint: RunCheckpoint = serde_json::from_value(state)?;
+                let mut checkpoint: RunCheckpoint = serde_json::from_value(state)?;
+                read_images(&self.db, scope.tenant_id, &mut checkpoint.messages, &mut []).await?;
                 runtime.recover(checkpoint, interrupted).await?;
             }
         }
