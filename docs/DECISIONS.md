@@ -20404,4 +20404,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   travail, la compilation des autres tests comprise, dure 41 minutes contre 1 h 25, et
   ses binaires tiennent sur le disque d'un coup. Les 1 251 tests de l'API sont les mêmes,
   nom par nom, avant et après, et réussissent. Dans un groupe, la base est recopiée une
-  fois par fichier, à son premier test : vérifié en comptant les copies.
+  fois par fichier, à son premier test : vérifié en comptant les copies. Dans la CI, la
+  construction des tests passe de 31 min 42 s à 7 min 19 s, leurs archives de 11 Go à
+  2,2 Go, un lot PostgreSQL de 6 à 7 minutes à 2 min 30 s à 6 min 30 s, et l'ensemble de
+  la CI de 39 minutes à 14, désormais tenu par la construction des images Docker
+  (13 minutes) ; elle joue les mêmes 2 951 tests Rust.
