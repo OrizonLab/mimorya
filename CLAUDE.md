@@ -569,7 +569,14 @@ DEMO_PASSWORD=… docker compose -f compose.demo.yml -f compose.demo.build.yml u
 docker compose --env-file .env.production -f compose.production.yml pull && docker compose --env-file .env.production -f compose.production.yml up -d   # production, images publiées (ADR-034, ADR-051)
 ```
 
-Avant chaque commit : `pnpm check && pnpm test:int` doivent passer.
+Avant chaque commit doivent passer `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets --all-features -- -D warnings`, `pnpm check:web`
+si `apps/web` a changé, et les tests liés au changement : tests unitaires des crates
+touchés (`cargo test -p <crate> --lib`), fichiers de `tests/` qui couvrent le code changé
+ou s'en servent (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1`)
+et parcours de bout en bout touchés. La suite complète (`pnpm check`, `pnpm test:int`,
+`pnpm test:e2e`) est jouée par la CI à chaque poussée et rejouée par `code-auditor` :
+elle doit être verte sur le dernier commit avant toute fusion (point 4 ci-dessous).
 
 ## Processus de contribution
 
