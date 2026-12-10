@@ -22,8 +22,8 @@ use uuid::Uuid;
 const LISTED: usize = 200;
 
 /// Adds to the group `group_id` the accounts ranked `from` to `to`, made
-/// for it as an operator writes them: the higher the rank, the earlier
-/// each was put there, a minute before the previous.
+/// for it as an operator writes them: each put there `rank` minutes before
+/// Marc, the higher the rank, the earlier, whenever this runs.
 async fn older_members(group_id: &str, from: i32, to: i32) {
     let owner = sqlx::PgPool::connect(owner_url()).await.unwrap();
     sqlx::query(
@@ -39,18 +39,31 @@ async fn older_members(group_id: &str, from: i32, to: i32) {
     .unwrap();
     sqlx::query(
         "insert into scim_group_members (tenant_id, group_id, user_id, created_at) \
-         select $1, $4::uuid, u.id, now() - make_interval(mins => rank) \
+         select $1, $4::uuid, u.id, marc.created_at - make_interval(mins => rank) \
          from generate_series($2::int, $3::int) as rank join users u \
-           on u.tenant_id = $1 and u.email = 'membre.' || rank || '@grand-groupe.example'",
+           on u.tenant_id = $1 and u.email = 'membre.' || rank || '@grand-groupe.example' \
+         join scim_group_members marc \
+           on marc.tenant_id = $1 and marc.group_id = $4::uuid and marc.user_id = $5",
     )
     .bind(tenant::ID)
     .bind(from)
     .bind(to)
     .bind(group_id)
+    .bind(user::MARC)
     .execute(&owner)
     .await
     .unwrap();
     owner.close().await;
+}
+
+/// The members `listed` are the most recent of the group, newest first:
+/// Marc, put there last, then each member ranked by how early it was.
+fn newest_first(listed: &[Value]) {
+    assert_eq!(listed.len(), LISTED);
+    assert_eq!(listed[0]["id"], json!(user::MARC));
+    for (rank, member) in listed.iter().enumerate().skip(1) {
+        assert_eq!(member["displayName"], format!("Membre {rank}"));
+    }
 }
 
 #[tokio::test]
@@ -72,9 +85,7 @@ async fn a_group_s_members_list_says_older_ones_are_left_out() {
     let read = read.json();
     assert_eq!(read["cutAt"], Value::Null);
     let listed = read["members"].as_array().unwrap();
-    assert_eq!(listed.len(), LISTED);
-    assert_eq!(listed[0]["id"], json!(user::MARC));
-    assert_eq!(listed[LISTED - 1]["displayName"], "Membre 199");
+    newest_first(listed);
 
     // One older member more: the list is cut at its limit, that member
     // left out, the group still counting them all.
@@ -82,9 +93,7 @@ async fn a_group_s_members_list_says_older_ones_are_left_out() {
     let read = paul.get(&members).await.json();
     assert_eq!(read["cutAt"], LISTED);
     let listed = read["members"].as_array().unwrap();
-    assert_eq!(listed.len(), LISTED);
-    assert_eq!(listed[0]["id"], json!(user::MARC));
-    assert_eq!(listed[LISTED - 1]["displayName"], "Membre 199");
+    newest_first(listed);
     assert!(listed.iter().all(|m| m["displayName"] != "Membre 200"));
     assert_eq!(group_listed(&paul, &id).await["members"], LISTED + 1);
 }

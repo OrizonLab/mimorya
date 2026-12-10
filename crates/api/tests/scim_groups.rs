@@ -14,7 +14,7 @@ use axum::http::{Method, StatusCode};
 use mimorya_core::demo::user;
 use serde_json::{Value, json};
 use support::audit_exports::audit_log;
-use support::scim::{create, entra_user, get, made, patch_of, refusal, scim_as, send};
+use support::scim::{adding, create, entra_user, get, made, patch_of, refusal, scim_as, send};
 use support::{Client, TestApi};
 use uuid::Uuid;
 
@@ -178,8 +178,7 @@ async fn the_provider_keeps_a_group_and_its_members() {
         .json();
     assert!(empty.get("externalId").is_none(), "{empty}");
     assert_eq!(empty["members"], json!([]));
-    let back =
-        patch_of(json!([{ "op": "add", "path": "members", "value": [{ "value": user::LEA }] }]));
+    let back = adding(user::LEA);
     let back = send(&api, token, Method::PATCH, &path, &back).await;
     assert_eq!(members(&back.json()), ids(&[user::LEA]));
 
@@ -248,7 +247,7 @@ async fn an_account_the_provider_removes_leaves_its_groups() {
     assert_eq!(audited["metadata"]["groupsLeft"], 1);
 
     // Out of SCIM's sight, the account is no member it may add.
-    let add = patch_of(json!([{ "op": "add", "path": "members", "value": [{ "value": ines }] }]));
+    let add = adding(ines);
     let refused = send(&api, token, Method::PATCH, &path, &add).await;
     assert_eq!(
         refusal(&refused),

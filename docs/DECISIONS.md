@@ -20080,7 +20080,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     après rechargement ; l'habilitation donnée nomme le groupe sans bouton de retrait ; un
     groupe dont l'administrateur est membre est seulement lu ; le rôle retiré,
     l'habilitation du membre partie ; qui gère seulement les comptes voit les jetons, pas
-    les groupes.
+    les groupes ; les membres d'un groupe, entiers, ne disent rien d'une coupe ; coupés,
+    comme l'API le dit, ils disent que seuls les 200 derniers ajoutés sont montrés.
 
 ## ADR-261 — Le membre qu'un jeton ne peut pas faire tenir un rôle est accepté sans lui
 
