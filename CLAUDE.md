@@ -575,8 +575,9 @@ si `apps/web` a changé, et les tests liés au changement : tests unitaires des 
 touchés (`cargo test -p <crate> --lib`), fichiers de `tests/` qui couvrent le code changé
 ou s'en servent (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1`)
 et parcours de bout en bout touchés. La suite complète (`pnpm check`, `pnpm test:int`,
-`pnpm test:e2e`) est jouée par la CI à chaque poussée et rejouée par `code-auditor` :
-elle doit être verte sur le dernier commit avant toute fusion (point 4 ci-dessous).
+`pnpm test:e2e`) est jouée par la CI à chaque poussée, et `code-auditor` la lit sur le
+commit qu'il audite : elle doit être verte sur le dernier commit avant toute fusion (point 4
+ci-dessous).
 
 ## Processus de contribution
 
@@ -587,8 +588,10 @@ elle doit être verte sur le dernier commit avant toute fusion (point 4 ci-desso
    fermeture** (`close`, `fix`, `resolve` et leurs formes) : GitHub fermerait l'issue à
    la fusion, avant toute vérification. Seul l'agent `issue-steward` la ferme (point 6).
 2. **Audit obligatoire avant fusion** : lancer l'agent `code-auditor`
-   (`.claude/agents/code-auditor.md`, grille `REVIEW.md`) sur la branche. Il est en
-   lecture seule, exécute tous les contrôles et rend un verdict.
+   (`.claude/agents/code-auditor.md`, grille `REVIEW.md`) sur la branche, une fois la CI
+   de son dernier commit terminée. Il est en lecture seule, joue le format, le lint et
+   les tests liés au diff, lit les suites complètes dans cette CI (il les joue lui-même
+   si elle n'a pas tourné) et rend un verdict.
 3. Corriger chaque constat BLOQUANT et MAJEUR, pousser, puis relancer l'audit
    jusqu'au verdict **APPROUVÉ** (les constats MINEUR/SUGGESTION sont notés dans la PR
    ou la feuille de route).

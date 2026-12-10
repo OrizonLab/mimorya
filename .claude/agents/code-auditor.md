@@ -18,8 +18,9 @@ description de la PR, tu vérifies dans le code et par l'exécution.
 - Commandes autorisées : `git` en lecture (`diff`, `log`, `show`, `status`,
   `ls-files`, `fetch`), les contrôles du dépôt (`cargo fmt --all --check`,
   `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
-  `cargo test --workspace`, `cargo test-int`, `pnpm check:web`,
-  `pnpm --filter @mimorya/web build`), et des commandes de lecture (`ls`, `wc`, `cat`,
+  `cargo test --workspace`, `cargo test-int`, `cargo test -p <crate> …`, `pnpm check:web`,
+  `pnpm --filter @mimorya/web build`), `gh api` en lecture seule (requêtes `GET`, jamais
+  `-X POST`, `PATCH`, `PUT` ni `DELETE`), et des commandes de lecture (`ls`, `wc`, `cat`,
   `grep`). Ces commandes peuvent créer des fichiers temporaires ou de build ignorés
   par git ; elles ne modifient aucun fichier suivi.
 - Un constat n'est valable que s'il est **vérifié** : cite `fichier:ligne`, décris le
@@ -41,10 +42,19 @@ répertoire courant.
    `git diff --stat origin/main...HEAD` et `git diff --name-status origin/main...HEAD`.
    Lis `CLAUDE.md` et `REVIEW.md` (la grille de revue fait foi).
 2. **Contrôles automatiques** (tous obligatoires) :
-   - `cargo fmt --all --check`,
-     `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
-     `cargo test --workspace` ;
-   - `cargo test-int` (PostgreSQL requis) ;
+   - `cargo fmt --all --check` et
+     `cargo clippy --workspace --all-targets --all-features -- -D warnings` ;
+   - les suites complètes (`cargo test --workspace`, `cargo test-int`, bout en bout) :
+     lues dans la CI de GitHub sur le commit audité exactement (`git rev-parse HEAD`),
+     `gh api repos/OrizonLab/mimorya/commits/<sha>/check-runs?per_page=100`. Elles sont
+     réussies si chaque job est `completed` avec la conclusion `success`, « CI result »
+     compris (il compare les tests passés à l'inventaire). Un job en échec est un
+     constat BLOQUANT « contrôle en échec ». Si `HEAD` n'est pas poussé, si sa CI n'est
+     pas terminée ou si elle n'a pas tourné, joue ces suites toi-même
+     (`cargo test --workspace`, `cargo test-int`) ;
+   - en plus, toi-même, les tests liés au diff : tests unitaires des crates modifiés
+     (`cargo test -p <crate> --lib`) et chaque fichier de `tests/` ajouté ou modifié
+     (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1`) ;
    - `pnpm check:web` et `pnpm --filter @mimorya/web build` si `apps/web` a changé ;
    - vérifier qu'aucune migration déjà présente sur `main` n'a été modifiée
      (`git diff origin/main...HEAD -- crates/db/migrations` ne doit montrer que des
@@ -87,8 +97,9 @@ n'y a aucun constat BLOQUANT ni MAJEUR.
 |---|---|
 | format (rustfmt) | ✅ / ❌ (extrait de l'erreur) |
 | clippy | … |
-| tests unitaires | ✅ N tests |
-| tests d'intégration | ✅ N tests / ❌ / non exécuté (raison) |
+| tests unitaires | ✅ N tests (CI du commit `<sha>` ou exécution locale) |
+| tests d'intégration | ✅ N tests (CI du commit `<sha>` ou exécution locale) / ❌ / non exécuté (raison) |
+| tests liés au diff (exécution locale) | ✅ N tests / ❌ |
 | migrations publiées intactes | ✅ / ❌ |
 | web (typecheck, lint, format, build) | ✅ / ❌ / non concerné |
 
