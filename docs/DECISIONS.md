@@ -20328,6 +20328,12 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     `crates/agent/tests/runtime_joined_screen.rs` : un run parti d'un document suspect ou
     non lu met chaque action en validation ; `crates/agent/tests/lesson.rs` : une leçon
     nomme les fichiers sans les relire ;
+  - `crates/core/src/processing_register/tests/models.rs`
+    (`jev_receives_only_what_the_usages_set_send_it`) et
+    `crates/api/tests/processing_register.rs`
+    (`typesafe_is_named_while_jev_receives_something`, PostgreSQL) : Jev choisi et la
+    détection observée ou active, le registre nomme TypeSafe dans l'assistance, à qui
+    partent le nom et le début des documents joints (les deux échouent sans) ;
   - `crates/agent/tests/llm_images.rs` : Anthropic reçoit les images avant les mots, un
     fournisseur compatible après, en `data:` ; un point de reprise nomme une image sans
     jamais en garder le contenu ;

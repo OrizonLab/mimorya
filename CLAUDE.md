@@ -579,9 +579,9 @@ touchés (`cargo test -p <crate> --lib`), fichiers de `tests/` qui couvrent le c
 ou s'en servent (`cargo test -p <crate> --test <fichier> -- --include-ignored --test-threads=1` ;
 pour l'API, le binaire de son groupe, `--test <groupe> -- <fichier>::`, ADR-263) et parcours
 de bout en bout touchés. La suite complète (`pnpm check`, `pnpm test:int`,
-`pnpm test:e2e`) est jouée par la CI à chaque poussée, et `code-auditor` la lit sur le
-commit qu'il audite : elle doit être verte sur le dernier commit avant toute fusion (point 4
-ci-dessous).
+`pnpm test:e2e`) est jouée par la CI à chaque poussée d'une branche qui a sa PR et à
+chaque fusion dans `main`, et `code-auditor` la lit sur le commit qu'il audite : elle doit
+être verte sur le dernier commit avant toute fusion (point 4 ci-dessous).
 
 ## Processus de contribution
 
