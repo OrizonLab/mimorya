@@ -39,12 +39,27 @@ interface Fixtures {
 }
 
 /**
+ * Lets go of the routes of `pages` once their test is over. A route that
+ * reads the API's answer to change it may still be reading one, asked by a
+ * page after the test's last step, when the context closes: the answer is
+ * then released under it. What a route throws after that is ignored; what
+ * it threw during the test was already reported.
+ */
+async function letGoOfRoutes(pages: Page[]) {
+  await Promise.all(pages.map((page) => page.unrouteAll({ behavior: 'ignoreErrors' })));
+}
+
+/**
  * Each test fails if a page of any of its contexts breaks the Content
  * Security Policy (ADR-030) or throws; requests to `FOREIGN_HOST` are
  * refused on purpose. Contexts come from `newContext`, which watches them,
  * so that none can be forgotten.
  */
 export const test = base.extend<Fixtures>({
+  page: async ({ page }, use) => {
+    await use(page);
+    await letGoOfRoutes([page]);
+  },
   violations: [
     async ({ context }, use) => {
       const found: string[] = [];
@@ -63,6 +78,7 @@ export const test = base.extend<Fixtures>({
       return context;
     });
     // Closed before `violations` checks what they reported.
+    await letGoOfRoutes(opened.flatMap((context) => context.pages()));
     await Promise.all(opened.map((context) => context.close()));
   },
 });
