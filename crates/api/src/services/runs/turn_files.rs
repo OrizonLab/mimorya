@@ -2,13 +2,14 @@
 //! of its request first, then those of the earlier messages it replays, the
 //! newest first, each allotted its part of the context by the domain
 //! (`allot`). A document gives the first characters of its text, cut by the
-//! database; an image is named by its file, its bytes read as the run
-//! starts (`images.rs`); a file the context no longer holds is named.
+//! database, with what the detection decided of it, if it did; an image is
+//! named by its file, its bytes read as the run starts (`images.rs`); a
+//! file the context no longer holds is named.
 
 use std::collections::HashMap;
 
 use mimorya_agent::llm::LlmImage;
-use mimorya_agent::runtime::{Attached, AttachedFile};
+use mimorya_agent::runtime::{Attached, AttachedFile, ScreenVerdict};
 use mimorya_core::attachments::{Allotted, AttachmentKind, Weighed, allot};
 use mimorya_db::TenantTx;
 use mimorya_db::repositories::message_attachments::{
@@ -99,13 +100,14 @@ fn given(
                 Attached::Text {
                     text,
                     omitted,
-                    suspect: false,
+                    screened: row.screened.as_deref().and_then(ScreenVerdict::parse),
                 }
             }
             None => Attached::Named,
         },
     };
     Some(AttachedFile {
+        id: row.id,
         name: row.file_name,
         label: kind.label(),
         pages: row.page_count,
@@ -132,6 +134,7 @@ mod tests {
             image_width: chars.is_none().then_some(10),
             image_height: chars.is_none().then_some(10),
             text_chars: chars,
+            screened: None,
             created_at: Utc::now(),
         }
     }
@@ -159,5 +162,18 @@ mod tests {
         let named = given(row("png", None), Allotted::Named, &mut texts).expect("a PNG");
         assert_eq!(named.content, Attached::Named);
         assert!(given(row("exe", None), Allotted::Whole, &mut texts).is_none());
+
+        // A document gives what the detection decided of it, if it did.
+        let mut screened = row("markdown", Some(5));
+        screened.screened = Some("suspect".into());
+        texts.insert(screened.id, "Texte".into());
+        let file = given(screened, Allotted::Whole, &mut texts).expect("a note");
+        assert!(matches!(
+            file.content,
+            Attached::Text {
+                screened: Some(ScreenVerdict::Suspect),
+                ..
+            }
+        ));
     }
 }

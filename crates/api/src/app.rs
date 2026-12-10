@@ -266,7 +266,11 @@ pub async fn build_app(config: AppConfig, options: BuildOptions) -> anyhow::Resu
     // One reader for the documents and the files joined to messages: the
     // files a process reads at once are bounded together (ADR-262).
     let extractor = Extractor::new(config.document_extractor.clone());
-    let attachments = Arc::new(AttachmentService::new(db.clone(), extractor.clone()));
+    let attachments = Arc::new(AttachmentService::new(
+        db.clone(),
+        extractor.clone(),
+        config.attachment_quota_bytes,
+    ));
     let documents = Arc::new(DocumentService::new(
         db.clone(),
         extractor,

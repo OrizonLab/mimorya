@@ -35,7 +35,7 @@ fn joined(verdict: ScreenVerdict) -> StartInput {
     StartInput {
         joined: JoinedScreen {
             verdict,
-            counted: Vec::new(),
+            ..JoinedScreen::default()
         },
         ..synthesis()
     }

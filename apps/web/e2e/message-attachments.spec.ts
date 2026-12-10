@@ -5,11 +5,12 @@
 // page is reloaded, the photo at the width it went, the note downloaded as
 // joined, and nobody else finds either. A file the platform refuses says
 // why, and goes with no message. A screenshot pasted in the message and a
-// note dropped on it are joined as picked ones are. The conversation is
-// archived after each test, even when it fails.
+// note dropped on it are joined as picked ones are. A file removed while it
+// goes is withdrawn once the platform kept it. The conversation is archived
+// after each test, even when it fails.
 import { Buffer } from 'node:buffer';
 import type { Page } from '@playwright/test';
-import type { ConversationChanges } from '../lib/api/contract';
+import type { AttachmentJoined, ConversationChanges } from '../lib/api/contract';
 import { drop } from './support/drop';
 import { demo, expect, noError, signIn, test } from './support/fixtures';
 
@@ -156,5 +157,43 @@ test('a pasted screenshot and a dropped note are joined as picked ones are', asy
   const kept = page.getByRole('list', { name: 'Fichiers joints' });
   await expect(kept.getByRole('img', { name: 'image.png' })).toBeVisible();
   await expect(kept.getByRole('link', { name: `Télécharger « ${NOTE_FILE} »` })).toBeVisible();
+  await noError(page);
+});
+
+test('a file removed while it goes is withdrawn once the platform keeps it', async ({ page }) => {
+  await signIn(page, demo.lucas);
+  const joined = page.getByRole('list', { name: 'Fichiers joints' });
+  // The file is held on its way until it was removed.
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(
+    (url) => url.pathname === '/api/attachments' && url.searchParams.has('name'),
+    async (route) => {
+      await released;
+      await route.continue();
+    },
+  );
+  await page.getByLabel('Fichiers à joindre').setInputFiles({
+    name: 'brouillon.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from('# Brouillon\n'),
+  });
+  await expect(joined.getByText('Envoi du fichier…')).toBeVisible();
+  await joined.getByRole('button', { name: 'Retirer « brouillon.md »' }).click();
+  await expect(joined).toHaveCount(0);
+
+  // Kept by the platform once it arrives, then withdrawn at once.
+  const kept = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/attachments',
+  );
+  const withdrawn = page.waitForRequest((request) => request.method() === 'DELETE');
+  release();
+  const id = ((await (await kept).json()) as AttachmentJoined).attachment.id;
+  expect(new URL((await withdrawn).url()).pathname).toBe(`/api/attachments/${id}`);
+  await expect
+    .poll(async () => (await page.request.get(`/api/attachments/${id}/file`)).status())
+    .toBe(404);
   await noError(page);
 });

@@ -134,12 +134,16 @@ pub struct AppConfig {
     /// The bytes of documents a company may keep
     /// (`MIMORYA_DOCUMENT_QUOTA_MB`, 1024 by default).
     pub document_quota_bytes: i64,
+    /// The bytes of files joined to messages a company may keep, sent or
+    /// not (`MIMORYA_ATTACHMENT_QUOTA_MB`, 2048 by default, ADR-262).
+    pub attachment_quota_bytes: i64,
 }
 
 /// The documents a company keeps, by default, in megabytes.
 const DOCUMENT_QUOTA_MB: u32 = 1024;
-/// The most a quota may be set to, in megabytes (1 TiB).
-const MAX_DOCUMENT_QUOTA_MB: u32 = 1024 * 1024;
+/// The files joined to its messages a company keeps, by default, in
+/// megabytes.
+const ATTACHMENT_QUOTA_MB: u32 = 2048;
 
 /// The database URL carries the role's password: it never appears in debug
 /// output (the provider configuration redacts its own key).
@@ -177,6 +181,7 @@ impl std::fmt::Debug for AppConfig {
             )
             .field("document_extractor", &self.document_extractor)
             .field("document_quota_bytes", &self.document_quota_bytes)
+            .field("attachment_quota_bytes", &self.attachment_quota_bytes)
             .finish()
     }
 }
@@ -269,11 +274,9 @@ impl AppConfig {
                 .map(|running| extractor_beside(&running))
                 .unwrap_or_else(|_| PathBuf::from("mimorya-extract")),
         };
-        let quota_mb = reader.parsed("MIMORYA_DOCUMENT_QUOTA_MB", DOCUMENT_QUOTA_MB);
-        if !(1..=MAX_DOCUMENT_QUOTA_MB).contains(&quota_mb) {
-            reader.issue("MIMORYA_DOCUMENT_QUOTA_MB", "entre 1 et 1048576 Mo");
-        }
-        let document_quota_bytes = i64::from(quota_mb) * 1024 * 1024;
+        let document_quota_bytes = reader.quota("MIMORYA_DOCUMENT_QUOTA_MB", DOCUMENT_QUOTA_MB);
+        let attachment_quota_bytes =
+            reader.quota("MIMORYA_ATTACHMENT_QUOTA_MB", ATTACHMENT_QUOTA_MB);
 
         if !reader.issues.is_empty() {
             anyhow::bail!("Invalid configuration:\n{}", reader.issues.join("\n"));
@@ -307,6 +310,7 @@ impl AppConfig {
             login_rate_limit_per_minute,
             document_extractor,
             document_quota_bytes,
+            attachment_quota_bytes,
         })
     }
 }

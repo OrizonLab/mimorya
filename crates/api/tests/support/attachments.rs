@@ -96,3 +96,15 @@ pub async fn run_state(id: Uuid) -> serde_json::Value {
     owner.close().await;
     state
 }
+
+/// What the detection decided of the document `id`, as kept.
+pub async fn screened(id: Uuid) -> Option<String> {
+    let owner = owner().await;
+    let screened = sqlx::query_scalar("select screened from message_attachments where id = $1")
+        .bind(id)
+        .fetch_one(&owner)
+        .await
+        .unwrap();
+    owner.close().await;
+    screened
+}

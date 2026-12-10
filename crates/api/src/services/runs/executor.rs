@@ -11,7 +11,7 @@ use std::sync::Arc;
 use chrono::Utc;
 use futures::FutureExt;
 use mimorya_agent::decision::{DecisionUsage, RunDecisions};
-use mimorya_agent::llm::{Effort, EscalationRoute, LlmMessage, ModelRouter, PriceTable, RunKind};
+use mimorya_agent::llm::{Effort, EscalationRoute, ModelRouter, PriceTable, RunKind};
 
 use mimorya_agent::runtime::{
     AgentRuntime, ApprovalDecisions, AttachedFile, BudgetLimits, EnginePorts, Escalation,
@@ -32,6 +32,7 @@ use super::earlier_suspect::earlier_suspect;
 use super::escalation_budget::MonthlyBudget;
 use super::events::record_run_event;
 use super::fence::{LeaseFence, lost};
+use super::history::Earlier;
 use super::images::read_images;
 use super::joined_turn::joined_turn;
 use super::lesson_capture::LessonCapture;
@@ -90,7 +91,7 @@ pub struct RunExecutor {
 
 pub enum ExecutionMode {
     Start {
-        history: Vec<LlmMessage>,
+        history: Earlier,
         text: String,
         /// The files joined to its request (ADR-262).
         files: Vec<AttachedFile>,
@@ -205,7 +206,7 @@ impl RunExecutor {
         let (runtime, unavailable) = self.runtime_for(access, run, ports, fence, setup).await?;
         match mode {
             ExecutionMode::Start {
-                mut history,
+                history,
                 text,
                 files,
             } => {
@@ -230,12 +231,11 @@ impl RunExecutor {
                 let evidence = self.earlier_sources(access, run).await?;
                 let earlier_suspect = earlier_suspect(&self.db, run).await?;
                 let turn =
-                    joined_turn(&self.db, scope.tenant_id, ports, &mut history, &text, files)
-                        .await?;
+                    joined_turn(&self.db, scope.tenant_id, ports, history, &text, files).await?;
                 runtime
                     .start(StartInput {
                         system: start.system,
-                        history,
+                        history: turn.history,
                         user_turn: build_user_turn(&turn.words, &memories),
                         user_images: turn.images,
                         unavailable,

@@ -2,8 +2,9 @@
 //! extension confirmed by its first bytes, then an image checked from its
 //! header, a document read by the extraction process, the reader of the
 //! company documents (ADR-095), and kept unsent, a person keeping a bounded
-//! number so. A file the process could not read is refused as unreadable,
-//! and that failure audited, never with the file's name nor its text.
+//! number so, their company a bounded number of bytes, sent or not. A file
+//! the process could not read is refused as unreadable, and that failure
+//! audited, never with the file's name nor its text.
 
 use axum::body::Bytes;
 use mimorya_core::DomainError;
@@ -12,7 +13,8 @@ use mimorya_core::attachments::{AttachmentKind, AttachmentRefusal, checked_image
 use mimorya_core::documents::{DocumentKind, Refusal, file_name};
 use mimorya_db::repositories::audit::{AuditEntry, append_audit};
 use mimorya_db::repositories::message_attachments::{
-    NewAttachment, count_unsent, insert_attachment, lock_unsent,
+    NewAttachment, attachment_bytes, count_unsent, insert_attachment, lock_attachment_quota,
+    lock_unsent,
 };
 use serde_json::json;
 
@@ -80,7 +82,8 @@ impl AttachmentService {
             .ok_or_else(|| DomainError::validation("Nom de fichier invalide"))?;
         let kind = AttachmentKind::recognise(&name, &bytes)?;
         let (tenant_id, user_id) = (access.subject.tenant_id, access.subject.user_id);
-        self.below_unsent_bound(access).await?;
+        let size = i64::try_from(bytes.len()).unwrap_or(i64::MAX);
+        self.below_bounds(access, size).await?;
         let read = match kind {
             AttachmentKind::Image(image) => {
                 let (width, height) = checked_image(image, &bytes)?;
@@ -93,9 +96,13 @@ impl AttachmentService {
             AttachmentKind::Document(document) => self.read(access, document, &bytes).await?,
         };
         let mut tx = self.db.begin(tenant_id).await?;
-        // Again, in the transaction that keeps it, under the person's lock.
+        // Again, in the transaction that keeps it, under the person's lock,
+        // then the company's.
         if lock_unsent(&mut tx, user_id).await? >= MAX_UNSENT {
             return Err(DomainError::conflict(TOO_MANY_UNSENT).into());
+        }
+        if lock_attachment_quota(&mut tx, tenant_id).await? + size > self.quota_bytes {
+            return Err(self.quota_reached().into());
         }
         let new = NewAttachment {
             tenant_id,
@@ -120,14 +127,30 @@ impl AttachmentService {
         })
     }
 
-    async fn below_unsent_bound(&self, access: &AccessContext) -> Result<(), JoinFailure> {
+    /// Whether a file of `size` bytes may be joined, before it is read: the
+    /// person below their unsent files, the company below its quota.
+    async fn below_bounds(&self, access: &AccessContext, size: i64) -> Result<(), JoinFailure> {
         let mut tx = self.db.begin(access.subject.tenant_id).await?;
         let unsent = count_unsent(&mut tx, access.subject.user_id).await?;
+        let kept = attachment_bytes(&mut tx).await?;
         tx.commit().await?;
         if unsent >= MAX_UNSENT {
             return Err(DomainError::conflict(TOO_MANY_UNSENT).into());
         }
+        if kept + size > self.quota_bytes {
+            return Err(self.quota_reached().into());
+        }
         Ok(())
+    }
+
+    /// The company's files would hold more than its quota.
+    fn quota_reached(&self) -> DomainError {
+        DomainError::conflict(format!(
+            "Les fichiers joints aux conversations de votre entreprise occupent déjà tout \
+             l’espace prévu ({} Mo). Retirez vos fichiers non envoyés, ou prévenez votre \
+             administrateur.",
+            self.quota_bytes / (1024 * 1024)
+        ))
     }
 
     /// The text of the document `bytes`, read by the extraction process.

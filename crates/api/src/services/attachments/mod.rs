@@ -1,6 +1,7 @@
 //! Files a person joins to a message of their conversation (ADR-262):
 //! joined unsent, a document read at once by the extraction process, an
-//! image checked from its header (`join.rs`); withdrawn while unsent;
+//! image checked from its header, under the company's quota (`join.rs`);
+//! withdrawn while unsent;
 //! downloaded by their owner alone, anyone else finding none. Sent with
 //! the message that names them (`runs/conversation_turn.rs`), and given to
 //! the model with it (`runs/turn_files.rs`).
@@ -21,6 +22,8 @@ pub struct AttachmentService {
     /// Shared with the company documents: the files a process reads at once
     /// are bounded together.
     extractor: Extractor,
+    /// The bytes of files a company may keep joined, sent or not.
+    quota_bytes: i64,
 }
 
 /// A file to download.
@@ -33,8 +36,12 @@ pub struct AttachmentFile {
 }
 
 impl AttachmentService {
-    pub fn new(db: Database, extractor: Extractor) -> Self {
-        Self { db, extractor }
+    pub fn new(db: Database, extractor: Extractor, quota_bytes: i64) -> Self {
+        Self {
+            db,
+            extractor,
+            quota_bytes,
+        }
     }
 
     /// Withdraws the file `id`, joined by `identity`'s person and unsent:

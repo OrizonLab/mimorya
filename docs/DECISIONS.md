@@ -20199,6 +20199,17 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     ajouts simultanés n'en gardent pas davantage ; un fichier jamais envoyé est
     supprimé au bout de 24 heures par la passe de rétention
     (`system_purge_unsent_attachments`) ;
+  - **les fichiers d'une entreprise ont un espace borné** : ensemble, envoyés ou non,
+    ils pèsent au plus `MIMORYA_ATTACHMENT_QUOTA_MB` (2 048 Mo par défaut, de 1 à
+    1 048 576, que l'exploitant règle comme le quota des documents, ADR-095, et que
+    `compose.production.yml` transmet, ADR-221). Chaque ajout les compte sous un verrou de
+    l'entreprise, pris après celui de la personne dans la transaction qui garde le
+    nouveau (`lock_attachment_quota`) : deux personnes qui joignent en même temps se
+    comptent l'une l'autre. Au-delà, le fichier est refusé (409, « Les fichiers joints aux
+    conversations de votre entreprise occupent déjà tout l’espace prévu… »). L'espace se
+    libère quand la rétention supprime des messages ou des conversations (ADR-186,
+    ADR-256), qu'un compte est effacé (ADR-189) ou qu'une personne retire ses fichiers non
+    envoyés ; distinct de celui des documents déposés, il ne leur prend rien ;
   - **un message peut n'être que des fichiers** : sa demande dit alors « Voici le fichier
     joint. » ou « Voici les fichiers joints. », et le titre d'une conversation nouvelle
     est le nom du premier fichier ;
@@ -20214,9 +20225,13 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     (`agent/src/runtime/joined_screen.rs`) : dit contenir des instructions destinées à une
     IA, son texte vient derrière l'avertissement de la plateforme et le run part suspect,
     chaque action qui agit attendant une personne ; non lu, le run part suspect sans
-    l'avertissement. Seuls ceux de la demande : ceux des messages précédents l'ont été par
-    le run de leur message, dont le soupçon tient les runs suivants de la conversation
-    (ADR-257). Une image n'est pas lue par la détection, qui ne lit que du texte ;
+    l'avertissement. Ce qu'une détection active a décidé d'un document est gardé avec lui
+    (`screened` : `clear` ou `suspect`) : il n'est plus jamais redemandé, et chaque run
+    suivant qui le redonne le reçoit tel que décidé, derrière l'avertissement s'il est
+    suspect, et part tenu de même. Un document des messages précédents dont rien n'a été
+    décidé (le run de son message n'est jamais parti, ou la détection était éteinte,
+    seulement observée ou sans réponse) est lu par le premier run qui le redonne au
+    modèle. Une image n'est pas lue par la détection, qui ne lit que du texte ;
   - **une leçon (ADR-076) ne relit pas les fichiers** : la demande qu'elle relit dit
     seulement que des fichiers y étaient joints (`without_attachments`), pour que leur
     texte ne remplisse pas sa transcription ;
@@ -20257,7 +20272,8 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     vérifier leur en-tête ;
   - accepter le HEIC : aucun fournisseur ne le lit.
 - **Conséquences** :
-  - une table nouvelle, `message_attachments` (migration 0117), RLS `tenant_isolation`,
+  - une table nouvelle, `message_attachments` (migration 0117, le verdict de la détection
+    compris), RLS `tenant_isolation`,
     clés composites vers `users` et `messages`, `ON DELETE CASCADE` ; le contenu des
     fichiers est gardé en base, comme celui des documents déposés ;
   - les conversations tenues dans Slack, Telegram ou Teams ne joignent pas de fichier :
@@ -20287,9 +20303,19 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
     ni n'envoie un fichier non envoyé, qui reste à son propriétaire ; un ajout attend
     celui en cours de la même personne, sous son verrou, et respecte la limite qu'il
     laisse (le test échoue sans le verrou) ;
+  - `crates/api/tests/message_attachment_quota.rs` (PostgreSQL) : un fichier au-delà de
+    l'espace de l'entreprise est refusé, qui que ce soit qui le joigne, un fichier envoyé
+    comptant toujours et un fichier retiré ne comptant plus ; l'ajout d'une personne
+    attend celui d'une autre en cours, sous le verrou de l'entreprise, et respecte ce qu'il
+    laisse (le test échoue sans le verrou) ; `crates/api/src/config/tests.rs` : la
+    variable, son défaut et ses bornes ;
   - `crates/api/tests/decision_injection_joined.rs` (PostgreSQL) : la détection active,
     un document joint dit suspect vient derrière l'avertissement et tient le run suspect,
-    seul `fichier_joint` et son début envoyés ; éteinte, rien n'est demandé ;
+    seul `fichier_joint` et son début envoyés ; éteinte, rien n'est demandé ; un document
+    d'un message précédent dont rien n'a été décidé est lu par le run suivant qui le
+    redonne, son verdict gardé, jamais redemandé ensuite, l'avertissement redonné ;
+    `crates/agent/src/runtime/joined_screen.rs` : un verdict gardé tient le run sans être
+    redemandé, seuls ceux décidés par une détection active étant à garder ;
     `crates/agent/tests/runtime_joined_screen.rs` : un run parti d'un document suspect ou
     non lu met chaque action en validation ; `crates/agent/tests/lesson.rs` : une leçon
     nomme les fichiers sans les relire ;

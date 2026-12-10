@@ -36,11 +36,13 @@ pub struct AttachmentRow {
     pub image_width: Option<i32>,
     pub image_height: Option<i32>,
     pub text_chars: Option<i32>,
+    /// What an active detection decided of a document (ADR-213, D6).
+    pub screened: Option<String>,
     pub created_at: DateTime<Utc>,
 }
 
 const COLUMNS: &str = "id, owner_user_id, message_id, position, file_name, kind, byte_size, \
-    page_count, image_width, image_height, text_chars, created_at";
+    page_count, image_width, image_height, text_chars, screened, created_at";
 
 /// A file to download: its name, kind and bytes.
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -99,6 +101,40 @@ pub async fn lock_unsent(conn: &mut PgConnection, owner_user_id: Uuid) -> sqlx::
         .execute(&mut *conn)
         .await?;
     count_unsent(conn, owner_user_id).await
+}
+
+/// Keeps what an active detection decided of the documents `verdicts`
+/// name, `clear` or `suspect`: a document screened already keeps its first.
+pub async fn keep_screened(conn: &mut PgConnection, verdicts: &[(Uuid, &str)]) -> sqlx::Result<()> {
+    let (ids, said): (Vec<Uuid>, Vec<&str>) = verdicts.iter().copied().unzip();
+    sqlx::query(
+        "update message_attachments set screened = v.said \
+         from unnest($1::uuid[], $2::text[]) as v(id, said) \
+         where message_attachments.id = v.id and screened is null",
+    )
+    .bind(ids)
+    .bind(said)
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// The bytes of the files the company's people joined, sent or not.
+pub async fn attachment_bytes(conn: &mut PgConnection) -> sqlx::Result<i64> {
+    sqlx::query_scalar("select coalesce(sum(byte_size), 0)::bigint from message_attachments")
+        .fetch_one(conn)
+        .await
+}
+
+/// The bytes of the company's files, under a lock of the company until the
+/// transaction ends: two files joined at once, by anyone of it, count each
+/// other. Taken after the person's own (`lock_unsent`), never before.
+pub async fn lock_attachment_quota(conn: &mut PgConnection, tenant_id: Uuid) -> sqlx::Result<i64> {
+    sqlx::query("select pg_advisory_xact_lock(hashtextextended($1::text || ':bytes', 262))")
+        .bind(tenant_id)
+        .execute(&mut *conn)
+        .await?;
+    attachment_bytes(conn).await
 }
 
 /// Withdraws `id`, joined by `owner_user_id` and unsent: whether it was.

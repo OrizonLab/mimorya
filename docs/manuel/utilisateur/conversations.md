@@ -101,7 +101,9 @@ document pour le télécharger.
   les [Documents](documents.md) de l'entreprise : pour le partager avec votre unité,
   déposez-le là.
 - **Conservation** : un fichier est conservé avec son message, et supprimé avec lui. Un
-  fichier joint mais jamais envoyé est supprimé au bout de 24 heures.
+  fichier joint mais jamais envoyé est supprimé au bout de 24 heures. Les fichiers joints
+  de toute l'entreprise disposent d'un espace commun (2 Go par défaut) : quand il est
+  plein, aucun nouveau fichier ne se joint.
 
 Une conversation tenue dans Slack, Telegram ou Teams ne joint pas de fichier : seul le
 texte de vos messages y est lu.
@@ -340,6 +342,11 @@ validation dans leur conversation, comme dans « Validations ».
   - « Vous avez trop de fichiers joints à des messages non envoyés : envoyez votre message
     ou retirez-en un. Un fichier jamais envoyé est supprimé au bout de 24 heures. » (vingt
     au plus, y compris ceux d’un message laissé dans une autre conversation) ;
+  - « Les fichiers joints aux conversations de votre entreprise occupent déjà tout
+    l’espace prévu (2048 Mo). Retirez vos fichiers non envoyés, ou prévenez votre
+    administrateur. » : l'espace est commun à toute l'entreprise, fichiers envoyés
+    compris ; il se libère quand la durée de conservation supprime des conversations ou
+    leurs messages, et l'exploitant de la plateforme peut l'agrandir ;
   - « Un fichier joint n’est plus disponible : retirez-le, puis joignez-le de nouveau. » :
     un fichier resté plus de 24 heures sans être envoyé a été supprimé.
 - **Conservation** : une conversation restée sans activité pendant la durée de

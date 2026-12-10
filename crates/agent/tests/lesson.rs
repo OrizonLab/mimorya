@@ -53,13 +53,14 @@ fn the_transcript_starts_at_the_run_s_request_and_needs_a_tool_call() {
 #[test]
 fn the_files_a_request_joined_are_named_not_reread() {
     let file = AttachedFile {
+        id: uuid::Uuid::nil(),
         name: "devis.pdf".into(),
         label: "PDF",
         pages: Some(40),
         content: Attached::Text {
             text: "Ligne de devis. ".repeat(6_000),
             omitted: 0,
-            suspect: false,
+            screened: None,
         },
     };
     let (asked, _) = with_attachments("Planifie les retours chantier de la semaine.", &[file]);

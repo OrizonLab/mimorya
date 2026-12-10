@@ -3,7 +3,8 @@
 //! turns (tool exchanges stay in their runs). Without a summary, the latest
 //! messages alone; with its text erased by the retention (ADR-256), the
 //! latest of those after it alone. The files a person joined to them go
-//! with their words, those of the request first (ADR-262, `turn_files.rs`).
+//! with their words, those of the request first (ADR-262, `turn_files.rs`),
+//! once the run screened their documents (`joined_turn.rs`).
 
 use std::collections::HashMap;
 use std::iter::once;
@@ -28,7 +29,7 @@ const HISTORY_LIMIT: i64 = REPLAYED_MESSAGES as i64;
 /// What a turn's run is first given.
 pub struct OpeningTurn {
     /// Its conversation's history before its request.
-    pub history: Vec<LlmMessage>,
+    pub history: Earlier,
     /// The request's words.
     pub text: String,
     /// The files joined to it.
@@ -80,25 +81,66 @@ pub async fn queued_turn(tx: &mut TenantTx, run: &RunRow) -> anyhow::Result<Opti
     opening_turn(tx, conversation_id, request_id).await
 }
 
+/// A conversation's history before a request, the files of its messages
+/// still to screen before the model is given it.
+#[derive(Debug)]
+pub struct Earlier {
+    summary: Option<LlmMessage>,
+    turns: Vec<EarlierTurn>,
+}
+
+#[derive(Debug)]
+enum EarlierTurn {
+    Person {
+        words: String,
+        files: Vec<AttachedFile>,
+    },
+    Assistant(String),
+}
+
+impl Earlier {
+    /// The files joined to its messages.
+    pub fn files_mut(&mut self) -> impl Iterator<Item = &mut AttachedFile> {
+        self.turns
+            .iter_mut()
+            .filter_map(|turn| match turn {
+                EarlierTurn::Person { files, .. } => Some(files),
+                EarlierTurn::Assistant(_) => None,
+            })
+            .flatten()
+    }
+
+    /// Its messages, as the model reads them.
+    pub fn messages(self) -> Vec<LlmMessage> {
+        let turns = self.turns.into_iter().map(|turn| match turn {
+            EarlierTurn::Person { words, files } => {
+                let (text, images) = with_attachments(&words, &files);
+                LlmMessage::user_with_images(text, images)
+            }
+            EarlierTurn::Assistant(words) => LlmMessage::assistant(words),
+        });
+        self.summary.into_iter().chain(turns).collect()
+    }
+}
+
 fn history_of(
     summary: Option<SummaryRow>,
     messages: Vec<MessageRow>,
     files: &mut HashMap<Uuid, Vec<AttachedFile>>,
-) -> Vec<LlmMessage> {
+) -> Earlier {
     let summary = summary
         .and_then(|s| s.content)
         .map(|text| summary_message(&text));
     let turns = messages
         .into_iter()
         .filter(|m| !m.content.trim().is_empty())
-        .map(|m| {
-            if m.role == "user" {
-                let joined = files.remove(&m.id).unwrap_or_default();
-                let (text, images) = with_attachments(&m.content, &joined);
-                LlmMessage::user_with_images(text, images)
-            } else {
-                LlmMessage::assistant(m.content)
-            }
-        });
-    summary.into_iter().chain(turns).collect()
+        .map(|m| match m.role.as_str() {
+            "user" => EarlierTurn::Person {
+                files: files.remove(&m.id).unwrap_or_default(),
+                words: m.content,
+            },
+            _ => EarlierTurn::Assistant(m.content),
+        })
+        .collect();
+    Earlier { summary, turns }
 }
