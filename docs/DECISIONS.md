@@ -20396,7 +20396,10 @@ clientSecret? }`, strict) l'ajoute. Les deux exigent `connector:manage` sur tout
   - le fichier d'un test se lit sur le fil du test : un fil qu'un test lance utilise la
     base du fichier en cours, sans la recopier. Un test touche donc la base d'abord depuis
     son propre fil, ce que font `TestApi` et les connexions ouvertes dans le corps du
-    test ;
+    test. Le harnais refuse un premier usage de la base sur un fil qui ne nomme aucun
+    test, et `test_groups` vérifie que libtest nomme le fil d'un test d'après lui, son
+    fichier d'abord : un changement de libtest fait échouer les tests au lieu de mêler
+    les fichiers sur une même base ;
   - dans un fichier, un nom de test porte désormais son module (`<fichier>::<test>`).
 - **Mesures** (en local, quatre cœurs, sans informations de débogage) : les 23 binaires de
   test de l'API se compilent en 2 min 15 s, contre environ 20 minutes pour les 346 ; leurs

@@ -39,7 +39,13 @@ pub(super) fn urls() -> &'static TestDatabaseUrls {
     let file = test_file();
     let mut in_use_by = IN_USE_BY.lock().unwrap_or_else(PoisonError::into_inner);
     let fresh = match (in_use_by.as_deref(), file.as_deref()) {
-        (None, _) => true,
+        (None, Some(_)) => true,
+        // Said rather than guessed: the files would share one database.
+        (None, None) => panic!(
+            "the test database is first used on a thread that names no test: a test \
+             uses it first from its own thread, which libtest names after the test, \
+             its file's module first (ADR-263)"
+        ),
         (Some(used), Some(file)) => used != file,
         // A thread that runs no test: one the running test started.
         (Some(_), None) => false,

@@ -172,38 +172,40 @@ async fn seed_test_companies(db: &Database, password_hash: Option<String>) -> an
     Ok(())
 }
 
-/// `url` naming `database` instead: the path of a PostgreSQL URL is its
-/// database.
+/// `url` naming `database` instead. sqlx reads `url`, whose path or `dbname`
+/// parameter names its database, and writes it back naming `database`.
 fn with_database(url: &str, database: &str) -> anyhow::Result<String> {
-    let (base, query) = match url.split_once('?') {
-        Some((base, query)) => (base, Some(query)),
-        None => (url, None),
-    };
-    let authority = base.find("://").map(|at| at + 3);
-    let path = authority.and_then(|from| base[from..].find('/').map(|at| from + at));
-    let path = path.ok_or_else(|| anyhow::anyhow!("a PostgreSQL URL naming its database"))?;
-    let mut named = format!("{}/{database}", &base[..path]);
-    if let Some(query) = query {
-        named.push('?');
-        named.push_str(query);
-    }
-    Ok(named)
+    let options = PgConnectOptions::from_str(url)?.database(database);
+    Ok(options.to_url_lossy().to_string())
 }
 
 #[cfg(test)]
 mod tests {
+    use std::str::FromStr;
+
+    use sqlx::postgres::PgConnectOptions;
+
     use super::with_database;
 
     #[test]
     fn a_url_names_another_database() {
-        assert_eq!(
-            with_database("postgres://u:p@localhost:5432/mimorya_test", "other").unwrap(),
-            "postgres://u:p@localhost:5432/other"
-        );
-        assert_eq!(
-            with_database("postgres://u:p@db/mimorya_test?sslmode=disable", "other").unwrap(),
-            "postgres://u:p@db/other?sslmode=disable"
-        );
+        for url in [
+            "postgres://u:p@localhost:5432/mimorya_test",
+            "postgres://u:p@db/mimorya_test?sslmode=disable",
+            "postgres://u:p@localhost:5432/?dbname=mimorya_test",
+            "postgres://u:p@localhost:5432?dbname=mimorya_test",
+        ] {
+            let named = with_database(url, "other").unwrap();
+            let read = PgConnectOptions::from_str(url).unwrap();
+            let options = PgConnectOptions::from_str(&named).unwrap();
+            assert_eq!(options.get_database(), Some("other"), "{url} gave {named}");
+            assert_eq!(options.get_host(), read.get_host(), "{url}");
+            assert_eq!(options.get_port(), read.get_port(), "{url}");
+            assert_eq!(options.get_username(), read.get_username(), "{url}");
+            let ssl_mode = |options: &PgConnectOptions| format!("{:?}", options.get_ssl_mode());
+            assert_eq!(ssl_mode(&options), ssl_mode(&read), "{url}");
+            assert!(named.starts_with("postgres://u:p@"), "{named}");
+        }
         assert!(with_database("not a url", "other").is_err());
     }
 }

@@ -1,7 +1,8 @@
 //! Every test file runs (ADR-263): Cargo builds only the test binaries
 //! `Cargo.toml` names, a group of files each (`tests/groups/`) or a file of its
 //! own, so a file no group names would never be built. Each file of `tests/`
-//! is named once, and every name leads to a file.
+//! is named once, and every name leads to a file. A test's thread names its
+//! file, which the harness reads.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -68,4 +69,15 @@ fn each_test_file_is_in_one_binary() {
             "a test binary names tests/{file}, which does not exist"
         );
     }
+}
+
+/// The harness tells a test's file from its thread's name, which libtest gives
+/// after the test, its file's module first (`support/fixtures.rs`): each file's
+/// tests start on a database of their own by it.
+#[test]
+fn a_test_s_thread_names_its_file_first() {
+    assert_eq!(
+        std::thread::current().name(),
+        Some("test_groups::a_test_s_thread_names_its_file_first")
+    );
 }
